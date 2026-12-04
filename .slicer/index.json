@@ -1781,6 +1781,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "06d32b2c-bb4c-439a-ba8c-e4b53878f18f",
+          "kind": "",
+          "text": "**2026-12-04** — internal/jsonio now has Read, HasConflictMarkers and ReadJSONL, ported from Python jsonio.py:91-131. They return errors.SlicerError code corrupt, and the {detail} text matches CPython (checked against python3), including read_text newline translation and Read reporting bad UTF-8 as \"not valid JSON\". Model decoding now matches Python (owner decision model.decode-strictness): an item's short_title, fields.size and fields.findings load any JSON value and write it back unchanged, and a non-string or null slice boundary still fails, as corrupt where Python raises TypeError. After the merge of main, graph.Mermaid uses a string short_title as before and falls back to the title otherwise. Go cannot match one case: Python accepts a lone-surrogate \\u escape, but Decode rejects it.",
+          "created_at": "2026-12-04T23:03:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,

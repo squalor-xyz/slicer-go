@@ -261,3 +261,4 @@
 {"when": "2026-12-04T19:17:26Z", "item": "S13", "action": "note", "from": "", "to": "", "note": "Read-only Python references for run ork-20261204-191718-673f", "by": "Jon Robbins"}
 {"when": "2026-12-04T22:57:25Z", "item": "S14", "action": "note", "from": "", "to": "", "note": "S06 architect note (moved from S13 review): model.ReadinessO", "by": "Jon Robbins"}
 {"when": "2026-12-04T22:57:25Z", "item": "S15", "action": "note", "from": "", "to": "", "note": "From S13 review: graph.Dependents returns a Go map; iterate ", "by": "Jon Robbins"}
+{"when": "2026-12-04T23:03:58Z", "item": "S45", "action": "note", "from": "", "to": "", "note": "internal/jsonio now has Read, HasConflictMarkers and ReadJSO", "by": "Jon Robbins"}

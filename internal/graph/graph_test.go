@@ -166,7 +166,7 @@ func TestDependents_ReverseEdges(t *testing.T) {
 
 func TestMermaid_Diagram(t *testing.T) {
 	a := item("A", "open", "B")
-	a.ShortTitle = `Alpha "q"`
+	a.ShortTitle = jsonio.String(`Alpha "q"`)
 	b := item("B", "open")
 	b.Title = "Beta\nline"
 	ix := &model.Index{Items: []model.Item{a, b, item("C", "open", "D"), item("D", "open", "Z"), item("E", "open")}}
