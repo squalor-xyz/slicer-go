@@ -19,11 +19,18 @@ import (
 // surrogate: Go strings hold UTF-8, and Python could not write such a string
 // as UTF-8 either. Input that is not valid UTF-8, including a byte order
 // mark, is an error.
+//
+// The text of a syntax error is Python's json.JSONDecodeError text, such as
+// "Expecting value: line 1 column 1 (char 0)": the same message, and the line,
+// column and character (counted in code points) Python reports.
 func Decode(data []byte) (Value, error) {
 	if !utf8.Valid(data) {
 		return nil, fmt.Errorf("jsonio: input is not valid UTF-8")
 	}
 	d := decoder{s: string(data)}
+	if strings.HasPrefix(d.s, "\xef\xbb\xbf") { // U+FEFF
+		return nil, d.failAt(0, "Unexpected UTF-8 BOM (decode using utf-8-sig)")
+	}
 	d.skipSpace()
 	v, err := d.value()
 	if err != nil {
@@ -31,9 +38,19 @@ func Decode(data []byte) (Value, error) {
 	}
 	d.skipSpace()
 	if d.pos != len(d.s) {
-		return nil, d.errorf("extra data")
+		return nil, d.fail("Extra data")
 	}
 	return v, nil
+}
+
+// syntaxError is a Decode failure worded as Python's json.JSONDecodeError.
+type syntaxError struct {
+	msg                string
+	line, column, char int
+}
+
+func (e *syntaxError) Error() string {
+	return fmt.Sprintf("%s: line %d column %d (char %d)", e.msg, e.line, e.column, e.char)
 }
 
 type decoder struct {
@@ -41,8 +58,18 @@ type decoder struct {
 	pos int
 }
 
-func (d *decoder) errorf(format string, args ...any) error {
-	return fmt.Errorf("jsonio: %s at offset %d", fmt.Sprintf(format, args...), d.pos)
+func (d *decoder) fail(msg string) error { return d.failAt(d.pos, msg) }
+
+// failAt reports msg at byte offset off, converted to Python's 1-based line
+// and column and 0-based character index, all counted in code points.
+func (d *decoder) failAt(off int, msg string) error {
+	before := d.s[:off]
+	char := utf8.RuneCountInString(before)
+	column := char + 1
+	if nl := strings.LastIndexByte(before, '\n'); nl >= 0 {
+		column = char - utf8.RuneCountInString(before[:nl])
+	}
+	return &syntaxError{msg: msg, line: strings.Count(before, "\n") + 1, column: column, char: char}
 }
 
 func (d *decoder) skipSpace() {
@@ -67,7 +94,7 @@ func (d *decoder) literal(word string) bool {
 
 func (d *decoder) value() (Value, error) {
 	if d.pos >= len(d.s) {
-		return nil, d.errorf("expecting value")
+		return nil, d.fail("Expecting value")
 	}
 	switch c := d.s[d.pos]; {
 	case c == '{':
@@ -97,7 +124,7 @@ func (d *decoder) value() (Value, error) {
 	case d.literal("-Infinity"):
 		return Float(math.Inf(-1)), nil
 	}
-	return nil, d.errorf("expecting value")
+	return nil, d.fail("Expecting value")
 }
 
 func (d *decoder) object() (Value, error) {
@@ -109,7 +136,7 @@ func (d *decoder) object() (Value, error) {
 	}
 	for {
 		if d.pos >= len(d.s) || d.s[d.pos] != '"' {
-			return nil, d.errorf("expecting property name enclosed in double quotes")
+			return nil, d.fail("Expecting property name enclosed in double quotes")
 		}
 		key, err := d.str()
 		if err != nil {
@@ -117,7 +144,7 @@ func (d *decoder) object() (Value, error) {
 		}
 		d.skipSpace()
 		if !d.literal(":") {
-			return nil, d.errorf("expecting ':' delimiter")
+			return nil, d.fail("Expecting ':' delimiter")
 		}
 		d.skipSpace()
 		v, err := d.value()
@@ -130,7 +157,7 @@ func (d *decoder) object() (Value, error) {
 			return o, nil
 		}
 		if !d.literal(",") {
-			return nil, d.errorf("expecting ',' delimiter")
+			return nil, d.fail("Expecting ',' delimiter")
 		}
 		d.skipSpace()
 	}
@@ -154,7 +181,7 @@ func (d *decoder) array() (Value, error) {
 			return a, nil
 		}
 		if !d.literal(",") {
-			return nil, d.errorf("expecting ',' delimiter")
+			return nil, d.fail("Expecting ',' delimiter")
 		}
 		d.skipSpace()
 	}
@@ -162,11 +189,12 @@ func (d *decoder) array() (Value, error) {
 
 // str reads a string starting at its opening quote.
 func (d *decoder) str() (string, error) {
+	start := d.pos
 	d.pos++ // '"'
 	var b strings.Builder
 	for {
 		if d.pos >= len(d.s) {
-			return "", d.errorf("unterminated string")
+			return "", d.failAt(start, "Unterminated string starting at")
 		}
 		c := d.s[d.pos]
 		switch {
@@ -174,7 +202,7 @@ func (d *decoder) str() (string, error) {
 			d.pos++
 			return b.String(), nil
 		case c < 0x20:
-			return "", d.errorf("invalid control character")
+			return "", d.fail("Invalid control character at")
 		case c != '\\':
 			b.WriteByte(c)
 			d.pos++
@@ -182,7 +210,7 @@ func (d *decoder) str() (string, error) {
 		}
 		d.pos++ // '\\'
 		if d.pos >= len(d.s) {
-			return "", d.errorf("unterminated string")
+			return "", d.failAt(start, "Unterminated string starting at")
 		}
 		e := d.s[d.pos]
 		d.pos++
@@ -206,8 +234,7 @@ func (d *decoder) str() (string, error) {
 			}
 			b.WriteRune(r)
 		default:
-			d.pos--
-			return "", d.errorf("invalid \\escape")
+			return "", d.failAt(d.pos-2, "Invalid \\escape") // at the backslash
 		}
 	}
 }
@@ -232,17 +259,19 @@ func (d *decoder) unicodeEscape() (rune, error) {
 			return pair, nil
 		}
 	}
-	return 0, d.errorf("lone surrogate in \\u escape")
+	return 0, d.fail("Lone surrogate in \\u escape")
 }
 
+// hex4 reads the four hex digits after a \u; an error points at the u, as
+// Python's does.
 func (d *decoder) hex4() (rune, error) {
 	if d.pos+4 > len(d.s) {
-		return 0, d.errorf("invalid \\uXXXX escape")
+		return 0, d.failAt(d.pos-1, "Invalid \\uXXXX escape")
 	}
 	h := d.s[d.pos : d.pos+4]
 	for i := range len(h) {
 		if !strings.ContainsRune("0123456789abcdefABCDEF", rune(h[i])) {
-			return 0, d.errorf("invalid \\uXXXX escape")
+			return 0, d.failAt(d.pos-1, "Invalid \\uXXXX escape")
 		}
 	}
 	n, _ := strconv.ParseUint(h, 16, 32)

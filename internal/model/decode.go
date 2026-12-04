@@ -47,6 +47,15 @@ func (r reader) text(k, def string) string {
 	}
 	return string(s)
 }
+
+// untyped returns the stored value of k, whatever its type, or "" when k is
+// missing: Python's d.get(k, "") with no type check.
+func (r reader) untyped(k string) jsonio.Value {
+	if v := r.get(k); v != nil {
+		return v
+	}
+	return jsonio.String("")
+}
 func (r reader) required(k string) string {
 	if r.get(k) == nil {
 		r.fail(k + " is required")
@@ -166,6 +175,8 @@ func SliceFromDict(v jsonio.Value, marker string) (*Slice, error) {
 		}
 		s.Sections = append(s.Sections, *section)
 	}
+	// A stored boundary that is not a string, null included, fails as in
+	// Python, which raises TypeError there; Go reports it as corrupt.
 	if r.get("boundary") != nil {
 		s.Boundary = r.text("boundary", "")
 	} else {
@@ -192,7 +203,7 @@ func ReadinessFromDict(v jsonio.Value) (*Readiness, error) {
 func ItemFromDict(v jsonio.Value) (*Item, error) {
 	r := read(v)
 	f := r.object("fields")
-	i := &Item{ID: r.required("id"), Title: r.required("title"), ShortTitle: r.text("short_title", ""), Status: r.required("status"), HasSlice: r.boolean("has_slice"), DependsOn: r.texts("depends_on"), Size: f.text("size", ""), Flags: f.texts("flags"), Trees: f.texts("trees"), TreesLiteral: f.boolean("trees_literal"), Findings: f.text("findings", ""), DiscoveredFrom: f.text("discovered_from", ""), Parent: f.text("parent", ""), Cites: f.texts("cites"), Key: f.text("key", ""), PassKey: f.text("pass", ""), Wave: f.optional("wave", 1, 0, true), Group: f.text("group", ""), Reason: f.text("reason", ""), Importance: f.integer("importance", 2, false), Urgency: f.integer("urgency", 2, false), Effort: f.optional("effort", 1, 3, false), Attempts: f.integer("attempts", 0, true)}
+	i := &Item{ID: r.required("id"), Title: r.required("title"), ShortTitle: r.untyped("short_title"), Status: r.required("status"), HasSlice: r.boolean("has_slice"), DependsOn: r.texts("depends_on"), Size: f.untyped("size"), Flags: f.texts("flags"), Trees: f.texts("trees"), TreesLiteral: f.boolean("trees_literal"), Findings: f.untyped("findings"), DiscoveredFrom: f.text("discovered_from", ""), Parent: f.text("parent", ""), Cites: f.texts("cites"), Key: f.text("key", ""), PassKey: f.text("pass", ""), Wave: f.optional("wave", 1, 0, true), Group: f.text("group", ""), Reason: f.text("reason", ""), Importance: f.integer("importance", 2, false), Urgency: f.integer("urgency", 2, false), Effort: f.optional("effort", 1, 3, false), Attempts: f.integer("attempts", 0, true)}
 	if i.Attempts < 0 {
 		r.fail("attempts must be non-negative")
 	}

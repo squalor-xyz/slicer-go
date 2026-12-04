@@ -198,6 +198,40 @@ func TestItem_PublicAndPersistence(t *testing.T) {
 	equal(t, strings.Contains(encoded(t, i.PersistedDict()), `"wave":`), false)
 }
 
+// TestItem_UntypedTextFieldsLoadAsPython checks that short_title, fields.size
+// and fields.findings load whatever JSON value is stored, as Python's
+// Item.from_dict does with d.get, and are written back unchanged; missing
+// ones load as "".
+func TestItem_UntypedTextFieldsLoadAsPython(t *testing.T) {
+	i, e := IndexFromDict(value(t, `{"items":[{"id":"S","title":"t","status":"open","short_title":5,"fields":{"size":null,"findings":["a",1]}}]}`))
+	if e != nil {
+		t.Fatal(e)
+	}
+	fields := map[string]jsonio.Value{}
+	for _, m := range i.Items[0].PersistedDict() {
+		fields[m.Key] = m.Value
+		if m.Key == "fields" {
+			for _, f := range m.Value.(jsonio.Object) {
+				fields["fields."+f.Key] = f.Value
+			}
+		}
+	}
+	equal(t, fields["short_title"], jsonio.Value(jsonio.Number("5")))
+	equal(t, fields["fields.size"], jsonio.Value(jsonio.Null{}))
+	equal(t, fields["fields.findings"], jsonio.Value(jsonio.Array{jsonio.String("a"), jsonio.Number("1")}))
+
+	stored := encoded(t, index(t, `{"items":[{"id":"S","title":"t","status":"open"}]}`).Items[0].PersistedDict())
+	zero := encoded(t, (&Item{}).PersistedDict())
+	for _, part := range []string{`"short_title": ""`, `"size": ""`, `"findings": ""`} {
+		if !strings.Contains(stored, part) {
+			t.Errorf("missing fields: stored item lacks %s:\n%s", part, stored)
+		}
+		if !strings.Contains(zero, part) {
+			t.Errorf("zero Item lacks %s:\n%s", part, zero)
+		}
+	}
+}
+
 func TestReadiness_Derived(t *testing.T) {
 	s := &Slice{Title: "t"}
 	i := Item{}

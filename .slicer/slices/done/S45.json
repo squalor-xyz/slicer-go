@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/jsonio/read.go`, `internal/jsonio/read_test.go`\n- `internal/jsonio/testdata/` (conflict-marker and bad-JSONL fixtures)"
+      "body": "- `internal/jsonio/read.go`, `internal/jsonio/read_test.go`, `internal/jsonio/decode.go`, `internal/jsonio/doc.go`\n- `internal/jsonio/testdata/` (conflict-marker and bad-JSONL fixtures)\n- `internal/model/decode.go`, `internal/model/model.go`, `internal/model/doc.go`, `internal/model/model_test.go` (owner decision model.decode-strictness, 2026-12-04, including the field type change it needs)"
     },
     {
       "heading": "Failing tests",

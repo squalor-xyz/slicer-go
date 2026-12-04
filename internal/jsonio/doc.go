@@ -21,6 +21,22 @@
 // separators) plus a newline, creating missing parent directories; as in
 // Python, the append is not fsynced.
 //
+// Read, HasConflictMarkers and ReadJSONL port Python's read,
+// has_conflict_markers and read_jsonl. Read parses the text as Python's
+// json.loads(path.read_text(encoding="utf-8")) does, after turning \r\n and \r
+// into \n. A state file that is not JSON, or not UTF-8, gives an
+// errors.SlicerError with code corrupt, "{path}: not valid JSON: {detail}",
+// plus "; it holds merge conflict markers" when it is UTF-8 and has a line
+// starting with "<<<<<<< " and one starting with ">>>>>>> ". ReadJSONL splits
+// lines as Python's str.splitlines() does, skips lines that are blank after
+// str.strip(), returns an empty list for a missing file, gives corrupt
+// "{path}: not valid UTF-8: {detail}" for bytes that are not UTF-8, and
+// reports a bad line as corrupt "{path}:{n}: not valid JSON: {detail}" with n
+// from 1. The detail is the text of Python's json.JSONDecodeError or UnicodeDecodeError;
+// TestDetail_MatchesPython checks it against python3 when available. Python
+// accepts a \u escape that is a lone surrogate; Decode reports it as
+// "Lone surrogate in \u escape", which Python has no text for.
+//
 // testdata/gen.py produces the golden files with Python's json module;
 // TestGoldens_MatchPythonGenerator checks them when python3 is available.
 package jsonio

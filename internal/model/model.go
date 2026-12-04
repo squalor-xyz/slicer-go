@@ -30,24 +30,31 @@ type NoteRecord struct {
 	RetractedBy, RetractedAt, RetractedReason string
 }
 type Readiness struct{ By, At, Note, Digest string }
+
+// Item is one index entry. ShortTitle, Size and Findings hold whatever JSON
+// value the index stores, as Python's Item.from_dict keeps it unchecked; nil
+// means the default "".
 type Item struct {
-	ID, Title, ShortTitle, Status    string
-	HasSlice                         bool
-	DependsOn                        []string
-	NoteRecords                      []NoteRecord
-	ClaimOwner, ClaimAt              string
-	Readiness                        *Readiness
-	Size                             string
-	Flags, Trees                     []string
-	TreesLiteral                     bool
-	Findings, DiscoveredFrom, Parent string
-	Cites                            []string
-	Key, PassKey                     string
-	Wave                             *int
-	Group, Reason                    string
-	Importance, Urgency              int
-	Effort                           *int
-	Attempts                         int
+	ID, Title              string
+	ShortTitle             jsonio.Value
+	Status                 string
+	HasSlice               bool
+	DependsOn              []string
+	NoteRecords            []NoteRecord
+	ClaimOwner, ClaimAt    string
+	Readiness              *Readiness
+	Size                   jsonio.Value
+	Flags, Trees           []string
+	TreesLiteral           bool
+	Findings               jsonio.Value
+	DiscoveredFrom, Parent string
+	Cites                  []string
+	Key, PassKey           string
+	Wave                   *int
+	Group, Reason          string
+	Importance, Urgency    int
+	Effort                 *int
+	Attempts               int
 }
 type CatalogRecord struct{ ID, Kind, Title, Body, Status, Reason, Successor string }
 type Catalog struct {
@@ -83,6 +90,14 @@ func optionalString(s *string) jsonio.Value {
 		return jsonio.Null{}
 	}
 	return str(*s)
+}
+
+// untyped writes a value Python keeps unchecked; nil is the default "".
+func untyped(v jsonio.Value) jsonio.Value {
+	if v == nil {
+		return str("")
+	}
+	return v
 }
 func optionalInt(n *int) jsonio.Value {
 	if n == nil {
@@ -199,7 +214,7 @@ func (i *Item) RenderedNotes() []string {
 	return out
 }
 func (i *Item) dict(public bool) jsonio.Object {
-	out := jsonio.Object{member("id", str(i.ID)), member("title", str(i.Title)), member("short_title", str(i.ShortTitle)), member("status", str(i.Status)), member("has_slice", jsonio.Bool(i.HasSlice)), member("depends_on", stringsValue(i.DependsOn))}
+	out := jsonio.Object{member("id", str(i.ID)), member("title", str(i.Title)), member("short_title", untyped(i.ShortTitle)), member("status", str(i.Status)), member("has_slice", jsonio.Bool(i.HasSlice)), member("depends_on", stringsValue(i.DependsOn))}
 	if public {
 		out = append(out, member("notes", stringsValue(i.Notes())))
 	}
@@ -220,7 +235,7 @@ func (i *Item) dict(public bool) jsonio.Object {
 	if i.Readiness != nil {
 		out = append(out, member("readiness", i.Readiness.ToDict()))
 	}
-	fields := jsonio.Object{member("size", str(i.Size)), member("flags", stringsValue(i.Flags)), member("trees", stringsValue(i.Trees)), member("trees_literal", jsonio.Bool(i.TreesLiteral)), member("findings", str(i.Findings)), member("discovered_from", str(i.DiscoveredFrom)), member("parent", str(i.Parent)), member("cites", stringsValue(i.Cites)), member("key", str(i.Key)), member("pass", str(i.PassKey))}
+	fields := jsonio.Object{member("size", untyped(i.Size)), member("flags", stringsValue(i.Flags)), member("trees", stringsValue(i.Trees)), member("trees_literal", jsonio.Bool(i.TreesLiteral)), member("findings", untyped(i.Findings)), member("discovered_from", str(i.DiscoveredFrom)), member("parent", str(i.Parent)), member("cites", stringsValue(i.Cites)), member("key", str(i.Key)), member("pass", str(i.PassKey))}
 	if public {
 		fields = append(fields, member("release_target", str(i.PassKey)))
 	}

@@ -1659,7 +1659,7 @@
       "id": "S45",
       "title": "Port jsonio read, has_conflict_markers and read_jsonl with StateError code corrupt",
       "short_title": "jsonio state reads",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S05",
@@ -1672,6 +1672,20 @@
           "text": "**2026-12-04** — S06 architect (run ork-20261204-171157-1cbcfb26): Go decoders are stricter than Python: a non-string short_title, size or findings, or \"boundary\": null, gives corrupt where Python loads the value or raises TypeError (internal/model/decode.go:39-49; Python model.py:130-132, 445-478). Decide whether that stricter contract is intended and record it alongside StateError corrupt.",
           "created_at": "2026-12-04T17:49:08Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "4f8f346e-80a8-421f-aeaf-2346ba3d36d5",
+          "kind": "",
+          "text": "**2026-12-04** — internal/jsonio now has Read, HasConflictMarkers and ReadJSONL, ported from Python jsonio.py:91-131. They return errors.SlicerError code corrupt, and the {detail} text matches CPython (checked against python3), including read_text newline translation and Read reporting bad UTF-8 as \"not valid JSON\". Model decoding now matches Python (owner decision model.decode-strictness): an item's short_title, fields.size and fields.findings load any JSON value and write it back unchanged, and a non-string or null slice boundary still fails, as corrupt where Python raises TypeError. Go cannot match one case: Python accepts a lone-surrogate \\u escape, but Decode rejects it.",
+          "created_at": "2026-12-04T23:02:50Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -1698,7 +1712,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

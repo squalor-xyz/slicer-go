@@ -235,3 +235,8 @@
 {"when": "2026-12-04T18:32:15Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T18:32:15Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-04T18:32:15Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T19:12:07Z", "item": "S45", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T20:42:39Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T22:59:26Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T23:02:50Z", "item": "S45", "action": "note", "from": "", "to": "", "note": "internal/jsonio now has Read, HasConflictMarkers and ReadJSO", "by": "Jon Robbins"}
+{"when": "2026-12-04T23:02:50Z", "item": "S45", "action": "status", "from": "started", "to": "done", "note": "internal/jsonio now has Read, HasConflictMarkers and ReadJSONL, ported from Python jsonio.py:91-131. They return errors.SlicerError code corrupt, and the {detail} text matches CPython (checked against python3), including read_text newline translation and Read reporting bad UTF-8 as \"not valid JSON\". Model decoding now matches Python (owner decision model.decode-strictness): an item's short_title, fields.size and fields.findings load any JSON value and write it back unchanged, and a non-string or null slice boundary still fails, as corrupt where Python raises TypeError. Go cannot match one case: Python accepts a lone-surrogate \\u escape, but Decode rejects it.", "by": "Jon Robbins"}

@@ -3,7 +3,8 @@
 Module: `github.com/squalor-xyz/slicer-go`. S01 implements only the version
 command in `cmd/slicer`. `internal/jsonio` is ported (S05): Python-identical
 ordered JSON encoding, an order-keeping decoder, atomic durable file writes
-and the JSONL log append. S03 adds deliberate errors and exit statuses in
+and the JSONL log append; S45 adds the state and JSONL readers, which report
+code `corrupt` with Python's error text. S03 adds deliberate errors and exit statuses in
 `internal/errors`, plus ordered JSON error envelopes and lean output helpers
 in `internal/output`. The other internal packages contain package
 documentation; their behavior will be ported in later slices.
