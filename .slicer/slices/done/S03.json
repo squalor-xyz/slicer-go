@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/errors/errors.go`, `internal/errors/errors_test.go`\n- `internal/output/output.go` (JSON and lean emission)"
+      "body": "- `internal/errors/errors.go`, `internal/errors/errors_test.go`\n- `internal/output/output.go` (JSON and lean emission)\n- `internal/jsonio/encode.go`, `internal/jsonio/encode_test.go` (exported compact encoding mode)"
     },
     {
       "heading": "Failing tests",

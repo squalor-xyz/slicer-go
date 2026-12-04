@@ -74,7 +74,7 @@ func (o *Object) set(key string, v Value) {
 // writes it, followed by one newline. Strings must be valid UTF-8 and object
 // keys unique; Encode returns an error otherwise.
 func Encode(v Value) ([]byte, error) {
-	b, err := appendValue(nil, v, 0, true)
+	b, err := appendValue(nil, v, 0, pretty)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +86,7 @@ func Encode(v Value) ([]byte, error) {
 // keys, the format of a JSONL log record. Strings are escaped as Encode
 // escapes them, so the line holds no raw newline.
 func encodeLine(v Value) ([]byte, error) {
-	b, err := appendValue(nil, v, 0, false)
+	b, err := appendValue(nil, v, 0, spaced)
 	if err != nil {
 		return nil, err
 	}
@@ -94,6 +94,25 @@ func encodeLine(v Value) ([]byte, error) {
 }
 
 const indentUnit = "  "
+
+type encodingMode uint8
+
+const (
+	pretty encodingMode = iota
+	spaced
+	compact
+)
+
+// EncodeCompact returns v as Python json.dumps(v, ensure_ascii=False,
+// separators=(",", ":")), followed by one newline. It shares Encode's
+// ordering, validation, string escaping and number formatting.
+func EncodeCompact(v Value) ([]byte, error) {
+	b, err := appendValue(nil, v, 0, compact)
+	if err != nil {
+		return nil, err
+	}
+	return append(b, '\n'), nil
+}
 
 func appendNewline(b []byte, depth int) []byte {
 	b = append(b, '\n')
@@ -105,35 +124,38 @@ func appendNewline(b []byte, depth int) []byte {
 
 // appendItemStart writes what goes before item i of a non-empty container at
 // depth: with indent, "," after an earlier item and a newline with the item's
-// indent; without, ", " after an earlier item.
-func appendItemStart(b []byte, i, depth int, indent bool) []byte {
-	if indent {
+// indent; otherwise a comma after an earlier item, with a space in spaced mode.
+func appendItemStart(b []byte, i, depth int, mode encodingMode) []byte {
+	if mode == pretty {
 		if i > 0 {
 			b = append(b, ',')
 		}
 		return appendNewline(b, depth+1)
 	}
 	if i > 0 {
-		b = append(b, ", "...)
+		b = append(b, ',')
+		if mode == spaced {
+			b = append(b, ' ')
+		}
 	}
 	return b
 }
 
 // appendClose writes the closing bracket c of a non-empty container at depth,
 // on its own line with indent.
-func appendClose(b []byte, depth int, indent bool, c byte) []byte {
-	if indent {
+func appendClose(b []byte, depth int, mode encodingMode, c byte) []byte {
+	if mode == pretty {
 		b = appendNewline(b, depth)
 	}
 	return append(b, c)
 }
 
-func appendValue(b []byte, v Value, depth int, indent bool) ([]byte, error) {
+func appendValue(b []byte, v Value, depth int, mode encodingMode) ([]byte, error) {
 	switch v := v.(type) {
 	case Object:
-		return appendObject(b, v, depth, indent)
+		return appendObject(b, v, depth, mode)
 	case Array:
-		return appendArray(b, v, depth, indent)
+		return appendArray(b, v, depth, mode)
 	case String:
 		return appendString(b, string(v))
 	case Int:
@@ -156,7 +178,7 @@ func appendValue(b []byte, v Value, depth int, indent bool) ([]byte, error) {
 	}
 }
 
-func appendObject(b []byte, o Object, depth int, indent bool) ([]byte, error) {
+func appendObject(b []byte, o Object, depth int, mode encodingMode) ([]byte, error) {
 	if len(o) == 0 {
 		return append(b, "{}"...), nil
 	}
@@ -168,31 +190,34 @@ func appendObject(b []byte, o Object, depth int, indent bool) ([]byte, error) {
 			return nil, fmt.Errorf("jsonio: duplicate object key %q", m.Key)
 		}
 		seen[m.Key] = struct{}{}
-		b = appendItemStart(b, i, depth, indent)
+		b = appendItemStart(b, i, depth, mode)
 		if b, err = appendString(b, m.Key); err != nil {
 			return nil, err
 		}
-		b = append(b, ": "...)
-		if b, err = appendValue(b, m.Value, depth+1, indent); err != nil {
+		b = append(b, ':')
+		if mode != compact {
+			b = append(b, ' ')
+		}
+		if b, err = appendValue(b, m.Value, depth+1, mode); err != nil {
 			return nil, err
 		}
 	}
-	return appendClose(b, depth, indent, '}'), nil
+	return appendClose(b, depth, mode, '}'), nil
 }
 
-func appendArray(b []byte, a Array, depth int, indent bool) ([]byte, error) {
+func appendArray(b []byte, a Array, depth int, mode encodingMode) ([]byte, error) {
 	if len(a) == 0 {
 		return append(b, "[]"...), nil
 	}
 	b = append(b, '[')
 	var err error
 	for i, v := range a {
-		b = appendItemStart(b, i, depth, indent)
-		if b, err = appendValue(b, v, depth+1, indent); err != nil {
+		b = appendItemStart(b, i, depth, mode)
+		if b, err = appendValue(b, v, depth+1, mode); err != nil {
 			return nil, err
 		}
 	}
-	return appendClose(b, depth, indent, ']'), nil
+	return appendClose(b, depth, mode, ']'), nil
 }
 
 const hexDigits = "0123456789abcdef"

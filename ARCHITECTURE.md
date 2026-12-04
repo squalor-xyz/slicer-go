@@ -3,7 +3,9 @@
 Module: `github.com/squalor-xyz/slicer-go`. S01 implements only the version
 command in `cmd/slicer`. `internal/jsonio` is ported (S05): Python-identical
 ordered JSON encoding, an order-keeping decoder, atomic durable file writes
-and the JSONL log append. The other internal packages contain package
+and the JSONL log append. S03 adds deliberate errors and exit statuses in
+`internal/errors`, plus ordered JSON error envelopes and lean output helpers
+in `internal/output`. The other internal packages contain package
 documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
@@ -12,6 +14,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | Go package | Python module | Port responsibility |
 | --- | --- | --- |
 | `internal/errors` | `errors.py` | Error codes and human-readable errors |
+| `internal/output` | `cli_common.py`, `model.lean`, `cli._error_envelope` | JSON envelopes and lean emission |
 | `internal/model` | `model.py` | Data structures and serialization |
 | `internal/config` | `config.py` | Configuration and defaults |
 | `internal/jsonio` | `jsonio.py` | Deterministic, atomic JSON I/O |
@@ -39,3 +42,19 @@ Markdown remains a projection that is never read back. Roadmap mutations go
 through ops and store to jsonio; queries remain read-only. Check compares render
 and sync output and composes verification without repairing state. The core uses
 only the Go standard library.
+
+Output uses the jsonio encoder throughout: ordinary JSON and error envelopes
+have two-space indentation; lean payloads use compact separators. All JSON
+ends with one newline and keeps object member order. Lean recursively drops
+empty object fields, non-item nulls and redundant item metadata, preserves
+array positions, `item: null` and opaque `note_pack` values, and supports
+top-level fields whose empty or complete shape must survive filtering.
+These helpers return bytes without writing streams or changing input values.
+
+Exit statuses are 0 for success, 1 for a completed check reporting drift,
+2 for deliberate usage, validation or nothing-to-do failures, and 3 for
+`corrupt`, `locked`, `io`, `config` and `schema_too_new`. The error
+envelope is `{"error":{"code":...,"message":...,"command":...}}`;
+`command` is null before parsing. Optional file/line context is kept on
+the Go error, outside this envelope. CLI flag parsing and handler wiring
+remain for later slices.

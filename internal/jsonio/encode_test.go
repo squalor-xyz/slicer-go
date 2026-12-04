@@ -5,6 +5,23 @@ import (
 	"testing"
 )
 
+func TestEncodeCompact_MatchesPython(t *testing.T) {
+	v := Object{{"雪", Array{String("a b\n"), Object{{"n", Float(1.0)}}}}, {"empty", Object{}}}
+	got, err := EncodeCompact(v)
+	want := "{\"雪\":[\"a b\\n\",{\"n\":1.0}],\"empty\":{}}\n"
+	if err != nil || string(got) != want {
+		t.Fatalf("EncodeCompact = %q, %v; want %q", got, err, want)
+	}
+}
+
+func TestEncodeCompact_RejectsInvalidValues(t *testing.T) {
+	for _, v := range []Value{nil, String("\xff"), Object{{"a", Int(1)}, {"a", Int(2)}}} {
+		if got, err := EncodeCompact(v); err == nil {
+			t.Fatalf("EncodeCompact = %q without error", got)
+		}
+	}
+}
+
 var (
 	posInf = math.Inf(1)
 	negInf = math.Inf(-1)
