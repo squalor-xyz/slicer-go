@@ -92,3 +92,5 @@
 {"when": "2026-12-04T13:57:10Z", "item": "S01", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S01):", "by": "Jon Robbins"}
 {"when": "2026-12-04T13:57:10Z", "item": "S01", "action": "note", "from": "", "to": "", "note": "S01’s Check wording is corrected and check_command restored ", "by": "Jon Robbins"}
 {"when": "2026-12-04T13:57:10Z", "item": "S01", "action": "status", "from": "started", "to": "done", "note": "S01’s Check wording is corrected and check_command restored to empty; the full Go suite, vet and slicer check pass locally.", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:29:13Z", "item": "S41", "action": "add", "from": "", "to": "open", "note": "adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check"}
+{"when": "2026-12-04T13:29:13Z", "item": "S41", "action": "promote", "from": "", "to": "", "note": ""}
