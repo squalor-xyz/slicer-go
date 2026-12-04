@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `go.mod`, `cmd/slicer/main.go`\n- `internal/` packages named after the Python modules (`errors`, `model`, `config`, `jsonio`, `ids`, `store`, `graph`, `vcs`, `queries`, `ops`, `render`, `sync`, `verify`, `check`, `cli`)\n- `.github/workflows/ci.yml`\n- `AGENTS.md`, `ARCHITECTURE.md`, `README.md`"
+      "body": "- `go.mod` (missing), `cmd/slicer/main.go` (missing)\n- `internal/` (missing): packages named after the Python modules (`errors`, `model`, `config`, `jsonio`, `ids`, `store`, `graph`, `vcs`, `queries`, `ops`, `render`, `sync`, `verify`, `check`, `cli`)\n- `.github/workflows/ci.yml` (missing)\n- `AGENTS.md` (missing), `ARCHITECTURE.md`, `README.md`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestMain_Version_PrintsVersion` in `cmd/slicer`"
+      "body": "- `TestMain_Version_PrintsVersion` in `cmd/slicer/main_test.go` (new test; no existing symbol to re-anchor)."
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go build ./...` exits 0\n- `go test ./...` passes\n- `go run ./cmd/slicer --version` prints `slicer ` and a version\n- [HUMAN CHECK] AGENTS.md names the build, test and parity commands and the invariants"
+      "body": "- `go build ./...` exits 0\n- `go test ./...` passes\n- `go run ./cmd/slicer --version` exits 0 and prints the slicer name followed by 0.0.0-dev\n- [HUMAN CHECK] AGENTS.md names the build, test and parity commands and the invariants"
     },
     {
       "heading": "Git",

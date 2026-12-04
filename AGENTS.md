@@ -1,0 +1,65 @@
+# Working on slicer-go
+
+Read the slice and relevant source before changing code. This repository ports
+the Python slicer; see ARCHITECTURE.md for the package map.
+
+## Commands
+
+Use Go 1.26 or later, with no external Go dependencies:
+
+```sh
+go build ./...
+go vet ./...
+go test ./...
+go run ./cmd/slicer --version
+```
+
+The version command prints `slicer 0.0.0-dev`.
+
+The parity harness arrives with S02; it does not exist in S01. Its future
+command, from a checkout next to the Python slicer repository, is:
+
+```sh
+SLICER_PY_SRC=../slicer/src go test ./parity/...
+```
+
+Set the Python source path to the actual reference checkout when using a worktree.
+Do not modify the Python reference repository.
+
+## What a change must not break
+
+These invariants carry over from Python AGENTS.md and govern the port as the
+corresponding features arrive:
+
+- JSON is canonical state. Generated output under `.slicer/render/` is never
+  parsed back as state.
+- Output is deterministic: checks compare bytes, JSON keys and formatting have
+  fixed order, and renders contain no timestamps.
+- The core uses only the Go standard library. Add no third-party dependencies.
+- Project-specific paths, statuses and headings belong in configuration, never
+  hardcoded in the core.
+- Roadmap mutations go through `internal/ops`, never CLI or UI handlers.
+  `internal/queries` remains read-only. Legacy and outline parsers, when ported,
+  remain pure: text in, structured values out, no I/O.
+- The VCS command allowlist stays closed. The slicer product does not commit,
+  push or tag.
+- Import and migration are all-or-nothing: collect every problem and refuse
+  the entire input before writing anything.
+- Error codes are the contract; human-readable messages may change, codes change
+  only when their meaning changes.
+
+## Slice workflow
+
+Use one new feature branch and one worktree under `.worktrees/<id>` per slice.
+Create the worktree before claiming or implementing the slice; never implement
+on main. Keep `.worktrees/` out of version control through a local Git exclude.
+Do not commit, push or merge unless the owner explicitly asks; in an ork relay,
+follow the relay contract for tracking, review and commits.
+
+Read and change tracking state only through the slicer CLI. Never open, search,
+parse or edit tracking files, including generated renders. Use `slicer show`,
+`slicer config` and the relevant mutation commands.
+
+Write tests first, run focused checks while iterating, and run the full Go test
+suite and vet before review. Update behavior documentation in the same diff.
+Format Go code with gofmt.

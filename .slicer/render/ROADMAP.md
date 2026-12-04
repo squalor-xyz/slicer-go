@@ -25,56 +25,63 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-40 items · — 40
+41 items · — 40 · done 1
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 1 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | — |
-| 2 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | — |
-| 3 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | — |
-| 4 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | — |
-| 5 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | — |
-| 6 | [S06](slices/S06.md) | Model types | L | 3 | core |  | — |
-| 7 | [S07](slices/S07.md) | Config | M | 2 | core |  | — |
-| 8 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | — |
-| 9 | [S09](slices/S09.md) | Ids | S | 1 | core |  | — |
-| 10 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | — |
-| 11 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | — |
+| 1 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | — |
+| 2 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | — |
+| 3 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | — |
+| 4 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | — |
+| 5 | [S06](slices/S06.md) | Model types | L | 3 | core |  | — |
+| 6 | [S07](slices/S07.md) | Config | M | 2 | core |  | — |
+| 7 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | — |
+| 8 | [S09](slices/S09.md) | Ids | S | 1 | core |  | — |
+| 9 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | — |
+| 10 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | — |
 | Phase 1 — Read path | | | | | | | |
-| 12 | [S12](slices/S12.md) | Render | L | 3 | render |  | — |
-| 13 | [S13](slices/S13.md) | Graph | M | 2 | core |  | — |
-| 14 | [S14](slices/S14.md) | next | L | 3 | queries |  | — |
-| 15 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | — |
-| 16 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | — |
-| 17 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | — |
+| 11 | [S12](slices/S12.md) | Render | L | 3 | render |  | — |
+| 12 | [S13](slices/S13.md) | Graph | M | 2 | core |  | — |
+| 13 | [S14](slices/S14.md) | next | L | 3 | queries |  | — |
+| 14 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | — |
+| 15 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | — |
+| 16 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | — |
 | Phase 2 — Mutations | | | | | | | |
-| 18 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | — |
-| 19 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | — |
-| 20 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | — |
-| 21 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | — |
-| 22 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | — |
-| 23 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | — |
-| 24 | [S24](slices/S24.md) | import | L | 3 | ops |  | — |
-| 25 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | — |
+| 17 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | — |
+| 18 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | — |
+| 19 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | — |
+| 20 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | — |
+| 21 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | — |
+| 22 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | — |
+| 23 | [S24](slices/S24.md) | import | L | 3 | ops |  | — |
+| 24 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | — |
 | Phase 3 — The gate | | | | | | | |
-| 26 | [S26](slices/S26.md) | sync | M | 2 | gate |  | — |
-| 27 | [S27](slices/S27.md) | verify | M | 2 | gate |  | — |
-| 28 | [S28](slices/S28.md) | check | M | 2 | gate |  | — |
+| 25 | [S26](slices/S26.md) | sync | M | 2 | gate |  | — |
+| 26 | [S27](slices/S27.md) | verify | M | 2 | gate |  | — |
+| 27 | [S28](slices/S28.md) | check | M | 2 | gate |  | — |
 | Phase 5 — Agent surface | | | | | | | |
-| 29 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | — |
+| 28 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | — |
 | Phase 4 — Git integration | | | | | | | |
-| 30 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | — |
-| 31 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | — |
+| 29 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | — |
+| 30 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | — |
 | Phase 5 — Agent surface | | | | | | | |
-| 32 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | — |
-| 33 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | — |
-| 34 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | — |
-| 35 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | — |
-| 36 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | — |
+| 31 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | — |
+| 32 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | — |
+| 33 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | — |
+| 34 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | — |
+| 35 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | — |
 | Phase 6 — TUI | | | | | | | |
-| 37 | [S37](slices/S37.md) | TUI core | L `[needs-owner]` | 3 | tui |  | — |
-| 38 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | — |
+| 36 | [S37](slices/S37.md) | TUI core | L `[needs-owner]` | 3 | tui |  | — |
+| 37 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | — |
 | Phase 7 — Release | | | | | | | |
-| 39 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
-| 40 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
+| 38 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
+| 39 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
+| 40 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | discovered from S01 | — |
+
+---
+
+| # | Slice | Title | Size | Effort | Trees | Findings | Status |
+|---|---|---|---|---|---|---|---|
+| Phase 0 — Foundation | | | | | | | |
+| 41 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
