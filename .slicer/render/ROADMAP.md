@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-50 items · — 38 · done 9 · retired 3
+51 items · — 38 · done 10 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -35,50 +35,50 @@
 | 3 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | — |
 | Phase 1 — Read path | | | | | | | |
 | 4 | [S12](slices/S12.md) | Render | L | 3 | render |  | — |
-| 5 | [S13](slices/S13.md) | Graph | M | 2 | core |  | — |
-| 6 | [S14](slices/S14.md) | next | L | 3 | queries |  | — |
-| 7 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | — |
-| 8 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | — |
-| 9 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | — |
+| 5 | [S14](slices/S14.md) | next | L | 3 | queries |  | — |
+| 6 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | — |
+| 7 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | — |
+| 8 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | — |
 | Phase 2 — Mutations | | | | | | | |
-| 10 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | — |
-| 11 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | — |
-| 12 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | — |
-| 13 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | — |
-| 14 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | — |
-| 15 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | — |
-| 16 | [S24](slices/S24.md) | import | L | 3 | ops |  | — |
-| 17 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | — |
+| 9 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | — |
+| 10 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | — |
+| 11 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | — |
+| 12 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | — |
+| 13 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | — |
+| 14 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | — |
+| 15 | [S24](slices/S24.md) | import | L | 3 | ops |  | — |
+| 16 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | — |
 | Phase 3 — The gate | | | | | | | |
-| 18 | [S26](slices/S26.md) | sync | M | 2 | gate |  | — |
-| 19 | [S27](slices/S27.md) | verify | M | 2 | gate |  | — |
-| 20 | [S28](slices/S28.md) | check | M | 2 | gate |  | — |
+| 17 | [S26](slices/S26.md) | sync | M | 2 | gate |  | — |
+| 18 | [S27](slices/S27.md) | verify | M | 2 | gate |  | — |
+| 19 | [S28](slices/S28.md) | check | M | 2 | gate |  | — |
 | Phase 5 — Agent surface | | | | | | | |
-| 21 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | — |
+| 20 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | — |
 | Phase 4 — Git integration | | | | | | | |
-| 22 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | — |
-| 23 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | — |
+| 21 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | — |
+| 22 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | — |
 | Phase 5 — Agent surface | | | | | | | |
-| 24 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | — |
-| 25 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | — |
-| 26 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | — |
-| 27 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | — |
-| 28 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | — |
+| 23 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | — |
+| 24 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | — |
+| 25 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | — |
+| 26 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | — |
+| 27 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | — |
 | Phase 6 — TUI | | | | | | | |
-| 29 | [S37](slices/S37.md) | TUI core | L | 3 | tui |  | — |
-| 30 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | — |
+| 28 | [S37](slices/S37.md) | TUI core | L | 3 | tui |  | — |
+| 29 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | — |
 | Phase 7 — Release | | | | | | | |
-| 31 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
-| 32 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
-| 33 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
-| 34 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
-| 35 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
-| 36 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | — |
-| 37 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | — |
-| 38 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | discovered from S10 | — |
-| 39 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | discovered from S10 | — |
-| 40 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | discovered from S45 | — |
-| 41 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | discovered from S08 | — |
+| 30 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
+| 31 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
+| 32 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
+| 33 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
+| 34 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
+| 35 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | — |
+| 36 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | — |
+| 37 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | discovered from S10 | — |
+| 38 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | discovered from S10 | — |
+| 39 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | discovered from S45 | — |
+| 40 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | discovered from S08 | — |
+| 41 | [S51](slices/S51.md) | adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this) |  | - |  | discovered from S13 | — |
 
 ---
 
@@ -93,4 +93,6 @@
 | 47 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
 | 48 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
 | 49 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 50 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| Phase 1 — Read path | | | | | | | |
+| 50 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
+| 51 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |

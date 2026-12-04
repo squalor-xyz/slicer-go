@@ -10,7 +10,11 @@ config with the schema 5 defaults, byte-identical to Python `slicer init`. It
 loads older schemas with their historical defaults and back-filled status
 roles, and validates with Python's messages. It also holds the status roles,
 the status-to-folder mapping, and the dotted get, set and unset of
-`slicer config`, which patch the raw file. The other internal packages contain package
+`slicer config`, which patch the raw file. `internal/graph` is ported (S13)
+except ranking: dangling dependencies, cycles, shortest paths,
+dependents, the mermaid diagram, `blocked_by` including a parent's unsettled
+slivers, the fixed-point effective scores and wave conflicts. Ranking moves to
+`internal/queries`. The other internal packages contain package
 documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.

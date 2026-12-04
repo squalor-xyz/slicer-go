@@ -246,3 +246,6 @@
 {"when": "2026-12-04T19:15:37Z", "item": "S50", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T19:15:46Z", "item": "S08", "action": "set", "from": "", "to": "", "note": "depends_on S06,S07→S06,S07,S45"}
 {"when": "2026-12-04T19:15:46Z", "item": "S08", "action": "note", "from": "", "to": "", "note": "Spec check 2026-12-04 (standing delegation, recommended opti", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:17:27Z", "item": "S13", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:24:49Z", "item": "S13", "action": "note", "from": "", "to": "", "note": "internal/graph ports graph.py except ranking: Dangling, Cycl", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:24:49Z", "item": "S13", "action": "status", "from": "started", "to": "done", "note": "internal/graph ports graph.py except ranking: Dangling, Cycles, Path, OpenSlivers, BlockedBy (including a parent's unsettled slivers), Pending with config satisfying and settled statuses, Dependents, Mermaid, the cycle-safe fixed-point EffectiveScores, and WaveConflicts. 12 tests are green and every assertion is mutation-checked; the package doc now states that Dangling reports the edges to unknown ids.", "by": "Jon Robbins"}
