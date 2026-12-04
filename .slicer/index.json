@@ -635,6 +635,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "f022269b-7032-4281-8513-4a3dc60a0d04",
+          "kind": "",
+          "text": "**2026-12-04** — Read-only Python references for run ork-20261204-191718-673ff742: /home/jon/.local/state/ork/t/925537a080559125/1e47cdaaaf5efcd7/python-ref/ (graph.py, model.py from slicer main). Port graph.py from them, except ranked_order/tier/pass_rank/wave_rank (S14). Do not copy them into the worktree.",
+          "created_at": "2026-12-04T19:17:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,

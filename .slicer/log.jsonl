@@ -246,3 +246,8 @@
 {"when": "2026-12-04T19:15:37Z", "item": "S50", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T19:15:46Z", "item": "S08", "action": "set", "from": "", "to": "", "note": "depends_on S06,S07→S06,S07,S45"}
 {"when": "2026-12-04T19:15:46Z", "item": "S08", "action": "note", "from": "", "to": "", "note": "Spec check 2026-12-04 (standing delegation, recommended opti", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:17:01Z", "item": "S51", "action": "add", "from": "", "to": "open", "note": "adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this)"}
+{"when": "2026-12-04T19:17:01Z", "item": "S51", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T19:17:01Z", "item": "S51", "action": "note", "from": "", "to": "", "note": "possible duplicate of S47", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:17:16Z", "item": "S13", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T19:17:26Z", "item": "S13", "action": "note", "from": "", "to": "", "note": "Read-only Python references for run ork-20261204-191718-673f", "by": "Jon Robbins"}
