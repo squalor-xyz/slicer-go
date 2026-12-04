@@ -380,7 +380,7 @@
       "id": "S08",
       "title": "Store discovery layout lazy slices and project lock",
       "short_title": "Store and lock",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S06",
@@ -415,6 +415,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "d45fda13-1e50-417a-b480-8aeb8b0f55aa",
+          "kind": "",
+          "text": "**2026-12-04** — internal/store ports store.py discovery, the .slicer/ layout, folder-is-status slice paths, lazy slice loading with Python lookup and id/filename mismatch rules (boundary marker passed through), staged index/slice/history/move writes and the .slicer/lock flock with SLICER_LOCK_TIMEOUT; internal/ids adds IsValid/RequireValid (bad_id) and internal/paths ports paths.py extract, bad_anchors and path_token; go test and go test -race pass for internal/store.",
+          "created_at": "2026-12-04T23:25:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -436,7 +450,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -1,0 +1,536 @@
+package store
+
+import (
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/squalor-xyz/slicer-go/internal/config"
+	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/model"
+)
+
+func writeText(t *testing.T, path, text string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(text), 0o666); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func readText(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// writeConfig writes the `slicer init` config with the given top-level
+// members replaced.
+func writeConfig(t *testing.T, root string, set map[string]jsonio.Value) {
+	t.Helper()
+	raw := config.Default()
+	for n := range raw {
+		if v, ok := set[raw[n].Key]; ok {
+			raw[n].Value = v
+		}
+	}
+	data, err := jsonio.Encode(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeText(t, filepath.Join(root, ".slicer", "config.json"), string(data))
+}
+
+func row(id, status string, hasSlice bool) string {
+	has := "false"
+	if hasSlice {
+		has = "true"
+	}
+	return `{"id": "` + id + `", "title": "title ` + id + `", "status": "` + status + `", "has_slice": ` + has + `}`
+}
+
+func sliceText(id, title string) string {
+	return `{"id": "` + id + `", "title": "` + title + `", "boundary": "", "sections": [{"heading": "Why", "body": "because"}]}`
+}
+
+// newProject makes a project with the default config and an index holding rows.
+func newProject(t *testing.T, rows ...string) string {
+	t.Helper()
+	root := t.TempDir()
+	writeConfig(t, root, nil)
+	writeIndex(t, root, 11, rows...)
+	return root
+}
+
+func writeIndex(t *testing.T, root string, version int, rows ...string) {
+	t.Helper()
+	writeText(t, filepath.Join(root, ".slicer", "index.json"),
+		`{"version": `+strconv.Itoa(version)+`, "id_prefix": "S", "id_width": 2, "next_id": 30, "items": [`+strings.Join(rows, ", ")+`]}`)
+}
+
+func load(t *testing.T, start string) *State {
+	t.Helper()
+	st, err := Load(start)
+	if err != nil {
+		t.Fatalf("Load(%s): %v", start, err)
+	}
+	return st
+}
+
+func resolved(t *testing.T, path string) string {
+	t.Helper()
+	p, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func code(err error) string {
+	var se *serr.SlicerError
+	if errors.As(err, &se) {
+		return se.Code
+	}
+	return ""
+}
+
+func get(t *testing.T, s *Slices, id string) *model.Slice {
+	t.Helper()
+	sl, ok, err := s.Get(id)
+	if err != nil || !ok {
+		t.Fatalf("Get(%s) = %v, %v, %v; want a slice", id, sl, ok, err)
+	}
+	return sl
+}
+
+func missing(t *testing.T, s *Slices, id string) {
+	t.Helper()
+	if sl, ok, err := s.Get(id); err != nil || ok {
+		t.Fatalf("Get(%s) = %v, %v, %v; want missing without error", id, sl, ok, err)
+	}
+}
+
+// TestStore_Discover_WalksUp covers store.py discover: the root is the
+// nearest directory, from the start upward, holding .slicer/config.json; a
+// .slicer/ without config.json is passed over; Load takes the same start, as
+// --root does.
+func TestStore_Discover_WalksUp(t *testing.T) {
+	root := newProject(t)
+	nested := filepath.Join(root, "a", "b", "c")
+	if err := os.MkdirAll(nested, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "a", ".slicer"), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	want := resolved(t, root)
+	for _, start := range []string{root, nested, filepath.Join(root, "a")} {
+		got, err := Discover(start)
+		if err != nil || got != want {
+			t.Fatalf("Discover(%s) = %q, %v; want %q", start, got, err, want)
+		}
+	}
+	if st := load(t, nested); st.Root != want {
+		t.Fatalf("Load(%s).Root = %q, want %q", nested, st.Root, want)
+	}
+
+	empty := t.TempDir()
+	if found, err := Discover(empty); err == nil {
+		t.Skipf("a project encloses the temp directory at %s", found)
+	}
+	_, err := Discover(empty)
+	here := resolved(t, empty)
+	wantMsg := "no .slicer/ found in " + here + " or any parent; run `slicer init` in the project root"
+	if code(err) != "state" || err.Error() != wantMsg {
+		t.Fatalf("Discover(empty) = %v (code %q); want state %q", err, code(err), wantMsg)
+	}
+}
+
+// TestStore_CorruptDoneSlice_NextStillLoads: a corrupt historical body does
+// not block a load or a lookup of another slice, a row-only id or an unknown
+// id; only reading that body, or enumerating, reports it as corrupt.
+func TestStore_CorruptDoneSlice_NextStillLoads(t *testing.T) {
+	root := newProject(t, row("S01", "done", true), row("S02", "open", true), row("S03", "open", false))
+	bad := filepath.Join(root, ".slicer", "slices", "done", "S01.json")
+	writeText(t, bad, "{not json")
+	writeText(t, filepath.Join(root, ".slicer", "slices", "S02.json"), sliceText("S02", "open one"))
+
+	st := load(t, root)
+	if got := get(t, st.Slices, "S02"); got.Title != "open one" {
+		t.Fatalf("S02 title = %q", got.Title)
+	}
+	missing(t, st.Slices, "S03")
+	missing(t, st.Slices, "S99")
+	if st.Slices.loaded {
+		t.Fatal("single lookups loaded every slice")
+	}
+	_, _, err := st.Slices.Get("S01")
+	if code(err) != "corrupt" || !strings.HasPrefix(err.Error(), resolved(t, bad)+": not valid JSON: ") {
+		t.Fatalf("Get(S01) = %v (code %q); want corrupt naming %s", err, code(err), bad)
+	}
+	if _, err := st.Slices.Keys(); code(err) != "corrupt" {
+		t.Fatalf("Keys() = %v; want corrupt", err)
+	}
+}
+
+// TestStore_LazySlice_LegacyBoundaryGetsMarker: lazy loading passes the
+// config's boundary marker to model.SliceFromDict, so a legacy slice with no
+// boundary key gets the marker paragraph as its boundary.
+func TestStore_LazySlice_LegacyBoundaryGetsMarker(t *testing.T) {
+	legacy := `{"id": "S01", "title": "t", "sections": [{"heading": "Why", "body": "first\n\nSTOP here: x\n\nlast"}]}`
+	for _, tc := range []struct{ marker, boundary, body string }{
+		{"STOP", "STOP here: x", "first\n\nlast"},
+		{"**Not in this slice:**", "", "first\n\nSTOP here: x\n\nlast"},
+	} {
+		root := t.TempDir()
+		writeConfig(t, root, map[string]jsonio.Value{"boundary": jsonio.String(tc.marker)})
+		writeIndex(t, root, 11, row("S01", "open", true))
+		writeText(t, filepath.Join(root, ".slicer", "slices", "S01.json"), legacy)
+		sl := get(t, load(t, root).Slices, "S01")
+		if sl.Boundary != tc.boundary || sl.Sections[0].Body != tc.body {
+			t.Fatalf("marker %q: boundary %q, body %q; want %q, %q", tc.marker, sl.Boundary, sl.Sections[0].Body, tc.boundary, tc.body)
+		}
+	}
+}
+
+// TestStore_Slices_MisnamedFile covers the id/filename mismatch handling: a
+// file whose id differs from its stem forces one full load, the slice is
+// found under its contained id, and SliceFiles names the file it came from.
+// A row-only id never forces the load.
+func TestStore_Slices_MisnamedFile(t *testing.T) {
+	root := newProject(t, row("S05", "open", true), row("S06", "open", true), row("S07", "open", false))
+	misnamed := filepath.Join(root, ".slicer", "slices", "S05.json")
+	writeText(t, misnamed, sliceText("S06", "six"))
+
+	st := load(t, root)
+	missing(t, st.Slices, "S05")
+	if !st.Slices.loaded {
+		t.Fatal("a stem whose file holds another id did not force a full load")
+	}
+	if got := get(t, st.Slices, "S06"); got.Title != "six" {
+		t.Fatalf("S06 title = %q", got.Title)
+	}
+
+	st = load(t, root)
+	missing(t, st.Slices, "S07")
+	if st.Slices.loaded {
+		t.Fatal("a row-only id forced a full load")
+	}
+	if got := get(t, st.Slices, "S06"); got.Title != "six" {
+		t.Fatalf("S06 title = %q", got.Title)
+	}
+	path, ok, err := st.SliceFiles().Get("S06")
+	if err != nil || !ok || path != resolved(t, misnamed) {
+		t.Fatalf("SliceFiles.Get(S06) = %q, %v, %v; want %q", path, ok, err, misnamed)
+	}
+}
+
+// TestStore_Slices_EnumerateFolderOrder: enumeration loads every file, open
+// folder first then done and retired, each sorted by name; later writes
+// append and deletes drop out.
+func TestStore_Slices_EnumerateFolderOrder(t *testing.T) {
+	root := newProject(t)
+	dir := filepath.Join(root, ".slicer", "slices")
+	writeText(t, filepath.Join(dir, "retired", "S02.json"), sliceText("S02", "r"))
+	writeText(t, filepath.Join(dir, "done", "S01.json"), sliceText("S01", "d"))
+	writeText(t, filepath.Join(dir, "S10.json"), sliceText("S10", "o"))
+	writeText(t, filepath.Join(dir, "S03.json"), sliceText("S03", "o"))
+	writeText(t, filepath.Join(dir, "notes.txt"), "ignored")
+
+	st := load(t, root)
+	st.Slices.Set("S20", &model.Slice{ID: "S20", Title: "new"})
+	if ok, err := st.Slices.Delete("S03"); err != nil || !ok {
+		t.Fatalf("Delete(S03) = %v, %v", ok, err)
+	}
+	keys, err := st.Slices.Keys()
+	if want := []string{"S10", "S01", "S02", "S20"}; err != nil || !reflect.DeepEqual(keys, want) {
+		t.Fatalf("Keys() = %q, %v; want %q", keys, err, want)
+	}
+	if n, err := st.Slices.Len(); n != 4 || err != nil {
+		t.Fatalf("Len() = %d, %v", n, err)
+	}
+	files, err := st.SliceFiles().Keys()
+	if want := []string{"S03", "S10", "S01", "S02"}; err != nil || !reflect.DeepEqual(files, want) {
+		t.Fatalf("SliceFiles.Keys() = %q, %v; want %q", files, err, want)
+	}
+	if ok, err := st.Slices.Delete("S99"); ok || err != nil {
+		t.Fatalf("Delete(S99) = %v, %v; want false, nil", ok, err)
+	}
+}
+
+// TestStore_SlicePath_FolderIsStatus: the slice path follows the item's
+// status; an unknown id is open; a bad id is refused; FindSliceFile looks in
+// every folder and reports an unusable id as absent.
+func TestStore_SlicePath_FolderIsStatus(t *testing.T) {
+	root := newProject(t, row("S01", "done", true), row("S02", "retired", true), row("S03", "started", true))
+	writeText(t, filepath.Join(root, ".slicer", "slices", "done", "S01.json"), sliceText("S01", "d"))
+	st := load(t, root)
+	dir := filepath.Join(st.Root, ".slicer", "slices")
+	for id, want := range map[string]string{
+		"S01": filepath.Join(dir, "done", "S01.json"),
+		"S02": filepath.Join(dir, "retired", "S02.json"),
+		"S03": filepath.Join(dir, "S03.json"),
+		"S09": filepath.Join(dir, "S09.json"),
+	} {
+		if got, err := st.SlicePath(id); err != nil || got != want {
+			t.Errorf("SlicePath(%s) = %q, %v; want %q", id, got, err, want)
+		}
+	}
+	if _, err := st.SlicePath("../x"); code(err) != "bad_id" {
+		t.Fatalf("SlicePath(../x) = %v; want bad_id", err)
+	}
+	if got := st.FindSliceFile("S01"); got != filepath.Join(dir, "done", "S01.json") {
+		t.Fatalf("FindSliceFile(S01) = %q", got)
+	}
+	for _, id := range []string{"S02", "../slices/done/S01"} {
+		if got := st.FindSliceFile(id); got != "" {
+			t.Fatalf("FindSliceFile(%s) = %q, want none", id, got)
+		}
+	}
+	if want := []string{dir, filepath.Join(dir, "done"), filepath.Join(dir, "retired")}; !reflect.DeepEqual(st.Folders(), want) {
+		t.Fatalf("Folders() = %q", st.Folders())
+	}
+}
+
+// TestStore_Load_IndexChecks covers load's index checks: a missing index, an
+// empty prefix and a width below one; and the id scheme following the config
+// only while the index has no items.
+func TestStore_Load_IndexChecks(t *testing.T) {
+	root := t.TempDir()
+	writeConfig(t, root, map[string]jsonio.Value{"id": jsonio.Object{{Key: "prefix", Value: jsonio.String("T")}, {Key: "width", Value: jsonio.Int(3)}}})
+	index := filepath.Join(resolved(t, root), ".slicer", "index.json")
+	_, err := Load(root)
+	if code(err) != "state" || err.Error() != index+": not found; run `slicer init` first" {
+		t.Fatalf("missing index: %v (code %q)", err, code(err))
+	}
+
+	writeText(t, index, `{"version": 11, "id_prefix": "S", "id_width": 2, "next_id": 1, "items": []}`)
+	if st := load(t, root); st.Index.IDPrefix != "T" || st.Index.IDWidth != 3 {
+		t.Fatalf("empty index scheme = %q/%d, want T/3", st.Index.IDPrefix, st.Index.IDWidth)
+	}
+	writeText(t, index, `{"version": 11, "id_prefix": "S", "id_width": 2, "next_id": 1, "items": [`+row("S01", "open", false)+`]}`)
+	if st := load(t, root); st.Index.IDPrefix != "S" || st.Index.IDWidth != 2 {
+		t.Fatalf("index scheme with items = %q/%d, want S/2", st.Index.IDPrefix, st.Index.IDWidth)
+	}
+
+	writeText(t, index, `{"version": 11, "id_prefix": "", "items": []}`)
+	if _, err := Load(root); code(err) != "config" || err.Error() != index+": id_prefix may not be empty" {
+		t.Fatalf("empty prefix: %v (code %q)", err, code(err))
+	}
+	writeText(t, index, `{"version": 11, "id_prefix": "S", "id_width": 0, "items": []}`)
+	if _, err := Load(root); code(err) != "config" || err.Error() != index+": id_width must be at least 1, not 0" {
+		t.Fatalf("zero width: %v (code %q)", err, code(err))
+	}
+}
+
+// TestStore_ReadIndex_ConflictHint: a corrupt index holding merge conflict
+// markers gets the setup-git advice; a malformed shape names the file.
+func TestStore_ReadIndex_ConflictHint(t *testing.T) {
+	root := t.TempDir()
+	index := filepath.Join(root, ".slicer", "index.json")
+	writeText(t, index, "<<<<<<< ours\n{}\n=======\n{}\n>>>>>>> theirs\n")
+	_, err := ReadIndex(root)
+	if code(err) != "corrupt" || !strings.HasSuffix(err.Error(), "; it holds merge conflict markers. "+IndexConflictHint) {
+		t.Fatalf("ReadIndex = %v (code %q)", err, code(err))
+	}
+	writeText(t, index, "{not json")
+	_, err = ReadIndex(root)
+	if code(err) != "corrupt" || strings.Contains(err.Error(), IndexConflictHint) {
+		t.Fatalf("ReadIndex without markers = %v", err)
+	}
+	writeText(t, index, `{"items": [{"id": "S01"}]}`)
+	_, err = ReadIndex(root)
+	if code(err) != "corrupt" || !strings.HasPrefix(err.Error(), index+": not usable, a required field is missing or malformed: ") {
+		t.Fatalf("ReadIndex of a bad shape = %v", err)
+	}
+}
+
+// snapshot returns every file under dir with its bytes.
+func snapshot(t *testing.T, dir string) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		files[path] = readText(t, path)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+// changed lists the files added, removed or rewritten between two snapshots.
+func changed(before, after map[string]string) []string {
+	var out []string
+	for path, text := range after {
+		if old, ok := before[path]; !ok || old != text {
+			out = append(out, path)
+		}
+	}
+	for path := range before {
+		if _, ok := after[path]; !ok {
+			out = append(out, path)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// stagedProject has S01 open and S02 done whose slice file is still in the
+// open folder, so a mutation moves it.
+func stagedProject(t *testing.T) (*State, string, string) {
+	t.Helper()
+	root := newProject(t, row("S01", "open", true), row("S02", "done", true))
+	writeIndex(t, root, 10, row("S01", "open", true), row("S02", "done", true))
+	dir := filepath.Join(root, ".slicer", "slices")
+	writeText(t, filepath.Join(dir, "S01.json"), sliceText("S01", "one"))
+	writeText(t, filepath.Join(dir, "S02.json"), sliceText("S02", "two"))
+	st := load(t, root)
+	return st, filepath.Join(st.Root, ".slicer", "slices", "S02.json"), filepath.Join(st.Root, ".slicer", "slices", "done", "S02.json")
+}
+
+// mutate makes every kind of staged write: index, slice bodies, a history
+// line and a move. S02's body is saved after its move, so it lands at the
+// destination only when moves flush before bodies.
+func mutate(t *testing.T, st *State, src, dst string) error {
+	t.Helper()
+	st.Index.Items[0].Title = "renamed"
+	if err := st.SaveIndex(); err != nil {
+		return err
+	}
+	if _, err := st.SaveSlice(&model.Slice{ID: "S01", Title: "edited one"}); err != nil {
+		return err
+	}
+	if err := st.Log(model.LogEntry{When: "2026-12-04", Item: "S01", Action: "edit"}); err != nil {
+		return err
+	}
+	if err := st.MoveSlice(src, dst); err != nil {
+		return err
+	}
+	_, err := st.SaveSlice(&model.Slice{ID: "S02", Title: "edited two"})
+	return err
+}
+
+// TestStore_Staged_DiscardsOnFailure: a staged mutation that fails, by error
+// or by panic, leaves every file under .slicer/ as it was and ends the stage.
+func TestStore_Staged_DiscardsOnFailure(t *testing.T) {
+	st, src, dst := stagedProject(t)
+	before := snapshot(t, st.Dir())
+	failure := errors.New("render failed")
+	err := st.Staged(func() error {
+		if err := mutate(t, st, src, dst); err != nil {
+			t.Fatal(err)
+		}
+		return failure
+	})
+	if err != failure {
+		t.Fatalf("Staged = %v, want the block's error", err)
+	}
+	if diff := changed(before, snapshot(t, st.Dir())); len(diff) != 0 {
+		t.Fatalf("a failed staged mutation changed disk: %q", diff)
+	}
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Fatal("the panic did not propagate")
+			}
+		}()
+		st.Staged(func() error { st.SaveIndex(); panic("boom") })
+	}()
+	if diff := changed(before, snapshot(t, st.Dir())); len(diff) != 0 {
+		t.Fatalf("a panicking staged mutation changed disk: %q", diff)
+	}
+	if err := st.BeginStage(); err != nil {
+		t.Fatalf("the stage was not cleared: %v", err)
+	}
+	if err := st.BeginStage(); code(err) != "state" || err.Error() != "a staged mutation is already in progress" {
+		t.Fatalf("nested BeginStage = %v", err)
+	}
+}
+
+// TestStore_Staged_CommitsOnSuccess: a clean staged mutation flushes moves,
+// then bodies, then the index stamped with the current schema, then history.
+func TestStore_Staged_CommitsOnSuccess(t *testing.T) {
+	st, src, dst := stagedProject(t)
+	if path, _, _ := st.SliceFiles().Get("S02"); path != src {
+		t.Fatalf("S02 read from %q, want %q", path, src)
+	}
+	if err := st.Staged(func() error { return mutate(t, st, src, dst) }); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(src); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("source still there: %v", err)
+	}
+	if got := readText(t, dst); !strings.Contains(got, `"title": "edited two"`) {
+		t.Fatalf("moved slice = %s", got)
+	}
+	if got := readText(t, filepath.Join(st.SlicesDir(), "S01.json")); !strings.Contains(got, `"title": "edited one"`) {
+		t.Fatalf("S01 = %s", got)
+	}
+	index := readText(t, filepath.Join(st.Dir(), "index.json"))
+	if !strings.Contains(index, `"title": "renamed"`) || !strings.HasPrefix(index, "{\n  \"version\": 11,") {
+		t.Fatalf("index = %s", index)
+	}
+	if got := readText(t, filepath.Join(st.Dir(), "log.jsonl")); got != `{"when": "2026-12-04", "item": "S01", "action": "edit", "from": "", "to": "", "note": ""}`+"\n" {
+		t.Fatalf("log = %q", got)
+	}
+	if path, ok, err := st.SliceFiles().Get("S02"); err != nil || !ok || path != dst {
+		t.Fatalf("SliceFiles.Get(S02) = %q, %v, %v; want %q", path, ok, err, dst)
+	}
+	history, err := st.History()
+	if err != nil || len(history) != 1 || history[0].Action != "edit" {
+		t.Fatalf("History() = %v, %v", history, err)
+	}
+}
+
+// TestStore_Unstaged_WritesAtOnce: without a stage every write lands
+// immediately, and a move of a vanished file is corrupt.
+func TestStore_Unstaged_WritesAtOnce(t *testing.T) {
+	st, src, dst := stagedProject(t)
+	if err := st.MoveSlice(src, dst); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(dst); err != nil {
+		t.Fatalf("not moved: %v", err)
+	}
+	if err := st.Log(model.LogEntry{When: "w", Item: "S01", Action: "a"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := st.History(); err != nil || len(got) != 1 {
+		t.Fatalf("History() = %v, %v", got, err)
+	}
+	err := st.MoveSlice(src, dst)
+	if code(err) != "corrupt" || !strings.HasPrefix(err.Error(), src+": slice file is gone;") {
+		t.Fatalf("moving a vanished file = %v", err)
+	}
+}
+
+// TestStore_Staged_HistoryFailureIsIO: when the bodies and index are saved but
+// the history append fails, the error says so with code io.
+func TestStore_Staged_HistoryFailureIsIO(t *testing.T) {
+	st, _, _ := stagedProject(t)
+	if err := os.Mkdir(filepath.Join(st.Dir(), "log.jsonl"), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	err := st.Staged(func() error {
+		return st.Log(model.LogEntry{When: "w", Item: "S01", Action: "a"})
+	})
+	if code(err) != "io" || !strings.HasPrefix(err.Error(), "saved, but history could not be written: ") {
+		t.Fatalf("Staged = %v (code %q)", err, code(err))
+	}
+}

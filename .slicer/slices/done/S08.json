@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/store/*.go`, `internal/store/lock_unix.go`, `internal/store/lock_windows.go`, tests"
+      "body": "- `internal/store/*.go`, `internal/store/lock_unix.go`, `internal/store/lock_windows.go`, tests\n- `internal/ids/ids.go`, `internal/ids/ids_test.go`\n- `internal/paths/*.go`, tests\n- `ARCHITECTURE.md`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestStore_Discover_WalksUp`\n- `TestStore_CorruptDoneSlice_NextStillLoads`\n- `TestStore_Staged_DiscardsOnFailure`\n- `TestLock_SecondWriter_TimesOutLocked`"
+      "body": "- `TestStore_Discover_WalksUp`\n- `TestStore_CorruptDoneSlice_NextStillLoads`\n- `TestStore_Staged_DiscardsOnFailure`\n- `TestLock_SecondWriter_TimesOutLocked`\n- `TestStore_LazySlice_LegacyBoundaryGetsMarker`\n- `TestIDs_RequireValid_BadID`\n- `TestPaths_Extract_SliceBodyPaths`"
     },
     {
       "heading": "Implement",

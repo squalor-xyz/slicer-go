@@ -15,7 +15,12 @@ the status-to-folder mapping, and the dotted get, set and unset of
 except ranking: dangling dependencies, cycles, shortest paths,
 dependents, the mermaid diagram, `blocked_by` including a parent's unsettled
 slivers, the fixed-point effective scores and wave conflicts. Ranking moves to
-`internal/queries`. The other internal packages contain package
+`internal/queries`. S08 ports `internal/store`: discovery upward from the
+working directory or `--root`, the `.slicer/` layout, folder-is-status slice
+paths, lazy slice loading with Python's lookup rules, staged writes and the
+`.slicer/lock` flock with its timeout (a no-op on Windows). It also adds the id
+check of `internal/ids` (`IsValid`, `RequireValid`) and the pure
+`internal/paths` package. The other internal packages contain package
 documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
@@ -30,6 +35,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/jsonio` | `jsonio.py` | Deterministic, atomic JSON I/O |
 | `internal/ids` | `ids.py` | Identifier rules |
 | `internal/store` | `store.py` | Discovery and on-disk state layout |
+| `internal/paths` | `paths.py` | Paths named in slice text (pure) |
 | `internal/graph` | `graph.py` | Dependency edges |
 | `internal/vcs` | `vcs.py` | Allowlisted Git operations |
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
