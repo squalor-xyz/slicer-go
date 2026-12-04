@@ -1,0 +1,545 @@
+// Package parity runs scenarios through the Python slicer and slicer-go and
+// compares their exit codes, stdout, stderr and .slicer/ trees byte for byte.
+//
+// A scenario is a JSON data file under scenarios/; see README.md.
+package parity
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"sort"
+	"strings"
+	"testing"
+)
+
+// DefaultPySrc is the Python source path used when SLICER_PY_SRC is unset.
+// Relative paths are resolved against the slicer-go module root.
+const DefaultPySrc = "../slicer/src"
+
+// RootPlaceholder replaces a run's working directory in stdout and stderr.
+const RootPlaceholder = "<ROOT>"
+
+// VersionPlaceholder replaces the version token after "slicer " in stdout.
+const VersionPlaceholder = "<VERSION>"
+
+// Scenario is one parity scenario file: fixture files written into a fresh
+// working directory, then commands run there in order.
+type Scenario struct {
+	// Fixture maps a slash-separated path relative to the working directory
+	// to the file's content.
+	Fixture map[string]string `json:"fixture"`
+	// Commands holds one argument list per command, without the program.
+	Commands [][]string `json:"commands"`
+}
+
+// NamedScenario is a scenario together with its file name stem.
+type NamedScenario struct {
+	Name     string
+	Scenario Scenario
+}
+
+// Impl is one slicer implementation.
+type Impl struct {
+	// Name labels the implementation in reports, for example "python".
+	Name string
+	// Argv is the program and its leading arguments; command arguments follow.
+	Argv []string
+	// Env holds KEY=VALUE entries added on top of the fixed environment.
+	Env []string
+}
+
+// Outcome is what one command produced, after normalisation.
+type Outcome struct {
+	Args     []string
+	ExitCode int
+	Stdout   string
+	Stderr   string
+	// Files maps each slash-separated path under .slicer/ to its content.
+	Files map[string]string
+}
+
+// LoadScenario reads and validates one scenario file. Unknown fields,
+// trailing data, a missing command list and fixture paths that are empty,
+// absolute or leave the working directory are errors.
+func LoadScenario(path string) (Scenario, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return Scenario{}, err
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	var s Scenario
+	if err := dec.Decode(&s); err != nil {
+		return Scenario{}, fmt.Errorf("%s: %w", path, err)
+	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
+		return Scenario{}, fmt.Errorf("%s: trailing data after the scenario object", path)
+	}
+	if len(s.Commands) == 0 {
+		return Scenario{}, fmt.Errorf("%s: no commands", path)
+	}
+	for rel := range s.Fixture {
+		if err := checkFixturePath(rel); err != nil {
+			return Scenario{}, fmt.Errorf("%s: %w", path, err)
+		}
+	}
+	return s, nil
+}
+
+func checkFixturePath(rel string) error {
+	if rel == "" || strings.Contains(rel, `\`) || strings.HasPrefix(rel, "/") || !filepath.IsLocal(filepath.FromSlash(rel)) {
+		return fmt.Errorf("fixture path %q is not a local slash-separated path", rel)
+	}
+	return nil
+}
+
+// LoadScenarios loads every *.json file in dir, sorted by name. A directory
+// with no scenario files is an error.
+func LoadScenarios(dir string) ([]NamedScenario, error) {
+	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	if err != nil {
+		return nil, err
+	}
+	if len(paths) == 0 {
+		return nil, fmt.Errorf("no scenario files in %s", dir)
+	}
+	sort.Strings(paths)
+	scenarios := make([]NamedScenario, 0, len(paths))
+	for _, path := range paths {
+		s, err := LoadScenario(path)
+		if err != nil {
+			return nil, err
+		}
+		scenarios = append(scenarios, NamedScenario{Name: strings.TrimSuffix(filepath.Base(path), ".json"), Scenario: s})
+	}
+	return scenarios, nil
+}
+
+// FindPython locates the Python slicer: source from SLICER_PY_SRC (default
+// DefaultPySrc, relative paths resolved against root) and python3 on PATH.
+// It returns a non-empty reason when either is missing.
+func FindPython(root string, getenv func(string) string, lookPath func(string) (string, error)) (Impl, string) {
+	src := getenv("SLICER_PY_SRC")
+	if src == "" {
+		src = DefaultPySrc
+	}
+	if !filepath.IsAbs(src) {
+		src = filepath.Join(root, src)
+	}
+	if info, err := os.Stat(filepath.Join(src, "slicer")); err != nil || !info.IsDir() {
+		return Impl{}, fmt.Sprintf("Python slicer source not found: %s has no slicer package; set SLICER_PY_SRC to the Python checkout's src directory", src)
+	}
+	python, err := lookPath("python3")
+	if err != nil {
+		return Impl{}, fmt.Sprintf("python3 not found: %v", err)
+	}
+	return Impl{Name: "python", Argv: []string{python, "-m", "slicer"}, Env: []string{"PYTHONPATH=" + src}}, ""
+}
+
+// RequirePython returns the Python implementation, or skips t with the reason
+// it is unavailable.
+func RequirePython(t testing.TB, root string) Impl {
+	t.Helper()
+	impl, reason := FindPython(root, os.Getenv, exec.LookPath)
+	if reason != "" {
+		t.Skip("parity: " + reason)
+	}
+	return impl
+}
+
+// ModuleRoot returns the nearest directory at or above the working directory
+// that holds go.mod.
+func ModuleRoot() (string, error) {
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir, nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", errors.New("go.mod not found above the working directory")
+		}
+		dir = parent
+	}
+}
+
+// BuildGo builds ./cmd/slicer from root into a temporary directory and
+// returns it as the "go" implementation.
+func BuildGo(t testing.TB, root string) Impl {
+	t.Helper()
+	goTool, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatalf("parity: go tool not found: %v", err)
+	}
+	bin := filepath.Join(t.TempDir(), "slicer")
+	if runtime.GOOS == "windows" {
+		bin += ".exe"
+	}
+	cmd := exec.Command(goTool, "build", "-o", bin, "./cmd/slicer")
+	cmd.Dir = root
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("parity: build slicer-go: %v\n%s", err, out)
+	}
+	return Impl{Name: "go", Argv: []string{bin}}
+}
+
+// fixedEnv is the environment every command runs with. Only PATH and, on
+// Windows, SYSTEMROOT come from the parent; nothing else leaks in.
+func fixedEnv(root string, extra []string) []string {
+	tmp := os.TempDir()
+	env := []string{
+		"PATH=" + os.Getenv("PATH"),
+		"HOME=" + root,
+		"USERPROFILE=" + root,
+		"TMPDIR=" + tmp,
+		"TEMP=" + tmp,
+		"TMP=" + tmp,
+		"LANG=C.UTF-8",
+		"LC_ALL=C.UTF-8",
+		"TZ=UTC",
+		"COLUMNS=80",
+		"SLICER_NO_CODE_WARNING=1",
+		"PYTHONDONTWRITEBYTECODE=1",
+		"PYTHONHASHSEED=0",
+		"PYTHONIOENCODING=utf-8",
+		"PYTHONUTF8=1",
+	}
+	if v, ok := os.LookupEnv("SYSTEMROOT"); ok {
+		env = append(env, "SYSTEMROOT="+v)
+	}
+	return append(env, extra...)
+}
+
+// Run writes s.Fixture into root, creating it, then runs each command of s
+// through impl with root as the working directory. A non-zero exit is an
+// outcome; a command that cannot start is an error.
+func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
+	if len(impl.Argv) == 0 {
+		return nil, fmt.Errorf("%s: empty Argv", impl.Name)
+	}
+	if err := writeFixture(root, s.Fixture); err != nil {
+		return nil, err
+	}
+	env := fixedEnv(root, impl.Env)
+	roots := rootForms(root)
+	outs := make([]Outcome, 0, len(s.Commands))
+	for _, args := range s.Commands {
+		argv := append(append([]string{}, impl.Argv[1:]...), args...)
+		cmd := exec.Command(impl.Argv[0], argv...)
+		cmd.Dir = root
+		cmd.Env = env
+		var stdout, stderr bytes.Buffer
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+		code := 0
+		if err := cmd.Run(); err != nil {
+			var exitErr *exec.ExitError
+			if !errors.As(err, &exitErr) {
+				return nil, fmt.Errorf("%s: run %q: %w", impl.Name, args, err)
+			}
+			code = exitErr.ExitCode()
+		}
+		files, err := snapshot(root)
+		if err != nil {
+			return nil, err
+		}
+		outs = append(outs, Outcome{
+			Args:     args,
+			ExitCode: code,
+			Stdout:   normaliseVersion(normalisePaths(stdout.String(), roots)),
+			Stderr:   normalisePaths(stderr.String(), roots),
+			Files:    files,
+		})
+	}
+	return outs, nil
+}
+
+func writeFixture(root string, fixture map[string]string) error {
+	if err := os.MkdirAll(root, 0o755); err != nil {
+		return err
+	}
+	rels := make([]string, 0, len(fixture))
+	for rel := range fixture {
+		if err := checkFixturePath(rel); err != nil {
+			return err
+		}
+		rels = append(rels, rel)
+	}
+	sort.Strings(rels)
+	for _, rel := range rels {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, []byte(fixture[rel]), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// snapshot reads every file under root/.slicer, keyed by slash-separated
+// path relative to root. Directories themselves are not recorded.
+func snapshot(root string) (map[string]string, error) {
+	files := map[string]string{}
+	err := filepath.WalkDir(filepath.Join(root, ".slicer"), func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) && path == filepath.Join(root, ".slicer") {
+				return nil
+			}
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		files[filepath.ToSlash(rel)] = string(data)
+		return nil
+	})
+	return files, err
+}
+
+// rootForms lists the spellings of root a process may print, longest first:
+// as given, with symlinks resolved, and with forward slashes.
+func rootForms(root string) []string {
+	forms := []string{root}
+	if abs, err := filepath.Abs(root); err == nil {
+		forms = append(forms, abs)
+	}
+	if real, err := filepath.EvalSymlinks(root); err == nil {
+		forms = append(forms, real)
+	}
+	for _, f := range forms {
+		forms = append(forms, filepath.ToSlash(f))
+	}
+	sort.Slice(forms, func(i, j int) bool { return len(forms[i]) > len(forms[j]) })
+	return forms
+}
+
+func normalisePaths(text string, roots []string) string {
+	for _, root := range roots {
+		text = strings.ReplaceAll(text, root, RootPlaceholder)
+	}
+	return text
+}
+
+var versionToken = regexp.MustCompile(`\bslicer [0-9]\S*`)
+
+func normaliseVersion(text string) string {
+	return versionToken.ReplaceAllLiteralString(text, "slicer "+VersionPlaceholder)
+}
+
+// Compare runs s through a in work/a and through b in work/b and returns
+// Report of the outcomes: empty when every command matched.
+func Compare(s Scenario, a, b Impl, work string) (string, error) {
+	outsA, err := Run(s, a, filepath.Join(work, "a"))
+	if err != nil {
+		return "", err
+	}
+	outsB, err := Run(s, b, filepath.Join(work, "b"))
+	if err != nil {
+		return "", err
+	}
+	return Report(a.Name, outsA, b.Name, outsB), nil
+}
+
+// Report describes the first command whose exit code, stdout, stderr or
+// .slicer/ files differ, with unified diffs, or returns "" when none differ.
+func Report(nameA string, outsA []Outcome, nameB string, outsB []Outcome) string {
+	total := max(len(outsA), len(outsB))
+	for i := 0; i < total; i++ {
+		var b strings.Builder
+		if i >= len(outsA) || i >= len(outsB) {
+			fmt.Fprintf(&b, "command %d of %d: ran in only one implementation\n", i+1, total)
+			return b.String()
+		}
+		oa, ob := outsA[i], outsB[i]
+		if oa.ExitCode != ob.ExitCode {
+			fmt.Fprintf(&b, "exit code: %s %d, %s %d\n", nameA, oa.ExitCode, nameB, ob.ExitCode)
+		}
+		if d := unifiedDiff(nameA, nameB, oa.Stdout, ob.Stdout); d != "" {
+			b.WriteString("stdout:\n" + d)
+		}
+		if d := unifiedDiff(nameA, nameB, oa.Stderr, ob.Stderr); d != "" {
+			b.WriteString("stderr:\n" + d)
+		}
+		for _, path := range unionKeys(oa.Files, ob.Files) {
+			ca, inA := oa.Files[path]
+			cb, inB := ob.Files[path]
+			switch {
+			case !inB:
+				fmt.Fprintf(&b, "only in %s: %s\n", nameA, path)
+			case !inA:
+				fmt.Fprintf(&b, "only in %s: %s\n", nameB, path)
+			default:
+				if d := unifiedDiff(nameA, nameB, ca, cb); d != "" {
+					fmt.Fprintf(&b, "file %s:\n%s", path, d)
+				}
+			}
+		}
+		if b.Len() > 0 {
+			return fmt.Sprintf("command %d of %d: %q\n", i+1, total, oa.Args) + b.String()
+		}
+	}
+	return ""
+}
+
+func unionKeys(a, b map[string]string) []string {
+	keys := make([]string, 0, len(a)+len(b))
+	for k := range a {
+		keys = append(keys, k)
+	}
+	for k := range b {
+		if _, ok := a[k]; !ok {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// splitLines splits text into lines that keep their trailing newline; only
+// the last line may lack one.
+func splitLines(text string) []string {
+	var lines []string
+	for text != "" {
+		i := strings.IndexByte(text, '\n')
+		if i < 0 {
+			lines = append(lines, text)
+			break
+		}
+		lines = append(lines, text[:i+1])
+		text = text[i+1:]
+	}
+	return lines
+}
+
+type diffOp struct {
+	kind       byte // ' ', '-' or '+'
+	line       string
+	aPos, bPos int // lines of a and b before this op
+}
+
+// diffOps returns a shortest edit script from a to b by longest common
+// subsequence.
+func diffOps(a, b []string) []diffOp {
+	lcs := make([][]int, len(a)+1)
+	for i := range lcs {
+		lcs[i] = make([]int, len(b)+1)
+	}
+	for i := len(a) - 1; i >= 0; i-- {
+		for j := len(b) - 1; j >= 0; j-- {
+			if a[i] == b[j] {
+				lcs[i][j] = lcs[i+1][j+1] + 1
+			} else {
+				lcs[i][j] = max(lcs[i+1][j], lcs[i][j+1])
+			}
+		}
+	}
+	var ops []diffOp
+	i, j := 0, 0
+	for i < len(a) || j < len(b) {
+		switch {
+		case i < len(a) && j < len(b) && a[i] == b[j]:
+			ops = append(ops, diffOp{' ', a[i], i, j})
+			i++
+			j++
+		case j == len(b) || (i < len(a) && lcs[i+1][j] >= lcs[i][j+1]):
+			ops = append(ops, diffOp{'-', a[i], i, j})
+			i++
+		default:
+			ops = append(ops, diffOp{'+', b[j], i, j})
+			j++
+		}
+	}
+	return ops
+}
+
+const diffContext = 3
+
+// unifiedDiff returns a unified diff from a to b with three lines of
+// context, or "" when they are equal.
+func unifiedDiff(nameA, nameB, a, b string) string {
+	if a == b {
+		return ""
+	}
+	ops := diffOps(splitLines(a), splitLines(b))
+	var out strings.Builder
+	fmt.Fprintf(&out, "--- %s\n+++ %s\n", nameA, nameB)
+	i := 0
+	for i < len(ops) {
+		for i < len(ops) && ops[i].kind == ' ' {
+			i++
+		}
+		if i == len(ops) {
+			break
+		}
+		start := max(0, i-diffContext)
+		end := i
+		for j := i; j < len(ops); {
+			if ops[j].kind != ' ' {
+				j++
+				end = j
+				continue
+			}
+			k := j
+			for k < len(ops) && ops[k].kind == ' ' {
+				k++
+			}
+			if k == len(ops) || k-j > 2*diffContext {
+				break
+			}
+			j = k
+		}
+		stop := min(len(ops), end+diffContext)
+		aLen, bLen := 0, 0
+		for _, op := range ops[start:stop] {
+			if op.kind != '+' {
+				aLen++
+			}
+			if op.kind != '-' {
+				bLen++
+			}
+		}
+		fmt.Fprintf(&out, "@@ -%s +%s @@\n", hunkRange(ops[start].aPos, aLen), hunkRange(ops[start].bPos, bLen))
+		for _, op := range ops[start:stop] {
+			out.WriteByte(op.kind)
+			out.WriteString(op.line)
+			if !strings.HasSuffix(op.line, "\n") {
+				out.WriteString("\n\\ No newline at end of file\n")
+			}
+		}
+		i = stop
+	}
+	return out.String()
+}
+
+func hunkRange(pos, n int) string {
+	switch n {
+	case 0:
+		return fmt.Sprintf("%d,0", pos)
+	case 1:
+		return fmt.Sprintf("%d", pos+1)
+	default:
+		return fmt.Sprintf("%d,%d", pos+1, n)
+	}
+}

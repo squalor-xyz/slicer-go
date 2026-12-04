@@ -1,0 +1,6 @@
+{
+  "fixture": {},
+  "commands": [
+    ["--version"]
+  ]
+}

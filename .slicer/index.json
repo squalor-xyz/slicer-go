@@ -69,12 +69,27 @@
       "id": "S02",
       "title": "Differential parity harness against Python slicer",
       "short_title": "Parity harness",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S01"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "97860fe9-8565-409c-96d5-97c768514118",
+          "kind": "",
+          "text": "**2026-12-04** — Parity harness in parity/ runs JSON scenarios (parity/scenarios/NAME.json) through the Python slicer and slicer-go in fixed-environment temp copies. It compares exit code, stdout, stderr and every .slicer/ file. Before comparing it normalises the temp dir to <ROOT> and the version after `slicer ` in stdout to <VERSION>. It reports the first differing command with a unified diff and skips with a clear message when the Python source or python3 is missing. go test ./parity/ -run TestHarness passes.",
+          "created_at": "2026-12-04T14:58:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -94,7 +109,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

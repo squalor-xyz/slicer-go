@@ -1,0 +1,428 @@
+package parity
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+// TestMain lets the test binary stand in for a slicer implementation: with
+// PARITY_FAKE=1 it runs fakeSlicer instead of the tests.
+func TestMain(m *testing.M) {
+	if os.Getenv("PARITY_FAKE") == "1" {
+		os.Exit(fakeSlicer(os.Args[1:]))
+	}
+	os.Exit(m.Run())
+}
+
+// fakeSlicer runs each argument as one operation, after replacing {v} with
+// $PARITY_FAKE_VARIANT, and returns the exit code.
+func fakeSlicer(args []string) int {
+	variant := os.Getenv("PARITY_FAKE_VARIANT")
+	code := 0
+	for _, arg := range args {
+		arg = strings.ReplaceAll(arg, "{v}", variant)
+		op, value, _ := strings.Cut(arg, ":")
+		switch op {
+		case "out":
+			fmt.Fprintln(os.Stdout, value)
+		case "err":
+			fmt.Fprintln(os.Stderr, value)
+		case "exit":
+			n, err := strconv.Atoi(value)
+			if err != nil {
+				return 99
+			}
+			code = n
+		case "write":
+			rel, content, _ := strings.Cut(value, "=")
+			path := filepath.FromSlash(rel)
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				return 98
+			}
+			if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+				return 98
+			}
+		case "cat":
+			data, err := os.ReadFile(filepath.FromSlash(value))
+			if err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				return 97
+			}
+			os.Stdout.Write(data)
+		case "pwd", "pwderr":
+			wd, err := os.Getwd()
+			if err != nil {
+				return 95
+			}
+			if op == "pwd" {
+				fmt.Fprintln(os.Stdout, wd)
+			} else {
+				fmt.Fprintln(os.Stderr, wd)
+			}
+		case "env":
+			fmt.Printf("%s=%s\n", value, os.Getenv(value))
+		default:
+			fmt.Fprintf(os.Stderr, "fake: unknown op %q\n", arg)
+			return 96
+		}
+	}
+	return code
+}
+
+func fake(t *testing.T, name, variant string) Impl {
+	t.Helper()
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return Impl{Name: name, Argv: []string{exe}, Env: []string{"PARITY_FAKE=1", "PARITY_FAKE_VARIANT=" + variant}}
+}
+
+func compare(t *testing.T, s Scenario, variantA, variantB string) string {
+	t.Helper()
+	report, err := Compare(s, fake(t, "python", variantA), fake(t, "go", variantB), t.TempDir())
+	if err != nil {
+		t.Fatalf("Compare: %v", err)
+	}
+	return report
+}
+
+func runFake(t *testing.T, s Scenario) []Outcome {
+	t.Helper()
+	outs, err := Run(s, fake(t, "go", "v"), filepath.Join(t.TempDir(), "root"))
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if len(outs) != len(s.Commands) {
+		t.Fatalf("Run returned %d outcomes; want %d", len(outs), len(s.Commands))
+	}
+	return outs
+}
+
+func TestHarness_IdenticalOutputs_Pass(t *testing.T) {
+	s := Scenario{
+		Fixture: map[string]string{".slicer/config.json": "{\"a\": 1}\n", "README.md": "x\n"},
+		Commands: [][]string{
+			{"out:hello", "err:warn"},
+			{"cat:.slicer/config.json", "write:.slicer/new.json={}"},
+			{"exit:2"},
+		},
+	}
+	if report := compare(t, s, "same", "same"); report != "" {
+		t.Fatalf("report = %q; want empty", report)
+	}
+}
+
+func TestHarness_DifferentStdout_ReportsDiff(t *testing.T) {
+	s := Scenario{Commands: [][]string{
+		{"out:same"},
+		{"out:one", "out:{v}", "out:three"},
+		{"out:{v}"},
+	}}
+	want := `command 2 of 3: ["out:one" "out:{v}" "out:three"]
+stdout:
+--- python
++++ go
+@@ -1,3 +1,3 @@
+ one
+-alpha
++beta
+ three
+`
+	if report := compare(t, s, "alpha", "beta"); report != want {
+		t.Fatalf("report =\n%s\nwant\n%s", report, want)
+	}
+}
+
+func TestHarness_Differences_Reported(t *testing.T) {
+	cases := []struct {
+		name    string
+		command []string
+		a, b    string
+		want    string
+	}{
+		{"exit code", []string{"exit:{v}"}, "0", "3", `command 1 of 1: ["exit:{v}"]
+exit code: python 0, go 3
+`},
+		{"stderr", []string{"err:{v}"}, "a", "b", `command 1 of 1: ["err:{v}"]
+stderr:
+--- python
++++ go
+@@ -1 +1 @@
+-a
++b
+`},
+		{"file content", []string{"write:.slicer/x.json={v}"}, "a", "b", `command 1 of 1: ["write:.slicer/x.json={v}"]
+file .slicer/x.json:
+--- python
++++ go
+@@ -1 +1 @@
+-a
+\ No newline at end of file
++b
+\ No newline at end of file
+`},
+		{"file presence", []string{"write:.slicer/{v}.json=x"}, "a", "b", `command 1 of 1: ["write:.slicer/{v}.json=x"]
+only in python: .slicer/a.json
+only in go: .slicer/b.json
+`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			s := Scenario{Commands: [][]string{c.command}}
+			if report := compare(t, s, c.a, c.b); report != c.want {
+				t.Fatalf("report =\n%s\nwant\n%s", report, c.want)
+			}
+		})
+	}
+}
+
+func TestHarness_Report_MissingOutcome(t *testing.T) {
+	one := []Outcome{{Args: []string{"x"}}}
+	two := []Outcome{{Args: []string{"x"}}, {Args: []string{"y"}}}
+	want := "command 2 of 2: ran in only one implementation\n"
+	if got := Report("python", one, "go", two); got != want {
+		t.Fatalf("report = %q; want %q", got, want)
+	}
+}
+
+func TestHarness_NoPython_Skips(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "go")
+	missing := filepath.Join(base, "nope")
+	present := filepath.Join(base, "slicer", "src")
+	if err := os.MkdirAll(filepath.Join(present, "slicer"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	foundPython := func(string) (string, error) { return "/fake/python3", nil }
+	noPython := func(string) (string, error) { return "", errors.New("not on PATH") }
+	env := func(value string) func(string) string {
+		return func(name string) string {
+			if name == "SLICER_PY_SRC" {
+				return value
+			}
+			return ""
+		}
+	}
+
+	t.Run("missing source", func(t *testing.T) {
+		_, reason := FindPython(root, env(missing), foundPython)
+		if !strings.Contains(reason, "SLICER_PY_SRC") || !strings.Contains(reason, missing) {
+			t.Fatalf("reason = %q; want it to name SLICER_PY_SRC and %s", reason, missing)
+		}
+	})
+	t.Run("missing python3", func(t *testing.T) {
+		_, reason := FindPython(root, env(present), noPython)
+		if !strings.Contains(reason, "python3") {
+			t.Fatalf("reason = %q; want it to name python3", reason)
+		}
+	})
+	t.Run("require skips", func(t *testing.T) {
+		skipped := false
+		t.Run("inner", func(t *testing.T) {
+			defer func() { skipped = t.Skipped() }()
+			t.Setenv("SLICER_PY_SRC", missing)
+			RequirePython(t, root)
+		})
+		if !skipped {
+			t.Fatal("RequirePython did not skip when the Python source is missing")
+		}
+	})
+}
+
+func TestHarness_FindPython_Locates(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "go")
+	src := filepath.Join(base, "slicer", "src")
+	if err := os.MkdirAll(filepath.Join(src, "slicer"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var looked string
+	lookPath := func(name string) (string, error) {
+		looked = name
+		return "/fake/python3", nil
+	}
+	want := Impl{Name: "python", Argv: []string{"/fake/python3", "-m", "slicer"}, Env: []string{"PYTHONPATH=" + src}}
+	for _, value := range []string{"", "../slicer/src", src} {
+		t.Run(fmt.Sprintf("SLICER_PY_SRC=%q", value), func(t *testing.T) {
+			impl, reason := FindPython(root, func(string) string { return value }, lookPath)
+			if reason != "" {
+				t.Fatalf("reason = %q; want none", reason)
+			}
+			if looked != "python3" {
+				t.Fatalf("looked up %q; want python3", looked)
+			}
+			if !reflect.DeepEqual(impl, want) {
+				t.Fatalf("impl = %#v; want %#v", impl, want)
+			}
+		})
+	}
+}
+
+func TestHarness_Run_FixtureAndSlicerTree(t *testing.T) {
+	s := Scenario{
+		Fixture: map[string]string{".slicer/a.json": "A", "notes.txt": "N"},
+		Commands: [][]string{
+			{"cat:notes.txt"},
+			{"write:.slicer/sub/b.json=B", "write:other.txt=O"},
+		},
+	}
+	outs := runFake(t, s)
+	if outs[0].Stdout != "N" {
+		t.Fatalf("stdout = %q; want the fixture file content %q", outs[0].Stdout, "N")
+	}
+	if want := map[string]string{".slicer/a.json": "A"}; !reflect.DeepEqual(outs[0].Files, want) {
+		t.Fatalf("files after command 1 = %v; want %v", outs[0].Files, want)
+	}
+	want := map[string]string{".slicer/a.json": "A", ".slicer/sub/b.json": "B"}
+	if !reflect.DeepEqual(outs[1].Files, want) {
+		t.Fatalf("files after command 2 = %v; want %v", outs[1].Files, want)
+	}
+	if !reflect.DeepEqual(outs[1].Args, s.Commands[1]) {
+		t.Fatalf("args = %q; want %q", outs[1].Args, s.Commands[1])
+	}
+}
+
+func TestHarness_Run_FixedEnvironment(t *testing.T) {
+	t.Setenv("PARITY_LEAK", "leaked")
+	s := Scenario{Commands: [][]string{{
+		"env:SLICER_NO_CODE_WARNING", "env:PARITY_LEAK", "env:PYTHONDONTWRITEBYTECODE", "env:TZ", "env:HOME",
+	}}}
+	want := "SLICER_NO_CODE_WARNING=1\nPARITY_LEAK=\nPYTHONDONTWRITEBYTECODE=1\nTZ=UTC\nHOME=<ROOT>\n"
+	if got := runFake(t, s)[0].Stdout; got != want {
+		t.Fatalf("stdout = %q; want %q", got, want)
+	}
+}
+
+func TestHarness_TempPaths_Normalised(t *testing.T) {
+	outs := runFake(t, Scenario{Commands: [][]string{{"pwd", "pwderr"}}})
+	if outs[0].Stdout != "<ROOT>\n" || outs[0].Stderr != "<ROOT>\n" {
+		t.Fatalf("stdout = %q, stderr = %q; want %q for both", outs[0].Stdout, outs[0].Stderr, "<ROOT>\n")
+	}
+}
+
+func TestHarness_VersionToken_Normalised(t *testing.T) {
+	s := Scenario{Commands: [][]string{{"out:slicer {v}"}}}
+	if report := compare(t, s, "1.4.2", "0.0.0-dev"); report != "" {
+		t.Fatalf("report = %q; want empty", report)
+	}
+	if got := runFake(t, Scenario{Commands: [][]string{{"out:slicer 1.4.2"}}})[0].Stdout; got != "slicer <VERSION>\n" {
+		t.Fatalf("stdout = %q; want %q", got, "slicer <VERSION>\n")
+	}
+}
+
+func TestHarness_LoadScenario_ParsesAndValidates(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, content string) string {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	good := write("good.json", `{"fixture": {"a/b.txt": "x"}, "commands": [["--version"], []]}`)
+	got, err := LoadScenario(good)
+	if err != nil {
+		t.Fatalf("LoadScenario: %v", err)
+	}
+	want := Scenario{Fixture: map[string]string{"a/b.txt": "x"}, Commands: [][]string{{"--version"}, {}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("scenario = %#v; want %#v", got, want)
+	}
+	for name, content := range map[string]string{
+		"unknown field":     `{"fixture": {}, "commands": [["x"]], "extra": 1}`,
+		"parent path":       `{"fixture": {"../x": "x"}, "commands": [["x"]]}`,
+		"absolute path":     `{"fixture": {"/x": "x"}, "commands": [["x"]]}`,
+		"no commands":       `{"fixture": {}}`,
+		"trailing data":     `{"fixture": {}, "commands": [["x"]]} {}`,
+		"not an object":     `[]`,
+		"empty fixture key": `{"fixture": {"": "x"}, "commands": [["x"]]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := write("bad.json", content)
+			if _, err := LoadScenario(path); err == nil {
+				t.Fatalf("LoadScenario(%s) succeeded; want an error", content)
+			}
+		})
+	}
+}
+
+func TestHarness_LoadScenarios_SortedByName(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := LoadScenarios(dir); err == nil {
+		t.Fatal("LoadScenarios on an empty directory succeeded; want an error")
+	}
+	for _, name := range []string{"zeta.json", "alpha.json", "notes.txt"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(`{"commands": [["x"]]}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := LoadScenarios(dir)
+	if err != nil {
+		t.Fatalf("LoadScenarios: %v", err)
+	}
+	var names []string
+	for _, s := range got {
+		names = append(names, s.Name)
+	}
+	if want := []string{"alpha", "zeta"}; !reflect.DeepEqual(names, want) {
+		t.Fatalf("names = %q; want %q", names, want)
+	}
+}
+
+func TestHarness_UnifiedDiff_Hunks(t *testing.T) {
+	var a, b strings.Builder
+	for i := 1; i <= 12; i++ {
+		fmt.Fprintf(&a, "%d\n", i)
+		switch i {
+		case 1:
+			b.WriteString("one\n")
+		case 12:
+			b.WriteString("twelve\n")
+		default:
+			fmt.Fprintf(&b, "%d\n", i)
+		}
+	}
+	want := "--- p\n+++ q\n@@ -1,4 +1,4 @@\n-1\n+one\n 2\n 3\n 4\n@@ -9,4 +9,4 @@\n 9\n 10\n 11\n-12\n+twelve\n"
+	if got := unifiedDiff("p", "q", a.String(), b.String()); got != want {
+		t.Fatalf("diff =\n%s\nwant\n%s", got, want)
+	}
+	if got, want := unifiedDiff("p", "q", "", "x\n"), "--- p\n+++ q\n@@ -0,0 +1 @@\n+x\n"; got != want {
+		t.Fatalf("insert diff = %q; want %q", got, want)
+	}
+	if got := unifiedDiff("p", "q", "same\n", "same\n"); got != "" {
+		t.Fatalf("equal diff = %q; want empty", got)
+	}
+}
+
+// TestParity runs every scenario under scenarios/ through the Python slicer
+// and slicer-go. It skips when the Python source or python3 is missing.
+func TestParity(t *testing.T) {
+	root, err := ModuleRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	scenarios, err := LoadScenarios(filepath.Join(root, "parity", "scenarios"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	python := RequirePython(t, root)
+	goImpl := BuildGo(t, root)
+	for _, s := range scenarios {
+		t.Run(s.Name, func(t *testing.T) {
+			report, err := Compare(s.Scenario, python, goImpl, t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if report != "" {
+				t.Fatalf("scenario %s: python and go differ\n%s", s.Name, report)
+			}
+		})
+	}
+}

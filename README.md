@@ -2,8 +2,10 @@
 
 A Go port of slicer, the repository-local roadmap tool.
 
-S01 provides the Go module, package scaffolding and version command. Roadmap
-operations and Python parity tests arrive in later slices.
+S01 provides the Go module, package scaffolding and version command. S02 adds
+the parity harness in `parity/`, which compares slicer-go with the Python
+slicer; see [parity/README.md](parity/README.md). Roadmap operations arrive in
+later slices.
 
 Requires Go 1.26 or later. The core has no external dependencies.
 
@@ -18,4 +20,4 @@ go test ./...
 CI runs vet and tests on Linux, macOS and Windows.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the package map and
-[AGENTS.md](AGENTS.md) for contribution rules and the future S02 parity command.
+[AGENTS.md](AGENTS.md) for contribution rules and the parity command.

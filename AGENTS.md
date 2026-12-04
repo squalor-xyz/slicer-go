@@ -16,14 +16,16 @@ go run ./cmd/slicer --version
 
 The version command prints `slicer 0.0.0-dev`.
 
-The parity harness arrives with S02; it does not exist in S01. Its future
-command, from a checkout next to the Python slicer repository, is:
+The parity harness (`parity/`, see `parity/README.md`) compares slicer-go with
+the Python slicer. From a checkout next to the Python slicer repository, run:
 
 ```sh
 SLICER_PY_SRC=../slicer/src go test ./parity/...
 ```
 
-Set the Python source path to the actual reference checkout when using a worktree.
+A relative `SLICER_PY_SRC` resolves against the module root. Set an absolute
+path to the actual reference checkout when using a worktree. Without the
+Python source or `python3`, `TestParity` skips.
 Do not modify the Python reference repository.
 
 ## What a change must not break

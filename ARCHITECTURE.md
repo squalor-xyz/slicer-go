@@ -25,7 +25,10 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/check` | `check.py` | Composition of render, sync and verify |
 | `internal/cli` | `cli.py` and `cli_*.py` | CLI entry, parsing and handlers |
 
-`cmd/slicer/main.go` is the executable entry point. Additional Python modules
+`cmd/slicer/main.go` is the executable entry point. `parity` is test support
+only: it runs JSON scenarios through the Python slicer and slicer-go and
+compares their output and `.slicer/` trees (see `parity/README.md`). Additional
+Python modules
 listed in Shape, including templates, migration and the TUI, are outside this
 scaffold.
 
