@@ -1,8 +1,10 @@
 # Architecture
 
 Module: `github.com/squalor-xyz/slicer-go`. S01 implements only the version
-command in `cmd/slicer`. The internal packages contain package documentation;
-their behavior will be ported in later slices.
+command in `cmd/slicer`. `internal/jsonio` is ported (S05): Python-identical
+ordered JSON encoding, an order-keeping decoder, atomic durable file writes
+and the JSONL log append. The other internal packages contain package
+documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
 Python paths below are relative to its `src/slicer/` directory.
