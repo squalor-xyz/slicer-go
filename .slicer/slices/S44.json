@@ -1,0 +1,39 @@
+{
+  "id": "S44",
+  "title": "Limit parity version normalisation to --version commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S02 review finding (later, run ork-20261204-144839-8379d05a): `parity/harness.go:261` normalises `slicer <VERSION>` in the stdout of every command in every scenario. A probe showed \"slicer 3 slices ready\" becoming \"slicer <VERSION> slices ready\", so a real difference in such a number would be hidden. The owner decision covered the version scenario only."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

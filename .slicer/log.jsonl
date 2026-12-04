@@ -176,3 +176,5 @@
 {"when": "2026-12-04T15:14:32Z", "item": "S42", "action": "retire", "from": "open", "to": "retired", "note": "ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04)"}
 {"when": "2026-12-04T15:14:32Z", "item": "S43", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04"}
 {"when": "2026-12-04T15:14:32Z", "item": "S44", "action": "add", "from": "", "to": "open", "note": "Limit parity version normalisation to --version commands"}
+{"when": "2026-12-04T15:14:42Z", "item": "S44", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T15:14:42Z", "item": "S44", "action": "edit", "from": "", "to": "", "note": "Why"}

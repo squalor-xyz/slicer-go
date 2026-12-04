@@ -1469,7 +1469,7 @@
       "title": "Limit parity version normalisation to --version commands",
       "short_title": "Narrow version normalisation",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S02"
       ],
