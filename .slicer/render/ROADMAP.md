@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-47 items · — 38 · done 6 · retired 3
+48 items · — 39 · done 6 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -79,15 +79,16 @@
 | 39 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | — |
 | 40 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | — |
 | 41 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | discovered from S10 | — |
+| 42 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | discovered from S10 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 42 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 43 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 44 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 45 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 46 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 47 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 43 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 44 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 45 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 46 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 47 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 48 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
