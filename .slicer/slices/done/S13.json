@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Same relaxation order and tie behaviour as Python; satisfying statuses from config."
+      "body": "- Same relaxation order and tie behaviour as Python; satisfying statuses from config.\n\nOwner decisions (2026-12-04):\nWhich parts of graph.py does S13 port into internal/graph? -> all but ranking: port dangling, cycles, path, open_slivers, blocked_by, pending, dependents, mermaid, effective_scores and wave_conflicts; ranked_order, tier, pass_rank and wave_rank go to S14's internal/queries/rank.go [graph.port-scope]."
     },
     {
       "heading": "Check",

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 50,
+  "next_id": 52,
   "preamble": "",
   "passes": [],
   "items": [
@@ -333,12 +333,27 @@
       "id": "S07",
       "title": "Config with defaults schema handling and dotted keys",
       "short_title": "Config",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S05"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fdd0068a-1ce6-4ef0-89cb-b33b634a9a92",
+          "kind": "",
+          "text": "**2026-12-04** — internal/config ports Python config.py. It has the typed Config with ordered ToDict, and a default byte-identical to Python slicer init. Loading keeps schema-2 historical defaults and status back-fills, and validation keeps Python order and messages. It adds status roles, status-to-folder mapping, and dotted get/set/unset with the slicer config codes. Set and unset patch the raw file and keep unknown keys. Nulls follow Python None: a null retired_status or started_status turns the role off; a null boundary, done_dir or retired_dir passes through and is written back as null; a null id.prefix fails as empty.",
+          "created_at": "2026-12-04T19:14:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -358,7 +373,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -369,7 +384,8 @@
       "has_slice": true,
       "depends_on": [
         "S06",
-        "S07"
+        "S07",
+        "S45"
       ],
       "note_records": [
         {
@@ -377,6 +393,20 @@
           "kind": "",
           "text": "**2026-12-04** — S06 architect (run ork-20261204-171157-1cbcfb26): Lazy slice loading passes config's boundary marker to model.SliceFromDict (Python store.py:333, Slice.from_dict(d, boundary_marker=self._boundary)); add a test with a legacy slice that has no boundary key.",
           "created_at": "2026-12-04T17:49:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2e8d6f13-bdd4-47a7-b444-f450c01130ba",
+          "kind": "",
+          "text": "**2026-12-04** — Spec check 2026-12-04 (standing delegation, recommended options): wait on S45 and read index and slice files through its jsonio reader (code corrupt, conflict-marker note). Add a failing test: lazy loading passes Config.Boundary to model.SliceFromDict, and a legacy slice with no boundary key gets the marker. At launch answer #1=1 #2=1.",
+          "created_at": "2026-12-04T19:15:46Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -586,7 +616,7 @@
       "id": "S13",
       "title": "Dependency graph effective scores and readiness",
       "short_title": "Graph",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S06"
@@ -598,6 +628,34 @@
           "text": "**2026-12-04** — S06 architect (run ork-20261204-171157-1cbcfb26): model.ReadinessOf returns any (false, true or \"stale\") (internal/model/model.go:278). Consider a typed readiness value with a JSON encoding (or returning jsonio.Value) before graph, next and show consume it.",
           "created_at": "2026-12-04T17:49:08Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f022269b-7032-4281-8513-4a3dc60a0d04",
+          "kind": "",
+          "text": "**2026-12-04** — Read-only Python references for run ork-20261204-191718-673ff742: /home/jon/.local/state/ork/t/925537a080559125/1e47cdaaaf5efcd7/python-ref/ (graph.py, model.py from slicer main). Port graph.py from them, except ranked_order/tier/pass_rank/wave_rank (S14). Do not copy them into the worktree.",
+          "created_at": "2026-12-04T19:17:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "eb66d3ef-9547-4e51-8310-2e0b631dfaeb",
+          "kind": "",
+          "text": "**2026-12-04** — internal/graph ports graph.py except ranking: Dangling, Cycles, Path, OpenSlivers, BlockedBy (including a parent's unsettled slivers), Pending with config satisfying and settled statuses, Dependents, Mermaid, the cycle-safe fixed-point EffectiveScores, and WaveConflicts. 12 tests are green and every assertion is mutation-checked; the package doc now states that Dangling reports the edges to unknown ids.",
+          "created_at": "2026-12-04T19:24:49Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -626,7 +684,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -639,7 +697,22 @@
         "S13",
         "S11"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "92577ecf-fb01-4a78-9a93-c68ca190d2fb",
+          "kind": "note",
+          "text": "**2026-12-04** — S06 architect note (moved from S13 review): model.ReadinessOf returns any (false, true or \"stale\"); consider a typed readiness value with a JSON encoding before next and show consume it.",
+          "created_at": "2026-12-04T22:57:25Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
@@ -671,7 +744,22 @@
       "depends_on": [
         "S14"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0014ad73-0884-42f7-b55a-32018bc228ca",
+          "kind": "note",
+          "text": "**2026-12-04** — From S13 review: graph.Dependents returns a Go map; iterate ix.Items for Python key order when emitting deps output.",
+          "created_at": "2026-12-04T22:57:25Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -1836,6 +1924,77 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-adj-3cf84b79",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S50",
+      "title": "grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path",
+      "short_title": "grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S08",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-grep-43796b60",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S51",
+      "title": "adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this)",
+      "short_title": "adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "7a303939-d28e-46b4-affa-1e1d692edccf",
+          "kind": "",
+          "text": "**2026-12-04** — possible duplicate of S47",
+          "created_at": "2026-12-04T19:17:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S13",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-4e71a36d",
         "pass": "",
         "group": "",
         "reason": "",

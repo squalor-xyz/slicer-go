@@ -231,6 +231,9 @@
 {"when": "2026-12-04T17:49:08Z", "item": "S13", "action": "note", "from": "", "to": "", "note": "S06 architect (run ork-20261204-171157-1cbcfb26): model.Read", "by": "Jon Robbins"}
 {"when": "2026-12-04T17:49:08Z", "item": "S45", "action": "note", "from": "", "to": "", "note": "S06 architect (run ork-20261204-171157-1cbcfb26): Go decoder", "by": "Jon Robbins"}
 {"when": "2026-12-04T18:08:49Z", "item": "S10", "action": "note", "from": "", "to": "", "note": "Owner (Jon, 2026-12-04), answering run ork-20261204-171013-b", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:11:11Z", "item": "S07", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:14:17Z", "item": "S07", "action": "note", "from": "", "to": "", "note": "internal/config ports Python config.py. It has the typed Con", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:14:18Z", "item": "S07", "action": "status", "from": "started", "to": "done", "note": "internal/config ports Python config.py. It has the typed Config with ordered ToDict, and a default byte-identical to Python slicer init. Loading keeps schema-2 historical defaults and status back-fills, and validation keeps Python order and messages. It adds status roles, status-to-folder mapping, and dotted get/set/unset with the slicer config codes. Set and unset patch the raw file and keep unknown keys. Nulls follow Python None: a null retired_status or started_status turns the role off; a null boundary, done_dir or retired_dir passes through and is written back as null; a null id.prefix fails as empty.", "by": "Jon Robbins"}
 {"when": "2026-12-04T18:32:15Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T18:32:15Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T18:32:15Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Implement"}
@@ -240,3 +243,21 @@
 {"when": "2026-12-04T22:59:26Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T23:02:50Z", "item": "S45", "action": "note", "from": "", "to": "", "note": "internal/jsonio now has Read, HasConflictMarkers and ReadJSO", "by": "Jon Robbins"}
 {"when": "2026-12-04T23:02:50Z", "item": "S45", "action": "status", "from": "started", "to": "done", "note": "internal/jsonio now has Read, HasConflictMarkers and ReadJSONL, ported from Python jsonio.py:91-131. They return errors.SlicerError code corrupt, and the {detail} text matches CPython (checked against python3), including read_text newline translation and Read reporting bad UTF-8 as \"not valid JSON\". Model decoding now matches Python (owner decision model.decode-strictness): an item's short_title, fields.size and fields.findings load any JSON value and write it back unchanged, and a non-string or null slice boundary still fails, as corrupt where Python raises TypeError. Go cannot match one case: Python accepts a lone-surrogate \\u escape, but Decode rejects it.", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:11:27Z", "item": "S49", "action": "add", "from": "", "to": "open", "note": "adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check"}
+{"when": "2026-12-04T19:11:27Z", "item": "S49", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T19:11:27Z", "item": "S49", "action": "note", "from": "", "to": "", "note": "possible duplicate of S47", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:11:48Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T19:15:37Z", "item": "S50", "action": "add", "from": "", "to": "open", "note": "grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path"}
+{"when": "2026-12-04T19:15:37Z", "item": "S50", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T19:15:46Z", "item": "S08", "action": "set", "from": "", "to": "", "note": "depends_on S06,S07→S06,S07,S45"}
+{"when": "2026-12-04T19:15:46Z", "item": "S08", "action": "note", "from": "", "to": "", "note": "Spec check 2026-12-04 (standing delegation, recommended opti", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:17:27Z", "item": "S13", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:24:49Z", "item": "S13", "action": "note", "from": "", "to": "", "note": "internal/graph ports graph.py except ranking: Dangling, Cycl", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:24:49Z", "item": "S13", "action": "status", "from": "started", "to": "done", "note": "internal/graph ports graph.py except ranking: Dangling, Cycles, Path, OpenSlivers, BlockedBy (including a parent's unsettled slivers), Pending with config satisfying and settled statuses, Dependents, Mermaid, the cycle-safe fixed-point EffectiveScores, and WaveConflicts. 12 tests are green and every assertion is mutation-checked; the package doc now states that Dangling reports the edges to unknown ids.", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:17:01Z", "item": "S51", "action": "add", "from": "", "to": "open", "note": "adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this)"}
+{"when": "2026-12-04T19:17:01Z", "item": "S51", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T19:17:01Z", "item": "S51", "action": "note", "from": "", "to": "", "note": "possible duplicate of S47", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:17:16Z", "item": "S13", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T19:17:26Z", "item": "S13", "action": "note", "from": "", "to": "", "note": "Read-only Python references for run ork-20261204-191718-673f", "by": "Jon Robbins"}
+{"when": "2026-12-04T22:57:25Z", "item": "S14", "action": "note", "from": "", "to": "", "note": "S06 architect note (moved from S13 review): model.ReadinessO", "by": "Jon Robbins"}
+{"when": "2026-12-04T22:57:25Z", "item": "S15", "action": "note", "from": "", "to": "", "note": "From S13 review: graph.Dependents returns a Go map; iterate ", "by": "Jon Robbins"}

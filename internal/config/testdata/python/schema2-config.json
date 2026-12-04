@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "note_kinds": [
+    "decision"
+  ],
+  "id": {
+    "prefix": "T",
+    "width": 3
+  },
+  "statuses": {
+    "open": "todo",
+    "done": "shipped",
+    "qa": "review"
+  },
+  "open_status": "open",
+  "done_status": "done",
+  "sections": [
+    "Why",
+    "Implement",
+    "Check"
+  ],
+  "boundary": "**Out of scope:**",
+  "done_dir": "done",
+  "retired_dir": "retired",
+  "exclude_flags": [],
+  "hold_flags": [],
+  "pointers": {
+    "next_format": "{{id}}",
+    "next_empty": "none"
+  },
+  "sync": {
+    "targets": []
+  },
+  "git_check": false,
+  "custom_key": "kept in the file, dropped from the config"
+}
