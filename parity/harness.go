@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -28,7 +29,8 @@ const DefaultPySrc = "../slicer/src"
 // RootPlaceholder replaces a run's working directory in stdout and stderr.
 const RootPlaceholder = "<ROOT>"
 
-// VersionPlaceholder replaces the version token after "slicer " in stdout.
+// VersionPlaceholder replaces the version token after "slicer " in stdout
+// for commands whose args include "--version".
 const VersionPlaceholder = "<VERSION>"
 
 // Scenario is one parity scenario file: fixture files written into a fresh
@@ -255,10 +257,14 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 		if err != nil {
 			return nil, err
 		}
+		stdoutText := normalisePaths(stdout.String(), roots)
+		if slices.Contains(args, "--version") {
+			stdoutText = normaliseVersion(stdoutText)
+		}
 		outs = append(outs, Outcome{
 			Args:     args,
 			ExitCode: code,
-			Stdout:   normaliseVersion(normalisePaths(stdout.String(), roots)),
+			Stdout:   stdoutText,
 			Stderr:   normalisePaths(stderr.String(), roots),
 			Files:    files,
 		})

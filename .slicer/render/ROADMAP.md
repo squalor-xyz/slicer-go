@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-46 items · — 39 · done 4 · retired 3
+46 items · — 38 · done 5 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -77,16 +77,16 @@
 | 37 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
 | 38 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
 | 39 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
-| 40 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | — |
-| 41 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | — |
-| 42 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | — |
+| 40 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | — |
+| 41 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 43 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 44 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 45 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 46 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 42 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 43 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 44 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 45 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 46 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |

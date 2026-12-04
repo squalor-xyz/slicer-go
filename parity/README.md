@@ -62,8 +62,9 @@ Before comparison, stdout and stderr are normalised:
 - the working directory, in any spelling (as given, absolute, with symlinks
   resolved, or with forward slashes), becomes `<ROOT>`;
 - in stdout only, a version token after `slicer ` (`slicer 1.4.2`,
-  `slicer 0.0.0-dev`) becomes `slicer <VERSION>`. The `version` scenario
-  therefore checks the output's shape and exit code, not the version number.
+  `slicer 0.0.0-dev`) becomes `slicer <VERSION>`, but only for commands
+  whose args include `--version`. The `version` scenario therefore checks
+  the output's shape and exit code, not the version number.
 
 File contents are compared without normalisation.
 
