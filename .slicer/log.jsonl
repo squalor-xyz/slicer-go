@@ -254,3 +254,5 @@
 {"when": "2026-12-04T19:17:01Z", "item": "S51", "action": "note", "from": "", "to": "", "note": "possible duplicate of S47", "by": "Jon Robbins"}
 {"when": "2026-12-04T19:17:16Z", "item": "S13", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-04T19:17:26Z", "item": "S13", "action": "note", "from": "", "to": "", "note": "Read-only Python references for run ork-20261204-191718-673f", "by": "Jon Robbins"}
+{"when": "2026-12-04T22:57:25Z", "item": "S14", "action": "note", "from": "", "to": "", "note": "S06 architect note (moved from S13 review): model.ReadinessO", "by": "Jon Robbins"}
+{"when": "2026-12-04T22:57:25Z", "item": "S15", "action": "note", "from": "", "to": "", "note": "From S13 review: graph.Dependents returns a Go map; iterate ", "by": "Jon Robbins"}
