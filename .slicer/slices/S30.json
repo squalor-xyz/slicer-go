@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Parity scenario `merge` passes on three-way fixtures"
+      "body": "- `SLICER_PY_SRC=../slicer/src go test ./parity/ -run TestParity/merge` passes on three-way fixtures"
     },
     {
       "heading": "Git",

@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/queries/` passes\n- Parity scenario `status` passes"
+      "body": "- `go test ./internal/queries/` passes\n- `SLICER_PY_SRC=../slicer/src go test ./parity/ -run TestParity/status` passes"
     },
     {
       "heading": "Git",

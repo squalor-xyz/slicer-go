@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/render/` passes\n- Rendering a copy of `../slicer/.slicer/` with Go leaves `git diff` empty in that copy\n- Parity scenario `render` passes"
+      "body": "- `go test ./internal/render/` passes\n- Rendering a copy of `../slicer/.slicer/` with Go leaves that copy with no git diff\n- `SLICER_PY_SRC=../slicer/src go test ./parity/ -run TestParity/render` passes"
     },
     {
       "heading": "Git",

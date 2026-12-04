@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Parity scenario `lifecycle` passes, run inside a git repo with a sibling worktree"
+      "body": "- `SLICER_PY_SRC=../slicer/src go test ./parity/ -run TestParity/lifecycle` passes, run inside a git repo with a sibling worktree"
     },
     {
       "heading": "Git",

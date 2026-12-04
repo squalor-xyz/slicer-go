@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `GOOS=windows go build ./cmd/slicer` and `GOOS=darwin go build ./cmd/slicer` exit 0\n- [HUMAN CHECK] the install script installs a working `slicer` into a user-local bin dir"
+      "body": "- `GOOS=windows go build ./cmd/slicer` and `GOOS=darwin go build ./cmd/slicer` exit 0\n- [HUMAN CHECK] the install script installs a working slicer binary into a user-local bin dir"
     },
     {
       "heading": "Git",
