@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Struct fields in the order of each Python `to_dict`; the separate public serialization (with derived `notes` strings) versus persistence serialization.\n- Sections as an ordered list, never a map (duplicate headings allowed).\n- Legacy lifts: note strings → records, boundary extraction from the first marker paragraph, missing `catalog`/`cites`/`parent`/`readiness`/retraction fields.\n- `spec_digest` and `readiness_of` derived on read."
+      "body": "- Struct fields in the order of each Python `to_dict`; the separate public serialization (with derived `notes` strings) versus persistence serialization.\n- Sections as an ordered list, never a map (duplicate headings allowed).\n- Legacy lifts: note strings → records, boundary extraction from the first marker paragraph, missing `catalog`/`cites`/`parent`/`readiness`/retraction fields.\n- `spec_digest` and `readiness_of` derived on read.\n\nOwner decisions (2026-12-04):\nHow should the round-trip Check against the Python checkout's state show it is done? -> tighten: add `TestRoundTrip_PythonCheckoutState` in internal/model, skipped unless `SLICER_PY_SRC` is set, that copies every .slicer/index.json and slice file from the checkout into t.TempDir, decodes and re-encodes each one, and compares bytes. Run `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./internal/model/ -run TestRoundTrip_PythonCheckoutState -v`; done when it exits 0 with PASS (not SKIP), logs at least 1 index file and 1 slice file compared, and finds every file byte-identical."
     },
     {
       "heading": "Check",
