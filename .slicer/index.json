@@ -333,12 +333,27 @@
       "id": "S07",
       "title": "Config with defaults schema handling and dotted keys",
       "short_title": "Config",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S05"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fdd0068a-1ce6-4ef0-89cb-b33b634a9a92",
+          "kind": "",
+          "text": "**2026-12-04** — internal/config ports Python config.py. It has the typed Config with ordered ToDict, and a default byte-identical to Python slicer init. Loading keeps schema-2 historical defaults and status back-fills, and validation keeps Python order and messages. It adds status roles, status-to-folder mapping, and dotted get/set/unset with the slicer config codes. Set and unset patch the raw file and keep unknown keys. Nulls follow Python None: a null retired_status or started_status turns the role off; a null boundary, done_dir or retired_dir passes through and is written back as null; a null id.prefix fails as empty.",
+          "created_at": "2026-12-04T19:14:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -358,7 +373,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

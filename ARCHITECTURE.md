@@ -5,7 +5,12 @@ command in `cmd/slicer`. `internal/jsonio` is ported (S05): Python-identical
 ordered JSON encoding, an order-keeping decoder, atomic durable file writes
 and the JSONL log append. S03 adds deliberate errors and exit statuses in
 `internal/errors`, plus ordered JSON error envelopes and lean output helpers
-in `internal/output`. The other internal packages contain package
+in `internal/output`. `internal/config` is ported (S07). It covers the typed
+config with the schema 5 defaults, byte-identical to Python `slicer init`. It
+loads older schemas with their historical defaults and back-filled status
+roles, and validates with Python's messages. It also holds the status roles,
+the status-to-folder mapping, and the dotted get, set and unset of
+`slicer config`, which patch the raw file. The other internal packages contain package
 documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.

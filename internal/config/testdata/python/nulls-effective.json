@@ -1,0 +1,92 @@
+{
+  "version": 5,
+  "note_kinds": [],
+  "handoff_requires_note_kind": "",
+  "id": {
+    "prefix": "S",
+    "width": 2
+  },
+  "statuses": {
+    "open": "—",
+    "done": "done",
+    "parked": "parked",
+    "later": "later",
+    "review": "review",
+    "reviewing": "reviewing"
+  },
+  "open_status": "open",
+  "done_status": "done",
+  "retired_status": null,
+  "parked_status": "parked",
+  "started_status": null,
+  "review_status": "review",
+  "reviewing_status": "reviewing",
+  "sections": [
+    "Why",
+    "Files",
+    "Failing tests",
+    "Implement",
+    "Check",
+    "Git"
+  ],
+  "required_sections": [
+    "Implement",
+    "Check"
+  ],
+  "boundary": null,
+  "done_dir": null,
+  "retired_dir": "retired",
+  "exclude_flags": [],
+  "hold_flags": [
+    "needs-owner"
+  ],
+  "files_section": "",
+  "overlap_ignore": [],
+  "pointers": {
+    "next_format": "**{{id}}** {{title}}",
+    "next_empty": "nothing unmarked",
+    "later": {
+      "group_sep": "; ",
+      "item_sep": "/",
+      "groups": [
+        {
+          "status": "open",
+          "skip_first": true,
+          "prefix": ""
+        },
+        {
+          "status": "parked",
+          "skip_first": false,
+          "prefix": "parked "
+        },
+        {
+          "status": "later",
+          "skip_first": false,
+          "prefix": "later "
+        }
+      ],
+      "suffix": ""
+    }
+  },
+  "sync": {
+    "targets": []
+  },
+  "git_check": true,
+  "render_driver_check": true,
+  "claim_owner": "",
+  "implement_finish": "done",
+  "issues_repo": "",
+  "check_command": "",
+  "tui": {
+    "columns": [
+      "claim",
+      "size",
+      "score"
+    ]
+  },
+  "changelog_path": "",
+  "changelog_entries_dir": "landed-changed",
+  "changelog_unreleased_heading": "## [Unreleased]",
+  "changelog_categories": [],
+  "changelog_require_entry": false
+}
