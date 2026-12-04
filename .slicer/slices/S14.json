@@ -1,0 +1,41 @@
+{
+  "id": "S14",
+  "title": "Ranking and the next command",
+  "lead": [
+    "Port the ranking in `queries.py` and `slicer next` with every flag: release-target and wave order, started-then-open pools, `--ready`, `--section`, `-n`, `--batch`, `--status`, `--start`, `--render`, and the `unspecified`, `blocked`, `held` and `in_work_elsewhere` payloads."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "queries",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`next` is the command agents run most (`../slicer/docs/agents.md`; `../slicer/docs/commands.md`, \"Picking and listing work\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/queries/rank.go`, `internal/queries/next.go`, `internal/cli/next.go`, tests\n- `parity/scenarios/next/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRank_ReleaseTargetWaveScore_Order`\n- `TestNext_Offset_SkipsWithoutSimulating`\n- `TestNext_NoItem_ExitTwoBlocked`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Ranking shared with `list` and the TUI.\n- `--start` waits on the lifecycle slice; until then it returns `not_implemented`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/queries/` passes\n- Parity scenario `next` passes, including the empty and blocked cases"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

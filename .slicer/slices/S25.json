@@ -1,0 +1,41 @@
+{
+  "id": "S25",
+  "title": "Prose template prompt catalog and config writes",
+  "lead": [
+    "Port `prose edit`, `template show/set/reset`, `ai show/set/reset` (prompt overrides), the `catalog` mutations and `config set/unset`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Project text is changed only through these commands (`../slicer/docs/commands.md`, \"Roadmap prose\", \"Catalog\"; `../slicer/docs/configuration.md`, \"Setting a value\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/text.go`, `internal/cli/prose.go`, tests, `parity/scenarios/text/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestTemplateReset_RestoresDefault`\n- `TestCatalogAdd_AllocatesCId`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Catalog ids use their own counter and the `C` prefix."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `text` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

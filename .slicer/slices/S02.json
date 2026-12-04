@@ -1,0 +1,41 @@
+{
+  "id": "S02",
+  "title": "Differential parity harness against Python slicer",
+  "lead": [
+    "A Go test harness that runs one scenario (a fixture repo and a list of commands) through the Python slicer and through slicer-go on separate copies, and compares stdout, stderr text, exit codes and the `.slicer/` tree byte for byte."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "parity",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The owner chose byte-compatible state and the Python CLI as the oracle. Parity with a moving Python `main` can only be proven by running both. Python is run from source as `PYTHONPATH=<src> python3 -m slicer`, which is how Python CI runs it (`../slicer/AGENTS.md`, \"Commands\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/harness.go`, `parity/harness_test.go`\n- `parity/scenarios/` (scenario files: fixture setup plus command list)\n- `parity/README.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestHarness_IdenticalOutputs_Pass`\n- `TestHarness_DifferentStdout_ReportsDiff`\n- `TestHarness_NoPython_Skips`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Locate Python slicer source from `SLICER_PY_SRC` (default `../slicer/src`); skip with a clear message when it or `python3` is missing.\n- Copy the fixture into two temp dirs; run each command in both with `SLICER_NO_CODE_WARNING=1` and a fixed environment; compare exit code, stdout, stderr and every file under `.slicer/`.\n- Report the first differing command with a unified diff.\n- Scenarios are data files, so later slices add coverage without new Go code.\n- Paths in output (temp dirs) are normalised before comparison."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./parity/ -run TestHarness` passes\n- `SLICER_PY_SRC=../slicer/src go test ./parity/ -run TestParity/version` passes once `--version` is wired"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

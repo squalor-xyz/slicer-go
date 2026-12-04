@@ -1,0 +1,41 @@
+{
+  "id": "S07",
+  "title": "Config with defaults schema handling and dotted keys",
+  "lead": [
+    "Port `config.py`: the default config, schema 5 and the historical defaults of older schemas, statuses and their roles, sections and required sections, hold/exclude flags, `satisfies_dependencies`, and dotted-key get/set/unset validation."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Nothing project-specific is compiled in; everything lives in `.slicer/config.json` (`../slicer/ARCHITECTURE.md`, \"Nothing project-specific is compiled in\"; `../slicer/docs/configuration.md`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/config/config.go`, `internal/config/defaults.go`, `internal/config/config_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestConfig_Default_MatchesPythonInit`\n- `TestConfig_Schema2_HistoricalDefaults`\n- `TestConfig_UnknownKey_ErrorListsKeys`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Typed config with ordered serialization; unknown keys preserved as Python does.\n- `satisfying_statuses`, status-to-folder mapping (`done_dir`, `retired_dir`).\n- Dotted get/set/unset with the same validation messages and codes as `slicer config`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/config/` passes\n- The Go default config is byte-identical to the `.slicer/config.json` written by Python `slicer init`"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "S18",
+  "title": "Ops core history and render-gated mutations",
+  "lead": [
+    "The single mutation path: history entries in `log.jsonl`, `--render` (save then render), render-first gating under `--strict` and `done --render` (staged, discarded on render failure), `--check` after a mutation, and `slicer init`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ops.py` is the single mutation path so CLI and TUI cannot drift (`../slicer/ARCHITECTURE.md`, \"ops.py is the single mutation path\", \"The folder is the status\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/ops.go`, `internal/ops/history.go`, `internal/cli/setup.go`, tests"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestOps_StrictRenderFailure_LeavesStateUntouched`\n- `TestInit_MatchesPythonInit`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- LogEntry fields and order as Python; `--owner` and `SLICER_CLAIM_OWNER` plumbing.\n- `init` writes the same files as Python `slicer init`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/ops/` passes\n- Parity scenario `init` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

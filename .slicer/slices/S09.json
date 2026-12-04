@@ -1,0 +1,41 @@
+{
+  "id": "S09",
+  "title": "Id allocation prefix and next-id",
+  "lead": [
+    "Port `ids.py`: allocate from the `next_id` high-water mark, prefix and case rules, and the `next-id` and `id-prefix` commands."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ids are never reused (`../slicer/ARCHITECTURE.md`, \"Ids are never reused\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ids/ids.go`, `internal/ids/ids_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestIds_Allocate_UsesHighWater`\n- `TestIds_PrefixCase_MatchesPython`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Allocation, formatting, case-insensitive lookup and the prefix-case change, as in `src/slicer/ids.py`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/ids/` passes\n- Parity scenario `ids` passes: `go test ./parity/ -run TestParity/ids`"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

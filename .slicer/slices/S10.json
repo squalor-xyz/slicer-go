@@ -1,0 +1,41 @@
+{
+  "id": "S10",
+  "title": "Git access through a closed allowlist",
+  "lead": [
+    "Port `vcs.py`: run git only in the exact read-only argv forms Python allows, detect repo, worktree root, common dir and sibling worktrees, and give the code-location warning."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "slicer never writes git history, and the allowlist is enforced in code (`../slicer/ARCHITECTURE.md`, \"slicer never writes git history\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/vcs/vcs.go`, `internal/vcs/vcs_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestVcs_Commit_Refused`\n- `TestVcs_WorktreeList_Parsed`\n- `TestVcs_NotARepo_Cached`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- One `run` function that refuses any argv off the allowlist (`rev-parse`, `status`, `log`, `worktree list --porcelain`, `branch --all --format=%(refname)`, `config --get` of the named keys, `merge-file -p`, `show COMMIT:./PATH`, `merge-base COMMIT COMMIT`).\n- Code-location warning adapted to Go: warn when the running binary's build does not match the project, honouring `SLICER_NO_CODE_WARNING`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/vcs/` passes\n- `grep -rn '\"commit\"\\|\"push\"\\|\"tag\"' internal/` finds nothing outside the refusal test"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

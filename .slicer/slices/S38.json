@@ -1,0 +1,41 @@
+{
+  "id": "S38",
+  "title": "TUI wizard relay views and catalog",
+  "lead": [
+    "Port `tui_wizard.py` and the TUI's relay roles, relay requests, relay board and catalog screens."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "tui",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/tui.md`, \"The wizard\", \"Relay roles\", \"Relay requests\", \"Relay board\", \"Catalog\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/wizard.go`, `internal/tui/relay*.go`, `internal/tui/catalog.go`, tests"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestWizard_FinalSave_LocksAndReloads`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- The wizard uses the outline apply path, as in Python."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/tui/` passes\n- [HUMAN CHECK] the wizard and relay board behave as the Python slicer TUI manual (`../slicer/docs/tui.md`) describes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

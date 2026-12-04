@@ -1,0 +1,41 @@
+{
+  "id": "S17",
+  "title": "Goals prose catalog and config reads",
+  "lead": [
+    "Port the read side of `goals`, `prose list/show`, `catalog list/show`, `config` (print all or one key) and `recommended-workflow`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Agents read goals before planning (`../slicer/docs/agents.md`; `../slicer/docs/commands.md`, \"Goals and non-goals\", \"Catalog\", \"Roadmap prose\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/prose.go`, `internal/prose/`, tests, `parity/scenarios/prose/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestGoals_JSON_HasRecords`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- `recommended-workflow` prints the embedded `generic-recommended-project-workflow.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `prose` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

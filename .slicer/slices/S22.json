@@ -1,0 +1,41 @@
+{
+  "id": "S22",
+  "title": "Remove retire and purge",
+  "lead": [
+    "Port `remove`, `retire` and `remove --purge`, including the removal preview, sliver and cite guards, and the rule that a purge un-allocates an id only if it was the latest and no commit subject mentions it."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/commands.md`, \"Removing an item\"; `../slicer/ARCHITECTURE.md`, \"Ids are never reused\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/remove.go`, `internal/queries/removal.go`, tests, `parity/scenarios/remove/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestPurge_MentionedInCommit_IdBurned`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- The JSON payload says which happened to the id and why, as Python does."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `remove` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "S26",
+  "title": "Sync derived lines in project documents",
+  "lead": [
+    "Port `sync.py` and `slicer sync`: rewrite configured derived lines in project documents, with `sync.next_item` taking the first open row in table order."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "gate",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/configuration.md`, \"Sync targets\"; `../slicer/ARCHITECTURE.md`, \"Two pointers that disagree on purpose\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/sync/sync.go`, tests, `parity/scenarios/sync/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSyncNextItem_TableOrder_NotRanked`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Plan/compare split so `check` reads drift without writing."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `sync` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

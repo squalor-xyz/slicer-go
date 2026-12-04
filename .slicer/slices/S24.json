@@ -1,0 +1,41 @@
+{
+  "id": "S24",
+  "title": "Outline parser and import",
+  "lead": [
+    "Port `outline.py` and `slicer import`: `--skeleton`, `--dry-run`, every outline key, filing-key retry identity, dependency titles, parents, boundary extraction, and all-or-nothing validation that reports every problem."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The main way a roadmap gets in (`../slicer/docs/import.md`; `../slicer/ARCHITECTURE.md`, \"Import and migration are all-or-nothing\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/outline/outline.go` (pure: text in, structs out), `internal/ops/import.go`, tests, `parity/scenarios/import/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestOutline_AllProblemsReported_NothingWritten`\n- `TestImport_RetryByKey_NoDuplicate`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- The parser does no I/O; the history append after the index commit follows Python's `OutlineCommittedError` behaviour."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `import` passes, including this roadmap's own outline file"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

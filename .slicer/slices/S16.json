@@ -1,0 +1,41 @@
+{
+  "id": "S16",
+  "title": "Status stats and plan-parallel",
+  "lead": [
+    "Port `status`, `stats` and `plan-parallel`, including wave conflicts and the Files-path overlap that splits parallel sets."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "queries",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Dashboard reads and parallel planning (`../slicer/docs/commands.md`, \"Release targets, waves and flags\" and \"Waves\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/queries/parallel.go`, `internal/cli/status.go`, tests, `parity/scenarios/status/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestPlanParallel_FilesOverlap_SplitsSets`\n- `TestPlanParallel_WaveConflict_Reported`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- `overlap_ignore` and `files_section` from config."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/queries/` passes\n- Parity scenario `status` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

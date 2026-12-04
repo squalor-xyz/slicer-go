@@ -1,0 +1,41 @@
+{
+  "id": "S08",
+  "title": "Store discovery layout lazy slices and project lock",
+  "lead": [
+    "Port `store.py` and `paths.py`: project root discovery and `--root`, the `.slicer/` layout, folder-is-status slice paths, lazy slice loading with Python's lookup semantics, staged writes, and the `.slicer/lock` advisory lock with timeout."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/ARCHITECTURE.md` (\"Shape\", \"Slice errors follow reads\", \"CLI writers serialize across a command\", \"The folder is the status\") fixes behaviour that agents rely on: a corrupt historical slice must not block `next`, and writers must not interleave."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/store/*.go`, `internal/store/lock_unix.go`, `internal/store/lock_windows.go`, tests"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestStore_Discover_WalksUp`\n- `TestStore_CorruptDoneSlice_NextStillLoads`\n- `TestStore_Staged_DiscardsOnFailure`\n- `TestLock_SecondWriter_TimesOutLocked`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Discovery from the working directory upward; `--root` override.\n- Lazy slice map: single lookups read one file; enumeration loads all in folder order; id/filename mismatch handling as in Python.\n- Staged mode buffering index/slice writes, history lines and moves.\n- `flock` on Unix with the configured timeout; no lock on Windows, as in Python."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/store/` passes\n- `go test -race ./internal/store/` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

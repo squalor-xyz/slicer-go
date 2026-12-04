@@ -1,0 +1,41 @@
+{
+  "id": "S29",
+  "title": "Relay role matrix and relay-roles commands",
+  "lead": [
+    "Port `roles.py` and the `relay-roles` commands: the matrix at schema 3 (1 and 2 load without a write), rows and conditions (including `when.sliver`), change sets, replacing the whole matrix, and the read-only `recommend` built on `resolve`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "relay",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/commands.md`, \"Relay roles\" and \"Change sets\"; `../slicer/ARCHITECTURE.md`, the relay-roles schema paragraph."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/roles/*.go`, `internal/cli/relay.go`, tests, `parity/scenarios/relay-roles/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRoles_Schema2_LoadsWithoutWrite`\n- `TestRecommend_IgnoresEnvironment`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- `resolve` reads nothing from the environment."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `relay-roles` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

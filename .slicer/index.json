@@ -1,0 +1,1319 @@
+{
+  "version": 11,
+  "id_prefix": "S",
+  "id_width": 2,
+  "next_id": 41,
+  "preamble": "",
+  "passes": [],
+  "items": [
+    {
+      "id": "S01",
+      "title": "Scaffold the Go module and project guidance",
+      "short_title": "Go module scaffold",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "build"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-scaffold",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S02",
+      "title": "Differential parity harness against Python slicer",
+      "short_title": "Parity harness",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S01"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "parity"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "parity-harness",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S03",
+      "title": "Errors exit codes and JSON output plumbing",
+      "short_title": "Errors and output envelope",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S01"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-errors",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S04",
+      "title": "Upstream drift check for Python main",
+      "short_title": "Upstream drift check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S02"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "parity"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "drift-check",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S05",
+      "title": "Byte-identical JSON writer with atomic durable writes",
+      "short_title": "jsonio",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S01"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-jsonio",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S06",
+      "title": "Model types with ordered serialization and schema handling",
+      "short_title": "Model types",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S05"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-model",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S07",
+      "title": "Config with defaults schema handling and dotted keys",
+      "short_title": "Config",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S05"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-config",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S08",
+      "title": "Store discovery layout lazy slices and project lock",
+      "short_title": "Store and lock",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S06",
+        "S07"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-store",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S09",
+      "title": "Id allocation prefix and next-id",
+      "short_title": "Ids",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S08"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-ids",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S10",
+      "title": "Git access through a closed allowlist",
+      "short_title": "vcs allowlist",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S01"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-vcs",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S11",
+      "title": "CLI parser and dispatch for every command",
+      "short_title": "CLI framework",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S03",
+        "S08"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "cli"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-cli",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S12",
+      "title": "Render engine templates and the render command",
+      "short_title": "Render",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S11"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "render"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-render",
+        "pass": "",
+        "group": "Phase 1 — Read path",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S13",
+      "title": "Dependency graph effective scores and readiness",
+      "short_title": "Graph",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S06"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-graph",
+        "pass": "",
+        "group": "Phase 1 — Read path",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S14",
+      "title": "Ranking and the next command",
+      "short_title": "next",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S13",
+        "S11"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "queries"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-next",
+        "pass": "",
+        "group": "Phase 1 — Read path",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S15",
+      "title": "Read commands list find show deps sections log",
+      "short_title": "list find show deps log",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S14"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "queries"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-reads",
+        "pass": "",
+        "group": "Phase 1 — Read path",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S16",
+      "title": "Status stats and plan-parallel",
+      "short_title": "status stats plan-parallel",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S14"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "queries"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-status",
+        "pass": "",
+        "group": "Phase 1 — Read path",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S17",
+      "title": "Goals prose catalog and config reads",
+      "short_title": "goals prose catalog reads",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S11"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "cli"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-prose-reads",
+        "pass": "",
+        "group": "Phase 1 — Read path",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S18",
+      "title": "Ops core history and render-gated mutations",
+      "short_title": "ops core",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S12"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "ops"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-ops-core",
+        "pass": "",
+        "group": "Phase 2 — Mutations",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S19",
+      "title": "Add set move and sort",
+      "short_title": "add set move sort",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S18"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "ops"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-add-set",
+        "pass": "",
+        "group": "Phase 2 — Mutations",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S20",
+      "title": "Edit promote note decide ready and refs",
+      "short_title": "edit promote note decide ready refs",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S19"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "ops"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-edit",
+        "pass": "",
+        "group": "Phase 2 — Mutations",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S21",
+      "title": "Lifecycle start release handoff reject park done land",
+      "short_title": "Lifecycle commands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S19",
+        "S10"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "ops"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-lifecycle",
+        "pass": "",
+        "group": "Phase 2 — Mutations",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S22",
+      "title": "Remove retire and purge",
+      "short_title": "remove retire purge",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S19"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "ops"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-remove",
+        "pass": "",
+        "group": "Phase 2 — Mutations",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S23",
+      "title": "Note verification attestation and retraction",
+      "short_title": "note verify attest retract",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S20"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "ops"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-note-verify",
+        "pass": "",
+        "group": "Phase 2 — Mutations",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S24",
+      "title": "Outline parser and import",
+      "short_title": "import",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S19"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "ops"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-import",
+        "pass": "",
+        "group": "Phase 2 — Mutations",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S25",
+      "title": "Prose template prompt catalog and config writes",
+      "short_title": "prose template ai catalog config writes",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S18"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "ops"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-text-writes",
+        "pass": "",
+        "group": "Phase 2 — Mutations",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S26",
+      "title": "Sync derived lines in project documents",
+      "short_title": "sync",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S18"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "gate"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-sync",
+        "pass": "",
+        "group": "Phase 3 — The gate",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S27",
+      "title": "Verify integrity and landed history",
+      "short_title": "verify",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S18",
+        "S10"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "gate"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-verify",
+        "pass": "",
+        "group": "Phase 3 — The gate",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S28",
+      "title": "Check gate with stale render details and sibling collisions",
+      "short_title": "check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S26",
+        "S27"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "gate"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-check",
+        "pass": "",
+        "group": "Phase 3 — The gate",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S29",
+      "title": "Relay role matrix and relay-roles commands",
+      "short_title": "relay-roles",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S18"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "relay"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-relay-roles",
+        "pass": "",
+        "group": "Phase 5 — Agent surface",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S30",
+      "title": "Git merge drivers and setup-git",
+      "short_title": "merge drivers",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S28",
+        "S29"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "git"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-merge",
+        "pass": "",
+        "group": "Phase 4 — Git integration",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S31",
+      "title": "Migrate legacy markdown slice trees",
+      "short_title": "migrate",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S24"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "migrate"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-migrate",
+        "pass": "",
+        "group": "Phase 4 — Git integration",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S32",
+      "title": "AI prompts skill hooks and guard commands",
+      "short_title": "ai commands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S25",
+        "S29"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "ai"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-ai",
+        "pass": "",
+        "group": "Phase 5 — Agent surface",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S33",
+      "title": "Relay-run ledger across worktrees",
+      "short_title": "relay-run ledger",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S29",
+        "S10"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "relay"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-relay-run",
+        "pass": "",
+        "group": "Phase 5 — Agent surface",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S34",
+      "title": "Feedback log feedback-report and issues-pull",
+      "short_title": "feedback and gh",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S19"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "github"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-feedback",
+        "pass": "",
+        "group": "Phase 5 — Agent surface",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S35",
+      "title": "Changelog entries and release assembly",
+      "short_title": "changelog",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S18"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "changelog"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-changelog",
+        "pass": "",
+        "group": "Phase 5 — Agent surface",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S36",
+      "title": "Snapshot and recursive multi-project reads",
+      "short_title": "snapshot and -r",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S16"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "queries"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-snapshot",
+        "pass": "",
+        "group": "Phase 5 — Agent surface",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S37",
+      "title": "Interactive TUI browse reorder and edit",
+      "short_title": "TUI core",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S21"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [
+          "needs-owner"
+        ],
+        "trees": [
+          "tui"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-tui",
+        "pass": "",
+        "group": "Phase 6 — TUI",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S38",
+      "title": "TUI wizard relay views and catalog",
+      "short_title": "TUI wizard and relay views",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S37",
+        "S33"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [
+          "tui"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-tui-extras",
+        "pass": "",
+        "group": "Phase 6 — TUI",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S39",
+      "title": "Parity sign-off against Python main",
+      "short_title": "Parity sign-off",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S28",
+        "S30",
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35",
+        "S36",
+        "S38",
+        "S22",
+        "S23"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "parity"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "parity-signoff",
+        "pass": "",
+        "group": "Phase 7 — Release",
+        "reason": "",
+        "importance": 3,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S40",
+      "title": "Release packaging and install",
+      "short_title": "Release packaging",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S39"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "build"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "go-release",
+        "pass": "",
+        "group": "Phase 7 — Release",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    }
+  ],
+  "epilogue": "",
+  "goals": "- Port slicer to Go with feature parity: every command, flag, JSON envelope, error code,\n  exit code and plain-text output of the Python slicer (`squalor-xyz/slicer`, current\n  `main`) behaves the same in the `slicer` Go binary.\n- Byte-compatible state: slicer-go reads and writes the same `.slicer/` format (index,\n  config, relay-roles, log, templates) and renders identical bytes, so the Python and Go\n  binaries can work on one repository.\n- Prove parity by code: a differential harness runs both implementations on the same\n  fixture repositories and compares stdout, exit codes and `.slicer/` bytes, and a drift\n  check reports when Python `main` grows a command, flag, schema or error code Go lacks.\n- Ship one static binary for Linux, macOS and Windows, module\n  `github.com/squalor-xyz/slicer-go`.\n- Stay dependency-light: the Go standard library for everything but the TUI.",
+  "non_goals": "- No new storage format and no behaviour that deliberately diverges from Python slicer;\n  a divergence is a bug in one of the two.\n- No byte parity for `--help` text or argparse usage-error wording; command names, flags\n  and exit codes still match.\n- No third-party dependency outside the TUI without the owner's approval.",
+  "catalog": {
+    "next_id": 1,
+    "id_prefix": "C",
+    "id_width": 2,
+    "records": []
+  }
+}

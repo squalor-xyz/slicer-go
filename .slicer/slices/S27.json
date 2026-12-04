@@ -1,0 +1,41 @@
+{
+  "id": "S27",
+  "title": "Verify integrity and landed history",
+  "lead": [
+    "Port `verify.py`: offline integrity (dangling dependencies, parents, cites and sources, key uniqueness, id/filename mismatches, corrupt bodies) and `verify --landed`, which compares done items against `git log --all` unless `git_check` is off."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "gate",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/ARCHITECTURE.md`, \"What check is\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/verify/verify.go`, tests, `parity/scenarios/verify/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestVerify_DanglingCite_Fails`\n- `TestVerifyLanded_NoHistory_Passes`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Report only; never rewrite."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `verify` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

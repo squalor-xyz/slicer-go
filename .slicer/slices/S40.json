@@ -1,0 +1,41 @@
+{
+  "id": "S40",
+  "title": "Release packaging and install",
+  "lead": [
+    "Cross-compiled static binaries for Linux, macOS and Windows, an install script that does what `../slicer/install.sh` does, version stamping, and user docs (README, how slicer-go relates to Python slicer)."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "build",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The goal is one static binary on three platforms. `../slicer/RELEASING.md` and `install.sh` describe the Python release flow to mirror."
+    },
+    {
+      "heading": "Files",
+      "body": "- `install.sh`, `RELEASING.md`, `README.md`, release workflow"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestVersion_LdflagsStamp_Printed`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Releasing and publishing stay owner actions; the workflow builds artifacts only."
+    },
+    {
+      "heading": "Check",
+      "body": "- `GOOS=windows go build ./cmd/slicer` and `GOOS=darwin go build ./cmd/slicer` exit 0\n- [HUMAN CHECK] the install script installs a working `slicer` into a user-local bin dir"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

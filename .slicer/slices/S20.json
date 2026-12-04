@@ -1,0 +1,41 @@
+{
+  "id": "S20",
+  "title": "Edit promote note decide ready and refs",
+  "lead": [
+    "Port `edit` (sections, lead, scope boundary), `promote`, `note` (kinds, attempts), `decide`, `ready` (readiness record with digest) and `refs` (file:line checking and `--fix`)."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Slice-writing commands (`../slicer/docs/commands.md`, \"Writing a slice\"; `../slicer/ARCHITECTURE.md`, \"Scope is independent of section prose\", schema 10 readiness)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/slice.go`, `internal/refs/`, `internal/cli/track.go`, tests, `parity/scenarios/edit/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestEdit_Boundary_NotDuplicatedInSection`\n- `TestDecide_ClearsHoldFlags`\n- `TestRefs_Fix_RewritesMovedLine`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- `promote` accepts a one-item outline. It shares the outline parser with `import`, so the parser lands here if `import` has not."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `edit` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

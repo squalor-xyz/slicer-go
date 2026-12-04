@@ -1,0 +1,41 @@
+{
+  "id": "S23",
+  "title": "Note verification attestation and retraction",
+  "lead": [
+    "Port `note-verify`, `note-attest` and `note-retract`, with trust derived from the verifier (`human:` prefix), `stale_after` expiry, and verification cleared on a text edit."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/commands.md`, \"Note verification and freshness\"; `../slicer/ARCHITECTURE.md`, schemas 7 and 11."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/notes.go`, tests, `parity/scenarios/notes/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestNoteEdit_ClearsVerification`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Trust is computed on read, never stored."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `notes` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

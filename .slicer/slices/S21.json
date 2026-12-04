@@ -1,0 +1,41 @@
+{
+  "id": "S21",
+  "title": "Lifecycle start release handoff reject park done land",
+  "lead": [
+    "Port `start`, `release`, `handoff`, `reject`, `park`, `unpark`, `done` and `land`, with claims and owners, `wt:NAME` sibling claims, slice-file moves between folders, sliver rules (`slivers_open`), `handoff_requires_note_kind`, and `next --start`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implement and review loops depend on it (`../slicer/docs/how-it-works.md`, \"The lifecycle\"; `../slicer/docs/commands.md`, \"Review lifecycle\"; `../slicer/docs/landing.md`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/lifecycle.go`, `internal/cli/track.go`, tests, `parity/scenarios/lifecycle/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestDone_MovesSliceToDoneDir`\n- `TestHandoff_MissingReportNote_Refused`\n- `TestStart_SiblingClaim_InWorkElsewhere`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- `land` prints the remaining git commands and never runs them."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `lifecycle` passes, run inside a git repo with a sibling worktree"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "S37",
+  "title": "Interactive TUI browse reorder and edit",
+  "lead": [
+    "Port `tui.py` and `tui_style.py`: `slicer tui`/`ui` browse, ranked view, reorder, editing, dependency and history views, filters, and display and colour, all through `ops`. Choosing the TUI library is an open owner decision (bubbletea, MIT, is the candidate)."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "tui",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/tui.md`, from \"Opening and ordering\" to \"Display and color\". The owner allowed a TUI framework for the TUI only (2026-12-04) but has not approved a library."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/`, tests driven through the library's test model"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestTui_Reorder_WritesThroughOps`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Wait for the owner's library choice, recorded with `slicer decide`.\n- Keyboard map and views follow `docs/tui.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/tui/` passes\n- [HUMAN CHECK] `slicer tui` in a terminal shows the same views and keys as the Python TUI on the same repo"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

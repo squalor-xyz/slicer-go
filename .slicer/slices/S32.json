@@ -1,0 +1,41 @@
+{
+  "id": "S32",
+  "title": "AI prompts skill hooks and guard commands",
+  "lead": [
+    "Port `ai.py` and `cli_ai.py`: `instructions` (with `--rest`), `build-roadmap`, `getting-started`, `relay` (with `--init-roles`), `relay-roles`, `relay-orchestrator`, `relay-brief`, `skill` and `hooks` (print or install), and `guard` (judge a PreToolUse payload from stdin)."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "ai",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The agent surface is how agents learn slicer (`../slicer/docs/agents.md`; `../slicer/docs/working-with-agents.md`). The prompt texts must match Python exactly, so the drift check covers them."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ai/*.go`, `internal/ai/prompts/` (embedded), tests, `parity/scenarios/ai/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAiInstructions_MatchesPython`\n- `TestGuard_TrackingFileRead_Denied`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Prompt texts are embedded from files generated from Python by a committed script, so drift is a diff rather than a hand copy."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `ai` passes for every prompt name"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

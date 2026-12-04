@@ -1,0 +1,41 @@
+{
+  "id": "S12",
+  "title": "Render engine templates and the render command",
+  "lead": [
+    "Port `render.py` and `templates.py`: the `{{key}}`-only expander, embedded default templates (`slice.md`, `roadmap.md`, `row.md`, `relay-brief.md`), ROADMAP.md, ROADMAP.html and per-slice markdown, the generated banner with `RENDER_FORMAT`, orphan deletion, and `slicer render`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "render",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Generated output must match Python byte for byte or `check` fails on a shared repo (`../slicer/ARCHITECTURE.md`, \"JSON is the source of truth\", \"Output is deterministic\", \"Templates are files, and the engine is not one\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/render/*.go`, `internal/render/templates/*.md` (embedded with `embed`), tests"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestExpand_UnknownPlaceholder_Errors`\n- `TestRender_PythonRepo_ByteIdentical`\n- `TestRender_Orphan_Deleted_ForeignKept`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Plan/compare/write split as in Python, so `check` can reuse plan and compare.\n- Templates read from `.slicer/templates/` with embedded defaults.\n- HTML view byte-identical to Python's."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/render/` passes\n- Rendering a copy of `../slicer/.slicer/` with Go leaves `git diff` empty in that copy\n- Parity scenario `render` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "S19",
+  "title": "Add set move and sort",
+  "lead": [
+    "Port `add` (all field flags, filing key retries), `set` (single and batch, flags, `--add-flag`, release target and wave, parent, `discovered_from`, cites, with their validation codes), `move` and `sort`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The core filing and editing commands (`../slicer/docs/commands.md`, \"Adding individual items\", \"Batch changes\", \"Discovery provenance\", \"Slivers\", \"Priority\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/items.go`, `internal/cli/track.go`, tests, `parity/scenarios/add-set/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAdd_KeyRetry_ReturnsExisting`\n- `TestSet_NestedParent_Refused`\n- `TestSet_BatchCorruptTarget_RefusesAll`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Error codes `parent_nested`, `parent_self` and the rest as in Python."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `add-set` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

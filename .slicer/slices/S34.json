@@ -1,0 +1,41 @@
+{
+  "id": "S34",
+  "title": "Feedback log feedback-report and issues-pull",
+  "lead": [
+    "Port `feedback.py` and `github.py`: the local `feedback` log, `feedback-report` (dry run, `--yes` files issues) and `issues-pull`, with `gh` reached only in the two exact argv forms Python allows and a missing `gh` reported as code `external`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "github",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/ARCHITECTURE.md`, \"gh is reached from one place, in two exact forms\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/feedback/`, `internal/github/`, tests, `parity/scenarios/feedback/` (with a stub `gh` on PATH)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestGh_OtherArgv_Refused`\n- `TestIssuesPull_FetchesUnlocked_AddsUnderLock`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- `feedback-reported.json` records an entry only when it still hashes to what was sent."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `feedback` passes with the stub `gh`"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "S15",
+  "title": "Read commands list find show deps sections log",
+  "lead": [
+    "Port `list`, `find`, `show` (with `--context` and `--section`), `deps`, `sections` and `log` with their text and JSON output."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "queries",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "These are the read paths the slicer skill names (`../slicer/docs/commands.md`; `../slicer/docs/agents.md`, \"Everything takes --json\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/queue.go`, `internal/queries/*.go`, tests, `parity/scenarios/reads/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestList_BlockedMarker_Shown`\n- `TestShow_SectionFilter_OnlyNamed`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Text forms, including the `!` blocked marker, match Python byte for byte."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/queries/ ./internal/cli/` passes\n- Parity scenario `reads` passes on a copy of `../slicer/.slicer/`"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

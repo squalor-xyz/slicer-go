@@ -1,0 +1,41 @@
+{
+  "id": "S11",
+  "title": "CLI parser and dispatch for every command",
+  "lead": [
+    "An argparse-compatible command parser in the standard library that registers every subcommand and flag from `src/slicer/cli_parser.py`, with shared flags (`--root`, `--json`, `--lean`, `--render`, `--strict`, `--check`), `--version`, `--about`, the mutating-command lock and `--strict` output buffering."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Names and flags must match Python exactly (owner decision, 2026-12-04); `--help` wording may differ. `../slicer/docs/commands.md` (\"Flags every command takes\") and `../slicer/ARCHITECTURE.md` (CLI split) describe the shared behaviour."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/parser.go`, `internal/cli/commands.go`, `internal/cli/common.go`, tests"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestParser_IntermixedOptions_Parsed`\n- `TestParser_UnknownCommand_ExitTwo`\n- `TestParser_RepeatedFlag_Appends`\n- `TestDispatch_Mutating_TakesLock`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Subcommands with nested subcommands (`ai`, `prose`, `catalog`, `relay-roles`, `relay-run`, `template`, `changelog`); flags with argparse semantics (`--x=v`, `--x v`, repeats, store_true, choices, positional mixing).\n- Unimplemented commands return a stable `not_implemented` error until their slice lands.\n- The drift check reads this table."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/cli/` passes\n- `go run ./parity/drift --py-src ../slicer/src` reports no missing command or flag names"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

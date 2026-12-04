@@ -1,0 +1,41 @@
+{
+  "id": "S01",
+  "title": "Scaffold the Go module and project guidance",
+  "lead": [
+    "Create the `github.com/squalor-xyz/slicer-go` module with a `slicer` binary, a package layout that mirrors the Python module map, CI on Linux, macOS and Windows, and the project's AGENTS.md and ARCHITECTURE.md."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "build",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Every later slice needs a place to land and a CI that runs on the three supported platforms. The Python layout is in `../slicer/ARCHITECTURE.md` (\"Shape\"); mirroring it keeps a Go package traceable to its Python module."
+    },
+    {
+      "heading": "Files",
+      "body": "- `go.mod`, `cmd/slicer/main.go`\n- `internal/` packages named after the Python modules (`errors`, `model`, `config`, `jsonio`, `ids`, `store`, `graph`, `vcs`, `queries`, `ops`, `render`, `sync`, `verify`, `check`, `cli`)\n- `.github/workflows/ci.yml`\n- `AGENTS.md`, `ARCHITECTURE.md`, `README.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestMain_Version_PrintsVersion` in `cmd/slicer`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- `go mod init github.com/squalor-xyz/slicer-go`; `cmd/slicer` prints `slicer <version>` for `--version`.\n- AGENTS.md: build and test commands, the invariants carried over from Python AGENTS.md (\"What a change must not break\"), the stdlib-only core rule, the worktree-per-slice rule.\n- ARCHITECTURE.md: the package map and which Python module each package ports.\n- CI: `go vet ./...` and `go test ./...` on ubuntu, macos and windows."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go build ./...` exits 0\n- `go test ./...` passes\n- `go run ./cmd/slicer --version` prints `slicer ` and a version\n- [HUMAN CHECK] AGENTS.md names the build, test and parity commands and the invariants"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

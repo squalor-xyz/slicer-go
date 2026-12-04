@@ -1,0 +1,41 @@
+{
+  "id": "S39",
+  "title": "Parity sign-off against Python main",
+  "lead": [
+    "Run the full parity suite and the drift check against current Python `main`, including every read command on a copy of Python slicer's own `.slicer/` and an end-to-end mutation scenario, with zero diffs. Make the drift job required in CI."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "parity",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The goal is parity with a moving Python `main` (owner decision, 2026-12-04). Sign-off proves it once and keeps it proven in CI."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/scenarios/e2e/`, `.github/workflows/ci.yml`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestParity_E2E_PythonOwnRoadmap`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- File every diff found as a roadmap item before closing this one."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./parity/` passes with `SLICER_PY_SRC=../slicer/src`\n- `go run ./parity/drift --py-src ../slicer/src` exits 0"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

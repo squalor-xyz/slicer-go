@@ -1,0 +1,41 @@
+{
+  "id": "S35",
+  "title": "Changelog entries and release assembly",
+  "lead": [
+    "Port `changelog.py` and `cli_changelog.py`: per-slice entry files and assembling them into the changelog at release, driven by the `changelog_*` config keys."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "changelog",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/commands.md` lists `changelog`; config keys in `../slicer/docs/configuration.md`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/changelog/`, tests, `parity/scenarios/changelog/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestChangelog_Assemble_MatchesPython`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- The text logic is pure; file writes go through `ops`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `changelog` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

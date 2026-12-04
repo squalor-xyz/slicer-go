@@ -1,0 +1,41 @@
+{
+  "id": "S28",
+  "title": "Check gate with stale render details and sibling collisions",
+  "lead": [
+    "Port `check.py`: render staleness with `stale_render` and `stale_render_details` causes, sync drift, offline verify, and the sibling-worktree id collision warning that reads the merge base's index."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "gate",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`check` is the CI gate (`../slicer/ARCHITECTURE.md`, \"What check is\"; `../slicer/docs/commands.md`, \"Continuous integration\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/check/check.go`, tests, `parity/scenarios/check/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCheck_LegacyBanner_UnknownProvenance`\n- `TestCheck_SiblingRetitle_NotCollision`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Read-only; the git calls stay inside the allowlist."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go run ./cmd/slicer --root ../slicer check --json` exits with the same code and payload as Python `slicer check --json` on the same checkout\n- Parity scenario `check` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,44 @@
+{"when": "2026-12-04T12:45:46Z", "item": "S01", "action": "add", "from": "", "to": "open", "note": "Scaffold the Go module and project guidance"}
+{"when": "2026-12-04T12:45:46Z", "item": "S02", "action": "add", "from": "", "to": "open", "note": "Differential parity harness against Python slicer"}
+{"when": "2026-12-04T12:45:46Z", "item": "S03", "action": "add", "from": "", "to": "open", "note": "Errors exit codes and JSON output plumbing"}
+{"when": "2026-12-04T12:45:46Z", "item": "S04", "action": "add", "from": "", "to": "open", "note": "Upstream drift check for Python main"}
+{"when": "2026-12-04T12:45:46Z", "item": "S05", "action": "add", "from": "", "to": "open", "note": "Byte-identical JSON writer with atomic durable writes"}
+{"when": "2026-12-04T12:45:46Z", "item": "S06", "action": "add", "from": "", "to": "open", "note": "Model types with ordered serialization and schema handling"}
+{"when": "2026-12-04T12:45:46Z", "item": "S07", "action": "add", "from": "", "to": "open", "note": "Config with defaults schema handling and dotted keys"}
+{"when": "2026-12-04T12:45:46Z", "item": "S08", "action": "add", "from": "", "to": "open", "note": "Store discovery layout lazy slices and project lock"}
+{"when": "2026-12-04T12:45:46Z", "item": "S09", "action": "add", "from": "", "to": "open", "note": "Id allocation prefix and next-id"}
+{"when": "2026-12-04T12:45:46Z", "item": "S10", "action": "add", "from": "", "to": "open", "note": "Git access through a closed allowlist"}
+{"when": "2026-12-04T12:45:46Z", "item": "S11", "action": "add", "from": "", "to": "open", "note": "CLI parser and dispatch for every command"}
+{"when": "2026-12-04T12:45:46Z", "item": "S12", "action": "add", "from": "", "to": "open", "note": "Render engine templates and the render command"}
+{"when": "2026-12-04T12:45:46Z", "item": "S13", "action": "add", "from": "", "to": "open", "note": "Dependency graph effective scores and readiness"}
+{"when": "2026-12-04T12:45:46Z", "item": "S14", "action": "add", "from": "", "to": "open", "note": "Ranking and the next command"}
+{"when": "2026-12-04T12:45:46Z", "item": "S15", "action": "add", "from": "", "to": "open", "note": "Read commands list find show deps sections log"}
+{"when": "2026-12-04T12:45:46Z", "item": "S16", "action": "add", "from": "", "to": "open", "note": "Status stats and plan-parallel"}
+{"when": "2026-12-04T12:45:46Z", "item": "S17", "action": "add", "from": "", "to": "open", "note": "Goals prose catalog and config reads"}
+{"when": "2026-12-04T12:45:46Z", "item": "S18", "action": "add", "from": "", "to": "open", "note": "Ops core history and render-gated mutations"}
+{"when": "2026-12-04T12:45:46Z", "item": "S19", "action": "add", "from": "", "to": "open", "note": "Add set move and sort"}
+{"when": "2026-12-04T12:45:46Z", "item": "S20", "action": "add", "from": "", "to": "open", "note": "Edit promote note decide ready and refs"}
+{"when": "2026-12-04T12:45:46Z", "item": "S21", "action": "add", "from": "", "to": "open", "note": "Lifecycle start release handoff reject park done land"}
+{"when": "2026-12-04T12:45:46Z", "item": "S22", "action": "add", "from": "", "to": "open", "note": "Remove retire and purge"}
+{"when": "2026-12-04T12:45:46Z", "item": "S23", "action": "add", "from": "", "to": "open", "note": "Note verification attestation and retraction"}
+{"when": "2026-12-04T12:45:46Z", "item": "S24", "action": "add", "from": "", "to": "open", "note": "Outline parser and import"}
+{"when": "2026-12-04T12:45:46Z", "item": "S25", "action": "add", "from": "", "to": "open", "note": "Prose template prompt catalog and config writes"}
+{"when": "2026-12-04T12:45:46Z", "item": "S26", "action": "add", "from": "", "to": "open", "note": "Sync derived lines in project documents"}
+{"when": "2026-12-04T12:45:46Z", "item": "S27", "action": "add", "from": "", "to": "open", "note": "Verify integrity and landed history"}
+{"when": "2026-12-04T12:45:46Z", "item": "S28", "action": "add", "from": "", "to": "open", "note": "Check gate with stale render details and sibling collisions"}
+{"when": "2026-12-04T12:45:46Z", "item": "S29", "action": "add", "from": "", "to": "open", "note": "Relay role matrix and relay-roles commands"}
+{"when": "2026-12-04T12:45:46Z", "item": "S30", "action": "add", "from": "", "to": "open", "note": "Git merge drivers and setup-git"}
+{"when": "2026-12-04T12:45:46Z", "item": "S31", "action": "add", "from": "", "to": "open", "note": "Migrate legacy markdown slice trees"}
+{"when": "2026-12-04T12:45:46Z", "item": "S32", "action": "add", "from": "", "to": "open", "note": "AI prompts skill hooks and guard commands"}
+{"when": "2026-12-04T12:45:46Z", "item": "S33", "action": "add", "from": "", "to": "open", "note": "Relay-run ledger across worktrees"}
+{"when": "2026-12-04T12:45:46Z", "item": "S34", "action": "add", "from": "", "to": "open", "note": "Feedback log feedback-report and issues-pull"}
+{"when": "2026-12-04T12:45:46Z", "item": "S35", "action": "add", "from": "", "to": "open", "note": "Changelog entries and release assembly"}
+{"when": "2026-12-04T12:45:46Z", "item": "S36", "action": "add", "from": "", "to": "open", "note": "Snapshot and recursive multi-project reads"}
+{"when": "2026-12-04T12:45:46Z", "item": "S37", "action": "add", "from": "", "to": "open", "note": "Interactive TUI browse reorder and edit"}
+{"when": "2026-12-04T12:45:46Z", "item": "S38", "action": "add", "from": "", "to": "open", "note": "TUI wizard relay views and catalog"}
+{"when": "2026-12-04T12:45:46Z", "item": "S39", "action": "add", "from": "", "to": "open", "note": "Parity sign-off against Python main"}
+{"when": "2026-12-04T12:45:46Z", "item": "S40", "action": "add", "from": "", "to": "open", "note": "Release packaging and install"}
+{"when": "2026-12-04T12:45:46Z", "item": "goals", "action": "prose", "from": "", "to": "", "note": "edit"}
+{"when": "2026-12-04T12:45:46Z", "item": "non_goals", "action": "prose", "from": "", "to": "", "note": "edit"}
+{"when": "2026-12-04T12:45:46Z", "item": "S37", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-04T12:45:51Z", "item": "S38", "action": "edit", "from": "", "to": "", "note": "Check"}

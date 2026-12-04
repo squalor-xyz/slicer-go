@@ -1,0 +1,41 @@
+{
+  "id": "S04",
+  "title": "Upstream drift check for Python main",
+  "lead": [
+    "A tool that extracts the Python CLI's commands, flags, schema versions and error codes from a Python checkout and diffs them against slicer-go, so new upstream features show up as a failing report rather than silent drift."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "parity",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Parity is a moving target (owner decision, 2026-12-04): Python `main`, not a pinned release. Anything deterministic is built as code, so drift detection is a tool, not a manual review."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/drift/main.go`, `parity/drift/drift_test.go`\n- `parity/drift/extract.py` (run with `python3 -I`, prints the Python surface as JSON)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestDrift_MissingFlag_Reported`\n- `TestDrift_SchemaBump_Reported`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Python side: import `slicer.cli_parser.build_parser` and walk its subparsers for names and option strings; read `SCHEMA_VERSION`, the config, relay-roles and render-format versions, and the error codes.\n- Go side: the same facts from the Go command table and constants.\n- Print missing/extra commands, flags, version mismatches and codes; exit 1 when any exist.\n- Add a CI job that runs it allowed-to-fail until parity sign-off."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go run ./parity/drift --py-src ../slicer/src` prints a report and exits 1 while commands are missing\n- `go test ./parity/drift/` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

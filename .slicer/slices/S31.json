@@ -1,0 +1,41 @@
+{
+  "id": "S31",
+  "title": "Migrate legacy markdown slice trees",
+  "lead": [
+    "Port `legacy.py` and `migrator.py`: parse a legacy markdown slice tree, prove a byte-identical round trip through the emitters, and refuse anything it cannot reproduce. Includes `migrate --render --strict`, which snapshots and restores the directory."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "migrate",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/migrate-format.md`; `../slicer/ARCHITECTURE.md`, \"Import and migration are all-or-nothing\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/legacy/`, `internal/migrator/`, tests using a copy of `../slicer/tests/fixtures/legacy/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestLegacy_FixtureTree_RoundTrips`\n- `TestMigrate_Unreproducible_Refused`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- The parser and emitters are pure; the emitters are not a command."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/legacy/ ./internal/migrator/` passes\n- Parity scenario `migrate` passes on the legacy fixture"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

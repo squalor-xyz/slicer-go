@@ -1,0 +1,41 @@
+{
+  "id": "S03",
+  "title": "Errors exit codes and JSON output plumbing",
+  "lead": [
+    "Port `errors.py` and the output contract: the `SlicerError` codes, exit codes 0/1/2/3, the JSON error object (`code`, `message`, `command`), and `--json`/`--lean` output helpers."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Agents branch on `code` and exit status (`../slicer/docs/agents.md`, \"Failures are JSON too\" and \"Exit codes\"; `../slicer/ARCHITECTURE.md`, \"Exit codes\"). Every command depends on it."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/errors/errors.go`, `internal/errors/errors_test.go`\n- `internal/output/output.go` (JSON and lean emission)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestError_StateCodes_ExitThree`\n- `TestError_JSONEnvelope_MatchesPython`\n- `TestLean_DropsEmptyFields`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- One Go error type with `Code`, `Message`, `Command`, and optional file/line; the code set taken from `src/slicer/errors.py`.\n- Exit mapping: usage/validation/nothing → 2, failed check → 1, `corrupt`/`locked`/`io`/`config`/`schema_too_new` → 3.\n- Lean filtering rules from `src/slicer/cli_common.py`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/errors/ ./internal/output/` passes\n- [HUMAN CHECK] the code list matches every code raised in `../slicer/src/slicer/`"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

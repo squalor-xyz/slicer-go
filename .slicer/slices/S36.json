@@ -1,0 +1,41 @@
+{
+  "id": "S36",
+  "title": "Snapshot and recursive multi-project reads",
+  "lead": [
+    "Port `snapshot.py` and the `-r`/`--recursive` reads over every project under a directory."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "queries",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/docs/agents.md`, \"Every project under a directory (-r)\" and \"Dashboard snapshot\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/snapshot/`, tests, `parity/scenarios/snapshot/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSnapshot_TwoProjects_Ordered`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- The code-location check runs once per root, as in Python."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `snapshot` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

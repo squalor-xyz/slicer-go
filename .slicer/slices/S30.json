@@ -1,0 +1,41 @@
+{
+  "id": "S30",
+  "title": "Git merge drivers and setup-git",
+  "lead": [
+    "Port `mergeindex.py`, `mergeslice.py` and `mergeroles.py` as the `merge-index`, `merge-slice` and `merge-relay-roles` drivers, plus `setup-git`, which prints the git config."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "git",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Branch-local state is merged by these drivers (`../slicer/docs/commands.md`, \"Git merge drivers\"). Go and Python drivers must give the same merges because the owner chose byte-compatible state."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/merge/*.go`, `internal/cli/setup.go`, tests, `parity/scenarios/merge/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestMergeIndex_ReadinessConflict_ReportsPath`\n- `TestMergeRoles_MixedSchemas_LiftsAll`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Same conflict paths (for example `items/ID/readiness`) and exit codes as Python."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `merge` passes on three-way fixtures"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

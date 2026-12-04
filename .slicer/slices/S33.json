@@ -1,0 +1,41 @@
+{
+  "id": "S33",
+  "title": "Relay-run ledger across worktrees",
+  "lead": [
+    "Port `relayrun.py` and the `relay-run` commands: the JSONL ledger in the git common dir under its own lock, the per-checkout fallback when the common dir is read-only, folding the ledgers of every worktree, active/stale/ended derived with the clock passed in, owner questions, and copying local events on `end`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "relay",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`../slicer/ARCHITECTURE.md`, \"The relay-run ledger is not state\"; `../slicer/docs/commands.md`, \"Relay run ledger\", \"Waiting on the owner\", \"Sandboxes\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayrun/*.go`, `internal/cli/relay.go`, tests, `parity/scenarios/relay-run/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestLedger_ReadOnlyCommonDir_FallsBackLocal`\n- `TestFold_DuplicateEvents_Dropped`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- A Go writer and a Python writer appending to one ledger must interleave safely (same lock file)."
+    },
+    {
+      "heading": "Check",
+      "body": "- Parity scenario `relay-run` passes with a fixed clock"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}
