@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-40 items · — 40
+41 items · — 41
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -78,3 +78,4 @@
 | Phase 7 — Release | | | | | | | |
 | 39 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
 | 40 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
+| 41 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | discovered from S01 | — |

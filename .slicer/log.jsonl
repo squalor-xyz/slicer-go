@@ -83,3 +83,5 @@
 {"when": "2026-12-04T13:28:30Z", "item": "relay-roles.r15", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
 {"when": "2026-12-04T13:28:30Z", "item": "relay-roles.r16", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
 {"when": "2026-12-04T13:28:30Z", "item": "relay-roles.r17", "action": "relay-roles", "from": "", "to": "architect", "note": "remove"}
+{"when": "2026-12-04T13:29:13Z", "item": "S41", "action": "add", "from": "", "to": "open", "note": "adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check"}
+{"when": "2026-12-04T13:29:13Z", "item": "S41", "action": "promote", "from": "", "to": "", "note": ""}
