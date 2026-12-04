@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Discovery from the working directory upward; `--root` override.\n- Lazy slice map: single lookups read one file; enumeration loads all in folder order; id/filename mismatch handling as in Python.\n- Staged mode buffering index/slice writes, history lines and moves.\n- `flock` on Unix with the configured timeout; no lock on Windows, as in Python."
+      "body": "- Discovery from the working directory upward; `--root` override.\n- Lazy slice map: single lookups read one file; enumeration loads all in folder order; id/filename mismatch handling as in Python.\n- Staged mode buffering index/slice writes, history lines and moves.\n- `flock` on Unix with the configured timeout; no lock on Windows, as in Python.\n\nOwner decisions (2026-12-04):\nWhere should S08 get the id check that `slice_path` and `find_slice_file` need? -> ids-now: S08 creates `internal/ids/ids.go` with only `IsValid` and `RequireValid` (code `bad_id`), ported from `ids.py:21-35`. S09 adds allocation to the same file later. [store.id-validation].\nPython `paths.py` is not store layout. It holds `extract`, `bad_anchors` and `path_token`, which pull file paths out of slice bodies, and only `queries.py` and `check.py` call it. Should S08 port it? -> new package: S08 ports it as a pure `internal/paths` package (text in, values out) with tests, adds it to Files and to the ARCHITECTURE.md package map, and adds a failing test. [store.paths-module-scope]."
     },
     {
       "heading": "Check",
