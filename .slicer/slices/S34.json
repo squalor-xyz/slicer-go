@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `SLICER_PY_SRC=../slicer/src go test ./parity/ -run TestParity/feedback` passes with the stub `gh`"
+      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/feedback` passes with the stub `gh`"
     },
     {
       "heading": "Git",

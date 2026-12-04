@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./parity/` passes with `SLICER_PY_SRC=../slicer/src`\n- `go run ./parity/drift --py-src ../slicer/src` exits 0"
+      "body": "- `go test ./parity/` passes with `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src`\n- `go run ./parity/drift --py-src /home/jon/code/squalor-xyz/slicer/src` exits 0"
     },
     {
       "heading": "Git",

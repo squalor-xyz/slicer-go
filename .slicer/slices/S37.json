@@ -2,21 +2,19 @@
   "id": "S37",
   "title": "Interactive TUI browse reorder and edit",
   "lead": [
-    "Port `tui.py` and `tui_style.py`: `slicer tui`/`ui` browse, ranked view, reorder, editing, dependency and history views, filters, and display and colour, all through `ops`. Choosing the TUI library is an open owner decision (bubbletea, MIT, is the candidate)."
+    "Port `tui.py` and `tui_style.py`: `slicer tui`/`ui` browse, ranked view, reorder, editing, dependency and history views, filters, and display and colour, all through `ops`. The TUI library is Bubble Tea + Bubbles + Lip Gloss (owner decision 2026-12-04)."
   ],
   "depends_note": null,
   "findings_note": "",
   "size": "L",
-  "flags": [
-    "needs-owner"
-  ],
+  "flags": [],
   "trees_note": "tui",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
     {
       "heading": "Why",
-      "body": "`../slicer/docs/tui.md`, from \"Opening and ordering\" to \"Display and color\". The owner allowed a TUI framework for the TUI only (2026-12-04) but has not approved a library."
+      "body": "`../slicer/docs/tui.md`, from \"Opening and ordering\" to \"Display and color\". The owner allowed a TUI framework for the TUI only (2026-12-04) and chose Bubble Tea + Bubbles + Lip Gloss (2026-12-04, decision note)."
     },
     {
       "heading": "Files",
@@ -28,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Wait for the owner's library choice, recorded with `slicer decide`.\n- Keyboard map and views follow `docs/tui.md`."
+      "body": "- The owner chose Bubble Tea + Bubbles + Lip Gloss (decision note on S37, 2026-12-04). Add `charm.land/bubbletea/v2`, `charm.land/bubbles/v2` and `charm.land/lipgloss/v2` to `go.mod`, imported only from `internal/tui`; the core stays standard library only. Each is MIT (its LICENSE file); confirm the license of the version you add from its repository.\n- Update AGENTS.md (Commands, and the standard-library invariant) to say the TUI alone may use these three libraries.\n- Keyboard map and views follow `docs/tui.md`."
     },
     {
       "heading": "Check",

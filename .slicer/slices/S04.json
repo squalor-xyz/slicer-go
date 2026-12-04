@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go run ./parity/drift --py-src ../slicer/src` prints a report and exits 1 while commands are missing\n- `go test ./parity/drift/` passes"
+      "body": "- `go run ./parity/drift --py-src /home/jon/code/squalor-xyz/slicer/src` prints a report and exits 1 while commands are missing\n- `go test ./parity/drift/` passes"
     },
     {
       "heading": "Git",

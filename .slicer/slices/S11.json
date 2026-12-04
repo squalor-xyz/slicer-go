@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/cli/` passes\n- `go run ./parity/drift --py-src ../slicer/src` reports no missing command or flag names"
+      "body": "- `go test ./internal/cli/` passes\n- `go run ./parity/drift --py-src /home/jon/code/squalor-xyz/slicer/src` reports no missing command or flag names"
     },
     {
       "heading": "Git",

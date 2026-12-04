@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/ids/` passes\n- `SLICER_PY_SRC=../slicer/src go test ./parity/ -run TestParity/ids` passes"
+      "body": "- `go test ./internal/ids/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/ids` passes"
     },
     {
       "heading": "Git",

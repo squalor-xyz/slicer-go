@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/errors/ ./internal/output/` passes\n- [HUMAN CHECK] the code list matches every code raised in `../slicer/src/slicer/`"
+      "body": "- `go test ./internal/errors/ ./internal/output/` passes\n- [HUMAN CHECK] the code list matches every code raised in `/home/jon/code/squalor-xyz/slicer/src/slicer/`"
     },
     {
       "heading": "Git",
