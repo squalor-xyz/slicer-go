@@ -637,6 +637,20 @@
           "retracted_reason": ""
         },
         {
+          "id": "f022269b-7032-4281-8513-4a3dc60a0d04",
+          "kind": "",
+          "text": "**2026-12-04** — Read-only Python references for run ork-20261204-191718-673ff742: /home/jon/.local/state/ork/t/925537a080559125/1e47cdaaaf5efcd7/python-ref/ (graph.py, model.py from slicer main). Port graph.py from them, except ranked_order/tier/pass_rank/wave_rank (S14). Do not copy them into the worktree.",
+          "created_at": "2026-12-04T19:17:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
           "id": "eb66d3ef-9547-4e51-8310-2e0b631dfaeb",
           "kind": "",
           "text": "**2026-12-04** — internal/graph ports graph.py except ranking: Dangling, Cycles, Path, OpenSlivers, BlockedBy (including a parent's unsettled slivers), Pending with config satisfying and settled statuses, Dependents, Mermaid, the cycle-safe fixed-point EffectiveScores, and WaveConflicts. 12 tests are green and every assertion is mutation-checked; the package doc now states that Dangling reports the edges to unknown ids.",
