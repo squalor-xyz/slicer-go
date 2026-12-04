@@ -167,3 +167,5 @@
 {"when": "2026-12-04T14:48:38Z", "item": "S02", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-04T14:48:49Z", "item": "S03", "action": "set", "from": "", "to": "", "note": "depends_on S01→S01,S05"}
 {"when": "2026-12-04T14:48:49Z", "item": "S03", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:51:00Z", "item": "S10", "action": "set", "from": "", "to": "", "note": "depends_on S01→S01,S03"}
+{"when": "2026-12-04T14:51:01Z", "item": "S10", "action": "note", "from": "", "to": "", "note": "Spec check 2026-12-04, owner standing delegation (recommende", "by": "Jon Robbins"}
