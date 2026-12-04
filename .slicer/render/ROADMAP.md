@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-47 items · — 37 · done 7 · retired 3
+48 items · — 38 · done 7 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -78,16 +78,17 @@
 | 38 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | — |
 | 39 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | — |
 | 40 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | discovered from S10 | — |
+| 41 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | discovered from S10 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 41 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 42 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 43 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 44 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 45 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 46 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 47 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 42 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 43 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 44 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 45 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 46 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 47 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 48 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
