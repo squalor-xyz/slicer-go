@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 44,
+  "next_id": 45,
   "preamble": "",
   "passes": [],
   "items": [
@@ -1412,7 +1412,7 @@
       "id": "S42",
       "title": "adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json",
       "short_title": "adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -1429,7 +1429,7 @@
         "key": "tool-feedback-adj-807e3860",
         "pass": "",
         "group": "",
-        "reason": "",
+        "reason": "ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -1440,7 +1440,7 @@
       "id": "S43",
       "title": "adj: say in the brief when the project has no adj repo so spec-check skips the adj check step",
       "short_title": "adj: say in the brief when the project has no adj repo so spec-check skips the adj check step",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -1457,10 +1457,40 @@
         "key": "tool-feedback-adj-d5482786",
         "pass": "",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04",
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S44",
+      "title": "Limit parity version normalisation to --version commands",
+      "short_title": "Narrow version normalisation",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S02"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S02",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

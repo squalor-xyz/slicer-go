@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-43 items · — 40 · done 2 · retired 1
+44 items · — 39 · done 2 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -77,13 +77,14 @@
 | 37 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
 | 38 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
 | 39 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
-| 40 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | discovered from S02 | — |
-| 41 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | discovered from S03 | — |
+| 40 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
+| 41 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
+| 42 | S44 | Narrow version normalisation | S | 1 |  | discovered from S02 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 42 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 43 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 43 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 44 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
