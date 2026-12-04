@@ -1,0 +1,39 @@
+{
+  "id": "S42",
+  "title": "adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on adj in spec check of S02, project slicer-go, item S02:\n\nhave ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json\n\nEvidence: `adj check version` in /home/jon/code/squalor-xyz/slicer-go exited 1 with \"adj check: no repo root found: no .adjudicate.json in /home/jon/code/squalor-xyz/slicer-go or above; run `adj init` first\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S43",
+  "title": "adj: say in the brief when the project has no adj repo so spec-check skips the adj check step",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on adj in spec check of S03, project slicer-go, item S03:\n\nsay in the brief when the project has no adj repo so spec-check skips the adj check step\n\nEvidence: adj check \"error code set\" returned \"no repo root found: no .adjudicate.json in /home/jon/code/squalor-xyz/slicer-go or above\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
