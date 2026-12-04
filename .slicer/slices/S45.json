@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/jsonio/read.go`, `internal/jsonio/read_test.go`\n- `internal/jsonio/testdata/` (conflict-marker and bad-JSONL fixtures)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRead_InvalidJSON_Corrupt`: a file holding `{` gives an error with code `corrupt` and message `{path}: not valid JSON: {detail}`.\n- `TestRead_ConflictMarkers_Noted`: a file with a `<<<<<<< ` line and a `>>>>>>> ` line adds `; it holds merge conflict markers` to that message.\n- `TestHasConflictMarkers`: true only when both an opening and a closing marker line are present; false for unreadable or non-UTF-8 files.\n- `TestReadJSONL_MissingEmptyBlankBad`: a missing file gives an empty list; blank lines are skipped; invalid UTF-8 gives `corrupt` `{path}: not valid UTF-8: {detail}`; a bad line gives `corrupt` `{path}:{n}: not valid JSON: {detail}` with 1-based n."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- Port `read`, `has_conflict_markers` and `read_jsonl` from Python `src/slicer/jsonio.py:91-131` into `internal/jsonio`, returning the S03 error type with code `corrupt`.\n- Lines split as Python `str.splitlines()` does (including `\\r\\n`, `\\r` and the other Unicode line breaks), and blank means empty after `strip()`.\n- The `{detail}` part follows Python's `json` error text (for example `Expecting value: line 1 column 1 (char 0)`) for the cases the tests cover; a case Go cannot match is listed in the slice notes.\n- Decide here, with the owner if needed, whether model decoding's stricter `corrupt` checks (S06 architect note) stay; record the outcome in a note."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./internal/jsonio/` passes"
     },
     {
       "heading": "Git",
