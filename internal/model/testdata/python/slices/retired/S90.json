@@ -1,0 +1,18 @@
+{
+  "id": "S90",
+  "title": "Legacy slice without a boundary key",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Written before schema 11."
+    }
+  ],
+  "notes": []
+}

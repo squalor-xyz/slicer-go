@@ -1,2 +1,20 @@
-// Package model reserves the Go port of Python slicer/model.py.
+// Package model ports Python slicer/model.py: Item, NoteRecord, Readiness,
+// Slice and its ordered Sections, Index (schema 11), Catalog, PassInfo and
+// LogEntry.
+//
+// Each type's ToDict emits members in the order of the Python to_dict, so
+// jsonio.Encode of a decoded file reproduces its bytes. Item has two forms:
+// PersistedDict is what index.json stores; ToDict is the public form, which
+// adds derived notes strings, note trust, release_target and an explicit
+// null wave.
+//
+// The FromDict decoders lift older schemas in memory without writing:
+// legacy notes strings become NoteRecords with ids ID:legacy:N, a missing
+// slice boundary is taken from the first paragraph that starts with the
+// marker, and absent catalog, cites, parent, readiness and retraction fields
+// load empty. An index whose version exceeds SchemaVersion fails with
+// schema_too_new; malformed input fails with corrupt.
+//
+// SpecDigest and ReadinessOf/ReadinessReason are derived on read and never
+// stored beyond the digest a readiness record carries.
 package model

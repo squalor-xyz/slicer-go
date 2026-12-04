@@ -1,0 +1,41 @@
+{
+  "id": "S06",
+  "title": "Model types with ordered serialization and schema handling",
+  "lead": [
+    "Port `model.py`: Item, fields, note records, Slice with ordered sections and boundary, Index (schema 11), Catalog, LogEntry, readiness and `spec_digest`, with `to_dict`/`from_dict` in Python's key order."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Every command is a function of this JSON (`../slicer/ARCHITECTURE.md`, \"Shape\" and \"On disk\"). Schemas 5–11 each add fields that must load empty without writes, and a newer schema must be refused (`schema_too_new`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/model/*.go`, `internal/model/*_test.go`\n- `internal/model/testdata/` (index and slice files at older schemas, copied from Python fixtures)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestIndex_RoundTrip_ByteIdentical`\n- `TestIndex_OlderSchema_LiftsWithoutWrite`\n- `TestIndex_NewerSchema_SchemaTooNew`\n- `TestNotes_LegacyStrings_LiftToRecords`\n- `TestSpecDigest_MatchesPython`\n- `TestRoundTrip_PythonCheckoutState` (skipped unless `SLICER_PY_SRC` is set)"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Struct fields in the order of each Python `to_dict`; the separate public serialization (with derived `notes` strings) versus persistence serialization.\n- Sections as an ordered list, never a map (duplicate headings allowed).\n- Legacy lifts: note strings → records, boundary extraction from the first marker paragraph, missing `catalog`/`cites`/`parent`/`readiness`/retraction fields.\n- `spec_digest` and `readiness_of` derived on read.\n\nOwner decisions (2026-12-04):\nHow should the round-trip Check against the Python checkout's state show it is done? -> tighten: add `TestRoundTrip_PythonCheckoutState` in internal/model, skipped unless `SLICER_PY_SRC` is set, that copies every .slicer/index.json and slice file from the checkout into t.TempDir, decodes and re-encodes each one, and compares bytes. Run `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./internal/model/ -run TestRoundTrip_PythonCheckoutState -v`; done when it exits 0 with PASS (not SKIP), logs at least 1 index file and 1 slice file compared, and finds every file byte-identical."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/model/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./internal/model/ -run TestRoundTrip_PythonCheckoutState -v` exits 0 with PASS (not SKIP), logs at least 1 index file and 1 slice file compared, and finds every file byte-identical."
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

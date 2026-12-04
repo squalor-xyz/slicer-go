@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/config/` passes\n- The Go default config is byte-identical to the `.slicer/config.json` written by Python `slicer init`"
+      "body": "- `go test ./internal/config/` passes\n- The Go default config is byte-identical to the .slicer/config.json written by Python slicer init"
     },
     {
       "heading": "Git",

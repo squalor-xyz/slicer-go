@@ -1,0 +1,42 @@
+{
+  "id": "S01",
+  "title": "First item — with ünïcode",
+  "lead": [
+    "Lead one with `code`.",
+    "Lead two — ünïcode."
+  ],
+  "depends_note": null,
+  "findings_note": "two found",
+  "size": "M",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** anything else.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Because.\n\n- a list\n- with \"quotes\""
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/x.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "Do it."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./...`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

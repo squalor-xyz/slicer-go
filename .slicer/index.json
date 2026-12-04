@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 48,
+  "next_id": 49,
   "preamble": "",
   "passes": [],
   "items": [
@@ -286,12 +286,27 @@
       "id": "S06",
       "title": "Model types with ordered serialization and schema handling",
       "short_title": "Model types",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S05"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "590b5e08-bda8-41b4-a514-d5ec8f6b02ea",
+          "kind": "",
+          "text": "**2026-12-04** — internal/model ports model.py with Python-ordered persisted and public serialization, legacy lifts and schema_too_new; the checkout round-trip walks all of slices/, requires byte identity for schema-11 files, decodes legacy ones, and now fails unless at least 1 index and 1 slice file were byte-compared.",
+          "created_at": "2026-12-04T17:49:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
@@ -311,7 +326,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -356,7 +371,22 @@
         "S06",
         "S07"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d0daae1a-ab2b-49b0-a7d2-eb45c59f54a5",
+          "kind": "",
+          "text": "**2026-12-04** — S06 architect (run ork-20261204-171157-1cbcfb26): Lazy slice loading passes config's boundary marker to model.SliceFromDict (Python store.py:333, Slice.from_dict(d, boundary_marker=self._boundary)); add a test with a legacy slice that has no boundary key.",
+          "created_at": "2026-12-04T17:49:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -427,6 +457,20 @@
           "kind": "",
           "text": "**2026-12-04** — Spec check 2026-12-04, owner standing delegation (recommended options): vcs.error-type = depend on S03, run returns the S03 error with code state. At launch also answer #1=1 (tighten tests; NotARepo_NotCached), vcs.code-warning=1 (build revision via ReadBuildInfo), vcs.port-scope=1 (whole module).",
           "created_at": "2026-12-04T14:51:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d5998d89-b8b6-4941-aad0-1d8ed301c320",
+          "kind": "",
+          "text": "**2026-12-04** — Owner (Jon, 2026-12-04), answering run ork-20261204-171013-bbeb481e round 2: option 1. The implementer now has read-only Read/Grep/Glob on /home/jon/code/squalor-xyz/slicer/** for this run. Read src/slicer/vcs.py and port the remaining functions (MergeInProgress, RequireNoMerge, Subjects, Resolve, IsCurrentBranch, LocalBranchTip, ShowFile, AddingCommits, RefTips, TipsOutside, MergeBase, IsAncestor, Identity, driver-configured checks, MergeFile, Elsewhere, AtWorktreeRoot, LinkedWorktreeCommonDir) with tests; vcs.port-scope = whole module. Never write or run anything there.",
+          "created_at": "2026-12-04T18:08:49Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -547,7 +591,22 @@
       "depends_on": [
         "S06"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "20919417-b170-4676-a026-780b2c8df654",
+          "kind": "",
+          "text": "**2026-12-04** — S06 architect (run ork-20261204-171157-1cbcfb26): model.ReadinessOf returns any (false, true or \"stale\") (internal/model/model.go:278). Consider a typed readiness value with a JSON encoding (or returning jsonio.Value) before graph, next and show consume it.",
+          "created_at": "2026-12-04T17:49:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -1606,7 +1665,22 @@
         "S05",
         "S03"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "03fa81db-86f8-4a33-828b-980fc98673a6",
+          "kind": "",
+          "text": "**2026-12-04** — S06 architect (run ork-20261204-171157-1cbcfb26): Go decoders are stricter than Python: a non-string short_title, size or findings, or \"boundary\": null, gives corrupt where Python loads the value or raises TypeError (internal/model/decode.go:39-49; Python model.py:130-132, 445-478). Decide whether that stricter contract is intended and record it alongside StateError corrupt.",
+          "created_at": "2026-12-04T17:49:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -1677,6 +1751,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-adj-e48a5a6a",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S48",
+      "title": "bash: sandbox denied `grep -rn` on internal/",
+      "short_title": "bash: sandbox denied `grep -rn` on internal/",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S10",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-bash-b39a244a",
         "pass": "",
         "group": "",
         "reason": "",

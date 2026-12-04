@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/queries/ ./internal/cli/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/reads` passes on a copy of `/home/jon/code/squalor-xyz/slicer/.slicer/`"
+      "body": "- `go test ./internal/queries/ ./internal/cli/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/reads` passes on a copy of /home/jon/code/squalor-xyz/slicer/.slicer/"
     },
     {
       "heading": "Git",
