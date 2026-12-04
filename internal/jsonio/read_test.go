@@ -223,7 +223,9 @@ func TestDetail_MatchesPython(t *testing.T) {
 	if err != nil {
 		t.Fatalf("python3: %v", err)
 	}
-	lines := strings.Split(strings.TrimSuffix(string(out), "\n"), "\n")
+	// Python writes text-mode stdout, which is CRLF on Windows.
+	text := strings.ReplaceAll(string(out), "\r\n", "\n")
+	lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
 	if len(lines) != len(inputs) {
 		t.Fatalf("python3 printed %d lines for %d inputs:\n%s", len(lines), len(inputs), out)
 	}

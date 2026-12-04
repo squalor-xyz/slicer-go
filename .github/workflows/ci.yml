@@ -21,6 +21,7 @@ jobs:
         shell: bash
         run: |
           git init --object-format=sha256 -q .
+          git config core.autocrlf false
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git fetch --depth=1 -q origin "$GITHUB_SHA" || git fetch --depth=1 -q origin "$GITHUB_REF"
           git checkout -q --detach FETCH_HEAD
@@ -40,6 +41,7 @@ jobs:
         shell: bash
         run: |
           git init --object-format=sha256 -q .
+          git config core.autocrlf false
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git fetch --depth=1 -q origin "$GITHUB_SHA" || git fetch --depth=1 -q origin "$GITHUB_REF"
           git checkout -q --detach FETCH_HEAD
