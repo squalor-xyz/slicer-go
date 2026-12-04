@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `parity/harness.go`\n- `parity/harness_test.go`\n- `parity/README.md` (the normalisation rules)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestHarness_VersionToken_OnlyForVersionCommand`: a command whose args do not include `--version` and whose stdout is `slicer 3 slices ready` keeps that stdout unchanged, and two implementations printing `slicer 3` and `slicer 4` for such a command report a difference.\n- `TestHarness_VersionToken_Normalised` still passes once its fake command carries `--version` among its args."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- In `run` (`parity/harness.go`, the Outcome built near line 261), apply `normaliseVersion` to stdout only when the command's args contain `--version`; path normalisation stays on every command.\n- Update the version-token test's fake command to include `--version`, and say in `parity/README.md` that the version token is masked only for `--version` commands."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./parity/ -run TestHarness` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/version` passes"
     },
     {
       "heading": "Git",
