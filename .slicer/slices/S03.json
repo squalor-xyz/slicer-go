@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- One Go error type with `Code`, `Message`, `Command`, and optional file/line. The closed code list is every code passed to a `SlicerError` anywhere in `src/slicer/` (spec check 2026-12-04, errors.code-set: all raised), not only the classes in `errors.py`.\n- Exit mapping: usage/validation/nothing → 2, failed check → 1, `corrupt`/`locked`/`io`/`config`/`schema_too_new` → 3.\n- Lean filtering rules from `src/slicer/cli_common.py`.\n- The output and lean helpers work on the S05 jsonio ordered value and encoder (spec check 2026-12-04, output.json-value-type: depend on S05); no second encoder."
+      "body": "- One Go error type with `Code`, `Message`, `Command`, and optional file/line. The closed code list is every code passed to a `SlicerError` anywhere in `src/slicer/` (spec check 2026-12-04, errors.code-set: all raised), not only the classes in `errors.py`.\n- Exit mapping: usage/validation/nothing → 2, failed check → 1, `corrupt`/`locked`/`io`/`config`/`schema_too_new` → 3.\n- Lean filtering rules from `src/slicer/cli_common.py`.\n- The output and lean helpers work on the S05 jsonio ordered value and encoder (spec check 2026-12-04, output.json-value-type: depend on S05); no second encoder.\n\nOwner decisions (2026-12-04):\nHow should S03 produce `--lean` compact JSON when the S05 encoder can't write it? -> extend jsonio: add an exported compact mode to `internal/jsonio` (the `json.dumps(..., separators=(\",\", \":\"))` format), and add `internal/jsonio/encode.go` and its test to Files [output.lean-compact-encoder]."
     },
     {
       "heading": "Check",
