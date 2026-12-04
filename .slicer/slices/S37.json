@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/tui/` passes\n- [HUMAN CHECK] `slicer tui` in a terminal shows the same views and keys as the Python TUI on the same repo"
+      "body": "- `go test ./internal/tui/` passes\n- [HUMAN CHECK] slicer tui in a terminal shows the same views and keys as the Python TUI on the same repo"
     },
     {
       "heading": "Git",

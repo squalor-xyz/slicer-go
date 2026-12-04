@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/tui/` passes\n- [HUMAN CHECK] the wizard and relay board behave as the Python slicer TUI manual (`/home/jon/code/squalor-xyz/slicer/docs/tui.md`) describes"
+      "body": "- `go test ./internal/tui/` passes\n- [HUMAN CHECK] the wizard and relay board behave as the Python slicer TUI manual (/home/jon/code/squalor-xyz/slicer/docs/tui.md) describes"
     },
     {
       "heading": "Git",
