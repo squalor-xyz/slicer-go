@@ -286,12 +286,27 @@
       "id": "S06",
       "title": "Model types with ordered serialization and schema handling",
       "short_title": "Model types",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S05"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "590b5e08-bda8-41b4-a514-d5ec8f6b02ea",
+          "kind": "",
+          "text": "**2026-12-04** — internal/model ports model.py with Python-ordered persisted and public serialization, legacy lifts and schema_too_new; the checkout round-trip walks all of slices/, requires byte identity for schema-11 files, decodes legacy ones, and now fails unless at least 1 index and 1 slice file were byte-compared.",
+          "created_at": "2026-12-04T17:49:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
@@ -311,7 +326,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

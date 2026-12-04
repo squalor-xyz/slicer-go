@@ -22,7 +22,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestIndex_RoundTrip_ByteIdentical`\n- `TestIndex_OlderSchema_LiftsWithoutWrite`\n- `TestIndex_NewerSchema_SchemaTooNew`\n- `TestNotes_LegacyStrings_LiftToRecords`\n- `TestSpecDigest_MatchesPython`"
+      "body": "- `TestIndex_RoundTrip_ByteIdentical`\n- `TestIndex_OlderSchema_LiftsWithoutWrite`\n- `TestIndex_NewerSchema_SchemaTooNew`\n- `TestNotes_LegacyStrings_LiftToRecords`\n- `TestSpecDigest_MatchesPython`\n- `TestRoundTrip_PythonCheckoutState` (skipped unless `SLICER_PY_SRC` is set)"
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/model/` passes\n- Round-tripping every .slicer/index.json and slice file under /home/jon/code/squalor-xyz/slicer/.slicer/ (copied into a temp dir) is byte-identical"
+      "body": "- `go test ./internal/model/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./internal/model/ -run TestRoundTrip_PythonCheckoutState -v` exits 0 with PASS (not SKIP), logs at least 1 index file and 1 slice file compared, and finds every file byte-identical."
     },
     {
       "heading": "Git",

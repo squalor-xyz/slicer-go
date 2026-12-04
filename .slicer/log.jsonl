@@ -215,3 +215,8 @@
 {"when": "2026-12-04T17:10:30Z", "item": "S34", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T17:10:31Z", "item": "S37", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T17:10:31Z", "item": "S38", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T17:18:42Z", "item": "S06", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T17:18:42Z", "item": "S06", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T17:18:43Z", "item": "S06", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T17:49:00Z", "item": "S06", "action": "note", "from": "", "to": "", "note": "internal/model ports model.py with Python-ordered persisted ", "by": "Jon Robbins"}
+{"when": "2026-12-04T17:49:00Z", "item": "S06", "action": "status", "from": "started", "to": "done", "note": "internal/model ports model.py with Python-ordered persisted and public serialization, legacy lifts and schema_too_new; the checkout round-trip walks all of slices/, requires byte identity for schema-11 files, decodes legacy ones, and now fails unless at least 1 index and 1 slice file were byte-compared.", "by": "Jon Robbins"}
