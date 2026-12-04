@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-41 items · — 39 · done 1 · retired 1
+43 items · — 41 · done 1 · retired 1
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -78,10 +78,12 @@
 | 38 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
 | 39 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
 | 40 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
+| 41 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | discovered from S02 | — |
+| 42 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | discovered from S03 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 41 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 43 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |

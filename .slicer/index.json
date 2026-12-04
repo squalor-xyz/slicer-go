@@ -104,7 +104,8 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [
-        "S01"
+        "S01",
+        "S05"
       ],
       "note_records": [],
       "claim": null,
