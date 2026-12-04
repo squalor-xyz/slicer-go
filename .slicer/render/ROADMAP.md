@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-49 items · — 37 · done 9 · retired 3
+50 items · — 38 · done 9 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -78,18 +78,19 @@
 | 38 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | discovered from S10 | — |
 | 39 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | discovered from S10 | — |
 | 40 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | discovered from S45 | — |
+| 41 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | discovered from S08 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 41 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 42 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 43 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 44 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 45 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 46 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 47 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
-| 48 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 49 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 42 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 43 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 44 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 45 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 46 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 47 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 48 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
+| 49 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
+| 50 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |

@@ -242,3 +242,7 @@
 {"when": "2026-12-04T19:11:27Z", "item": "S49", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T19:11:27Z", "item": "S49", "action": "note", "from": "", "to": "", "note": "possible duplicate of S47", "by": "Jon Robbins"}
 {"when": "2026-12-04T19:11:48Z", "item": "S45", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T19:15:37Z", "item": "S50", "action": "add", "from": "", "to": "open", "note": "grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path"}
+{"when": "2026-12-04T19:15:37Z", "item": "S50", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T19:15:46Z", "item": "S08", "action": "set", "from": "", "to": "", "note": "depends_on S06,S07→S06,S07,S45"}
+{"when": "2026-12-04T19:15:46Z", "item": "S08", "action": "note", "from": "", "to": "", "note": "Spec check 2026-12-04 (standing delegation, recommended opti", "by": "Jon Robbins"}
