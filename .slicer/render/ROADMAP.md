@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-44 items · — 38 · done 3 · retired 3
+45 items · — 39 · done 3 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -79,12 +79,13 @@
 | 39 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
 | 40 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
 | 41 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | — |
+| 42 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 42 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 43 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 44 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 43 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 44 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 45 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |

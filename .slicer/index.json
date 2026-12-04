@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 45,
+  "next_id": 46,
   "preamble": "",
   "passes": [],
   "items": [
@@ -1519,6 +1519,37 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S45",
+      "title": "Port jsonio read, has_conflict_markers and read_jsonl with StateError code corrupt",
+      "short_title": "jsonio state reads",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S05",
+        "S03"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S05",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }
