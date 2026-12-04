@@ -119,7 +119,8 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [
-        "S01"
+        "S01",
+        "S05"
       ],
       "note_records": [],
       "claim": null,
@@ -344,9 +345,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [
-        "S01"
+        "S01",
+        "S03"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "096ae251-33f1-4739-9db1-ec867c53c99f",
+          "kind": "",
+          "text": "**2026-12-04** — Spec check 2026-12-04, owner standing delegation (recommended options): vcs.error-type = depend on S03, run returns the S03 error with code state. At launch also answer #1=1 (tighten tests; NotARepo_NotCached), vcs.code-warning=1 (build revision via ReadBuildInfo), vcs.port-scope=1 (whole module).",
+          "created_at": "2026-12-04T14:51:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",

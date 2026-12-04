@@ -164,3 +164,12 @@
 {"when": "2026-12-04T14:50:11Z", "item": "S02", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-04T14:58:10Z", "item": "S02", "action": "note", "from": "", "to": "", "note": "Parity harness in parity/ runs JSON scenarios (parity/scenar", "by": "Jon Robbins"}
 {"when": "2026-12-04T14:58:11Z", "item": "S02", "action": "status", "from": "started", "to": "done", "note": "Parity harness in parity/ runs JSON scenarios (parity/scenarios/NAME.json) through the Python slicer and slicer-go in fixed-environment temp copies. It compares exit code, stdout, stderr and every .slicer/ file. Before comparing it normalises the temp dir to <ROOT> and the version after `slicer ` in stdout to <VERSION>. It reports the first differing command with a unified diff and skips with a clear message when the Python source or python3 is missing. go test ./parity/ -run TestHarness passes.", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:42:22Z", "item": "S42", "action": "add", "from": "", "to": "open", "note": "adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json"}
+{"when": "2026-12-04T14:42:22Z", "item": "S42", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:48:13Z", "item": "S43", "action": "add", "from": "", "to": "open", "note": "adj: say in the brief when the project has no adj repo so spec-check skips the adj check step"}
+{"when": "2026-12-04T14:48:13Z", "item": "S43", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:48:38Z", "item": "S02", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:48:49Z", "item": "S03", "action": "set", "from": "", "to": "", "note": "depends_on S01→S01,S05"}
+{"when": "2026-12-04T14:48:49Z", "item": "S03", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:51:00Z", "item": "S10", "action": "set", "from": "", "to": "", "note": "depends_on S01→S01,S03"}
+{"when": "2026-12-04T14:51:01Z", "item": "S10", "action": "note", "from": "", "to": "", "note": "Spec check 2026-12-04, owner standing delegation (recommende", "by": "Jon Robbins"}
