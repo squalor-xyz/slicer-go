@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 51,
+  "next_id": 52,
   "preamble": "",
   "passes": [],
   "items": [
@@ -1880,6 +1880,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-grep-43796b60",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S51",
+      "title": "adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this)",
+      "short_title": "adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "7a303939-d28e-46b4-affa-1e1d692edccf",
+          "kind": "",
+          "text": "**2026-12-04** — possible duplicate of S47",
+          "created_at": "2026-12-04T19:17:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S13",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-4e71a36d",
         "pass": "",
         "group": "",
         "reason": "",
