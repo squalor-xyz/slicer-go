@@ -22,7 +22,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestVcs_Commit_Refused`\n- `TestVcs_WorktreeList_Parsed`\n- `TestVcs_NotARepo_Cached`"
+      "body": "- `TestVcs_Commit_Refused`\n- `TestVcs_WorktreeList_Parsed`\n- `TestVcs_NotARepo_NotCached`"
     },
     {
       "heading": "Implement",

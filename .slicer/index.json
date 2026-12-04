@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 49,
+  "next_id": 50,
   "preamble": "",
   "passes": [],
   "items": [
@@ -460,7 +460,7 @@
       "id": "S10",
       "title": "Git access through a closed allowlist",
       "short_title": "vcs allowlist",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S01",
@@ -494,6 +494,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "1508898f-5f4a-430e-88cd-bf33ab7e6c7c",
+          "kind": "",
+          "text": "**2026-12-04** — Ported the whole vcs.py module to internal/vcs (closed git allowlist, repo/worktree detection, the remaining query functions, code-location warning by build revision) with tests; the slice Check grep now prints nothing, full suite green, vet and gofmt clean.",
+          "created_at": "2026-12-04T18:31:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -515,7 +529,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -1780,6 +1794,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-bash-b39a244a",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S49",
+      "title": "adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check",
+      "short_title": "adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "3521af12-fda2-4f44-8123-e2d57f97970f",
+          "kind": "",
+          "text": "**2026-12-04** — possible duplicate of S47",
+          "created_at": "2026-12-04T19:11:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S45",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-3cf84b79",
         "pass": "",
         "group": "",
         "reason": "",
