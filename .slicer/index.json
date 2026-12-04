@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 41,
+  "next_id": 42,
   "preamble": "",
   "passes": [],
   "items": [
@@ -1303,6 +1303,34 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S41",
+      "title": "adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check",
+      "short_title": "adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S01",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-3bfec843",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
