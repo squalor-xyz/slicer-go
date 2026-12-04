@@ -62,8 +62,9 @@ Before comparison, stdout and stderr are normalised:
 - the working directory, in any spelling (as given, absolute, with symlinks
   resolved, or with forward slashes), becomes `<ROOT>`;
 - in stdout only, a version token after `slicer ` (`slicer 1.4.2`,
-  `slicer 0.0.0-dev`) becomes `slicer <VERSION>`. The `version` scenario
-  therefore checks the output's shape and exit code, not the version number.
+  `slicer 0.0.0-dev`) becomes `slicer <VERSION>`, but only for commands
+  whose args include `--version`. The `version` scenario therefore checks
+  the output's shape and exit code, not the version number.
 
 File contents are compared without normalisation.
 
@@ -72,3 +73,47 @@ A failure reports only the first command that differs, as
 then a unified diff (`--- python`, `+++ go`) for each of stdout, stderr and
 every differing `.slicer/` file. It also lists files that exist on only one
 side.
+
+## Upstream drift check
+
+The drift check compares the CLI surface of the Python slicer with that of
+slicer-go, so new upstream features show up as a failing report:
+
+```sh
+go run ./parity/drift --py-src /path/to/slicer/src
+```
+
+Run it inside the slicer-go module. `parity/drift/extract.py` runs as
+`python3 -I -B` and prints the Python surface as JSON:
+
+- commands and their option strings, from `slicer.cli_parser.build_parser()`.
+  Nested subcommands are followed whatever their `dest`; a nested command's
+  path joins the names with `/` (`relay-roles/recommend`). The global flags
+  sit under the path `__top__`;
+- the schema, config, roles and render-format versions;
+- the error codes: every string literal passed as `code=` under
+  `src/slicer`, the `code` attribute of `SlicerError` and of every class
+  derived from it, and the members of `INTERNAL_CODES` in `errors.py`.
+
+The Go surface is kept in `parity/drift` until the packages that own the
+command table, versions and error codes are ported. Today it holds only the
+global `--version` flag.
+
+The report prints one sorted line per difference:
+
+- `missing command|flag|version|code: ...`: in Python but not in slicer-go,
+  that is not yet ported;
+- `extra command|flag|version|code: ...`: in slicer-go but not in Python;
+- `version NAME: Python N, Go M`: both sides have the version, with different
+  values.
+
+Flags are compared only for commands that both sides have; a command that only
+Python has prints one `missing command` line. With no differences the check
+prints `no drift`.
+
+Exit codes: 0 when there is no drift, 1 when there is drift, 2 when the check
+itself fails (bad flags, `extract.py` failing). Python's stderr, warnings and
+tracebacks included, passes through to stderr and is never parsed as JSON.
+
+CI runs the check in the `drift-check` job against the Python repository's
+`main`, allowed to fail until parity sign-off.

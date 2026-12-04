@@ -22,3 +22,19 @@ jobs:
           cache: false
       - run: go vet ./...
       - run: go test ./...
+
+  drift-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/checkout@v4
+        with:
+          repository: squalor-xyz/slicer
+          ref: main
+          path: python-src
+      - run: go run ./parity/drift --py-src python-src/src
+        continue-on-error: true

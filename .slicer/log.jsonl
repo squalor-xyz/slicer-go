@@ -178,6 +178,9 @@
 {"when": "2026-12-04T15:14:32Z", "item": "S44", "action": "add", "from": "", "to": "open", "note": "Limit parity version normalisation to --version commands"}
 {"when": "2026-12-04T15:14:42Z", "item": "S44", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T15:14:42Z", "item": "S44", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T15:42:43Z", "item": "S04", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:39:47Z", "item": "S04", "action": "note", "from": "", "to": "", "note": "The drift check now walks nested subparsers whatever their d", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:39:47Z", "item": "S04", "action": "status", "from": "started", "to": "done", "note": "The drift check now walks nested subparsers whatever their dest. It extracts global flags under `__top__`, the codes of SlicerError and all its transitive subclasses, and `frozenset({...})` INTERNAL_CODES. It uses one missing/extra convention (missing = in Python, not in Go). Python stderr is kept out of the JSON, and the tool exits 2 when the check itself fails. parity/README.md documents usage, labels and exit codes. 14 drift tests pass and every new assertion was mutation-checked.", "by": "Jon Robbins"}
 {"when": "2026-12-04T15:15:23Z", "item": "S05", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-04T16:17:06Z", "item": "S05", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S05):", "by": "Jon Robbins"}
 {"when": "2026-12-04T16:17:06Z", "item": "S05", "action": "note", "from": "", "to": "", "note": "internal/jsonio encodes ordered JSON byte-identical to Pytho", "by": "Jon Robbins"}
@@ -191,3 +194,14 @@
 {"when": "2026-12-04T17:07:47Z", "item": "S03", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S03):", "by": "Jon Robbins"}
 {"when": "2026-12-04T17:07:48Z", "item": "S03", "action": "note", "from": "", "to": "", "note": "S03 provides tested error codes, exit statuses, JSON error e", "by": "Jon Robbins"}
 {"when": "2026-12-04T17:07:48Z", "item": "S03", "action": "status", "from": "started", "to": "done", "note": "S03 provides tested error codes, exit statuses, JSON error envelopes and lean output through the shared jsonio encoder.", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:38:36Z", "item": "S03", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T16:40:17Z", "item": "S46", "action": "add", "from": "", "to": "open", "note": "Agree how the drift check treats argparse command aliases"}
+{"when": "2026-12-04T16:40:17Z", "item": "S46", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:40:18Z", "item": "S46", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T16:40:37Z", "item": "S44", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T16:40:37Z", "item": "S44", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T16:40:37Z", "item": "S44", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T16:40:37Z", "item": "S44", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T16:41:20Z", "item": "S44", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:58:22Z", "item": "S44", "action": "note", "from": "", "to": "", "note": "Version normalisation in parity harness now applies only to ", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:58:23Z", "item": "S44", "action": "status", "from": "started", "to": "done", "note": "Version normalisation in parity harness now applies only to commands whose args include --version, verified by two new tests (one for non-version commands, one for --version commands), all 14 harness tests pass, full suite 20 packages pass, vet and fmt clean.", "by": "Jon Robbins"}

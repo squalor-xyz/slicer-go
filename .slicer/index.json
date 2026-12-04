@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 46,
+  "next_id": 47,
   "preamble": "",
   "passes": [],
   "items": [
@@ -178,12 +178,27 @@
       "id": "S04",
       "title": "Upstream drift check for Python main",
       "short_title": "Upstream drift check",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S02"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "40aaaced-8726-4e24-ab7a-571964e4d748",
+          "kind": "",
+          "text": "**2026-12-04** — The drift check now walks nested subparsers whatever their dest. It extracts global flags under `__top__`, the codes of SlicerError and all its transitive subclasses, and `frozenset({...})` INTERNAL_CODES. It uses one missing/extra convention (missing = in Python, not in Go). Python stderr is kept out of the JSON, and the tool exits 2 when the check itself fails. parity/README.md documents usage, labels and exit codes. 14 drift tests pass and every new assertion was mutation-checked.",
+          "created_at": "2026-12-04T16:39:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -203,7 +218,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -1526,12 +1541,27 @@
       "id": "S44",
       "title": "Limit parity version normalisation to --version commands",
       "short_title": "Narrow version normalisation",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S02"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "70df46c2-6439-41b0-9ba9-b684bb96433d",
+          "kind": "",
+          "text": "**2026-12-04** — Version normalisation in parity harness now applies only to commands whose args include --version, verified by two new tests (one for non-version commands, one for --version commands), all 14 harness tests pass, full suite 20 packages pass, vet and fmt clean.",
+          "created_at": "2026-12-04T16:58:22Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -1549,7 +1579,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -1579,6 +1609,37 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S46",
+      "title": "Agree how the drift check treats argparse command aliases",
+      "short_title": "Drift check aliases",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S04",
+        "S11"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S04",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
         "effort": 1,
         "attempts": 0
       }

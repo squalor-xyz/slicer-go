@@ -67,6 +67,8 @@ func fakeSlicer(args []string) int {
 			}
 		case "env":
 			fmt.Printf("%s=%s\n", value, os.Getenv(value))
+		case "--version":
+			// no-op; allows a command to carry --version among its args
 		default:
 			fmt.Fprintf(os.Stderr, "fake: unknown op %q\n", arg)
 			return 96
@@ -308,12 +310,25 @@ func TestHarness_TempPaths_Normalised(t *testing.T) {
 }
 
 func TestHarness_VersionToken_Normalised(t *testing.T) {
-	s := Scenario{Commands: [][]string{{"out:slicer {v}"}}}
+	s := Scenario{Commands: [][]string{{"--version", "out:slicer {v}"}}}
 	if report := compare(t, s, "1.4.2", "0.0.0-dev"); report != "" {
 		t.Fatalf("report = %q; want empty", report)
 	}
-	if got := runFake(t, Scenario{Commands: [][]string{{"out:slicer 1.4.2"}}})[0].Stdout; got != "slicer <VERSION>\n" {
+	if got := runFake(t, Scenario{Commands: [][]string{{"--version", "out:slicer 1.4.2"}}})[0].Stdout; got != "slicer <VERSION>\n" {
 		t.Fatalf("stdout = %q; want %q", got, "slicer <VERSION>\n")
+	}
+}
+
+func TestHarness_VersionToken_OnlyForVersionCommand(t *testing.T) {
+	// Without --version, "slicer 3 slices ready" stays unchanged.
+	if got := runFake(t, Scenario{Commands: [][]string{{"out:slicer 3 slices ready"}}})[0].Stdout; got != "slicer 3 slices ready\n" {
+		t.Fatalf("stdout = %q; want %q", got, "slicer 3 slices ready\n")
+	}
+	// Two implementations printing "slicer 3" and "slicer 4" for a
+	// non-version command should report a difference.
+	s := Scenario{Commands: [][]string{{"out:slicer {v}"}}}
+	if report := compare(t, s, "3", "4"); report == "" {
+		t.Fatal("expected non-empty report for differing version numbers without --version")
 	}
 }
 

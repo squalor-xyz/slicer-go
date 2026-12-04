@@ -1,0 +1,232 @@
+// Package main implements the upstream drift check.
+//
+// It extracts the Python CLI surface (commands, flags, versions, error codes)
+// from a Python slicer checkout via extract.py, compares it against the Go
+// surface, and reports any drift. It exits 0 with no drift, 1 with drift and
+// 2 when the check itself fails. See parity/README.md.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+
+	"github.com/squalor-xyz/slicer-go/parity"
+)
+
+// extracted is the JSON output of extract.py.
+type extracted struct {
+	Commands map[string][]string `json:"commands"`
+	Versions map[string]int      `json:"versions"`
+	Codes    []string            `json:"codes"`
+}
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+// run runs the drift check and returns the process exit code: 0 when the
+// surfaces match, 1 when drift is found, 2 when the check itself fails.
+func run(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("drift", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	pySrc := fs.String("py-src", "", "path to Python slicer src directory")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	var matches []string
+
+	if *pySrc != "" {
+		py, err := runExtract(*pySrc, stderr)
+		if err != nil {
+			fmt.Fprintf(stderr, "drift: %v\n", err)
+			return 2
+		}
+		goS := buildGoSurface()
+		matches = diff(py, goS)
+	} else {
+		// No --py-src: just validate that the stub Go surface is consistent.
+		py := buildGoSurface()
+		goS := buildGoSurface()
+		matches = diff(py, goS)
+	}
+
+	if len(matches) > 0 {
+		sort.Strings(matches)
+		for _, m := range matches {
+			fmt.Fprintln(stdout, m)
+		}
+		fmt.Fprintf(stderr, "drift: %d difference(s)\n", len(matches))
+		return 1
+	}
+
+	fmt.Fprintln(stdout, "no drift")
+	return 0
+}
+
+// runExtract executes extract.py and returns the parsed surface.
+func runExtract(pySrc string, stderr io.Writer) (surface, error) {
+	root, err := parity.ModuleRoot()
+	if err != nil {
+		return surface{}, fmt.Errorf("cannot find module root: %v", err)
+	}
+
+	extractPath := filepath.Join(root, "parity", "drift", "extract.py")
+
+	// Only stdout carries the JSON; Python's stderr (warnings, tracebacks)
+	// goes straight to the caller's stderr.
+	cmd := exec.Command("python3", "-I", "-B", extractPath, pySrc)
+	cmd.Stderr = stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return surface{}, fmt.Errorf("extract.py failed: %v", err)
+	}
+
+	var e extracted
+	if err := json.Unmarshal(out, &e); err != nil {
+		return surface{}, fmt.Errorf("invalid JSON from extract.py: %v", err)
+	}
+
+	return toSurface(e), nil
+}
+
+// buildGoSurface builds the Go side of the surface from the current
+// implementation. Today that is the --version flag from cmd/slicer/main.go.
+// S11 and later slices replace this stub with reads from their packages.
+func buildGoSurface() surface {
+	s := newSurface()
+	// Go stub: no subcommands, only --version at top level.
+	s.addCommand("__top__", []string{"--version"})
+	return s
+}
+
+// newSurface creates an empty surface.
+func newSurface() surface {
+	return surface{
+		commands: make(map[string][]string),
+		versions: make(map[string]int),
+	}
+}
+
+// addCommand adds flags for a command path.
+func (s *surface) addCommand(path string, flags []string) {
+	s.commands[path] = sortFlags(flags)
+}
+
+// addVersion adds a named version.
+func (s *surface) addVersion(name string, value int) {
+	s.versions[name] = value
+}
+
+// addCodes appends and sorts error codes.
+func (s *surface) addCodes(codes []string) {
+	s.codes = append(s.codes, codes...)
+	sort.Strings(s.codes)
+}
+
+func sortFlags(flags []string) []string {
+	sorted := make([]string, len(flags))
+	copy(sorted, flags)
+	sort.Strings(sorted)
+	return sorted
+}
+
+// surface is the CLI surface of one implementation: extract.py builds the
+// Python one, buildGoSurface the Go one. The command path "__top__" holds the
+// global flags; a nested command's path joins its names with "/".
+type surface struct {
+	commands map[string][]string // command path -> sorted flag list
+	versions map[string]int      // named version -> value
+	codes    []string            // sorted error codes
+}
+
+// diff compares the Python surface py with the Go surface goS and returns
+// one line per difference, sorted. "missing" means present in Python but not
+// in Go (not yet ported); "extra" means present in Go but not in Python.
+// Flags are compared only for commands that both sides have.
+func diff(py, goS surface) []string {
+	var lines []string
+
+	for path, pyFlags := range py.commands {
+		goFlags, ok := goS.commands[path]
+		if !ok {
+			lines = append(lines, "missing command: "+path)
+			continue
+		}
+		goFlagSet := toSet(goFlags)
+		for _, f := range pyFlags {
+			if !goFlagSet[f] {
+				lines = append(lines, fmt.Sprintf("missing flag: %s %s", path, f))
+			}
+		}
+		pyFlagSet := toSet(pyFlags)
+		for _, f := range goFlags {
+			if !pyFlagSet[f] {
+				lines = append(lines, fmt.Sprintf("extra flag: %s %s", path, f))
+			}
+		}
+	}
+	for path := range goS.commands {
+		if _, ok := py.commands[path]; !ok {
+			lines = append(lines, "extra command: "+path)
+		}
+	}
+
+	for name, pyVal := range py.versions {
+		goVal, ok := goS.versions[name]
+		if !ok {
+			lines = append(lines, "missing version: "+name)
+			continue
+		}
+		if pyVal != goVal {
+			lines = append(lines, fmt.Sprintf("version %s: Python %d, Go %d", name, pyVal, goVal))
+		}
+	}
+	for name := range goS.versions {
+		if _, ok := py.versions[name]; !ok {
+			lines = append(lines, "extra version: "+name)
+		}
+	}
+
+	goCodes := toSet(goS.codes)
+	for _, c := range py.codes {
+		if !goCodes[c] {
+			lines = append(lines, "missing code: "+c)
+		}
+	}
+	pyCodes := toSet(py.codes)
+	for _, c := range goS.codes {
+		if !pyCodes[c] {
+			lines = append(lines, "extra code: "+c)
+		}
+	}
+
+	sort.Strings(lines)
+	return lines
+}
+
+func toSet(items []string) map[string]bool {
+	set := make(map[string]bool, len(items))
+	for _, item := range items {
+		set[item] = true
+	}
+	return set
+}
+
+func toSurface(e extracted) surface {
+	s := newSurface()
+	for path, flags := range e.Commands {
+		s.addCommand(path, flags)
+	}
+	for name, val := range e.Versions {
+		s.addVersion(name, val)
+	}
+	s.addCodes(e.Codes)
+	return s
+}

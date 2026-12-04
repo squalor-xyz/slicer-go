@@ -1,0 +1,39 @@
+{
+  "id": "S44",
+  "title": "Limit parity version normalisation to --version commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S02 review finding (later, run ork-20261204-144839-8379d05a): `parity/harness.go:261` normalises `slicer <VERSION>` in the stdout of every command in every scenario. A probe showed \"slicer 3 slices ready\" becoming \"slicer <VERSION> slices ready\", so a real difference in such a number would be hidden. The owner decision covered the version scenario only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/harness.go`\n- `parity/harness_test.go`\n- `parity/README.md` (the normalisation rules)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestHarness_VersionToken_OnlyForVersionCommand`: a command whose args do not include `--version` and whose stdout is `slicer 3 slices ready` keeps that stdout unchanged, and two implementations printing `slicer 3` and `slicer 4` for such a command report a difference.\n- `TestHarness_VersionToken_Normalised` still passes once its fake command carries `--version` among its args."
+    },
+    {
+      "heading": "Implement",
+      "body": "- In `run` (`parity/harness.go`, the Outcome built near line 261), apply `normaliseVersion` to stdout only when the command's args contain `--version`; path normalisation stays on every command.\n- Update the version-token test's fake command to include `--version`, and say in `parity/README.md` that the version token is masked only for `--version` commands."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./parity/ -run TestHarness` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/version` passes"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

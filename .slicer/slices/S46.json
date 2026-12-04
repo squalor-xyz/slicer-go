@@ -1,6 +1,6 @@
 {
-  "id": "S44",
-  "title": "Limit parity version normalisation to --version commands",
+  "id": "S46",
+  "title": "Agree how the drift check treats argparse command aliases",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "S02 review finding (later, run ork-20261204-144839-8379d05a): `parity/harness.go:261` normalises `slicer <VERSION>` in the stdout of every command in every scenario. A probe showed \"slicer 3 slices ready\" becoming \"slicer <VERSION> slices ready\", so a real difference in such a number would be hidden. The owner decision covered the version scenario only."
+      "body": "S04 review finding (later, run ork-20261204-151945-efce1ef4): `walk_parser` in `parity/drift/extract.py` walks `action.choices`, which also holds alias names, so each alias is reported as its own command. Python `cli_parser.py` uses `aliases=` twice. Once S11 brings in the Go command table, the alias convention has to match this extractor."
     },
     {
       "heading": "Files",
