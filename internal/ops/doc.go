@@ -96,6 +96,29 @@
 // heading) through EditLead, EditBoundary and EditSection, so each records
 // its ordinary "edit" line; Fixable counts them without writing.
 //
+// text.go ports the prose, catalog, template, prompt and config writes
+// (S25). EditProse replaces a roadmap prose block (prose.Put) and records
+// "prose". CatalogAdd takes the next id from the catalog's own counter and C
+// prefix, never the items' (at least CatalogIDFloor, the sibling worktrees'
+// counter), with the kind read as prose.CanonicalKind reads it (casefolded,
+// "-" as "_"); a catalog prefix equal to the item prefix without case is
+// state, an id an item or record has only in another case case_collision.
+// CatalogEdit and CatalogRetire change an active record (a retired one is
+// state; an unknown one no_such_record); a retire needs a one-line,
+// non-blank reason and a successor of the same kind that does not cycle
+// back. CatalogMove moves any record, active or retired, before or after
+// another record of the same kind, as Python catalog_move does; an unknown
+// record is no_such_record. CatalogCite and CatalogUncite
+// add and drop an item's cites. Each records a "catalog", "cite" or "uncite"
+// line when it changes something. PlanTemplateSet, PlanPromptSet and
+// PlanConfigSet plan a template, prompt override or config.json write
+// without writing; Apply writes a plan that changes the file and records
+// template.NAME, prompt.NAME or config.KEY from the old to the new kind or
+// effective value. A template that does not render is bad_template, a blank
+// prompt bad_prompt, the built-in prompt text a reset of the override, and a
+// config write that would not load bad_config_value; one that changes the id
+// prefix is usage, the id width once the index has items state.
+//
 // Init writes the files Python `slicer init` writes, byte for byte:
 // config.json, index.json, the default templates, .gitattributes and the
 // .gitignore lines, plus the empty slices/done/ folder. It runs every check

@@ -2,10 +2,7 @@ package render
 
 import (
 	"embed"
-	"errors"
 	"fmt"
-	"io/fs"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -75,17 +72,35 @@ func Require(name string) error {
 		"%s is not a template; the templates are %s", pytext.Repr(name), strings.Join(TemplateNames, ", "))}
 }
 
-// Template reads one of the project's templates from .slicer/templates/. A
-// missing file is code state: a render never falls back to the default.
+// Template reads one of the project's templates from .slicer/templates/,
+// or the text a staged `template set` holds for it. A missing file is code
+// state: a render never falls back to the default.
 func Template(st *store.State, name string) (string, error) {
-	path := filepath.Join(st.TemplatesDir(), name)
-	data, err := os.ReadFile(path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return "", &serr.SlicerError{Code: "state", Message: fmt.Sprintf(
-			"%s: template missing; run `slicer template reset %s` to restore it", path, name)}
-	}
+	text, err := st.TemplateExact(name)
 	if err != nil {
 		return "", err
 	}
-	return string(data), nil
+	if text == nil {
+		return "", templateMissing(st.TemplatePath(name), name)
+	}
+	return *text, nil
+}
+
+// RequireTemplateText reads root's copy of template name byte for byte, as
+// `slicer template show` prints it, without loading the project. A missing
+// file is the state error a render gives.
+func RequireTemplateText(root, name string) (string, error) {
+	text, err := store.ReadTemplateExact(root, name)
+	if err != nil {
+		return "", err
+	}
+	if text == nil {
+		return "", templateMissing(filepath.Join(root, store.DirName, store.TemplatesDirName, name), name)
+	}
+	return *text, nil
+}
+
+func templateMissing(path, name string) error {
+	return &serr.SlicerError{Code: "state", Message: fmt.Sprintf(
+		"%s: template missing; run `slicer template reset %s` to restore it", path, name)}
 }

@@ -1548,7 +1548,7 @@
       "id": "S25",
       "title": "Prose template prompt catalog and config writes",
       "short_title": "prose template ai catalog config writes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S18"
@@ -1560,6 +1560,34 @@
           "text": "**2026-12-05** — From S17 review (later finding, low impact): internal/prose/prose.go:153 lowercases catalog kinds with strings.ToLower, while Python model.py:513 uses str.casefold; they differ on rare input (catalog list --kind 'deciſion' with a long s is accepted by Python, refused by Go). When this slice touches catalog kind matching, port casefold semantics in one shared helper.",
           "created_at": "2026-12-05T01:26:56Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "62660f89-8f16-4d4b-b79e-20c3c586069e",
+          "kind": "note",
+          "text": "**2026-12-05** — Python reference (read-only): /home/jon/.local/state/ork/t/a56e822fa80bdb52/1e47cdaaaf5efcd7/python-ref (round 2: .../77bdb253f5073eb1/python-ref). Files: src/slicer/{ops,cli_prose,cli_ai,cli_setup,cli_parser,prose,templates,ai,config}.py, src/slicer/templates/, tests/test_{prose,catalog,config_command,template_command,ai_prompt_command}.py, docs/commands.md, docs/configuration.md, ARCHITECTURE.md. Do not ask for ../slicer access. The orchestrator runs the parity check.",
+          "created_at": "2026-12-05T19:37:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f12d0a11-a645-4ac9-92c4-4273c2ca663d",
+          "kind": "",
+          "text": "**2026-12-05** — S25 ports prose edit, the catalog mutations, template show/set/reset, ai show/set/reset and config set/unset with staged writes. The text-files parity scenario now refreshes renders after each write that runs without --render, so no step relies on the stale-render healing that S56 ports. Full suite and vet pass.",
+          "created_at": "2026-12-05T21:09:14Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -1588,7 +1616,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

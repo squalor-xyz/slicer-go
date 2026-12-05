@@ -48,8 +48,7 @@ with the items that cite a record), `config` without a VALUE (the effective
 config or one dotted key, read from `config.json` alone; a key the file
 stores as null reads `null`, a top-level key the config lacks reads
 `(unset)`), and `recommended-workflow`, which prints the embedded
-`generic-recommended-project-workflow.md` unchanged. A `config` write (a
-VALUE or `--unset`) is still code `not_implemented`. S18 ports the core of
+`generic-recommended-project-workflow.md` unchanged. S18 ports the core of
 `internal/ops`: `RenderGated` is the single mutation path. Without
 `--render` it saves; with `--render` it saves, then renders; under
 `--render --strict` and `done --render` it stages the writes, renders from
@@ -134,6 +133,22 @@ under the root and with `--fix` rewrites moved ones through the ordinary
 edit path. The `edit` parity scenario compares them; it includes no
 successful `note` or `decide`, whose note ids and times differ between
 runs. Not yet ported: `promote`'s `warn:` lines from the check module (S28).
+S25 ports the prose and configuration writes (`internal/ops/text.go`,
+`internal/cli/prose.go`): `prose edit`, the catalog mutations `catalog add`,
+`edit`, `retire`, `move`, `cite` and `uncite`, `template show`, `set` and
+`reset`, the prompt overrides `ai show`, `set` and `reset`, and `config KEY
+VALUE` and `config KEY --unset`, with Python's text, JSON, codes and history
+lines, which the `text-*` parity scenarios compare. Catalog ids come from
+the catalog's own counter and `C` prefix, never the items'. A catalog kind is
+read casefolded (`queries.Casefold`), so `--kind 'deciſion'` names
+decisions. `config` writes patch only the named key of `config.json` and
+keep the rest as stored. `internal/store` stages template, prompt and
+`config.json` writes with the index, so under `--render --strict` the render
+uses the proposed text and a failure writes nothing. A cite, template,
+prompt or config write that would change nothing writes, logs and renders
+nothing. The built-in prompts are embedded in `internal/prose/prompts/`.
+`--render --check` after these writes stays code `not_implemented` until
+the check gate (S28).
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -158,7 +173,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/refs` | `refs.py` | `file:line` references in slice text: finding, checking and rewriting |
 | `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
-| `internal/prose` | `prose.py`, `workflow.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection and the recommended workflow (pure) |
+| `internal/prose` | `prose.py`, `workflow.py`, the prompt texts of `ai.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection, catalog kinds, the recommended workflow and the built-in prompts (pure) |
 | `internal/sync` | `sync.py` | Derived document lines |
 | `internal/verify` | `verify.py` | Integrity verification |
 | `internal/check` | `check.py` | Composition of render, sync and verify |

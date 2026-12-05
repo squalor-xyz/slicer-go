@@ -135,12 +135,16 @@ func ReadIndex(root string) (*model.Index, error) {
 	return usable(path, func() (*model.Index, error) { return model.IndexFromDict(v) })
 }
 
-// stage holds the writes of a staged mutation until it commits.
+// stage holds the writes of a staged mutation until it commits: files maps
+// a template or prompt path to its new text, nil to delete it; config is the
+// raw config.json to write, nil when unchanged.
 type stage struct {
 	index  bool
 	slices *ordered[*model.Slice]
 	logs   []model.LogEntry
 	moves  [][2]string
+	files  *ordered[*string]
+	config jsonio.Object
 }
 
 // State is a loaded project: config, index, and slice bodies read only when
@@ -359,7 +363,7 @@ func (s *State) BeginStage() error {
 	if s.stage != nil {
 		return stateError("state", "a staged mutation is already in progress")
 	}
-	s.stage = &stage{slices: newOrdered[*model.Slice]()}
+	s.stage = &stage{slices: newOrdered[*model.Slice](), files: newOrdered[*string]()}
 	return nil
 }
 
@@ -367,9 +371,9 @@ func (s *State) BeginStage() error {
 func (s *State) DiscardStage() { s.stage = nil }
 
 // CommitStage flushes held writes in the order unstaged mutations use:
-// moves, slice bodies, the index, then history, so a crash mid-flush leaves
-// what an unstaged mutation would. A failed history append after the rest
-// saved is code io.
+// moves, slice bodies, the index, config.json, templates and prompts, then
+// history, so a crash mid-flush leaves what an unstaged mutation would. A
+// failed history append after the rest saved is code io.
 func (s *State) CommitStage() error {
 	st := s.stage
 	s.stage = nil
@@ -394,6 +398,17 @@ func (s *State) CommitStage() error {
 	}
 	if st.index {
 		if err := jsonio.WriteJSON(filepath.Join(s.Dir(), IndexName), s.Index.ToDict()); err != nil {
+			return err
+		}
+	}
+	if st.config != nil {
+		if err := jsonio.WriteJSON(filepath.Join(s.Dir(), ConfigName), st.config); err != nil {
+			return err
+		}
+	}
+	for _, path := range st.files.keys {
+		text, _ := st.files.get(path)
+		if err := putText(path, text); err != nil {
 			return err
 		}
 	}

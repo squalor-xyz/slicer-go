@@ -26,12 +26,23 @@
 // in folder order: open, done, retired, each by name. SliceFiles maps each
 // contained id to the file it came from.
 //
-// State.Staged holds every index and slice write, history line and slice
-// move until its function returns nil, then flushes moves, bodies, the index
-// and history in that order; an error or panic leaves disk untouched. A
-// history append that fails after the rest saved is code io. A move renames
-// the file in the worktree only and creates the destination folder; a
-// source that vanished since the load is corrupt.
+// The project's own text files are read byte for byte and written
+// atomically: TemplateExact and SaveTemplate (.slicer/templates/NAME),
+// PromptExact, SavePrompt and DeletePrompt (.slicer/prompts/NAME.md), and
+// ConfigRaw and SaveConfigRaw (config.json as stored, unknown keys kept). A
+// missing template or prompt reads as nil, and text that is not UTF-8 is
+// code io naming the file. ReadTemplateExact and ReadPromptExact read them
+// without loading the project.
+//
+// State.Staged holds every index and slice write, config, template and
+// prompt write, prompt deletion, history line and slice move until its
+// function returns nil, then flushes moves, bodies, the index, config.json,
+// templates and prompts, and history in that order; an error or panic leaves
+// disk untouched. While it runs, a read of a template, prompt or config.json
+// sees the held write, so a render-first mutation renders the proposed
+// template. A history append that fails after the rest saved is code io. A
+// move renames the file in the worktree only and creates the destination
+// folder; a source that vanished since the load is corrupt.
 //
 // FileLock takes an exclusive flock, prints one waiting notice to stderr
 // while another holder has it, retries every 50ms, and fails with code
@@ -40,7 +51,6 @@
 // is a no-op without one. On Windows, and other platforms without flock,
 // both are no-ops, as in Python.
 //
-// Not ported yet: discover_all, templates, prompts, the relay role matrix,
-// config writes, file deletes, sibling worktrees and the .gitignore line
-// Python's project_lock adds for the lock file.
+// Not ported yet: discover_all, the relay role matrix, sibling worktrees and
+// the .gitignore line Python's project_lock adds for the lock file.
 package store

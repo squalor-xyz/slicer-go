@@ -1,12 +1,13 @@
-// Package prose reads the roadmap prose and the catalog of an index: the
-// prose blocks behind `slicer prose list/show`, the catalog records behind
-// `slicer goals` and `slicer catalog list/show`, and the embedded workflow
-// that `slicer recommended-workflow` prints. It is pure: values in, values
-// out, no I/O.
+// Package prose reads and addresses the roadmap prose and the catalog of an
+// index: the prose blocks behind `slicer prose list/show/edit`, the catalog
+// records behind `slicer goals` and `slicer catalog`, the embedded workflow
+// that `slicer recommended-workflow` prints and the built-in prompts that
+// `slicer ai show/set/reset` override. It is pure: values in, values out, no
+// I/O.
 package prose
 
 import (
-	_ "embed"
+	"embed"
 	"fmt"
 	"slices"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
+	"github.com/squalor-xyz/slicer-go/internal/queries"
 )
 
 // RecommendedWorkflow is generic-recommended-project-workflow.md, the text
@@ -22,6 +24,28 @@ import (
 //
 //go:embed generic-recommended-project-workflow.md
 var RecommendedWorkflow string
+
+// PromptNames are the prompts a project may override, in Python's order.
+var PromptNames = []string{"build-roadmap", "getting-started"}
+
+// prompts holds the built-in text of each prompt, copied from Python
+// ai.py's BUILD_ROADMAP and GETTING_STARTED.
+//
+//go:embed prompts/*.md
+var prompts embed.FS
+
+// Prompt returns the built-in text of prompt name, or "" for a name that is
+// not one of PromptNames.
+func Prompt(name string) string {
+	if !slices.Contains(PromptNames, name) {
+		return ""
+	}
+	data, err := prompts.ReadFile("prompts/" + name + ".md")
+	if err != nil {
+		return ""
+	}
+	return string(data)
+}
 
 // Kinds are the catalog kinds in display order.
 var Kinds = []string{"goal", "non_goal", "requirement", "constraint", "decision", "assumption"}
@@ -101,38 +125,59 @@ func stateError(format string, args ...any) error {
 // (heading, intro or outro) from KEY. An unknown block or field, an empty
 // key and an undeclared pass are code state.
 func Resolve(ix *model.Index, ref string) (string, error) {
+	text, err := block(ix, ref)
+	if err != nil {
+		return "", err
+	}
+	return *text, nil
+}
+
+// Put replaces the text of the block ref names in ix, with Resolve's
+// references and errors; on an error ix is unchanged.
+func Put(ix *model.Index, ref, text string) error {
+	field, err := block(ix, ref)
+	if err != nil {
+		return err
+	}
+	*field = text
+	return nil
+}
+
+// block returns the index field that holds the block ref names.
+func block(ix *model.Index, ref string) (*string, error) {
 	switch ref {
 	case "preamble":
-		return ix.Preamble, nil
+		return &ix.Preamble, nil
 	case "goals":
-		return ix.Goals, nil
+		return &ix.Goals, nil
 	case "non_goals":
-		return ix.NonGoals, nil
+		return &ix.NonGoals, nil
 	case "epilogue":
-		return ix.Epilogue, nil
+		return &ix.Epilogue, nil
 	}
 	rest, isPass := strings.CutPrefix(ref, "pass.")
 	dot := strings.LastIndex(rest, ".")
 	if !isPass || dot < 0 {
-		return "", stateError("unknown prose block %s; %s", pytext.Repr(ref), validForms)
+		return nil, stateError("unknown prose block %s; %s", pytext.Repr(ref), validForms)
 	}
 	key, field := rest[:dot], rest[dot+1:]
 	if !slices.Contains(passFields, field) {
-		return "", stateError("unknown prose field %s; %s", pytext.Repr(field), validForms)
+		return nil, stateError("unknown prose field %s; %s", pytext.Repr(field), validForms)
 	}
 	if key == "" {
-		return "", stateError("a pass reference needs a key; %s", validForms)
+		return nil, stateError("a pass reference needs a key; %s", validForms)
 	}
 	var declared []string
-	for _, p := range ix.Passes {
+	for n := range ix.Passes {
+		p := &ix.Passes[n]
 		if p.Key == key {
 			switch field {
 			case "heading":
-				return p.Heading, nil
+				return &p.Heading, nil
 			case "intro":
-				return p.Intro, nil
+				return &p.Intro, nil
 			}
-			return p.Outro, nil
+			return &p.Outro, nil
 		}
 		declared = append(declared, p.Key)
 	}
@@ -140,17 +185,24 @@ func Resolve(ix *model.Index, ref string) (string, error) {
 	if len(declared) > 0 {
 		names = strings.Join(declared, ", ")
 	}
-	return "", stateError("no pass %s; declared passes: %s", pytext.Repr(key), names)
+	return nil, stateError("no pass %s; declared passes: %s", pytext.Repr(key), names)
 }
 
-// NormalizeKind reads a --kind value: stripped, lowercased, with "-" read
-// as "_", so non-goal is non_goal. An empty value is no filter and returns
-// "". Anything else that is not a kind is code usage.
+// NormalizeKind reads a --kind value: stripped, casefolded as Python's
+// str.casefold does (queries.Casefold), with "-" read as "_", so non-goal
+// is non_goal and deciſion is decision. An empty value is no filter and
+// returns "". Anything else that is not a kind is code usage.
 func NormalizeKind(raw string) (string, error) {
 	if raw == "" {
 		return "", nil
 	}
-	kind := strings.ReplaceAll(strings.ToLower(pytext.Strip(raw)), "-", "_")
+	return CanonicalKind(raw)
+}
+
+// CanonicalKind reads the kind `catalog add --kind` names, as NormalizeKind
+// does, except that an empty value is not a kind either.
+func CanonicalKind(raw string) (string, error) {
+	kind := strings.ReplaceAll(queries.Casefold(pytext.Strip(raw)), "-", "_")
 	if !slices.Contains(Kinds, kind) {
 		return "", &serr.SlicerError{Code: "usage", Message: fmt.Sprintf(
 			"unknown catalog kind %s; known: %s", pytext.Repr(raw), strings.Join(Kinds, ", "))}

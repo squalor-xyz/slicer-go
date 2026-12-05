@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/ops/text.go`, `internal/cli/prose.go`, tests, `parity/scenarios/text/`"
+      "body": "- `internal/ops/text.go`, `internal/cli/prose.go`, `internal/prose/prose.go`, tests, `parity/scenarios/text-*.json`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestTemplateReset_RestoresDefault`\n- `TestCatalogAdd_AllocatesCId`"
+      "body": "- `TestTemplateReset_RestoresDefault` (`internal/cli/prose_test.go`): `template set NAME --file F` then `template reset NAME`; reset exits 0 and `template show NAME` prints the same bytes as `template show NAME --default`.\n- `TestCatalogAdd_AllocatesCId` (`internal/cli/prose_test.go`): with catalog `next_id` 6, `catalog add --kind goal T` exits 0 and creates C06; catalog `next_id` becomes 7 and the items `next_id` stays the same.\n- A test that `--kind deciſion` (long s) is accepted, through the shared casefold helper."
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/text` passes"
+      "body": "- `go test ./internal/cli/ ./internal/ops/` exits 0 with both failing tests passing\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/text` passes"
     },
     {
       "heading": "Git",

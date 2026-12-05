@@ -11,7 +11,9 @@
 // templates), ROADMAP.html (built in, no template) and slices/<ID>.md (from
 // slice.md) for each item with a slice body. Each file starts with the
 // generated banner carrying RenderFormat. Templates are read from
-// .slicer/templates/; a missing one is code state, never a fallback. The
+// .slicer/templates/ through store.State, so a render-first mutation renders
+// a template write it holds; a missing one is code state, never a fallback,
+// and one that is not UTF-8 is code io. The
 // embedded templates/*.md are the defaults Python `slicer init` writes and
 // `slicer template reset` restores. While the relay-roles port is pending,
 // Plan refuses a project with .slicer/relay-roles.json (code

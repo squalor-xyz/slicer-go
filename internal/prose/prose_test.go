@@ -2,6 +2,7 @@ package prose
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -95,6 +96,60 @@ func TestNormalizeKind(t *testing.T) {
 		if want := "unknown catalog kind " + pytext.Repr(raw) + known; !ok || se.Code != "usage" || se.Message != want {
 			t.Errorf("NormalizeKind(%q) error = %#v; want usage, %q", raw, err, want)
 		}
+	}
+}
+
+// A kind is casefolded as Python's str.casefold, so the long s reads as s;
+// CanonicalKind, unlike NormalizeKind, refuses an empty kind.
+func TestCanonicalKind_CasefoldsAndRefusesEmpty(t *testing.T) {
+	for _, raw := range []string{"deciſion", "DECIſION"} {
+		if got, err := CanonicalKind(raw); err != nil || got != "decision" {
+			t.Errorf("CanonicalKind(%q) = %q, %v; want decision", raw, got, err)
+		}
+		if got, err := NormalizeKind(raw); err != nil || got != "decision" {
+			t.Errorf("NormalizeKind(%q) = %q, %v; want decision", raw, got, err)
+		}
+	}
+	_, err := CanonicalKind("")
+	se, ok := err.(*serr.SlicerError)
+	if want := "unknown catalog kind ''; known: goal, non_goal, requirement, constraint, decision, assumption"; !ok ||
+		se.Code != "usage" || se.Message != want {
+		t.Errorf("CanonicalKind(\"\") error = %#v; want usage, %q", err, want)
+	}
+}
+
+func TestPut_ReplacesTheResolvedBlock(t *testing.T) {
+	ix := &model.Index{Preamble: "p", Goals: "g", Passes: []model.PassInfo{{Key: "v1", Heading: "h", Intro: "i", Outro: "o"}}}
+	for ref, text := range map[string]string{"preamble": "P", "goals": "G", "non_goals": "N", "epilogue": "E",
+		"pass.v1.heading": "H", "pass.v1.intro": "I", "pass.v1.outro": "O"} {
+		if err := Put(ix, ref, text); err != nil {
+			t.Fatalf("Put(%q): %v", ref, err)
+		}
+		if got, _ := Resolve(ix, ref); got != text {
+			t.Errorf("after Put(%q, %q), Resolve = %q", ref, text, got)
+		}
+	}
+	before := *ix
+	before.Passes = slices.Clone(ix.Passes)
+	if err := Put(ix, "pass.v9.intro", "X"); err == nil || err.Error() != "no pass 'v9'; declared passes: v1" {
+		t.Errorf("Put(pass.v9.intro) error = %v", err)
+	}
+	if !reflect.DeepEqual(*ix, before) {
+		t.Errorf("a refused Put changed the index: %+v", *ix)
+	}
+}
+
+func TestPrompt_Embedded(t *testing.T) {
+	for name, start := range map[string]string{
+		"getting-started": "Get started with slicer in this project.\n",
+		"build-roadmap":   "Review the documentation for this project and use it to build the roadmap",
+	} {
+		if got := Prompt(name); !strings.HasPrefix(got, start) || !strings.HasSuffix(got, "\n") {
+			t.Errorf("Prompt(%q) = %.60q...; want the embedded prompt", name, got)
+		}
+	}
+	if got := Prompt("nope"); got != "" {
+		t.Errorf("Prompt(nope) = %q; want empty", got)
 	}
 }
 

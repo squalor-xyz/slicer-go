@@ -142,4 +142,23 @@
 // --strict. Python's next is not wrapped, so its handler sets OwnFlagChecks
 // and runNext's own --strict check runs in Python's order. --start-to, --show, note packs (--min-trust, --notes-budget) and
 // -r are code not_implemented after the usage checks.
+//
+// prose.go registers the prose, catalog, template, prompt and config
+// commands. The reads (goals, prose list/show, catalog list/show, template
+// show, ai show, config without a VALUE, recommended-workflow) take no lock;
+// catalog list --kind casefolds the kind. The writes (S25) are wrapped and
+// run under the project lock: prose edit ("updated REF" or "REF unchanged"),
+// catalog add ("added ID  KIND  TITLE"), edit, retire, move ("updated ID",
+// "retired ID", "moved ID"), cite and uncite ("ID cites IDS"), template
+// set/reset ("replaced NAME", "reset NAME"), ai set/reset (no render hint)
+// and config KEY VALUE or KEY --unset ("KEY: OLD -> NEW", with "(default)"
+// after an unset that left one). template set and ai set read the exact text
+// of --file or --stdin. A cite, template, prompt or config write that would
+// change nothing prints "ID unchanged", "NAME is already that text", "NAME
+// is already the default" or "KEY is already VALUE" and writes, logs and
+// renders nothing. config checks its own flags: --render, --strict and
+// --check on a read are usage, and --render --check on a write is
+// not_implemented until the check gate is ported (S28). template show
+// --default and ai show need no project; ai show outside a project prints the
+// built-in prompt.
 package cli

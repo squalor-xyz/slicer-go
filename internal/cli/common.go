@@ -174,8 +174,9 @@ func (c *Context) MutateIn(st *store.State, mode ops.Mode, mutate func() error) 
 // "slicer: saved, but render failed: ...; run `slicer render`" to stderr and
 // exits 1. A handler that is not wrapped reads those flags itself, and so
 // does a wrapped one with OwnFlagChecks: the dispatcher then skips its
-// --strict and --check usage checks so the handler's own checks run in
-// Python's order (next, which Python does not wrap).
+// --strict and --check usage checks and its --check refusal so the
+// handler's own checks run in Python's order (next, which Python does not
+// wrap, and config, whose reads refuse those flags with their own message).
 type Handler struct {
 	Run           func(*Context) (int, error)
 	Locks         func(*Args) bool
@@ -308,8 +309,9 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 			return usageErr("--check has no effect without --render")
 		}
 		// The check gate is not ported yet (S28): refuse before the mutation
-		// runs rather than save without the check asked for.
-		if a.Bool("check") {
+		// runs rather than save without the check asked for. A handler with
+		// OwnFlagChecks refuses it itself, after its own flag checks.
+		if a.Bool("check") && !h.OwnFlagChecks {
 			return fail(stdout, stderr, &serr.SlicerError{Code: "not_implemented",
 				Message: "slicer-go does not implement --check after a mutation yet", Command: &command}, jsonOut)
 		}

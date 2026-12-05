@@ -520,6 +520,105 @@ func TestStore_Unstaged_WritesAtOnce(t *testing.T) {
 	}
 }
 
+// TestStore_Staged_TextFiles: a staged template, prompt or config.json write
+// or prompt deletion is held, read back from the stage while it runs,
+// discarded on failure and written on success.
+func TestStore_Staged_TextFiles(t *testing.T) {
+	st, _, _ := stagedProject(t)
+	writeText(t, filepath.Join(st.Dir(), "templates", "row.md"), "old row\n")
+	writeText(t, filepath.Join(st.Dir(), "prompts", "build-roadmap.md"), "old prompt\n")
+	raw, err := st.ConfigRaw()
+	if err != nil {
+		t.Fatal(err)
+	}
+	patched := append(slices.Clone(raw), jsonio.Member{Key: "zzz", Value: jsonio.Int(1)})
+	write := func() error {
+		if err := st.SaveTemplate("row.md", "new row\n"); err != nil {
+			return err
+		}
+		if err := st.SavePrompt("getting-started", "new prompt\n"); err != nil {
+			return err
+		}
+		if err := st.DeletePrompt("build-roadmap"); err != nil {
+			return err
+		}
+		return st.SaveConfigRaw(patched)
+	}
+	readsStaged := func() {
+		t.Helper()
+		if got, err := st.TemplateExact("row.md"); err != nil || got == nil || *got != "new row\n" {
+			t.Fatalf("staged TemplateExact = %v, %v", got, err)
+		}
+		if got, err := st.PromptExact("getting-started"); err != nil || got == nil || *got != "new prompt\n" {
+			t.Fatalf("staged PromptExact(getting-started) = %v, %v", got, err)
+		}
+		if got, err := st.PromptExact("build-roadmap"); err != nil || got != nil {
+			t.Fatalf("staged PromptExact(build-roadmap) = %v, %v; want deleted", got, err)
+		}
+		if got, err := st.ConfigRaw(); err != nil || len(got) != len(patched) {
+			t.Fatalf("staged ConfigRaw = %v, %v", got, err)
+		}
+	}
+	before := snapshot(t, st.Dir())
+	failure := errors.New("render failed")
+	err = st.Staged(func() error {
+		if err := write(); err != nil {
+			t.Fatal(err)
+		}
+		readsStaged()
+		return failure
+	})
+	if err != failure {
+		t.Fatalf("Staged = %v, want the block's error", err)
+	}
+	if diff := changed(before, snapshot(t, st.Dir())); len(diff) != 0 {
+		t.Fatalf("a failed staged mutation changed disk: %q", diff)
+	}
+	if got, err := st.TemplateExact("row.md"); err != nil || got == nil || *got != "old row\n" {
+		t.Fatalf("TemplateExact after the discard = %v, %v", got, err)
+	}
+	if err := st.Staged(func() error {
+		if err := write(); err != nil {
+			return err
+		}
+		readsStaged()
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	after := snapshot(t, st.Dir())
+	want := []string{
+		filepath.Join(st.Dir(), "config.json"),
+		filepath.Join(st.Dir(), "prompts", "build-roadmap.md"),
+		filepath.Join(st.Dir(), "prompts", "getting-started.md"),
+		filepath.Join(st.Dir(), "templates", "row.md"),
+	}
+	if diff := changed(before, after); !reflect.DeepEqual(diff, want) {
+		t.Fatalf("committed changes = %q; want %q", diff, want)
+	}
+	if after[want[2]] != "new prompt\n" || after[want[3]] != "new row\n" || !strings.Contains(after[want[0]], `"zzz": 1`) {
+		t.Fatalf("committed files = %q", after)
+	}
+	if _, kept := after[want[1]]; kept {
+		t.Fatal("the deleted prompt is still there")
+	}
+}
+
+// TestStore_ReadExact_NotUTF8IsIO: a template or prompt that is not UTF-8 is
+// code io naming the file; a missing one reads as nil.
+func TestStore_ReadExact_NotUTF8IsIO(t *testing.T) {
+	st, _, _ := stagedProject(t)
+	path := filepath.Join(st.Dir(), "templates", "row.md")
+	writeText(t, path, "bad \xff\n")
+	_, err := st.TemplateExact("row.md")
+	if code(err) != "io" || !strings.HasPrefix(err.Error(), path+": not valid UTF-8: ") {
+		t.Fatalf("TemplateExact of non-UTF-8 = %v", err)
+	}
+	if got, err := ReadPromptExact(st.Root, "getting-started"); err != nil || got != nil {
+		t.Fatalf("ReadPromptExact of a missing prompt = %v, %v", got, err)
+	}
+}
+
 // TestStore_Staged_HistoryFailureIsIO: when the bodies and index are saved but
 // the history append fails, the error says so with code io.
 func TestStore_Staged_HistoryFailureIsIO(t *testing.T) {

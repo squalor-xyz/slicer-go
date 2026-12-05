@@ -1099,9 +1099,10 @@ func Set(raw jsonio.Object, key, value string) (jsonio.Object, error) {
 
 // Unset returns a copy of raw without key, so its default applies again, as
 // `slicer config KEY --unset` writes it. A key the file does not hold
-// changes nothing, and an object left empty is removed. The key rules and
-// the check that the result loads are Set's; unsetting the whole id object
-// is refused when it would change the prefix back to the default.
+// changes nothing, and an object this call left empty is removed; one the
+// file already held empty stays. The key rules and the check that the
+// result loads are Set's; unsetting the whole id object is refused when it
+// would change the prefix back to the default.
 func Unset(raw jsonio.Object, key string) (jsonio.Object, error) {
 	if err := settable(key); err != nil {
 		return nil, err
@@ -1112,6 +1113,9 @@ func Unset(raw jsonio.Object, key string) (jsonio.Object, error) {
 	out := clone(raw).(jsonio.Object)
 	if parent, sub, dotted := strings.Cut(key, "."); dotted {
 		if obj, ok := member1(out, parent).(jsonio.Object); ok {
+			if _, held := member(obj, sub); !held {
+				return out, checkLoads(key, out)
+			}
 			obj = deleteMember(obj, sub)
 			if len(obj) == 0 {
 				out = deleteMember(out, parent)

@@ -636,7 +636,17 @@ func TestConfig_Unset(t *testing.T) {
 			}
 		})
 	}
+	// An object the file already held empty stays, as Python leaves it: the
+	// unset of a key it does not hold changes nothing.
+	empty := decodeObject(t, `{"pointers": {}, "done_status": "done"}`)
+	got, err := Unset(empty, "pointers.next_format")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g, w := encode(t, got), encode(t, empty); g != w {
+		t.Fatalf("Unset(pointers.next_format) of an empty pointers object:\ngot  %s\nwant %s", g, w)
+	}
 	invalid := decodeObject(t, `{"statuses": {"open": "—", "finished": "done"}, "done_status": "finished"}`)
-	_, err := Unset(invalid, "done_status")
+	_, err = Unset(invalid, "done_status")
 	wantError(t, err, "bad_config_value", "done_status: the config would no longer be valid: done_status 'done' is not in statuses")
 }
