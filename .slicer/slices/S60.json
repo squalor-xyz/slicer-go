@@ -1,0 +1,39 @@
+{
+  "id": "S60",
+  "title": "stats command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Sliver of S16. Python cli_report.py:189 cmd_stats (docs/commands.md)."
+    },
+    {
+      "heading": "Files",
+      "body": "- internal/cli/stats.go, tests, parity/scenarios/stats.json"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestStats_Counts`: on a fixture with mixed statuses, sizes and trees, `stats --json` gives completion, by_status, by_size, by_tree and by_tree_status as Python does (retired counted in total)."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Port cmd_stats text and JSON output exactly."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/cli/` exits 0\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/stats` passes (orchestrator runs it)"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}
