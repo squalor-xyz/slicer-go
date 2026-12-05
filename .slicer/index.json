@@ -1225,7 +1225,22 @@
       "depends_on": [
         "S18"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "002e5b0e-56ec-4a00-834c-de9753d616ae",
+          "kind": "note",
+          "text": "**2026-12-05** — From S17 review (later finding, low impact): internal/prose/prose.go:153 lowercases catalog kinds with strings.ToLower, while Python model.py:513 uses str.casefold; they differ on rare input (catalog list --kind 'deciſion' with a long s is accepted by Python, refused by Go). When this slice touches catalog kind matching, port casefold semantics in one shared helper.",
+          "created_at": "2026-12-05T01:26:56Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
