@@ -398,3 +398,6 @@
 {"when": "2026-12-05T16:08:43Z", "item": "S20", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T16:27:51Z", "item": "relay-roles.r22", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
 {"when": "2026-12-05T16:27:51Z", "item": "relay-roles.r22", "action": "relay-roles", "from": "18", "to": "1", "note": "move"}
+{"when": "2026-12-05T16:32:04Z", "item": "S58", "action": "add", "from": "", "to": "open", "note": "adj: the brief should say when the project has no adj repo, so the spec check does not try adj check"}
+{"when": "2026-12-05T16:32:04Z", "item": "S58", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:32:07Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Implement"}
