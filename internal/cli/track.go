@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
@@ -15,23 +17,29 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/ops"
 	"github.com/squalor-xyz/slicer-go/internal/outline"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
+	"github.com/squalor-xyz/slicer-go/internal/queries"
+	"github.com/squalor-xyz/slicer-go/internal/refs"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
 // The filing, editing and lifecycle commands of Python cli_track.py: import,
-// add, set, move, sort, start, release, handoff, reject, park, unpark and
-// done are wrapped as Python's _mutating; land prints its own render count
-// before the git commands. Each always runs under the project lock.
+// add, promote, set, move, sort, edit, decide, ready, note, start, release,
+// handoff, reject, park, unpark and done are wrapped as Python's _mutating;
+// land prints its own render count before the git commands. Each always runs
+// under the project lock. refs (Python cli_report.py) reads unless --fix,
+// and renders itself.
 func init() {
 	for name, run := range map[string]func(*Context) (int, error){
-		"import": runImport, "add": runAdd, "set": runSet, "move": runMove, "sort": runSort,
+		"import": runImport, "add": runAdd, "promote": runPromote, "set": runSet, "move": runMove, "sort": runSort,
+		"edit": runEdit, "decide": runDecide, "ready": runReady, "note": runNote,
 		"start": runStart, "release": runRelease, "handoff": runHandoff, "reject": runReject,
 		"park": runPark, "unpark": runUnpark, "done": runDone,
 	} {
 		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true}
 	}
 	handlers["land"] = Handler{Run: runLand, Locks: alwaysLocks}
+	handlers["refs"] = Handler{Run: runRefs, Locks: func(a *Args) bool { return a.Bool("fix") }}
 }
 
 func alwaysLocks(*Args) bool { return true }
@@ -398,6 +406,460 @@ func runSort(ctx *Context) (int, error) {
 	}
 	payload := jsonio.Object{{Key: "by", Value: jsonio.String(by)}, {Key: "moved", Value: jsonio.Int(moved)}}
 	return emit(ctx, payload, text)
+}
+
+// renderHint is the reminder to render, "" when --render already did, as
+// Python _render_hint.
+func renderHint(a *Args) string {
+	if a.Bool("render") {
+		return ""
+	}
+	return "run `slicer render`"
+}
+
+// hinted is text followed by "; " and the render hint, when there is one.
+func hinted(a *Args, text string) string {
+	if hint := renderHint(a); hint != "" {
+		return text + "; " + hint
+	}
+	return text
+}
+
+// bodySources counts the body sources given: --text, --file and --stdin.
+func bodySources(a *Args) int {
+	n := 0
+	for _, has := range []bool{a.Has("text"), a.Has("file"), a.Bool("stdin")} {
+		if has {
+			n++
+		}
+	}
+	return n
+}
+
+// viaEditor opens $EDITOR (vi when unset) on initial in a new temporary .md
+// file, as Python _via_editor, and returns the file's text with trailing
+// newlines stripped, or nil when the editor exits non-zero. The editor gets
+// the process's own terminal streams. The file is removed on every path.
+func viaEditor(initial string) (*string, error) {
+	f, err := os.CreateTemp("", "*.md")
+	if err != nil {
+		return nil, err
+	}
+	path := f.Name()
+	defer os.Remove(path)
+	_, writeErr := f.WriteString(initial + "\n")
+	if err := f.Close(); writeErr == nil {
+		writeErr = err
+	}
+	if writeErr != nil {
+		return nil, writeErr
+	}
+	editor, ok := os.LookupEnv("EDITOR")
+	if !ok {
+		editor = "vi"
+	}
+	argv := append(pytext.Fields(editor), path)
+	cmd := exec.Command(argv[0], argv[1:]...)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	text, err := readUserFile(path)
+	if err != nil {
+		return nil, err
+	}
+	text = strings.TrimRight(text, "\n")
+	return &text, nil
+}
+
+// bodyFrom is the body of edit, note and decide, as Python _body_from:
+// --text exactly, --file or --stdin with trailing newlines stripped, and
+// with none of them the editor on initial (nil when it fails). More than one
+// source is code usage. An empty --file names no file, as in Python, so the
+// body comes from the next source.
+func bodyFrom(ctx *Context, initial string) (*string, error) {
+	a := ctx.Args
+	if bodySources(a) > 1 {
+		return nil, usageError("choose only one of --text, --file, or --stdin")
+	}
+	switch {
+	case a.Has("text"):
+		text := a.String("text")
+		return &text, nil
+	case a.String("file") != "":
+		text, err := readUserFile(a.String("file"))
+		if err != nil {
+			return nil, err
+		}
+		text = strings.TrimRight(text, "\n")
+		return &text, nil
+	case a.Bool("stdin"):
+		data, err := io.ReadAll(ctx.Stdin)
+		if err != nil {
+			return nil, err
+		}
+		text := strings.TrimRight(jsonio.UniversalNewlines(string(data)), "\n")
+		return &text, nil
+	}
+	return viaEditor(initial)
+}
+
+// runPromote gives an item a slice file, as Python cmd_promote: --file or
+// --stdin is a one-item outline whose sections and lead fill it, and
+// --boundary replaces its scope boundary. Python then prints `warn:` lines
+// from the check module for the new slice; that module is not ported yet
+// (S28), so slicer-go prints none.
+func runPromote(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	opts := ops.PromoteOptions{Force: a.Bool("force"), SourcePath: "<promote>", Boundary: optional(a, "boundary")}
+	switch {
+	case a.String("file") != "":
+		text, err := readUserFile(a.String("file"))
+		if err != nil {
+			return 0, err
+		}
+		opts.Source, opts.SourcePath = &text, a.String("file")
+	case a.Bool("stdin"):
+		data, err := io.ReadAll(ctx.Stdin)
+		if err != nil {
+			return 0, err
+		}
+		text := jsonio.UniversalNewlines(string(data))
+		opts.Source, opts.SourcePath = &text, "<stdin>"
+	}
+	var sl *model.Slice
+	if err := ctx.Mutate(st, func() error {
+		var err error
+		sl, err = ops.Promote(st, a.String("id"), opts)
+		return err
+	}); err != nil {
+		return 0, err
+	}
+	path, err := st.SlicePath(sl.ID)
+	if err != nil {
+		return 0, err
+	}
+	return emit(ctx, sl.ToDict(), "promoted "+sl.ID+" -> "+path)
+}
+
+// runEdit edits one slice section, the scope boundary or the lead, as
+// Python cmd_edit. The flag checks that need no project come first; an
+// unknown item is no_such_item before a missing slice is no_slice. With no
+// body source the editor opens on the current text.
+func runEdit(ctx *Context) (int, error) {
+	a := ctx.Args
+	section, boundary, lead, appending := a.Has("section"), a.Bool("boundary"), a.Bool("lead"), a.Bool("append")
+	targets := 0
+	for _, on := range []bool{section, boundary, lead} {
+		if on {
+			targets++
+		}
+	}
+	if targets != 1 {
+		return 0, usageError("choose exactly one of --section, --boundary, or --lead")
+	}
+	if lead && appending {
+		return 0, usageError("--append cannot be used with --lead")
+	}
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	id := a.String("id")
+	if _, err := queries.Require(st.Index, id); err != nil {
+		return 0, catalogHint(st, []string{id}, err)
+	}
+	sl, err := ops.RequireSlice(st, id)
+	if err != nil {
+		return 0, err
+	}
+	if boundary && appending {
+		return 0, usageError("--append cannot be used with --boundary")
+	}
+	if appending && bodySources(a) == 0 {
+		return 0, usageError("--append requires --text, --file, or --stdin")
+	}
+	heading := a.String("section")
+	initial := ""
+	switch {
+	case lead:
+		initial = strings.Join(sl.Lead, "\n\n")
+	case boundary:
+		initial = sl.Boundary
+	case sl.Section(heading) != nil:
+		initial = sl.Section(heading).Body
+	}
+	body, err := bodyFrom(ctx, initial)
+	if err != nil {
+		return 0, err
+	}
+	if body == nil {
+		return 0, &serr.SlicerError{Code: "editor_aborted", Message: "editor exited non-zero; slice unchanged"}
+	}
+	idValue := jsonio.Member{Key: "id", Value: jsonio.String(id)}
+	switch {
+	case lead:
+		// The blank-line split promote gives a lead; an empty body clears it.
+		paragraphs := outline.Blocks(strings.Split(*body, "\n"))
+		if err := ctx.Mutate(st, func() error { _, err := ops.EditLead(st, id, paragraphs); return err }); err != nil {
+			return 0, err
+		}
+		return emit(ctx, jsonio.Object{idValue, {Key: "lead", Value: stringArray(paragraphs)}}, "updated "+id+" / lead")
+	case boundary:
+		if err := ctx.Mutate(st, func() error { _, err := ops.EditBoundary(st, id, *body); return err }); err != nil {
+			return 0, err
+		}
+		return emit(ctx, jsonio.Object{idValue, {Key: "boundary", Value: jsonio.String(*body)}}, "updated "+id+" / boundary")
+	}
+	if err := ctx.Mutate(st, func() error { _, err := ops.EditSection(st, id, heading, *body, appending); return err }); err != nil {
+		return 0, err
+	}
+	return emit(ctx, jsonio.Object{idValue, {Key: "section", Value: jsonio.String(heading)}}, "updated "+id+" / "+heading)
+}
+
+// runDecide records an owner's answer and clears the hold flags, as Python
+// cmd_decide. Exactly one body source is required. The text adds a line when
+// the slice is still unspecified; the JSON stays the item.
+func runDecide(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	if bodySources(a) != 1 {
+		return 0, usageError("give the answer with exactly one of --text, --file, or --stdin")
+	}
+	body, err := bodyFrom(ctx, "")
+	if err != nil {
+		return 0, err
+	}
+	answer := ""
+	if body != nil {
+		// Reached only through an empty --file and a failed editor, which
+		// Python does not handle; the answer is then blank.
+		answer = *body
+	}
+	var it *model.Item
+	if err := ctx.Mutate(st, func() error {
+		var err error
+		it, err = ops.Decide(st, a.String("id"), answer)
+		return err
+	}); err != nil {
+		return 0, err
+	}
+	lines := []string{hinted(a, "recorded decision for "+it.ID)}
+	empty, placeholders, err := queries.SpecGaps(st, it)
+	if err != nil {
+		return 0, err
+	}
+	if missing := append(slices.Clone(empty), placeholders...); len(missing) > 0 {
+		what, edits := specGapWords(it.ID, missing, placeholders)
+		lines = append(lines, it.ID+" is still unspecified: "+what+"; fill with "+edits)
+	}
+	return emit(ctx, it.ToDict(), strings.Join(lines, "\n"))
+}
+
+// runReady records that a slice's spec check passed, as Python cmd_ready.
+func runReady(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	id := a.String("id")
+	var it *model.Item
+	if err := ctx.Mutate(st, func() error {
+		var err error
+		it, err = ops.MarkReady(st, id, a.String("by"), a.String("note"))
+		return err
+	}); err != nil {
+		return 0, catalogHint(st, []string{id}, err)
+	}
+	payload := append(it.ToDict(), jsonio.Member{Key: "ready", Value: jsonio.Bool(true)},
+		jsonio.Member{Key: "ready_reason", Value: jsonio.String("checked")})
+	return emit(ctx, payload, it.ID+" ready, recorded by "+it.Readiness.By)
+}
+
+// runNote appends a dated note to an item, as Python cmd_note. With no body
+// source the editor opens on an empty note.
+func runNote(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	body, err := bodyFrom(ctx, "")
+	if err != nil {
+		return 0, err
+	}
+	if body == nil {
+		return 0, &serr.SlicerError{Code: "editor_aborted", Message: "editor exited non-zero; nothing added"}
+	}
+	id := a.String("id")
+	if err := ctx.Mutate(st, func() error {
+		_, err := ops.AddNote(st, id, *body, optional(a, "kind"), a.String("owner"), a.String("stale_after"))
+		return err
+	}); err != nil {
+		return 0, catalogHint(st, []string{id}, err)
+	}
+	payload := jsonio.Object{{Key: "id", Value: jsonio.String(id)}, {Key: "added", Value: jsonio.Bool(true)}}
+	return emit(ctx, payload, hinted(a, "added note to "+id))
+}
+
+// refLine is one reference as the refs text lists it: the item, where and
+// which line, the anchor, the reference, its status and what the status
+// found.
+func refLine(loc *refs.Located) string {
+	anchor := ""
+	if loc.Ref.Anchor != nil {
+		anchor = "`" + *loc.Ref.Anchor + "` "
+	}
+	extra := ""
+	switch f := loc.Finding; f.Status {
+	case refs.Moved:
+		extra = " -> " + loc.Ref.Written(f.Found)
+		if loc.Fixed {
+			extra += " (fixed)"
+		}
+	case refs.AmbiguousSymbol:
+		numbers := make([]string, len(f.Lines))
+		for n, line := range f.Lines {
+			numbers[n] = strconv.Itoa(line)
+		}
+		extra = " (lines " + strings.Join(numbers, ", ") + ")"
+	case refs.AmbiguousPath:
+		extra = " (" + strings.Join(f.Paths, ", ") + ")"
+	}
+	return fmt.Sprintf("%-5s %s:%d  %s%s  %s%s", loc.Item, loc.Place.Where, loc.Place.Base+loc.Ref.Line, anchor,
+		loc.Ref.Written(nil), loc.Finding.Status, extra)
+}
+
+// runRefs checks the file:line references in slice text, as Python
+// cmd_refs. Named ids are scanned whatever their status; with none, every
+// item that is neither done nor retired and whose slice file exists. --fix
+// takes the lock and rewrites the moved references; --render and --strict
+// apply only with it, and render only when something was fixed. The exit is 1 while any
+// reference still needs attention, or when a render after the save failed.
+func runRefs(ctx *Context) (int, error) {
+	a := ctx.Args
+	fix := a.Bool("fix")
+	if (a.Bool("render") || a.Bool("strict")) && !fix {
+		return 0, usageError("--render and --strict only apply with --fix")
+	}
+	if a.Bool("strict") && !a.Bool("render") {
+		return 0, usageError("--strict has no effect without --render")
+	}
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	cfg := st.Config
+	var ids []string
+	if raw := a.Strings("id"); len(raw) > 0 {
+		for _, id := range raw {
+			if contains(ids, id) {
+				continue
+			}
+			if _, err := queries.Require(st.Index, id); err != nil {
+				return 0, catalogHint(st, []string{id}, err)
+			}
+			ids = append(ids, id)
+		}
+	} else {
+		for _, it := range st.Index.Items {
+			if it.Status == cfg.DoneStatus || (cfg.RetiredStatus != "" && it.Status == cfg.RetiredStatus) {
+				continue
+			}
+			// Python's _refs_items asks whether the slice file exists, not
+			// whether the item has_slice.
+			if _, ok, err := st.Slices.Get(it.ID); err != nil {
+				return 0, err
+			} else if ok {
+				ids = append(ids, it.ID)
+			}
+		}
+	}
+	checker := refs.NewChecker(st.Root)
+	located := []*refs.Located{}
+	for _, id := range ids {
+		sl, _, err := st.Slices.Get(id)
+		if err != nil {
+			return 0, err
+		}
+		located = append(located, refs.Scan(st.Index.Get(id), sl, checker)...)
+	}
+	fixed := 0
+	if fix {
+		mode := ctx.RenderMode()
+		if n, err := ops.Fixable(st, located); err != nil {
+			return 0, err
+		} else if n == 0 {
+			mode = ops.SaveOnly
+		}
+		if err := ctx.MutateIn(st, mode, func() error {
+			var err error
+			fixed, err = ops.FixRefs(st, located)
+			return err
+		}); err != nil {
+			return 0, err
+		}
+	}
+	counts := jsonio.Object{}
+	for _, status := range refs.Statuses {
+		n := 0
+		for _, loc := range located {
+			if loc.Finding.Status == status {
+				n++
+			}
+		}
+		counts = append(counts, jsonio.Member{Key: status, Value: jsonio.Int(n)})
+	}
+	drift := 0
+	references := jsonio.Array{}
+	lines := []string{}
+	for _, loc := range located {
+		if loc.Drift() {
+			drift++
+		}
+		references = append(references, loc.ToDict())
+		lines = append(lines, refLine(loc))
+	}
+	summary := fmt.Sprintf("%d reference(s) in %d item(s)", len(located), len(ids))
+	if fixed > 0 {
+		summary += fmt.Sprintf("; fixed %d", fixed)
+	}
+	if drift > 0 {
+		summary += fmt.Sprintf("; %d need attention", drift)
+	}
+	payload := jsonio.Object{
+		{Key: "fix", Value: jsonio.Bool(fix)},
+		{Key: "items", Value: stringArray(ids)},
+		{Key: "references", Value: references},
+		{Key: "counts", Value: counts},
+		{Key: "fixed", Value: jsonio.Int(fixed)},
+		{Key: "drift", Value: jsonio.Int(drift)},
+	}
+	if _, err := emit(ctx, payload, strings.Join(append(lines, summary), "\n"), "items", "references"); err != nil {
+		return 0, err
+	}
+	code := serr.OK
+	if drift > 0 {
+		code = serr.CheckFailed
+	}
+	if fix {
+		if tail := renderTail(ctx, ctx.Stdout, ctx.Stderr); tail != serr.OK {
+			code = tail
+		}
+	}
+	return code, nil
 }
 
 // lifecycleOp is one lifecycle mutation over the ids a command names.

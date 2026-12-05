@@ -76,6 +76,27 @@
 // names the item is still active; and Python's handoff and land write the
 // changelog_missing_entries lines to stderr. slicer-go does none of these.
 //
+// track.go also registers the slice-text commands (S20), wrapped and under
+// the project lock: promote prints "promoted ID -> PATH" or the slice JSON;
+// edit (exactly one of --section, --boundary or --lead, with --append for a
+// section) prints "updated ID / TARGET" or {id, section|boundary|lead};
+// note prints "added note to ID", decide "recorded decision for ID" (and a
+// "still unspecified" line for a slice with gaps), both with "; run
+// `slicer render`" unless --render was given, and ready "ID ready,
+// recorded by BY" or the item JSON with ready and ready_reason. The body of
+// edit, note and decide comes from --text, --file or --stdin, or else from
+// $EDITOR (vi when unset) on a temporary .md file; an editor exiting
+// non-zero is code editor_aborted. Not yet ported: Python's promote prints
+// `warn:` lines from the check module (S28) for the new slice; slicer-go
+// prints none. refs checks the file:line references in the lead, boundary,
+// sections and notes of the named items, or of every item that is neither
+// done nor retired and whose slice file exists, through internal/refs, and prints one line
+// per reference and a summary, or {fix, items, references, counts, fixed,
+// drift}; it exits 1 while any reference needs attention. It reads without
+// the lock unless --fix is given: --fix takes the lock and rewrites moved
+// references (ops.FixRefs), and --render and --strict apply only with --fix
+// and render only when something was fixed.
+//
 // setup.go registers `slicer init` (S18), without the project lock: it runs
 // ops.Init on --root or the working directory and prints "initialised DIR",
 // "next id ID" when --id was given, a relay-roles hint while no

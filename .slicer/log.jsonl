@@ -395,9 +395,45 @@
 {"when": "2026-12-05T16:07:04Z", "item": "S24", "action": "note", "from": "", "to": "", "note": "slicer import is ported to Go: the pure outline parser (inte", "by": "Jon Robbins"}
 {"when": "2026-12-05T16:07:04Z", "item": "S24", "action": "status", "from": "started", "to": "done", "note": "slicer import is ported to Go: the pure outline parser (internal/outline), ReportOutline and ApplyOutline (internal/ops/import.go) and the import handler in internal/cli/track.go. It covers --skeleton, --dry-run, every outline key, key retries marked existing, dependency and parent titles, boundary extraction, all problems reported with nothing written, a tested rollback after an index write failure, and the history failure after the index commit as code io. The import parity scenario is added; the full suite passes 344/0.", "by": "Jon Robbins"}
 {"when": "2026-12-05T14:07:17Z", "item": "S24", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:08:48Z", "item": "S20", "action": "note", "from": "", "to": "", "note": "Read-only Python reference copies for this run: /home/jon/.l", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:08:50Z", "item": "S20", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:08:52Z", "item": "S20", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:08:53Z", "item": "S20", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:08:56Z", "item": "S20", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:33:47Z", "item": "S20", "action": "note", "from": "", "to": "", "note": "S20 ports edit, promote, note, decide, ready and refs (new i", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:33:47Z", "item": "S20", "action": "status", "from": "started", "to": "done", "note": "S20 ports edit, promote, note, decide, ready and refs (new internal/refs, ops/slice.go, CLI handlers, edit parity scenario); refs default selection follows slice files as Python does; 363 Go tests pass, vet is clean and every mutation went red; the parity check against Python is not yet run and is left for landing.", "by": "Jon Robbins"}
 {"when": "2026-12-05T16:08:43Z", "item": "S20", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T16:27:51Z", "item": "relay-roles.r22", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
 {"when": "2026-12-05T16:27:51Z", "item": "relay-roles.r22", "action": "relay-roles", "from": "18", "to": "1", "note": "move"}
 {"when": "2026-12-05T16:32:21Z", "item": "S55", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T17:46:56Z", "item": "S55", "action": "note", "from": "", "to": "", "note": "Slice S55 complete - all 6 files changed, all private Python", "by": "Jon Robbins"}
 {"when": "2026-12-05T17:46:56Z", "item": "S55", "action": "status", "from": "started", "to": "done", "note": "Slice S55 complete - all 6 files changed, all private Python-compat copies removed, all calls routed to internal/pytext, grep check confirms no remaining private copies, go vet and go test ./... pass.", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:32:04Z", "item": "S58", "action": "add", "from": "", "to": "open", "note": "adj: the brief should say when the project has no adj repo, so the spec check does not try adj check"}
+{"when": "2026-12-05T16:32:04Z", "item": "S58", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:32:07Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:32:30Z", "item": "S59", "action": "add", "from": "", "to": "open", "note": "status command"}
+{"when": "2026-12-05T16:32:30Z", "item": "S60", "action": "add", "from": "", "to": "open", "note": "stats command"}
+{"when": "2026-12-05T16:32:30Z", "item": "S61", "action": "add", "from": "", "to": "open", "note": "plan-parallel command"}
+{"when": "2026-12-05T16:32:30Z", "item": "S59", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:32:31Z", "item": "S59", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:32:31Z", "item": "S60", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:32:31Z", "item": "S60", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:32:31Z", "item": "S61", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:32:31Z", "item": "S61", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:32:31Z", "item": "S59", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:32:31Z", "item": "S59", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:32:31Z", "item": "S59", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:32:31Z", "item": "S59", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:32:32Z", "item": "S59", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:32:32Z", "item": "S60", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:32:32Z", "item": "S60", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:32:32Z", "item": "S60", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:32:32Z", "item": "S60", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:32:32Z", "item": "S60", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:32:32Z", "item": "S61", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:32:32Z", "item": "S61", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:32:33Z", "item": "S61", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:32:33Z", "item": "S61", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:32:33Z", "item": "S61", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:32:33Z", "item": "S16", "action": "note", "from": "", "to": "", "note": "Slivered 2026-12-05 (owner): S59 status, S60 stats, S61 plan", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:34:52Z", "item": "S27", "action": "edit", "from": "", "to": "", "note": "Implement"}

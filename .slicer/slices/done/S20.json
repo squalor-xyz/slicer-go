@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/ops/slice.go`, `internal/refs/`, `internal/cli/track.go`, tests, `parity/scenarios/edit/`"
+      "body": "- `internal/ops/slice.go`, `internal/refs/`, `internal/cli/track.go`, tests, `parity/scenarios/edit.json`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestEdit_Boundary_NotDuplicatedInSection`\n- `TestDecide_ClearsHoldFlags`\n- `TestRefs_Fix_RewritesMovedLine`"
+      "body": "- `TestEdit_Boundary_NotDuplicatedInSection` (`internal/ops/slice_test.go`): after `promote --boundary`, each `edit --section H --text` and `--append` on every configured section leaves `Boundary` unchanged, and no section body holds the marker.\n- `TestDecide_ClearsHoldFlags` (`internal/ops/slice_test.go`): with `hold_flags` [\"needs-owner\",\"design\"], decide adds one `decision` note and keeps only the non-hold flags; with no hold flag it is refused with `usage` and adds no note.\n- `TestRefs_Fix_RewritesMovedLine` (`internal/refs/refs_test.go`): a moved `path:N` reference is rewritten in lead, boundary and sections, with one `edit` history entry per part, and an ambiguous reference stays."
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/edit` passes"
+      "body": "- `go test ./internal/ops/ ./internal/refs/ ./internal/cli/` exits 0\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/edit` passes"
     },
     {
       "heading": "Git",

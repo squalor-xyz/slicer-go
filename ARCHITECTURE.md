@@ -123,7 +123,18 @@ there removes the slice files that import created. The history lines follow
 the index, so a history failure is code `io` saying the items were saved,
 as Python's `OutlineCommittedError`. The `import` parity scenario compares
 them. The apply options that only Python's other callers use (`promote_all`,
-`replace_preamble`) are not ported. The other internal packages contain
+`replace_preamble`) are not ported. S20 ports the slice-text commands
+(`internal/ops/slice.go`, `internal/refs`, `internal/cli/track.go`):
+`promote` (seeded sections, or a one-item outline through
+`internal/outline`), `edit` (sections, lead and scope boundary, with
+`$EDITOR` when no body is given), `note` (kinds, owners, attempts and
+`--stale-after`), `decide`, `ready` (a readiness record with the spec
+digest) and `refs`, which checks `file:line` references against the files
+under the root and with `--fix` rewrites moved ones through the ordinary
+edit path. The `edit` parity scenario compares them; it includes no
+successful `note` or `decide`, whose note ids and times differ between
+runs. Not yet ported: `promote`'s `warn:` lines from the check module (S28).
+The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
@@ -137,13 +148,14 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/config` | `config.py` | Configuration and defaults |
 | `internal/jsonio` | `jsonio.py` | Deterministic, atomic JSON I/O |
 | `internal/ids` | `ids.py` | Identifier rules |
-| `internal/pytext` | Python `str`, `repr` and `shlex.quote` | Python string semantics the port must match (pure) |
+| `internal/pytext` | Python `str`, `repr`, `shlex.quote` and `datetime.fromisoformat` | Python string semantics the port must match (pure) |
 | `internal/store` | `store.py` | Discovery and on-disk state layout |
 | `internal/paths` | `paths.py` | Paths named in slice text (pure) |
 | `internal/graph` | `graph.py` | Dependency edges |
 | `internal/vcs` | `vcs.py` | Allowlisted Git operations |
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
 | `internal/outline` | `outline.py` | The `slicer import` outline parser (pure) |
+| `internal/refs` | `refs.py` | `file:line` references in slice text: finding, checking and rewriting |
 | `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
 | `internal/prose` | `prose.py`, `workflow.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection and the recommended workflow (pure) |
