@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 64,
+  "next_id": 65,
   "preamble": "",
   "passes": [],
   "items": [
@@ -3136,6 +3136,36 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S64",
+      "title": "sync: report every stat error as file not found, as Python is_file does",
+      "short_title": "sync: report every stat error as file not found, as Python is_file does",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S26"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
