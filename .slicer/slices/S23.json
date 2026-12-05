@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Trust is computed on read, never stored."
+      "body": "- Trust is computed on read, never stored.\n\nOwner decisions (2026-12-05):\nThe S14 note asks S23 to port note_pack.select and wire it into `next --ready` and `show`, but the spec doesn't include that work. Which one does the implementer follow? -> follow the spec: S23 stays limited to note-verify, note-attest, note-retract and clearing verification on a text edit; note packs stay not_implemented and go to a separate slice.\nThe parity harness doesn't normalise `verified_at` or `retracted_at`, so a scenario where verify, attest or retract succeeds will show differences. How should `notes.json` cover these commands? -> refusals only: the scenario's fixture contains note_records with fixed ids. It covers refusals (unknown note id, blank or `human:` owner, attest without `--owner`, a multi-line reason, retracting twice) and the repeated-verifier no-op. Successful writes are covered by Go unit tests.."
     },
     {
       "heading": "Check",
