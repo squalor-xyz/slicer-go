@@ -638,7 +638,7 @@ func pythonPath(path string) string {
 // resolved, as Python's Path(root).resolve() / file.
 func outlinePath(root, file string) (string, error) {
 	if filepath.IsAbs(file) {
-		return pythonPath(file), nil
+		return filepath.FromSlash(pythonPath(filepath.ToSlash(file))), nil
 	}
 	if root == "" {
 		root = "."
@@ -650,7 +650,8 @@ func outlinePath(root, file string) (string, error) {
 	if real, err := filepath.EvalSymlinks(base); err == nil {
 		base = real
 	}
-	return pythonPath(base + "/" + file), nil
+	// pathlib prints the platform separator, so join with "/" and convert back.
+	return filepath.FromSlash(pythonPath(filepath.ToSlash(base) + "/" + filepath.ToSlash(file))), nil
 }
 
 // runImport bulk-loads a markdown outline, as Python cmd_import: --skeleton
