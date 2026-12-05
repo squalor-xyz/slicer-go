@@ -328,6 +328,30 @@ func TestHarness_LogTimestamps_Normalised(t *testing.T) {
 	}
 }
 
+// TestHarness_ClaimTimestamps_Normalised: a claim records the wall-clock time
+// each implementation started it, so the claim "at" of .slicer/index.json is
+// compared as <WHEN>; the rest of the file, a note's created_at included,
+// still counts.
+func TestHarness_ClaimTimestamps_Normalised(t *testing.T) {
+	s := Scenario{Commands: [][]string{{`write:.slicer/index.json={"claim": {"owner": "ann", "at": "2026-12-0{v}T01:02:03Z"}}`}}}
+	if report := compare(t, s, "1", "2"); report != "" {
+		t.Fatalf("report = %q; want empty", report)
+	}
+	literal := Scenario{Commands: [][]string{{`write:.slicer/index.json={"at": "2026-12-05T01:02:03Z"}`}}}
+	if got, want := runFake(t, literal)[0].Files[".slicer/index.json"], `{"at": "<WHEN>"}`; got != want {
+		t.Fatalf("index.json = %q; want %q", got, want)
+	}
+	for _, other := range []string{
+		`write:.slicer/index.json={"claim": {"owner": "{v}", "at": "2026-12-01T01:02:03Z"}}`,
+		`write:.slicer/index.json={"created_at": "2026-12-0{v}T01:02:03Z"}`,
+		`write:.slicer/other.json={"at": "2026-12-0{v}T01:02:03Z"}`,
+	} {
+		if report := compare(t, Scenario{Commands: [][]string{{other}}}, "1", "2"); report == "" {
+			t.Errorf("%s: a difference outside the claim timestamp was not reported", other)
+		}
+	}
+}
+
 func TestHarness_VersionToken_Normalised(t *testing.T) {
 	s := Scenario{Commands: [][]string{{"--version", "out:slicer {v}"}}}
 	if report := compare(t, s, "1.4.2", "0.0.0-dev"); report != "" {

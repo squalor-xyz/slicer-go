@@ -11,6 +11,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/graph"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/ops"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/queries"
 	"github.com/squalor-xyz/slicer-go/internal/store"
@@ -18,8 +19,13 @@ import (
 )
 
 // `slicer next` reads without the project lock. Its one write, --start,
-// waits on the lifecycle port.
-func init() { handlers["next"] = Handler{Run: runNext} }
+// takes the lock and renders like a wrapped command. Python's next is not
+// wrapped, so runNext makes its own --strict check, in Python's order
+// (OwnFlagChecks).
+func init() {
+	handlers["next"] = Handler{Run: runNext, Locks: func(a *Args) bool { return a.Bool("start") }, Mutating: true,
+		OwnFlagChecks: true}
+}
 
 func notImplemented(what string) error {
 	return &serr.SlicerError{Code: "not_implemented", Message: "slicer-go does not implement " + what + " yet"}
@@ -61,8 +67,8 @@ func runNext(ctx *Context) (int, error) {
 		return 0, usageError("--render on next requires --start")
 	case a.Bool("strict") && !a.Bool("render"):
 		return 0, usageError("--strict has no effect without --render")
-	case a.Bool("start"):
-		return 0, notImplemented("`slicer next --start`")
+	case a.Has("start_to"):
+		return 0, notImplemented("`slicer next --start-to`")
 	case packing:
 		return 0, notImplemented("note packs (--min-trust, --notes-budget)")
 	case a.Bool("show"):
@@ -90,7 +96,7 @@ func selectNext(ctx *Context) (int, error) {
 		}
 	}
 	o := queries.Options{
-		Elsewhere: inWorkElsewhere(st), Review: review, Queue: queue,
+		Elsewhere: inWorkElsewhere(st), Review: review, Queue: queue, Owner: a.String("owner"),
 		Flags: a.Strings("flag"), NoFlags: a.Strings("no_flag"), PreferReady: a.Bool("ready"),
 	}
 	if a.Has("tree") {
@@ -140,6 +146,9 @@ func selectNext(ctx *Context) (int, error) {
 		return serr.Usage, nil
 	}
 	if err := rejectUnknownSections(a, st, []*model.Item{res.Item}); err != nil {
+		return 0, err
+	}
+	if err := startPicks(ctx, st, []*model.Item{res.Item}); err != nil {
 		return 0, err
 	}
 	var payload jsonio.Object
@@ -192,6 +201,9 @@ func nextBatch(ctx *Context, st *store.State, count int, o queries.Options) (int
 	if err := rejectUnknownSections(a, st, res.Items); err != nil {
 		return 0, err
 	}
+	if err := startPicks(ctx, st, res.Items); err != nil {
+		return 0, err
+	}
 	entries := jsonio.Array{}
 	var lines []string
 	for _, it := range res.Items {
@@ -212,6 +224,23 @@ func nextBatch(ctx *Context, st *store.State, count int, o queries.Options) (int
 	lines = appendBlocked(lines, res.Blocked)
 	noteSkips(&payload, &lines, res.Skips, res.UnknownFiles)
 	return emit(ctx, payload, strings.Join(lines, "\n"))
+}
+
+// startPicks is next --start: it starts the picked items for --owner, as
+// `slicer start` does, before they are printed. Without --start it does
+// nothing.
+func startPicks(ctx *Context, st *store.State, picks []*model.Item) error {
+	if !ctx.Args.Bool("start") {
+		return nil
+	}
+	ids := make([]string, len(picks))
+	for n, it := range picks {
+		ids[n] = it.ID
+	}
+	return ctx.Mutate(st, func() error {
+		_, err := ops.Start(st, ids, ctx.Args.String("owner"), "")
+		return err
+	})
 }
 
 func blockedValue(blocked []queries.Blocked) jsonio.Array {

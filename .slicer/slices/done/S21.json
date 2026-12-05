@@ -1,0 +1,41 @@
+{
+  "id": "S21",
+  "title": "Lifecycle start release handoff reject park done land",
+  "lead": [
+    "Port `start`, `release`, `handoff`, `reject`, `park`, `unpark`, `done` and `land`, with claims and owners, `wt:NAME` sibling claims, slice-file moves between folders, sliver rules (`slivers_open`), `handoff_requires_note_kind`, and `next --start`."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "ops",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implement and review loops depend on it (`../slicer/docs/how-it-works.md`, \"The lifecycle\"; `../slicer/docs/commands.md`, \"Review lifecycle\"; `../slicer/docs/landing.md`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/lifecycle.go`, `internal/cli/track.go`, tests, `parity/scenarios/lifecycle.json`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestDone_MovesSliceToDoneDir`: after `done S01` on a started item, `.slicer/slices/S01.json` is gone, `.slicer/slices/done/S01.json` exists and the index status is `done`.\n- `TestHandoff_MissingReportNote_Refused`: with `handoff_requires_note_kind` set and no note of that kind on S01, `handoff S01` exits 2 with Python's error code and leaves the index, slice and log.jsonl unchanged.\n- `TestStart_SiblingClaim_WarnsOnStderr`: with a real sibling git worktree whose path or branch names S01 (git repo and worktree built in `t.TempDir()`), `start S01` exits 0, claims S01 locally, and writes the stderr line `slicer: S01 is also named by NAME[, NAME]`, as Python cmd_start does."
+    },
+    {
+      "heading": "Implement",
+      "body": "- `land` prints the remaining git commands and never runs them.\n\nOwner decisions (2026-12-05):\nHow should the lifecycle parity Check get \"a git repo with a sibling worktree\"? -> unit test only: cover sibling claims only in `TestStart_SiblingClaim_InWorkElsewhere`, which builds the git repo and worktree in `t.TempDir()`; drop the git clause from Check and keep `parity/scenarios/lifecycle.json` without git [parity.git-scenarios].\nHow should the three failing tests say what they assert? -> tighten: TestDone_MovesSliceToDoneDir asserts that after `done S01` on a started item, `.slicer/slices/S01.json` is gone, `.slicer/slices/done/S01.json` exists and the index status is `done`. TestHandoff_MissingReportNote_Refused asserts that with `handoff_requires_note_kind` set and no note of that kind on S01, `handoff S01` exits 2 with Python's error code and leaves the index, slice and log.jsonl unchanged. TestStart_SiblingClaim_InWorkElsewhere asserts that with S01 claimed in a sibling git worktree NAME, `start S01` reports the claim as `wt:NAME` with Python's exit status and output, and claims nothing. Done when `go test ./internal/...` exits 0.\nWhat does `start` do when a sibling worktree or branch names the id? -> as Python 1.24.0 cmd_start (cli_track.py:742-761): start claims locally and exits 0, then writes `slicer: ID is also named by NAME[, NAME]` (vcs.elsewhere entries) to stderr; no refusal. The sibling test is renamed `TestStart_SiblingClaim_WarnsOnStderr` and supersedes the `TestStart_SiblingClaim_InWorkElsewhere` wording above [lifecycle.start-sibling-claim]."
+    },
+    {
+      "heading": "Check",
+      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/lifecycle` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

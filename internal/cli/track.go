@@ -13,17 +13,22 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/ops"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/store"
+	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
-// The filing and editing commands of Python cli_track.py: add, set, move
-// and sort. Each is wrapped as Python's _mutating and always runs under the
-// project lock.
+// The filing, editing and lifecycle commands of Python cli_track.py: add,
+// set, move, sort, start, release, handoff, reject, park, unpark and done are
+// wrapped as Python's _mutating; land prints its own render count before the
+// git commands. Each always runs under the project lock.
 func init() {
 	for name, run := range map[string]func(*Context) (int, error){
 		"add": runAdd, "set": runSet, "move": runMove, "sort": runSort,
+		"start": runStart, "release": runRelease, "handoff": runHandoff, "reject": runReject,
+		"park": runPark, "unpark": runUnpark, "done": runDone,
 	} {
 		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true}
 	}
+	handlers["land"] = Handler{Run: runLand, Locks: alwaysLocks}
 }
 
 func alwaysLocks(*Args) bool { return true }
@@ -390,4 +395,155 @@ func runSort(ctx *Context) (int, error) {
 	}
 	payload := jsonio.Object{{Key: "by", Value: jsonio.String(by)}, {Key: "moved", Value: jsonio.Int(moved)}}
 	return emit(ctx, payload, text)
+}
+
+// lifecycleOp is one lifecycle mutation over the ids a command names.
+type lifecycleOp func(st *store.State, ids []string) ([]*model.Item, error)
+
+// runLifecycle runs op on the command's ids in mode and prints each item, as
+// a JSON object for one id or an array for several, with line as its text.
+func runLifecycle(ctx *Context, mode ops.Mode, op lifecycleOp, line func(*store.State, *model.Item) string) (int, error) {
+	ids, batch, err := batchIDs(ctx)
+	if err != nil {
+		return 0, err
+	}
+	st, err := store.Load(ctx.Args.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	var items []*model.Item
+	if err := ctx.MutateIn(st, mode, func() error {
+		var err error
+		items, err = op(st, ids)
+		return err
+	}); err != nil {
+		return 0, catalogHint(st, ids, err)
+	}
+	lines := make([]string, len(items))
+	for n, it := range items {
+		lines[n] = line(st, it)
+	}
+	return emitItems(ctx, items, batch, lines)
+}
+
+// movedLine is "ID -> LABEL".
+func movedLine(st *store.State, it *model.Item) string {
+	return it.ID + " -> " + st.Config.StatusLabel(it.Status)
+}
+
+// unclaimedLine is "ID -> LABEL, unclaimed".
+func unclaimedLine(st *store.State, it *model.Item) string { return movedLine(st, it) + ", unclaimed" }
+
+// runStart claims items, as Python cmd_start, then warns on stderr for each
+// id another worktree or branch already names. The warning never refuses the
+// start, a failed start does not warn, and under --strict it is held with
+// the rest of the output.
+func runStart(ctx *Context) (int, error) {
+	a := ctx.Args
+	var root string
+	var started []string
+	code, err := runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, ids []string) ([]*model.Item, error) {
+		root, started = st.Root, ids
+		return ops.Start(st, ids, a.String("owner"), a.String("note"))
+	}, movedLine)
+	if err != nil {
+		return code, err
+	}
+	for _, id := range started {
+		if names := vcs.Elsewhere(root, id); len(names) > 0 {
+			fmt.Fprintf(ctx.Stderr, "slicer: %s is also named by %s\n", id, strings.Join(names, ", "))
+		}
+	}
+	return code, nil
+}
+
+// runRelease clears claims, as Python cmd_release.
+func runRelease(ctx *Context) (int, error) {
+	return runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, ids []string) ([]*model.Item, error) {
+		return ops.Release(st, ids, ctx.Args.String("owner"))
+	}, func(_ *store.State, it *model.Item) string { return it.ID + " released" })
+}
+
+// runHandoff hands started work to review, as Python cmd_handoff.
+func runHandoff(ctx *Context) (int, error) {
+	a := ctx.Args
+	return runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, ids []string) ([]*model.Item, error) {
+		return ops.Handoff(st, ids, a.String("owner"), a.String("note"))
+	}, unclaimedLine)
+}
+
+// runReject sends a review back, as Python cmd_reject.
+func runReject(ctx *Context) (int, error) {
+	a := ctx.Args
+	return runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, ids []string) ([]*model.Item, error) {
+		return ops.Reject(st, ids, a.String("note"), a.String("to"), a.String("owner"))
+	}, unclaimedLine)
+}
+
+// runPark sets items aside, as Python cmd_park.
+func runPark(ctx *Context) (int, error) {
+	return runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, ids []string) ([]*model.Item, error) {
+		return ops.Park(st, ids, ctx.Args.String("note"))
+	}, movedLine)
+}
+
+// runUnpark returns items to the queue, as Python cmd_unpark.
+func runUnpark(ctx *Context) (int, error) {
+	return runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, ids []string) ([]*model.Item, error) {
+		return ops.Unpark(st, ids, ctx.Args.String("note"))
+	}, movedLine)
+}
+
+// runDone marks items done, as Python cmd_done. done --render is always
+// render-first, as Python's done uses render_gated.
+func runDone(ctx *Context) (int, error) {
+	a := ctx.Args
+	return runLifecycle(ctx, ops.ModeFor(a.Bool("render"), true), func(st *store.State, ids []string) ([]*model.Item, error) {
+		return ops.Done(st, ids, a.String("owner"), a.String("note"))
+	}, movedLine)
+}
+
+// runLand marks a merged slice done, renders render-first, and prints the git
+// commands left to run without running them, as Python cmd_land. The actor
+// is resolved first, before the git checks, as Python's cmd_land does.
+// Python's land then runs `slicer check`; slicer-go does not run it until the
+// check port (S28) lands.
+func runLand(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	if _, err := ops.Actor(st, a.String("owner")); err != nil {
+		return 0, err
+	}
+	id := a.String("id")
+	landing, err := ops.CheckLanding(st, id, a.String("branch"))
+	if err != nil {
+		return 0, err
+	}
+	var items []*model.Item
+	touched, err := ops.RenderGated(st, ops.RenderFirst, func() error {
+		var err error
+		items, err = ops.Done(st, []string{id}, a.String("owner"), a.String("note"))
+		return err
+	})
+	if err != nil {
+		return 0, catalogHint(st, []string{id}, err)
+	}
+	it := items[0]
+	var worktree jsonio.Value = jsonio.Null{}
+	if landing.Worktree != "" {
+		worktree = jsonio.String(landing.Worktree)
+	}
+	payload := jsonio.Object{
+		{Key: "item", Value: it.ToDict()},
+		{Key: "branch", Value: jsonio.String(landing.Branch)},
+		{Key: "tip", Value: jsonio.String(landing.Tip)},
+		{Key: "worktree", Value: worktree},
+		{Key: "commands", Value: stringArray(landing.Commands)},
+	}
+	lines := append([]string{movedLine(st, it), fmt.Sprintf("rendered %d file(s)", len(touched)),
+		"git commands left to run:"}, landing.Commands...)
+	return emit(ctx, payload, strings.Join(lines, "\n"))
 }

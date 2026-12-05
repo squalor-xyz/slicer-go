@@ -319,8 +319,11 @@ func snapshot(root string) (map[string]string, error) {
 			return err
 		}
 		text := string(data)
-		if filepath.ToSlash(rel) == ".slicer/log.jsonl" {
+		switch filepath.ToSlash(rel) {
+		case ".slicer/log.jsonl":
 			text = normaliseWhen(text)
+		case ".slicer/index.json":
+			text = normaliseClaimAt(text)
 		}
 		files[filepath.ToSlash(rel)] = text
 		return nil
@@ -336,6 +339,14 @@ var whenField = regexp.MustCompile(`"when": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}
 
 func normaliseWhen(text string) string {
 	return whenField.ReplaceAllLiteralString(text, `"when": "`+WhenPlaceholder+`"`)
+}
+
+// atField is the time a claim was taken in .slicer/index.json: each
+// implementation stamps the time it ran. A note's "created_at" does not match.
+var atField = regexp.MustCompile(`"at": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"`)
+
+func normaliseClaimAt(text string) string {
+	return atField.ReplaceAllLiteralString(text, `"at": "`+WhenPlaceholder+`"`)
 }
 
 // rootForms lists the spellings of root a process may print, longest first:

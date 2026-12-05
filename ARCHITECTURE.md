@@ -69,7 +69,7 @@ as Python for `-n`, `--tree`, `--size`, `--flag`, `--no-flag`,
 `--max-attempts`, `--status`, `--ready`, `--section`, `--notes-kind`,
 `--path`, `--batch` and `--disjoint`, which the `next`, `next-empty` and
 `next-blocked` parity scenarios compare; nothing eligible exits 2 with the
-null item and what is blocked. `--start`, `--show`, note packs and `-r` are
+null item and what is blocked. `--start-to`, `--show`, note packs and `-r` are
 code `not_implemented` until their ports land. S14 also adds
 `internal/pytext`, the Python string builtins (str.isspace, str.strip,
 str.split, repr and shlex.quote) that `queries` and `next` use. S15 ports
@@ -95,7 +95,22 @@ render, and "saved, but render failed" with exit 1 when `--render` fails
 after the save. The parity harness compares `log.jsonl` with its timestamps
 replaced by `<WHEN>`. Until their ports land, the pre-write render heal and
 merge refusal are not run, and `add --id` with an id a sibling worktree has
-is code `not_implemented`. The other internal packages contain
+is code `not_implemented`. S21 ports the lifecycle commands
+(`internal/ops/lifecycle.go`, `internal/cli/track.go`): `start`, `release`,
+`handoff`, `reject`, `park`, `unpark`, `done`, `land` and `next --start`,
+with claims and owners, attempts, slice-file moves between folders, the
+`slivers_open` refusal, `handoff_requires_note_kind` and Python's text, JSON
+and history lines, which the `lifecycle` parity scenario compares. `start`
+warns on stderr when another worktree or branch names the id, and still
+claims it locally. `start` keeps an existing claim, `handoff` accepts review
+work, and `start`, `handoff` and `park` refuse when the project declares no
+started, review or parked status. `done --render` is always render-first.
+`land` prints the git commands left to run and never runs them. Not yet
+ported: `land` does not run `slicer check` after rendering until the check
+port (S28) lands, does not refuse with `run_active` while a relay run names
+the item, and neither `land` nor `handoff` writes Python's
+`changelog_missing_entries` lines to stderr. The parity harness compares a claim's `at`
+in `index.json` as `<WHEN>`. The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
@@ -115,7 +130,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/graph` | `graph.py` | Dependency edges |
 | `internal/vcs` | `vcs.py` | Allowlisted Git operations |
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
-| `internal/ops` | `ops.py` | Single roadmap mutation path |
+| `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
 | `internal/prose` | `prose.py`, `workflow.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection and the recommended workflow (pure) |
 | `internal/sync` | `sync.py` | Derived document lines |

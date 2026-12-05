@@ -133,7 +133,12 @@ func (c *Context) RenderMode() ops.Mode {
 // the change landed, so the handler prints its result and the dispatcher
 // reports the failure. Any other failure comes back.
 func (c *Context) Mutate(st *store.State, mutate func() error) error {
-	mode := c.RenderMode()
+	return c.MutateIn(st, c.RenderMode(), mutate)
+}
+
+// MutateIn is Mutate in a mode the command chooses, as done --render, which
+// is always render-first.
+func (c *Context) MutateIn(st *store.State, mode ops.Mode, mutate func() error) error {
 	saved := false
 	touched, err := ops.RenderGated(st, mode, func() error {
 		if err := mutate(); err != nil {
@@ -166,11 +171,15 @@ func (c *Context) Mutate(st *store.State, mutate func() error) error {
 // dispatcher prints "rendered N file(s)" (to stderr under --print-id, not at
 // all under --json); when the render failed after the save it prints
 // "slicer: saved, but render failed: ...; run `slicer render`" to stderr and
-// exits 1. A handler that is not wrapped reads those flags itself.
+// exits 1. A handler that is not wrapped reads those flags itself, and so
+// does a wrapped one with OwnFlagChecks: the dispatcher then skips its
+// --strict and --check usage checks so the handler's own checks run in
+// Python's order (next, which Python does not wrap).
 type Handler struct {
-	Run      func(*Context) (int, error)
-	Locks    func(*Args) bool
-	Mutating bool
+	Run           func(*Context) (int, error)
+	Locks         func(*Args) bool
+	Mutating      bool
+	OwnFlagChecks bool
 }
 
 // Dispatcher parses argv against Root and runs the handler registered for
@@ -291,10 +300,10 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 			return fail(stdout, stderr, &serr.SlicerError{Code: "usage", Message: msg, Command: &command}, jsonOut)
 		}
 		renderOn := a.Bool("render") && !a.Bool("dry_run")
-		if a.Bool("strict") && !renderOn {
+		if a.Bool("strict") && !renderOn && !h.OwnFlagChecks {
 			return usageErr("--strict has no effect without --render")
 		}
-		if a.Bool("check") && !renderOn {
+		if a.Bool("check") && !renderOn && !h.OwnFlagChecks {
 			return usageErr("--check has no effect without --render")
 		}
 		// The check gate is not ported yet (S28): refuse before the mutation

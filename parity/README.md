@@ -69,7 +69,10 @@ Before comparison, stdout and stderr are normalised:
 File contents are compared without normalisation, except that in
 `.slicer/log.jsonl` each `"when": "YYYY-MM-DDTHH:MM:SSZ"` becomes
 `"when": "<WHEN>"`, because each implementation stamps history lines with the
-time it ran.
+time it ran, and in `.slicer/index.json` each `"at": "YYYY-MM-DDTHH:MM:SSZ"`
+(the time a claim was taken) becomes `"at": "<WHEN>"`. A note's `created_at`
+and the timestamps commands print are not normalised, so a scenario avoids
+JSON output of a claimed item and `log`'s text.
 
 A failure reports only the first command that differs, as
 `command N of M: [args]`. The report lists the exit codes when they differ,

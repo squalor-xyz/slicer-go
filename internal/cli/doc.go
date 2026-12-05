@@ -56,6 +56,26 @@
 // record names `slicer catalog show`. move prints "ID is now at position N"
 // and sort "sorted by BY: N item(s) moved" or "already sorted by BY".
 //
+// track.go also registers the lifecycle commands (S21), wrapped and under
+// the project lock: start, release, handoff, reject, park, unpark and done
+// take one or more ids or "-" and print "ID -> LABEL" ("ID -> LABEL,
+// unclaimed" for handoff and reject, "ID released" for release) or the
+// item JSON (an array for a batch). After a successful start, each id that
+// another worktree or branch names (vcs.Elsewhere) gets the stderr line
+// "slicer: ID is also named by NAME[, NAME]"; it never refuses the start and
+// is held with the rest of the output under --strict. done --render is
+// always render-first (Context.MutateIn), as Python's done uses
+// render_gated. done and land resolve the actor (--owner) before looking up
+// ids or checking git, as Python does. land is not wrapped: it checks the
+// branch (ops.CheckLanding), marks the item done render-first and prints "ID ->
+// done", "rendered N file(s)", "git commands left to run:" and the
+// commands, or {item, branch, tip, worktree, commands} under --json. It
+// runs none of the commands. Not yet ported: Python's land then runs
+// `slicer check`, which slicer-go skips until the check gate is ported
+// (S28); Python's land refuses with code run_active while a relay run that
+// names the item is still active; and Python's handoff and land write the
+// changelog_missing_entries lines to stderr. slicer-go does none of these.
+//
 // setup.go registers `slicer init` (S18), without the project lock: it runs
 // ops.Init on --root or the working directory and prints "initialised DIR",
 // "next id ID" when --id was given, a relay-roles hint while no
@@ -69,7 +89,8 @@
 // "render already current", or {"written": [...]} under --json. A failed
 // write keeps what it wrote and is code io.
 //
-// next.go registers `slicer next` (S14), without the project lock: Python's
+// next.go registers `slicer next` (S14), without the project lock unless
+// --start is given: Python's
 // flag checks in Python's order, then one pickup from internal/queries
 // (-n offset, --tree, --size, --flag, --no-flag, --max-attempts, --status for
 // the review queue or a custom status), --ready's bounded pickup with
@@ -78,8 +99,10 @@
 // (read from sibling git worktrees, as Python's store.in_work_elsewhere) and
 // claimed_elsewhere skips. Nothing eligible prints {"item": null, "blocked":
 // [...]} (or {"items": [], ...}) with the blocked lines, "nothing unmarked",
-// "nothing in review" or "nothing in STATUS", and exits 2. --start (with
-// --render, --owner and --start-to) waits on the lifecycle port; it, --show,
-// note packs (--min-trust, --notes-budget) and -r are code not_implemented
-// after the usage checks.
+// "nothing in review" or "nothing in STATUS", and exits 2. --start (S21)
+// starts the pick, or every item of a batch, for --owner with ops.Start
+// before printing it, and renders as a wrapped command for --render and
+// --strict. Python's next is not wrapped, so its handler sets OwnFlagChecks
+// and runNext's own --strict check runs in Python's order. --start-to, --show, note packs (--min-trust, --notes-budget) and
+// -r are code not_implemented after the usage checks.
 package cli

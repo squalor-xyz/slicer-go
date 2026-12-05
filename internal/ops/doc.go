@@ -38,6 +38,40 @@
 // a flag adjustment every item already matches saves nothing. Move and
 // SortQueue reorder the queue and record the move or sort.
 //
+// lifecycle.go ports the lifecycle mutations (S21). Each looks up every id
+// first (a repeated id counts once, an unknown one is no_such_item), saves
+// once and records one line per item that changed; an item left as it was is
+// not recorded. Start, Handoff and Park refuse with code state, before any
+// lookup, when the project declares no started, review or parked status.
+// Start claims an unclaimed item for the actor and keeps an existing claim:
+// a review item moves to reviewing, a started or reviewing item keeps its
+// status, any other item moves to started; a status change is a "status"
+// line, a claim alone a "claim" line. An attempt is counted as Python's
+// _fresh_implementation_start: never from started, review or reviewing,
+// nor back from parked, done or retired. Other worktrees and branches
+// naming the id do not stop a start (the CLI warns). Release clears a claim
+// ("release" line, from the old owner). Handoff moves started work with a
+// slice to review and clears the claim ("handoff" line, note "NOTE; claim
+// OWNER cleared"); review work is accepted too: a claimed review item has
+// its claim cleared and is recorded, an unclaimed one is left as it is.
+// Work not started or in review, already reviewing, without a slice, or
+// (started only) lacking a non-blank, unretracted
+// handoff_requires_note_kind note for its current attempt is refused
+// together with code state, every problem of an item listed. Reject needs a
+// verdict (usage), a target among RejectTargets (usage) and review or
+// reviewing work (state); it moves the item, clears the claim and adds the
+// stripped verdict as a note dated by its UTC created_at, with a random UUID
+// for the current attempt. Park and Unpark move an item to parked or open,
+// keeping the claim, with no actor. Done resolves the actor before it looks
+// up the ids, as Python's cmd_done does, then clears the claim and moves the
+// slice file to the done folder; an item already done is not recorded, and
+// a claim it still has is cleared. Done and Handoff refuse a parent that
+// would change while its slivers are not finished (done, retired) or handed
+// off, unless the call names them, with code slivers_open. CheckLanding is
+// land's git side: a git repository and a merged local branch other than
+// the checked-out one (invalid_branch, not_merged), and the commit,
+// worktree-remove and branch-delete commands land prints but never runs.
+//
 // Init writes the files Python `slicer init` writes, byte for byte:
 // config.json, index.json, the default templates, .gitattributes and the
 // .gitignore lines, plus the empty slices/done/ folder. It runs every check

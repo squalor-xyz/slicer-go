@@ -59,10 +59,9 @@ func TestNext_NoItem_ExitTwoBlocked(t *testing.T) {
 	}
 }
 
-// --start waits on the lifecycle port, and so do the flags whose support is
-// not ported: each is code not_implemented after the usage checks, and
-// nothing is written.
-func TestNext_Start_NotImplemented(t *testing.T) {
+// The flags whose support is not ported, --start-to among them, are each code
+// not_implemented after the usage checks, and nothing is written.
+func TestNext_Unported_NotImplemented(t *testing.T) {
 	root := nextProject(t, model.Item{ID: "S01", Title: "One", Status: "open", Importance: 2, Urgency: 2})
 	before, err := os.ReadFile(filepath.Join(root, store.DirName, store.IndexName))
 	if err != nil {
@@ -72,8 +71,8 @@ func TestNext_Start_NotImplemented(t *testing.T) {
 		args []string
 		what string
 	}{
-		{[]string{"--start"}, "`slicer next --start`"},
-		{[]string{"--start", "--render"}, "`slicer next --start`"},
+		{[]string{"--status", "later", "--start", "--start-to", "started"}, "`slicer next --start-to`"},
+		{[]string{"--status", "later", "--start", "--start-to", "started", "--render"}, "`slicer next --start-to`"},
 		{[]string{"--ready", "--min-trust", "unverified"}, "note packs (--min-trust, --notes-budget)"},
 		{[]string{"--show"}, "`slicer next --show`"},
 		{[]string{"-r"}, "`slicer next -r`"},
@@ -95,6 +94,27 @@ func TestNext_Start_NotImplemented(t *testing.T) {
 	code, _, stderr := runSlicer("next", "--root", root, "--min-trust", "unverified")
 	if code != 2 || stderr != "slicer: --min-trust and --notes-budget on next require --ready\n" {
 		t.Fatalf("--min-trust without --ready: exit %d, stderr %q", code, stderr)
+	}
+}
+
+// TestNext_OwnFlagChecks_BeforeStrict: next runs its own flag checks in
+// Python's order, so --strict without --render does not win over an earlier
+// check; Python's next is not a wrapped command.
+func TestNext_OwnFlagChecks_BeforeStrict(t *testing.T) {
+	root := nextProject(t, model.Item{ID: "S01", Title: "One", Status: "open", Importance: 2, Urgency: 2})
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--strict", "--notes-kind", "x"}, "slicer: --notes-kind on next requires --ready\n"},
+		{[]string{"--strict", "--owner", "x"}, "slicer: --owner on next requires --start\n"},
+		{[]string{"-r", "--strict"}, "slicer: slicer-go does not implement `slicer next -r` yet\n"},
+		{[]string{"--start", "--strict"}, "slicer: --strict has no effect without --render\n"},
+	} {
+		code, stdout, stderr := runSlicer(append([]string{"next", "--root", root}, tc.args...)...)
+		if code != 2 || stdout != "" || stderr != tc.want {
+			t.Errorf("next %v: exit %d, stdout %q, stderr %q; want 2 and %q", tc.args, code, stdout, stderr, tc.want)
+		}
 	}
 }
 
