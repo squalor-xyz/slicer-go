@@ -1,8 +1,8 @@
 {
   "id": "S09",
-  "title": "Id allocation prefix and next-id",
+  "title": "Id allocation prefix and case rules",
   "lead": [
-    "Port `ids.py`: allocate from the `next_id` high-water mark, prefix and case rules, and the `next-id` and `id-prefix` commands."
+    "Port `ids.py` as a library: allocate from the `next_id` high-water mark, with prefix and case rules. The `next-id` and `id-prefix` commands are a separate slice (owner decision: library only)."
   ],
   "depends_note": null,
   "findings_note": "",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/ids/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/ids` passes"
+      "body": "- `go test ./internal/ids/` passes"
     },
     {
       "heading": "Git",

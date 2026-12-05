@@ -3,11 +3,13 @@ package ids
 import (
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/model"
 )
 
 // idPattern is Python's ID_RE, ^[A-Za-z0-9][A-Za-z0-9._-]*$, used with
@@ -61,4 +63,133 @@ func repr(s string) string {
 		}
 	}
 	return string(append(b, quote))
+}
+
+// FormatID writes number after prefix, zero-padded to width digits, as
+// format_id's f"{prefix}{number:0{width}d}".
+func FormatID(prefix string, number, width int) string {
+	return fmt.Sprintf("%s%0*d", prefix, width, number)
+}
+
+// FloorFrom returns the largest NextID among the sibling indexes whose
+// prefix equals prefix without case, or 0, as floor_from. Sibling checkouts
+// hand out ids from their own next_id; starting above them avoids filing two
+// items under one id.
+func FloorFrom(indexes []model.Index, prefix string) int {
+	floor := 0
+	for _, ix := range indexes {
+		if strings.EqualFold(ix.IDPrefix, prefix) && ix.NextID > floor {
+			floor = ix.NextID
+		}
+	}
+	return floor
+}
+
+// FormatNext returns the id Allocate would hand out next, without consuming
+// it, as format_next: max(NextID, floor) formatted with the index's prefix and
+// width. It refuses, in this order, an invalid id (bad_id), an id an item
+// already has (corrupt: next_id fell below an id handed out) and an id that
+// differs from an item's only in case (case_collision).
+func FormatNext(index *model.Index, floor int) (string, error) {
+	number := max(index.NextID, floor)
+	newID := FormatID(index.IDPrefix, number, index.IDWidth)
+	if err := RequireValid(newID); err != nil {
+		return "", err
+	}
+	if hasID(index, newID) {
+		return "", &serr.SlicerError{Code: "corrupt", Message: fmt.Sprintf(
+			"next_id (%d) would reuse the existing id %s; the index is inconsistent -- run `slicer verify`", number, newID)}
+	}
+	if err := refuseCaseClash(index, newID); err != nil {
+		return "", err
+	}
+	return newID, nil
+}
+
+// hasID reports whether an item of index has exactly id, as index.get.
+func hasID(index *model.Index, id string) bool {
+	for i := range index.Items {
+		if index.Items[i].ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+// refuseCaseClash refuses newID when an item's id equals it without case, as
+// _refuse_case_clash, naming the first such item. The two would be one file
+// on a case-insensitive filesystem.
+func refuseCaseClash(index *model.Index, newID string) error {
+	for i := range index.Items {
+		if clash := index.Items[i].ID; strings.EqualFold(clash, newID) {
+			return &serr.SlicerError{Code: "case_collision", Message: fmt.Sprintf(
+				"id %s differs from %s only in case; on a case-insensitive filesystem they would be the same file", newID, clash)}
+		}
+	}
+	return nil
+}
+
+// ParseID returns the number in itemID when itemID is prefix, compared without
+// case, followed by digits and nothing else, as parse_id's re.fullmatch. S07
+// and s07 are one scheme because a prefix can only change its case.
+func ParseID(itemID, prefix string) (int, bool) {
+	m := regexp.MustCompile(`(?i)\A` + regexp.QuoteMeta(prefix) + `([0-9]+)\z`).FindStringSubmatch(itemID)
+	if m == nil {
+		return 0, false
+	}
+	n, err := strconv.Atoi(m[1])
+	if err != nil {
+		return 0, false
+	}
+	return n, true
+}
+
+// Allocate returns an id for a new item, as allocate. With explicit nil it
+// takes FormatNext(index, floor) and sets NextID to max(NextID, floor)+1. An
+// explicit id is taken as given once it is valid, no item has it and no item
+// has it in another case; floor does not apply, and NextID rises to one above
+// its number only when it is of the index's scheme and at or above NextID.
+// Ids are never reused, so NextID never goes down. A refusal leaves index
+// unchanged.
+func Allocate(index *model.Index, explicit *string, floor int) (string, error) {
+	if explicit != nil {
+		id := *explicit
+		if err := RequireValid(id); err != nil {
+			return "", err
+		}
+		if hasID(index, id) {
+			return "", &serr.SlicerError{Code: "already_exists", Message: fmt.Sprintf(
+				"id %s already exists; ids are never reused", id)}
+		}
+		if err := refuseCaseClash(index, id); err != nil {
+			return "", err
+		}
+		if n, ok := ParseID(id, index.IDPrefix); ok && n >= index.NextID {
+			index.NextID = n + 1
+		}
+		return id, nil
+	}
+	newID, err := FormatNext(index, floor)
+	if err != nil {
+		return "", err
+	}
+	index.NextID = max(index.NextID, floor) + 1
+	return newID, nil
+}
+
+// CheckPrefixChange refuses a new id prefix unless it only changes the case
+// of the index's current one, as check_prefix_change: an empty prefix and any
+// other prefix, including one replacing an empty prefix, are usage errors,
+// and the prefix must form a valid id. Every id already handed out must stay
+// part of the scheme ParseID counts.
+func CheckPrefixChange(index *model.Index, newPrefix string) error {
+	if newPrefix == "" {
+		return &serr.SlicerError{Code: "usage", Message: "the id prefix may not be empty"}
+	}
+	if !strings.EqualFold(newPrefix, index.IDPrefix) {
+		return &serr.SlicerError{Code: "usage", Message: fmt.Sprintf(
+			"id prefix %s is not %s in another case; only the case of a prefix can change once ids exist, because ids are never reused",
+			repr(newPrefix), repr(index.IDPrefix))}
+	}
+	return RequireValid(FormatID(newPrefix, 0, max(index.IDWidth, 1)))
 }

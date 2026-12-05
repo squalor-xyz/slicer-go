@@ -1,0 +1,39 @@
+{
+  "id": "S54",
+  "title": "next-id and id-prefix commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S09 ported ids.py as a library only (owner decision). The `next-id` and `id-prefix` CLI commands from Python (cli_parser.py, ids.py) still need handlers on the S11 table, and `id-prefix` mutates through ops (S18)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

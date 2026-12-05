@@ -33,7 +33,11 @@ banner with the render format, the plan/compare/write split that `check`
 will reuse, orphan deletion that keeps files without the banner, and the
 `slicer render` handler. Until the relay-roles port lands, rendering a
 project with `.slicer/relay-roles.json` is code `not_implemented`, because
-Python also renders `RELAY-ROLES.md` from it. The other internal packages contain package documentation; their
+Python also renders `RELAY-ROLES.md` from it. S09 adds id allocation to
+`internal/ids` as a library: `Allocate` and `FormatNext` read the `next_id`
+high-water mark, refuse a reused id, a case-only clash and a lowered
+`next_id`, and `CheckPrefixChange` allows only a case change of the prefix.
+The `next-id` and `id-prefix` commands are not ported yet. The other internal packages contain package documentation; their
 behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.

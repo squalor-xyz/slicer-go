@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/model"
 )
 
 // TestIDs_RequireValid_BadID covers ids.py is_valid and require_valid: an id
@@ -57,5 +58,170 @@ func TestIDs_RequireValid_ReprEscapes(t *testing.T) {
 		if !strings.HasPrefix(got, want+" is not a usable id") {
 			t.Errorf("RequireValid(%q) = %q, want it to start with %s", id, got, want)
 		}
+	}
+}
+
+// index builds an index with the given prefix, width 2, next_id and item ids.
+func index(prefix string, next int, itemIDs ...string) *model.Index {
+	ix := &model.Index{IDPrefix: prefix, IDWidth: 2, NextID: next}
+	for _, id := range itemIDs {
+		ix.Items = append(ix.Items, model.Item{ID: id})
+	}
+	return ix
+}
+
+// wantError fails unless err is a SlicerError with the given code and message.
+func wantError(t *testing.T, what string, err error, code, message string) {
+	t.Helper()
+	var se *serr.SlicerError
+	if !errors.As(err, &se) {
+		t.Errorf("%s: error = %v, want code %s", what, err, code)
+		return
+	}
+	if se.Code != code || se.Message != message {
+		t.Errorf("%s: error = %s %q\nwant           %s %q", what, se.Code, se.Message, code, message)
+	}
+}
+
+func explicit(id string) *string { return &id }
+
+// TestIds_Allocate_UsesHighWater covers ids.py allocate and format_next: an
+// automatic id comes from max(next_id, floor) and consumes it; an explicit id
+// is taken as given when free and only raises next_id when it is of the
+// scheme and at or above it; next_id that would reuse an id is corrupt.
+func TestIds_Allocate_UsesHighWater(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		ix       *model.Index
+		explicit *string
+		floor    int
+		want     string
+		wantNext int
+	}{
+		{"auto from next_id", index("S", 7, "S01", "S03"), nil, 0, "S07", 8},
+		{"auto lifted by floor", index("S", 7, "S01", "S03"), nil, 10, "S10", 11},
+		{"auto floor below next_id", index("S", 7, "S01", "S03"), nil, 3, "S07", 8},
+		{"auto wider than width", index("S", 123, "S01"), nil, 0, "S123", 124},
+		{"explicit above next_id", index("S", 7, "S01"), explicit("S09"), 0, "S09", 10},
+		{"explicit at next_id", index("S", 7, "S01"), explicit("S07"), 0, "S07", 8},
+		{"explicit other case", index("S", 7, "S01"), explicit("s09"), 0, "s09", 10},
+		{"explicit below next_id", index("S", 7, "S01"), explicit("S05"), 0, "S05", 7},
+		{"explicit other prefix", index("S", 7, "S01"), explicit("T99"), 0, "T99", 7},
+		{"explicit ignores floor", index("S", 7, "S01"), explicit("S05"), 20, "S05", 7},
+		{"explicit with final newline", index("S", 7, "S01"), explicit("S09\n"), 0, "S09\n", 7},
+	} {
+		got, err := Allocate(tc.ix, tc.explicit, tc.floor)
+		if err != nil {
+			t.Errorf("%s: Allocate error = %v", tc.name, err)
+			continue
+		}
+		if got != tc.want || tc.ix.NextID != tc.wantNext {
+			t.Errorf("%s: Allocate = %q, next_id %d; want %q, next_id %d", tc.name, got, tc.ix.NextID, tc.want, tc.wantNext)
+		}
+	}
+
+	ix := index("S", 7, "S01")
+	if got, err := FormatNext(ix, 9); err != nil || got != "S09" || ix.NextID != 7 {
+		t.Errorf("FormatNext(floor 9) = %q, %v, next_id %d; want S09, nil, 7", got, err, ix.NextID)
+	}
+
+	for _, tc := range []struct {
+		name          string
+		ix            *model.Index
+		explicit      *string
+		floor         int
+		code, message string
+	}{
+		{"explicit empty", index("S", 7), explicit(""), 0, "bad_id",
+			`'' is not a usable id: an id must start with a letter or digit and contain only letters, digits, '.', '-' and '_', and never '..'`},
+		{"explicit exists", index("S", 7, "S01", "S03"), explicit("S03"), 0, "already_exists",
+			"id S03 already exists; ids are never reused"},
+		{"explicit case clash", index("S", 7, "S01", "S03"), explicit("s01"), 0, "case_collision",
+			"id s01 differs from S01 only in case; on a case-insensitive filesystem they would be the same file"},
+		{"auto case clash", index("S", 7, "S01", "s07"), nil, 0, "case_collision",
+			"id S07 differs from s07 only in case; on a case-insensitive filesystem they would be the same file"},
+		{"next_id reuses", index("S", 3, "S01", "S03"), nil, 0, "corrupt",
+			"next_id (3) would reuse the existing id S03; the index is inconsistent -- run `slicer verify`"},
+		{"floor reuses", index("S", 1, "S01", "S03"), nil, 3, "corrupt",
+			"next_id (3) would reuse the existing id S03; the index is inconsistent -- run `slicer verify`"},
+		{"invalid before corrupt", index("../", 7, "../07"), nil, 0, "bad_id",
+			`'../07' is not a usable id: an id must start with a letter or digit and contain only letters, digits, '.', '-' and '_', and never '..'`},
+		{"invalid before case clash", index("x/", 7, "X/07"), nil, 0, "bad_id",
+			`'x/07' is not a usable id: an id must start with a letter or digit and contain only letters, digits, '.', '-' and '_', and never '..'`},
+		{"corrupt before case clash", index("S", 7, "s07", "S07"), nil, 0, "corrupt",
+			"next_id (7) would reuse the existing id S07; the index is inconsistent -- run `slicer verify`"},
+	} {
+		before := tc.ix.NextID
+		_, err := Allocate(tc.ix, tc.explicit, tc.floor)
+		wantError(t, tc.name, err, tc.code, tc.message)
+		if tc.ix.NextID != before {
+			t.Errorf("%s: next_id = %d after a refusal, want %d", tc.name, tc.ix.NextID, before)
+		}
+	}
+}
+
+// TestIds_PrefixCase_MatchesPython covers ids.py check_prefix_change,
+// parse_id, format_id and floor_from: a prefix compares without case, and
+// only the case of a prefix may change.
+func TestIds_PrefixCase_MatchesPython(t *testing.T) {
+	for _, tc := range []struct{ old, new string }{{"S", "s"}, {"S", "S"}, {"ab", "Ab"}} {
+		if err := CheckPrefixChange(index(tc.old, 1), tc.new); err != nil {
+			t.Errorf("CheckPrefixChange(%q -> %q) = %v, want nil", tc.old, tc.new, err)
+		}
+	}
+	for _, tc := range []struct{ old, new, code, message string }{
+		{"S", "", "usage", "the id prefix may not be empty"},
+		{"S", "T", "usage", "id prefix 'T' is not 'S' in another case; only the case of a prefix can change once ids exist, because ids are never reused"},
+		{"", "S", "usage", "id prefix 'S' is not '' in another case; only the case of a prefix can change once ids exist, because ids are never reused"},
+		{"x/", "X/", "bad_id", `'X/00' is not a usable id: an id must start with a letter or digit and contain only letters, digits, '.', '-' and '_', and never '..'`},
+	} {
+		err := CheckPrefixChange(index(tc.old, 1), tc.new)
+		wantError(t, "CheckPrefixChange("+repr(tc.old)+" -> "+repr(tc.new)+")", err, tc.code, tc.message)
+	}
+
+	for _, tc := range []struct {
+		id, prefix string
+		want       int
+		ok         bool
+	}{
+		{"S07", "S", 7, true},
+		{"s07", "S", 7, true},
+		{"S07", "s", 7, true},
+		{"S.07", "S.", 7, true},
+		{"0123", "", 123, true},
+		{"T07", "S", 0, false},
+		{"S07\n", "S", 0, false},
+		{"S", "S", 0, false},
+		{"S0x", "S", 0, false},
+		{"xS07", "S", 0, false},
+		{"SX07", "S.", 0, false},
+	} {
+		n, ok := ParseID(tc.id, tc.prefix)
+		if n != tc.want || ok != tc.ok {
+			t.Errorf("ParseID(%q, %q) = %d, %v; want %d, %v", tc.id, tc.prefix, n, ok, tc.want, tc.ok)
+		}
+	}
+
+	for _, tc := range []struct {
+		prefix        string
+		number, width int
+		want          string
+	}{{"S", 7, 2, "S07"}, {"S", 123, 2, "S123"}, {"S", 7, 0, "S7"}, {"", 7, 3, "007"}} {
+		if got := FormatID(tc.prefix, tc.number, tc.width); got != tc.want {
+			t.Errorf("FormatID(%q, %d, %d) = %q, want %q", tc.prefix, tc.number, tc.width, got, tc.want)
+		}
+	}
+
+	siblings := []model.Index{*index("S", 5), *index("T", 10), *index("s", 9), *index("S", 7), *index("", 4)}
+	for _, tc := range []struct {
+		prefix string
+		want   int
+	}{{"S", 9}, {"t", 10}, {"", 4}, {"U", 0}} {
+		if got := FloorFrom(siblings, tc.prefix); got != tc.want {
+			t.Errorf("FloorFrom(siblings, %q) = %d, want %d", tc.prefix, got, tc.want)
+		}
+	}
+	if got := FloorFrom(nil, "S"); got != 0 {
+		t.Errorf("FloorFrom(nil, \"S\") = %d, want 0", got)
 	}
 }

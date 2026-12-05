@@ -287,3 +287,14 @@
 {"when": "2026-12-05T00:21:40Z", "item": "S53", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T00:21:40Z", "item": "S53", "action": "note", "from": "", "to": "", "note": "possible duplicate of S47, S49, S51", "by": "Jon Robbins"}
 {"when": "2026-12-05T00:59:09Z", "item": "S15", "action": "note", "from": "", "to": "", "note": "From S12 review (later finding): render's private model help", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:03:30Z", "item": "S09", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:03:30Z", "item": "S09", "action": "edit", "from": "", "to": "", "note": "lead"}
+{"when": "2026-12-05T01:03:30Z", "item": "S09", "action": "set", "from": "", "to": "", "note": "title Id allocation prefix and next-id→Id allocation prefix and case rules"}
+{"when": "2026-12-05T01:03:30Z", "item": "S54", "action": "add", "from": "", "to": "open", "note": "next-id and id-prefix commands"}
+{"when": "2026-12-05T01:03:30Z", "item": "S54", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:03:30Z", "item": "S54", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:03:30Z", "item": "S24", "action": "note", "from": "", "to": "", "note": "From S09 review (later finding): S09 did not port ids.py sta", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:03:30Z", "item": "S09", "action": "note", "from": "", "to": "", "note": "Orchestrator, for the cloud rerun: (1) Python reference copi", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:03:36Z", "item": "S09", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:09:15Z", "item": "S09", "action": "note", "from": "", "to": "", "note": "internal/ids ports ids.py format_id, parse_id, floor_from, f", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:09:15Z", "item": "S09", "action": "status", "from": "started", "to": "done", "note": "internal/ids ports ids.py format_id, parse_id, floor_from, format_next, allocate and check_prefix_change as a library (Allocate, FormatNext, FormatID, ParseID, FloorFrom, CheckPrefixChange) with Python's check order, codes and messages; TestIds_Allocate_UsesHighWater and TestIds_PrefixCase_MatchesPython pass, and go vet and the full go test suite pass.", "by": "Jon Robbins"}
