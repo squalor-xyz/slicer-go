@@ -110,7 +110,20 @@ ported: `land` does not run `slicer check` after rendering until the check
 port (S28) lands, does not refuse with `run_active` while a relay run names
 the item, and neither `land` nor `handoff` writes Python's
 `changelog_missing_entries` lines to stderr. The parity harness compares a claim's `at`
-in `index.json` as `<WHEN>`. The other internal packages contain
+in `index.json` as `<WHEN>`. S24 ports `slicer import` (`internal/outline`,
+`internal/ops/import.go`, `internal/cli/track.go`): the outline parser, which
+is pure and reports unreadable text as code `outline` with its line;
+`--skeleton`; `--dry-run`, which prints the same census an import prints;
+every outline key, filing-key retries that reuse a stored item and mark it
+existing, dependency and parent titles, boundary extraction and the
+preamble. Every problem is collected and the whole outline refused at exit 1
+before anything is written. An import whose every entry is reused writes and
+renders nothing. Slice files are written before the index, and a failure
+there removes the slice files that import created. The history lines follow
+the index, so a history failure is code `io` saying the items were saved,
+as Python's `OutlineCommittedError`. The `import` parity scenario compares
+them. The apply options that only Python's other callers use (`promote_all`,
+`replace_preamble`) are not ported. The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
@@ -130,6 +143,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/graph` | `graph.py` | Dependency edges |
 | `internal/vcs` | `vcs.py` | Allowlisted Git operations |
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
+| `internal/outline` | `outline.py` | The `slicer import` outline parser (pure) |
 | `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
 | `internal/prose` | `prose.py`, `workflow.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection and the recommended workflow (pure) |

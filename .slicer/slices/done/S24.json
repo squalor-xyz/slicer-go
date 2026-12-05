@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/outline/outline.go` (pure: text in, structs out), `internal/ops/import.go`, tests, `parity/scenarios/import/`"
+      "body": "- `internal/outline/outline.go` (pure: text in, structs out), `internal/ops/import.go`, `internal/cli/track.go`, tests (`internal/ops/import_test.go`), `parity/scenarios/import.json` (fixture outline using every key in cli_track.py:27-67, plus `--skeleton`, `--dry-run`, a problem outline and a key retry)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestOutline_AllProblemsReported_NothingWritten`\n- `TestImport_RetryByKey_NoDuplicate`"
+      "body": "- `TestOutline_AllProblemsReported_NothingWritten` in `internal/ops/import_test.go`: an outline with two or more problems reports every one and leaves `index.json` and the slice files byte-identical\n- `TestImport_RetryByKey_NoDuplicate` in `internal/ops/import_test.go`: a second import of an entry with `key: K` adds no item and marks it existing"
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/import` passes, including this roadmap's own outline file"
+      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/import` passes, using the fixture outline in `parity/scenarios/import.json`\n- `go test ./internal/outline/ ./internal/ops/ ./internal/cli/` (exits 0)"
     },
     {
       "heading": "Git",

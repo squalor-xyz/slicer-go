@@ -5,24 +5,27 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/ops"
+	"github.com/squalor-xyz/slicer-go/internal/outline"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
-// The filing, editing and lifecycle commands of Python cli_track.py: add,
-// set, move, sort, start, release, handoff, reject, park, unpark and done are
-// wrapped as Python's _mutating; land prints its own render count before the
-// git commands. Each always runs under the project lock.
+// The filing, editing and lifecycle commands of Python cli_track.py: import,
+// add, set, move, sort, start, release, handoff, reject, park, unpark and
+// done are wrapped as Python's _mutating; land prints its own render count
+// before the git commands. Each always runs under the project lock.
 func init() {
 	for name, run := range map[string]func(*Context) (int, error){
-		"add": runAdd, "set": runSet, "move": runMove, "sort": runSort,
+		"import": runImport, "add": runAdd, "set": runSet, "move": runMove, "sort": runSort,
 		"start": runStart, "release": runRelease, "handoff": runHandoff, "reject": runReject,
 		"park": runPark, "unpark": runUnpark, "done": runDone,
 	} {
@@ -546,4 +549,249 @@ func runLand(ctx *Context) (int, error) {
 	lines := append([]string{movedLine(st, it), fmt.Sprintf("rendered %d file(s)", len(touched)),
 		"git commands left to run:"}, landing.Commands...)
 	return emit(ctx, payload, strings.Join(lines, "\n"))
+}
+
+// skeletonHead and skeletonExample are Python's SKELETON_HEAD and
+// SKELETON_EXAMPLE; %[1]s is the statuses and %[2]s the sections.
+const skeletonHead = "<!--\n" +
+	"  A slicer outline. Each `## ` heading is one roadmap item.\n" +
+	"\n" +
+	"  Optional key lines go directly under the heading:\n" +
+	"    key:      case-sensitive filing identity; a retry returns the existing item\n" +
+	"    short_title: the roadmap row's short title (default: the heading)\n" +
+	"    size:     S, M or L by convention; anything you like\n" +
+	"    tree:     which part of the codebase; comma-separated for several\n" +
+	"              (`trees:` is the same key)\n" +
+	"    findings: a reference back to whatever raised this\n" +
+	"    status:   %[1]s\n" +
+	"    release_target: the release this item is aimed at, if the project uses them\n" +
+	"              (`pass:` is the deprecated name for the same key)\n" +
+	"    wave:     the owner's planned wave inside the release target, an integer >= 1\n" +
+	"    group:    a phase label rendered above the item\n" +
+	"    discovered_from: the ID of the existing item whose work raised this one\n" +
+	"    parent:   the ID of an existing item, or the title of another entry here, that\n" +
+	"              this one is a child of\n" +
+	"    depends:  the title of another item, here or already in the roadmap, or the ID of\n" +
+	"              one already there; a title containing commas is matched whole, otherwise\n" +
+	"              commas separate several, and repeated lines add more\n" +
+	"    importance: 1, 2 or 3; how important (default 2)\n" +
+	"    urgency:    1, 2 or 3; how urgent (default 2)\n" +
+	"    effort:     1, 2 or 3; optional, omit to leave unset\n" +
+	"\n" +
+	"  A paragraph after the keys and before the first `###` becomes the slice's\n" +
+	"  lead. A lead paragraph that starts with the project's boundary marker is\n" +
+	"  the scope boundary, not lead prose; put that paragraph in the lead or in\n" +
+	"  one section, not both. Each `### ` heading is a section of the slice; an\n" +
+	"  item with no sections is a roadmap row only.\n" +
+	"\n" +
+	"  Write each Check line as a backticked command with its expected result (or put the\n" +
+	"  commands in a fenced code block), or as a `[HUMAN CHECK]` that says what to look at\n" +
+	"  and what to see, and name each Failing test in backticks. `slicer check` and `slicer promote` warn when a section has none.\n" +
+	"\n" +
+	"  This project's configured sections are:\n" +
+	"    %[2]s\n" +
+	"\n" +
+	"  Import with:  slicer import THIS-FILE.md --dry-run\n" +
+	"-->\n" +
+	"\n" +
+	"# Roadmap\n"
+
+const skeletonExample = "\n" +
+	"## Parse the config file\n" +
+	"size: M\n" +
+	"tree: core\n" +
+	"findings: G1\n" +
+	"importance: 3\n" +
+	"urgency: 1\n" +
+	"effort: 1\n" +
+	"\n" +
+	"The loader accepts a missing key and carries on with a zero, so a typo in\n" +
+	"the config reads as a deliberate setting.\n" +
+	"\n" +
+	"%s\n"
+
+// passKeyAliasNote is the stderr line for an outline using the deprecated
+// `pass:` key.
+const passKeyAliasNote = "slicer: the `pass:` outline key is deprecated; use `release_target:` (same value)."
+
+// pythonPath is str() of a pathlib path: empty and "." components dropped,
+// ".." kept, no trailing slash.
+func pythonPath(path string) string {
+	var parts []string
+	for _, part := range strings.Split(path, "/") {
+		if part != "" && part != "." {
+			parts = append(parts, part)
+		}
+	}
+	joined := strings.Join(parts, "/")
+	if strings.HasPrefix(path, "/") {
+		return "/" + joined
+	}
+	if joined == "" {
+		return "."
+	}
+	return joined
+}
+
+// outlinePath is where import reads the file the user named: as given when
+// absolute, else under --root (or the working directory) with symlinks
+// resolved, as Python's Path(root).resolve() / file.
+func outlinePath(root, file string) (string, error) {
+	if filepath.IsAbs(file) {
+		return pythonPath(file), nil
+	}
+	if root == "" {
+		root = "."
+	}
+	base, err := filepath.Abs(root)
+	if err != nil {
+		return "", err
+	}
+	if real, err := filepath.EvalSymlinks(base); err == nil {
+		base = real
+	}
+	return pythonPath(base + "/" + file), nil
+}
+
+// runImport bulk-loads a markdown outline, as Python cmd_import: --skeleton
+// prints a template; --dry-run prints the census and writes nothing; a
+// census with problems is printed and refused at exit 1; an outline whose
+// every entry is reused by key writes and renders nothing.
+func runImport(ctx *Context) (int, error) {
+	a := ctx.Args
+	if a.Has("legacy_from") {
+		return 0, &serr.SlicerError{Code: "wrong_command", Message: "--from belongs to `slicer migrate`, which " +
+			"converts an existing markdown slice tree; `slicer import` takes an outline file"}
+	}
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	cfg := st.Config
+	if a.Bool("skeleton") {
+		statuses := make([]string, 0, len(cfg.Statuses))
+		for _, s := range cfg.Statuses {
+			statuses = append(statuses, s.Key)
+		}
+		slices.Sort(statuses)
+		sections := strings.Join(cfg.Sections, ", ")
+		if sections == "" {
+			sections = "(none)"
+		}
+		headings := make([]string, 0, len(cfg.Sections))
+		for _, h := range cfg.Sections {
+			headings = append(headings, "### "+h)
+		}
+		text := fmt.Sprintf(skeletonHead, strings.Join(statuses, ", "), sections) +
+			fmt.Sprintf(skeletonExample, strings.Join(headings, "\n\n"))
+		return emit(ctx, jsonio.Object{{Key: "skeleton", Value: jsonio.String(text)}}, text)
+	}
+	if !a.Has("file") || a.String("file") == "" {
+		return 0, usageError("give an outline file, or --skeleton to print a template")
+	}
+	path, err := outlinePath(a.String("root"), a.String("file"))
+	if err != nil {
+		return 0, err
+	}
+	text, err := readUserFile(path)
+	if err != nil {
+		return 0, err
+	}
+	parsed, err := outline.Parse(text, path)
+	if err != nil {
+		return 0, err
+	}
+	specs := parsed.Items
+	opts := ops.OutlineOptions{Force: a.Bool("force"), IDFloor: ops.IDFloor(st)}
+	if parsed.Preamble != "" {
+		opts.Preamble = &parsed.Preamble
+	}
+	aliasUsed := slices.ContainsFunc(specs, func(s *outline.ItemSpec) bool { return s.UsedPassKey })
+
+	dryRun := a.Bool("dry_run")
+	report, err := ops.ReportOutline(st, specs, opts)
+	if err != nil {
+		return 0, err
+	}
+	// Only an import that files something saves and renders; a refused or
+	// all-reused one leaves state and render/ alone, as Python's _no_change.
+	if !dryRun && len(report.Problems) == 0 && report.Created > 0 {
+		if err := ctx.Mutate(st, func() error {
+			var err error
+			report, err = ops.ApplyOutline(st, specs, opts)
+			return err
+		}); err != nil {
+			return 0, err
+		}
+	}
+
+	lines := []string{
+		"source     " + path,
+		fmt.Sprintf("outline    %d items, %d with slices", report.Items, report.Promoted),
+		"status     " + statusTally(st, report.ByStatus),
+		fmt.Sprintf("depends    %d edges", report.DependsEdges),
+	}
+	if report.Preamble != nil {
+		lines = append(lines, "preamble   "+strings.ReplaceAll(*report.Preamble, "\n", " "))
+	}
+	if len(report.OffSchemaSections) > 0 {
+		parts := make([]string, 0, len(report.OffSchemaSections))
+		for _, c := range report.OffSchemaSections {
+			parts = append(parts, fmt.Sprintf("%s %d", c.Key, c.N))
+		}
+		lines = append(lines, fmt.Sprintf("sections   %d off-schema: %s", len(report.OffSchemaSections), strings.Join(parts, ", ")))
+	}
+	for _, w := range report.Warnings {
+		lines = append(lines, "warn       "+w)
+	}
+	for _, p := range report.Problems {
+		lines = append(lines, "PROBLEM    "+p)
+	}
+	if len(report.Problems) > 0 {
+		lines = append(lines, "refusing to write: fix the problems above, or re-run with --dry-run to inspect")
+		if _, err := emit(ctx, report.ToDict(), strings.Join(lines, "\n")); err != nil {
+			return 0, err
+		}
+		return serr.CheckFailed, nil
+	}
+	lines = append(lines, "added      "+strings.Join(report.IDs, ", "))
+	if dryRun {
+		lines = append(lines, "nothing written; drop --dry-run to apply")
+		if _, err := emit(ctx, report.ToDict(), strings.Join(lines, "\n")); err != nil {
+			return 0, err
+		}
+		if aliasUsed {
+			fmt.Fprintln(ctx.Stderr, passKeyAliasNote)
+		}
+		return 0, nil
+	}
+	if !a.Bool("render") {
+		lines = append(lines, "now run `slicer render`")
+	}
+	if _, err := emit(ctx, report.ToDict(), strings.Join(lines, "\n")); err != nil {
+		return 0, err
+	}
+	var filed []*model.Item
+	for _, e := range report.Entries {
+		if !e.Existing {
+			filed = append(filed, st.Index.Get(e.ID))
+		}
+	}
+	if aliasUsed {
+		fmt.Fprintln(ctx.Stderr, passKeyAliasNote)
+	}
+	for _, k := range undeclaredPassKeys(st.Index, filed) {
+		fmt.Fprintln(ctx.Stderr, undeclaredPassLine(k))
+	}
+	return 0, nil
+}
+
+// statusTally is Python's _status_tally: each status's label and count,
+// joined with " · ".
+func statusTally(st *store.State, counts []ops.OutlineCount) string {
+	parts := make([]string, 0, len(counts))
+	for _, c := range counts {
+		parts = append(parts, fmt.Sprintf("%s %d", st.Config.StatusLabel(c.Key), c.N))
+	}
+	return strings.Join(parts, " · ")
 }

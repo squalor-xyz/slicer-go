@@ -1,0 +1,29 @@
+{
+  "fixture": {
+    "full.md": "# Fixture roadmap\n\nRoadmap context for the parity fixture.\n<!-- a comment the parser strips -->\n\n## Parse the config\nkey: parse-config\nshort_title: Parse config\nsize: M\ntree: core, cli\ntrees: docs\nfindings: G1\nstatus: open\nrelease_target: v1\nwave: 1\ngroup: Phase 1\ndiscovered_from: S01\ndepends: S01\nimportance: 3\nurgency: 1\neffort: 2\n\nThe loader accepts a missing key.\n\n**Not in this slice:** the schema docs.\n\n### Why\nBecause a typo reads as a setting.\n\n### Implement\nRaise on a missing key.\n\n### Extra notes\nAn off-schema section.\n\n## Validate, then report\npass: v1\nparent: Parse the config\ndepends: Parse the config\nimportance: 2\nurgency: 3\n\n## Docs\nstatus: parked\ndepends: Validate, then report\ndepends: Parse the config, S01\n\n## Already shipped\nstatus: done\nsize: S\n\n### Why\nShipped before the import.\n\n## Loose end\n",
+    "problems.md": "Different context.\n\n## Parse the config\nimportance: 3\n\n## Twice\nimportance: 3\n\n## Twice\nstatus: bogus\ndepends: Nowhere\nparent: Missing\ndiscovered_from: S99\nimportance: 3\n\n## Bounded\nimportance: 3\n\n**Not in this slice:** lead.\n\n### Why\n**Not in this slice:** section.\n",
+    "bad.md": "## A\nsizes: S\n",
+    "retry.md": "## Renamed parse\nkey: parse-config\nsize: L\n\n## After retry\ndepends: Renamed parse\nimportance: 1\nurgency: 1\n",
+    "keyed.md": "## Again\nkey: parse-config\n",
+    "strict.md": "## Strict entry\nimportance: 1\nurgency: 1\n\n### Why\nStrict.\n"
+  },
+  "commands": [
+    ["init"],
+    ["add", "Seed", "--importance", "3"],
+    ["import", "--skeleton"],
+    ["import", "--skeleton", "--json"],
+    ["import", "full.md", "--dry-run"],
+    ["import", "full.md", "--dry-run", "--json"],
+    ["import", "full.md"],
+    ["import", "problems.md"],
+    ["import", "problems.md", "--json"],
+    ["import", "bad.md"],
+    ["import", "full.md", "--force", "--dry-run"],
+    ["import", "retry.md", "--render"],
+    ["import", "keyed.md", "--render"],
+    ["import", "keyed.md", "--json", "--lean"],
+    ["import", "strict.md", "--render", "--strict"],
+    ["import"],
+    ["import", "--from", "x"]
+  ]
+}
