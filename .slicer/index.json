@@ -740,6 +740,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "fc95942c-b8b3-4522-b373-ab81d1b8ba1e",
+          "kind": "note",
+          "text": "**2026-12-05** — From S11 review (later finding): the CLI command table has no Default on Flag (internal/cli/parser.go:38-49), so absent flags have no value. Python argparse defaults: plan-parallel --width 4, log --limit 20, sort --by score, issues-pull --limit 30, migrate --from docs/slices, snapshot --parts items,goals,runs,status,health, note --stale-after \"\", retire purge=False, ai prompt_name. Add a Default field to the table and Args in the first handler slice that needs one (this one), so S16, S19, S23, S31, S34, S36 reuse it and the drift check can compare defaults.",
+          "created_at": "2026-12-05T00:13:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
