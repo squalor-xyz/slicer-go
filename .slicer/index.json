@@ -990,7 +990,36 @@
       "depends_on": [
         "S14"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "200117f2-75d7-4a81-8b4d-75145af96b04",
+          "kind": "note",
+          "text": "**2026-12-05** — From S15 gate (later): fold next.go's inWorkElsewhere, elsewhereCounts and displayTitle into queries.SiblingWork and model.Item.DisplayTitle; two sibling-work readers exist (next.go:562, reads.go:284) and have drifted. Do it when status ports sibling_work.",
+          "created_at": "2026-12-05T12:56:49Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "10fa0924-d711-4193-8a46-85832a6badb8",
+          "kind": "note",
+          "text": "**2026-12-05** — Carried from S15 (owner answer #3=2): next --show still refuses not_implemented; wire it here or in the slice that exports slice bodies, and test inWorkElsewhere against a real worktree pair.",
+          "created_at": "2026-12-05T12:56:50Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
