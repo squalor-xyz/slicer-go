@@ -1,0 +1,39 @@
+{
+  "id": "S53",
+  "title": "adj: say in the spec-check brief when the project has no adj repo so the role skips adj check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on adj in spec check of S17, project slicer-go, item S17:\n\nsay in the spec-check brief when the project has no adj repo so the role skips adj check\n\nEvidence: `adj check \"embedded copy of Python docs file recommended workflow\"` -> `adj check: no repo root found: no .adjudicate.json in /home/jon/code/squalor-xyz/slicer-go or above; run adj init first` (S47 already tracks this)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

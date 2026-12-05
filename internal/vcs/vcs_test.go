@@ -246,9 +246,9 @@ HEAD 3333333333333333333333333333333333333333
 detached
 `
 	want := []worktreeEntry{
-		{Path: "/home/user/project/main", Branch: "refs/heads/main"},
-		{Path: "/home/user/project/sibling1", Branch: "refs/heads/feature1"},
-		{Path: "/home/user/project/detached", Branch: ""},
+		{Path: filepath.FromSlash("/home/user/project/main"), Branch: "refs/heads/main"},
+		{Path: filepath.FromSlash("/home/user/project/sibling1"), Branch: "refs/heads/feature1"},
+		{Path: filepath.FromSlash("/home/user/project/detached"), Branch: ""},
 	}
 	got := parseWorktreePorcelain(golden)
 	if len(got) != len(want) {

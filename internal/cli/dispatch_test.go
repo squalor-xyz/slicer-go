@@ -44,9 +44,24 @@ func lockHeld(t *testing.T, root string) bool {
 	return false
 }
 
+// lockingWorks reports whether a held project lock refuses a second taker.
+// It does not where there is no flock (Windows), as in Python.
+func lockingWorks(t *testing.T, root string) bool {
+	t.Helper()
+	release, err := store.FileLock(filepath.Join(root, store.DirName, store.LockName), 0)
+	if err != nil {
+		t.Fatalf("FileLock: %v", err)
+	}
+	defer release()
+	return lockHeld(t, root)
+}
+
 func TestDispatch_Mutating_TakesLock(t *testing.T) {
 	root := newProject(t)
 	t.Setenv(store.LockTimeoutEnv, "0")
+	if !lockingWorks(t, root) {
+		t.Skip("no flock on this platform; locking is a no-op, as in Python")
+	}
 	var heldDuring []bool
 	d := &Dispatcher{Root: Root(), Handlers: map[string]Handler{
 		"add": {

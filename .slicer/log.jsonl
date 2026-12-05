@@ -282,3 +282,7 @@
 {"when": "2026-12-05T00:53:34Z", "item": "S29", "action": "note", "from": "", "to": "", "note": "Owner decision render.relayroles (2026-12-05, S12): S29 also", "by": "Jon Robbins"}
 {"when": "2026-12-05T00:59:00Z", "item": "S12", "action": "note", "from": "", "to": "", "note": "Ported render.py and templates.py to internal/render (expand", "by": "Jon Robbins"}
 {"when": "2026-12-05T00:59:00Z", "item": "S12", "action": "status", "from": "started", "to": "done", "note": "Ported render.py and templates.py to internal/render (expander, embedded default templates, ROADMAP.md, ROADMAP.html and slice markdown byte-identical to Python on two Python-generated fixtures, banner with render format 1, plan/compare/write/write_atomic, orphan deletion that keeps foreign files) and wired `slicer render`; per owner decision render.relayroles a project with relay-roles.json is refused with not_implemented, and the RELAY-ROLES.md render is noted on S29.", "by": "Jon Robbins"}
+{"when": "2026-12-05T00:14:01Z", "item": "S12", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T00:21:39Z", "item": "S53", "action": "add", "from": "", "to": "open", "note": "adj: say in the spec-check brief when the project has no adj repo so the role skips adj check"}
+{"when": "2026-12-05T00:21:40Z", "item": "S53", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:21:40Z", "item": "S53", "action": "note", "from": "", "to": "", "note": "possible duplicate of S47, S49, S51", "by": "Jon Robbins"}
