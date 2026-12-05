@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 )
 
 // Kind is what a flag does when it is given.
@@ -494,7 +496,7 @@ func (st *state) parseKnown(c *Command, prog string, tokens []string) ([]string,
 				n := matchArgument(act, "A")
 				if n == 0 && optString[1] != '-' && *explicit != "" {
 					if sep || (*explicit)[0] == '-' {
-						return 0, st.errorf(c, prog, "argument %s: ignored explicit argument %s", c.actionName(act), pyRepr(*explicit))
+						return 0, st.errorf(c, prog, "argument %s: ignored explicit argument %s", c.actionName(act), pytext.Repr(*explicit))
 					}
 					todo = append(todo, pending{act, nil, optString})
 					optString = "-" + (*explicit)[:1]
@@ -529,7 +531,7 @@ func (st *state) parseKnown(c *Command, prog string, tokens []string) ([]string,
 					todo = append(todo, pending{act, []string{*explicit}, optString})
 					break
 				}
-				return 0, st.errorf(c, prog, "argument %s: ignored explicit argument %s", c.actionName(act), pyRepr(*explicit))
+				return 0, st.errorf(c, prog, "argument %s: ignored explicit argument %s", c.actionName(act), pytext.Repr(*explicit))
 			}
 			n := matchArgument(act, pat[start+1:])
 			if n < 0 {
@@ -686,7 +688,7 @@ func (st *state) values(c *Command, prog string, act action, args []string) (any
 		names := c.subcommandNames()
 		if c.subcommand(args[0]) == nil {
 			return nil, false, st.errorf(c, prog, "argument %s: invalid choice: %s (choose from %s)",
-				c.actionName(act), pyRepr(args[0]), reprList(names))
+				c.actionName(act), pytext.Repr(args[0]), reprList(names))
 		}
 		return args[0], true, nil
 	}
@@ -721,7 +723,7 @@ func (st *state) values(c *Command, prog string, act action, args []string) (any
 		}
 		if len(f.Choices) > 0 && !contains(f.Choices, s) {
 			return nil, st.errorf(c, prog, "argument %s: invalid choice: %s (choose from %s)",
-				c.actionName(act), pyRepr(s), reprList(f.Choices))
+				c.actionName(act), pytext.Repr(s), reprList(f.Choices))
 		}
 		return s, nil
 	}
@@ -783,19 +785,10 @@ func matchPartial(positionals []action, pat string) []int {
 	return nil
 }
 
-// pyRepr quotes s as Python's repr does for printable text.
-func pyRepr(s string) string {
-	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
-		return `"` + strings.ReplaceAll(s, `\`, `\\`) + `"`
-	}
-	r := strings.ReplaceAll(s, `\`, `\\`)
-	return "'" + strings.ReplaceAll(r, "'", `\'`) + "'"
-}
-
 func reprList(items []string) string {
 	quoted := make([]string, len(items))
 	for i, s := range items {
-		quoted[i] = pyRepr(s)
+		quoted[i] = pytext.Repr(s)
 	}
 	return strings.Join(quoted, ", ")
 }

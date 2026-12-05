@@ -14,6 +14,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/ops"
 	"github.com/squalor-xyz/slicer-go/internal/output"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
@@ -86,7 +87,7 @@ func intType(s string) (any, string) {
 	if n, ok := pyInt(s); ok {
 		return n, ""
 	}
-	return nil, "invalid int value: " + pyRepr(s)
+	return nil, "invalid int value: " + pytext.Repr(s)
 }
 
 // nonNegative accepts an integer >= 0.

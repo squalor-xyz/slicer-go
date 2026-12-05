@@ -11,6 +11,7 @@ import (
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 )
 
 // BannerPrefix starts the first line of every generated file; compare tells
@@ -298,7 +299,7 @@ func RenderSlice(sl *model.Slice, template string, itemNotes []string, cites str
 // cell makes a value safe in a markdown table cell: whitespace runs, line
 // breaks included, become one space and a pipe is escaped.
 func cell(text string) string {
-	return strings.ReplaceAll(strings.Join(pyFields(text), " "), "|", `\|`)
+	return strings.ReplaceAll(strings.Join(pytext.Fields(text), " "), "|", `\|`)
 }
 
 func idCell(it *model.Item) string {
@@ -595,7 +596,7 @@ func retiredNote(r *model.CatalogRecord) string {
 // recordMarkdown is one catalog record; its body is the author's markdown.
 func recordMarkdown(r *model.CatalogRecord) string {
 	parts := []string{"### " + r.ID + " " + r.Title}
-	if pyStrip(r.Body) != "" {
+	if pytext.Strip(r.Body) != "" {
 		parts = append(parts, strings.TrimRight(r.Body, "\n"))
 	}
 	if r.Status == catalogRetired {
@@ -608,13 +609,13 @@ func recordMarkdown(r *model.CatalogRecord) string {
 // records it is the prose block alone, or "" when the prose is blank.
 func kindMarkdown(heading, prose string, records []model.CatalogRecord) string {
 	if len(records) == 0 {
-		if pyStrip(prose) == "" {
+		if pytext.Strip(prose) == "" {
 			return ""
 		}
 		return "## " + heading + "\n\n" + prose
 	}
 	parts := []string{"## " + heading}
-	if pyStrip(prose) != "" {
+	if pytext.Strip(prose) != "" {
 		parts = append(parts, strings.TrimRight(prose, "\n"))
 	}
 	for n := range records {
@@ -678,7 +679,7 @@ func statusClass(status string, cfg *config.Config) string {
 func proseHTML(text string) string {
 	var paragraphs []string
 	for _, block := range strings.Split(text, "\n\n") {
-		if block = pyStrip(block); block != "" {
+		if block = pytext.Strip(block); block != "" {
 			paragraphs = append(paragraphs, "<p>"+strings.ReplaceAll(escapeHTML(block), "\n", "<br>\n")+"</p>")
 		}
 	}
@@ -688,19 +689,19 @@ func proseHTML(text string) string {
 func kindHTML(heading, prose string, records []model.CatalogRecord) string {
 	e := escapeHTML
 	if len(records) == 0 {
-		if pyStrip(prose) == "" {
+		if pytext.Strip(prose) == "" {
 			return ""
 		}
 		return `<section><h2>` + e(heading) + `</h2><div class="prose">` + proseHTML(prose) + `</div></section>`
 	}
 	chunks := []string{"<section><h2>" + e(heading) + "</h2>"}
-	if pyStrip(prose) != "" {
+	if pytext.Strip(prose) != "" {
 		chunks = append(chunks, `<div class="prose">`+proseHTML(prose)+`</div>`)
 	}
 	for n := range records {
 		r := &records[n]
 		chunks = append(chunks, "<h3>"+e(r.ID)+" "+e(r.Title)+"</h3>")
-		if pyStrip(r.Body) != "" {
+		if pytext.Strip(r.Body) != "" {
 			chunks = append(chunks, `<div class="prose">`+proseHTML(r.Body)+`</div>`)
 		}
 		if r.Status == catalogRetired {
@@ -725,7 +726,7 @@ func RenderHTML(ix *model.Index, cfg *config.Config) ([]byte, error) {
 		"</head><body>",
 		"<h1>Roadmap</h1>",
 	}
-	if pyStrip(ix.Preamble) != "" {
+	if pytext.Strip(ix.Preamble) != "" {
 		parts = append(parts, `<div class="prose">`+proseHTML(ix.Preamble)+`</div>`)
 	}
 	for _, block := range []string{
@@ -796,7 +797,7 @@ func RenderHTML(ix *model.Index, cfg *config.Config) ([]byte, error) {
 			parts = append(parts, `<div class="prose">`+proseHTML(info.Outro)+`</div>`)
 		}
 	}
-	if pyStrip(ix.Epilogue) != "" {
+	if pytext.Strip(ix.Epilogue) != "" {
 		parts = append(parts, `<div class="prose">`+proseHTML(ix.Epilogue)+`</div>`)
 	}
 	parts = append(parts, "</body></html>")

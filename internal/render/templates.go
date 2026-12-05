@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
@@ -71,18 +72,7 @@ func Require(name string) error {
 		}
 	}
 	return &serr.SlicerError{Code: "unknown_template", Message: fmt.Sprintf(
-		"%s is not a template; the templates are %s", pyRepr(name), strings.Join(TemplateNames, ", "))}
-}
-
-// pyRepr quotes s as Python's repr() does for printable text: single quotes
-// unless s holds one and no double quote. Control characters, which
-// Python escapes, are left as they are.
-func pyRepr(s string) string {
-	s = strings.ReplaceAll(s, `\`, `\\`)
-	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
-		return `"` + s + `"`
-	}
-	return "'" + strings.ReplaceAll(s, "'", `\'`) + "'"
+		"%s is not a template; the templates are %s", pytext.Repr(name), strings.Join(TemplateNames, ", "))}
 }
 
 // Template reads one of the project's templates from .slicer/templates/. A
