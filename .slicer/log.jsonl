@@ -324,3 +324,15 @@
 {"when": "2026-12-05T03:26:26Z", "item": "S14", "action": "note", "from": "", "to": "", "note": "Created the pure, stdlib-only package internal/pytext (IsSpa", "by": "Jon Robbins"}
 {"when": "2026-12-05T03:26:26Z", "item": "S14", "action": "status", "from": "started", "to": "done", "note": "Created the pure, stdlib-only package internal/pytext (IsSpace, Strip, Fields, Repr, ReprList, ShlexQuote) with a table test, and moved S14's own Python string helpers into it. internal/queries and internal/cli/next.go now use it and their private copies are deleted. next --ready now collapses the boundary with Python's str.split() rules (\\x1c-\\x1f count as whitespace), and TestNext_Ready_TextAndSections pins that.", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:51:47Z", "item": "S14", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T03:26:33Z", "item": "S15", "action": "note", "from": "", "to": "", "note": "From S14: next --show is not_implemented (internal/cli/next.", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:26:33Z", "item": "S15", "action": "note", "from": "", "to": "", "note": "From S14 review: internal/cli/next.go inWorkElsewhere has no", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:26:33Z", "item": "S23", "action": "note", "from": "", "to": "", "note": "From S14: next --ready --min-trust/--notes-budget returns no", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:26:33Z", "item": "S55", "action": "add", "from": "", "to": "open", "note": "Move Python-compat string helpers into internal/pytext"}
+{"when": "2026-12-05T03:26:46Z", "item": "S55", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:26:50Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "lead"}
+{"when": "2026-12-05T03:26:50Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T03:26:50Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T03:26:51Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T03:26:51Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T03:26:51Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T03:26:58Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Failing tests"}

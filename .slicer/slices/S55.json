@@ -1,0 +1,41 @@
+{
+  "id": "S55",
+  "title": "Move Python-compat string helpers into internal/pytext",
+  "lead": [
+    "Replace the private Python-compat string helper copies in cli, render and prose with internal/pytext (created by S14), so every package follows Python's whitespace and repr rules from one place."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S14 architect decision arch.python-compat-helpers=1: the copies had already drifted once. One pure stdlib package fixes it for every later port slice."
+    },
+    {
+      "heading": "Files",
+      "body": "- internal/cli/parser.go (pyRepr at :787)\n- internal/render/templates.go (pyRepr at :80)\n- internal/render/text.go (isPySpace, pyFields, pyStrip at :19-25)\n- internal/prose/prose.go (isPySpace, pyStrip at :248-251)\n- internal/pytext/pytext.go (only if a missing helper must be added)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None new: behaviour-preserving refactor. `go test ./internal/cli/ ./internal/render/ ./internal/prose/ ./internal/pytext/` must stay green."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Delete each private copy listed in Files and call the pytext equivalent: pyRepr → pytext.Repr, isPySpace → pytext.IsSpace, pyFields → pytext.Fields, pyStrip → pytext.Strip.\n- If a copy differs in behaviour from pytext, stop and report the difference instead of choosing one.\n- Change nothing else."
+    },
+    {
+      "heading": "Check",
+      "body": "- `grep -rnE 'func (pyRepr|isPySpace|pyFields|pyStrip|pyReprList|shlexQuote)\\b' internal/` prints nothing\n- `go vet ./...` passes\n- `go test ./...` passes"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
