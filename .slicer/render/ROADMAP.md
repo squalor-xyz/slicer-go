@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-62 items · — 27 · done 25 · retired 10
+62 items · — 25 · done 25 · retired 12
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -68,12 +68,12 @@
 | 29 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | — |
 | 30 | [S56](slices/S56.md) | Refuse writes during a git merge and heal stale renders before every locked write | S | 2 |  |  | — |
 | 31 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21 | retired |
-| 32 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | discovered from S55 | — |
+| 32 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
 | 33 | [S59](slices/S59.md) | status command | S | 1 |  | sliver of S16 | — |
 | 34 | [S60](slices/S60.md) | stats command | S | 1 |  | sliver of S16 | — |
 | 35 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  | sliver of S16 | — |
 | 36 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | — |
-| 37 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | discovered from S26 | — |
+| 37 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
 
 ---
 

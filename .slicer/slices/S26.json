@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/sync/sync.go`, tests, `parity/scenarios/sync/`"
+      "body": "- `internal/sync/sync.go`, tests\n- `internal/cli/sync.go` (new; registers handlers[\"sync\"] like render.go/verify.go; payload target/path/stale/detail; `--check` exits DRIFT when a target is stale, as Python cmd_sync in cli_report.py:38-49)\n- `parity/scenarios/sync.json`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestSyncNextItem_TableOrder_NotRanked`"
+      "body": "- `TestSyncNextItem_TableOrder_NotRanked`: the sync next pointer names the first open, non-excluded row in table order even when that row is blocked or ranked lower (Python `test_Next_BlockedFirstOpenItem_IsStillNamedBySync`, tests/test_sync.py:63-67)"
     },
     {
       "heading": "Implement",

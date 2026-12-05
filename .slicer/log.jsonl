@@ -454,3 +454,8 @@
 {"when": "2026-12-05T18:56:38Z", "item": "S63", "action": "add", "from": "", "to": "open", "note": "adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check`"}
 {"when": "2026-12-05T18:56:38Z", "item": "S63", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T18:56:38Z", "item": "S63", "action": "note", "from": "", "to": "", "note": "possible duplicate of S58", "by": "Jon Robbins"}
+{"when": "2026-12-05T18:57:06Z", "item": "S26", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T18:57:06Z", "item": "S26", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T18:57:07Z", "item": "S62", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T18:57:11Z", "item": "S58", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106"}
+{"when": "2026-12-05T18:57:11Z", "item": "S63", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106"}
