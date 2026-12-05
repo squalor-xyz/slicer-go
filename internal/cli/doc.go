@@ -31,7 +31,18 @@
 // Mutating gets Python's _mutating wrapper: --strict or --check without
 // --render, or with --dry-run, is code usage, and under --render --strict
 // its stdout and stderr are buffered and written only when it succeeds; on
-// failure only the error is printed.
+// failure only the error is printed. Such a handler reads its ops mode
+// (save only, save then render, render first) from Context.RenderMode and
+// passes it to ops.RenderGated. --render --check is code not_implemented,
+// before the handler runs, until the check gate is ported (S28).
+//
+// setup.go registers `slicer init` (S18), without the project lock: it runs
+// ops.Init on --root or the working directory and prints "initialised DIR",
+// "next id ID" when --id was given, a relay-roles hint while no
+// relay-roles.json exists and, in a Git work tree, the merge-driver setup
+// (why the drivers exist and the `git config` commands that enable them), or
+// {"root", "dir"} under --json. --relay-roles is
+// code not_implemented until the relay-roles matrix is ported (S29).
 //
 // render.go registers `slicer render` (S12): it plans, compares and writes
 // .slicer/render/ without the project lock, printing "rendered N file(s)" or

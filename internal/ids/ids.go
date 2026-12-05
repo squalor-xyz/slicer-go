@@ -144,6 +144,28 @@ func ParseID(itemID, prefix string) (int, bool) {
 	return n, true
 }
 
+// StartingNumber, Python's starting_number, returns the number of the
+// starting id `slicer init --id` gives. The id must be usable (RequireValid)
+// and be exactly what FormatID writes for its number under prefix and width,
+// so S7 and T.0042 at width 3 are refused while S100 at width 2 is taken. An
+// id of another form is bad_id "... is not an id of this scheme; expected the
+// form ..." naming its own number in that form, or number 1 when it has none.
+func StartingNumber(id, prefix string, width int) (int, error) {
+	if err := RequireValid(id); err != nil {
+		return 0, err
+	}
+	n, ok := ParseID(id, prefix)
+	if ok && FormatID(prefix, n, width) == id {
+		return n, nil
+	}
+	if !ok {
+		n = 1
+	}
+	return 0, &serr.SlicerError{Code: "bad_id", Message: fmt.Sprintf(
+		"%s is not an id of this scheme; expected the form %s (prefix %s, width %d)",
+		repr(id), FormatID(prefix, n, width), repr(prefix), width)}
+}
+
 // Allocate returns an id for a new item, as allocate. With explicit nil it
 // takes FormatNext(index, floor) and sets NextID to max(NextID, floor)+1. An
 // explicit id is taken as given once it is valid, no item has it and no item

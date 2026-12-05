@@ -49,9 +49,19 @@ config or one dotted key, read from `config.json` alone; a key the file
 stores as null reads `null`, a top-level key the config lacks reads
 `(unset)`), and `recommended-workflow`, which prints the embedded
 `generic-recommended-project-workflow.md` unchanged. A `config` write (a
-VALUE or `--unset`) is still code `not_implemented`. The other
-internal packages contain package documentation; their behavior will be
-ported in later slices.
+VALUE or `--unset`) is still code `not_implemented`. S18 ports the core of
+`internal/ops`: `RenderGated` is the single mutation path. Without
+`--render` it saves; with `--render` it saves, then renders; under
+`--render --strict` and `done --render` it stages the writes, renders from
+the mutated state and commits only when the render succeeded, so a render
+failure leaves state and `render/` untouched. History lines carry Python's
+fields in Python's order with a UTC timestamp, and `--owner` and
+`SLICER_CLAIM_OWNER` name the actor. `slicer init` writes the same files as
+Python, byte for byte, which the `init` parity scenario compares, and in a
+Git work tree prints Python's merge-driver setup commands. Until
+their ports land, `init --relay-roles` (S29) and `--check` after a mutation
+(S28) are code `not_implemented`. The other internal packages contain
+package documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
 Python paths below are relative to its `src/slicer/` directory.

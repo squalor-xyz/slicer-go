@@ -1,0 +1,8 @@
+{
+  "fixture": {},
+  "commands": [
+    ["init"],
+    ["init", "--json"],
+    ["init"]
+  ]
+}

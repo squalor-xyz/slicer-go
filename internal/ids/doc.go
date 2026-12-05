@@ -16,6 +16,14 @@
 // case folding where Python uses str.casefold, and ParseID reads ASCII digits
 // that fit in an int where Python's \d and int() take any decimal digits of
 // any size. The two differ only for text no valid id holds and for numbers
-// too large for an int, which ParseID does not count. starting_number,
-// high_water and slug are not ported yet.
+// too large for an int, which ParseID does not count. high_water and slug
+// are not ported yet.
+//
+// StartingNumber ports starting_number: it checks the starting id of `slicer
+// init --id`, with Python's messages: it must be usable, then be exactly what
+// FormatID writes for its
+// number (S7 and T.0042 at width 3 are refused, S100 at width 2 is taken).
+// Otherwise it is bad_id "... is not an id of this scheme; expected the form
+// ..." naming the id's own number in that form, or 1. A number too large for
+// an int, which Python accepts, is refused.
 package ids

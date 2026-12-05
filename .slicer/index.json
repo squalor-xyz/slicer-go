@@ -980,12 +980,41 @@
       "id": "S18",
       "title": "Ops core history and render-gated mutations",
       "short_title": "ops core",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S12"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d9ad95b1-00d1-45da-bd57-0d85bf15343b",
+          "kind": "note",
+          "text": "**2026-12-05** — Python reference (read-only copies for this run): /home/jon/.local/state/ork/t/758b1303351cfc03/1e47cdaaaf5efcd7/python-ref — ops.py, cli_common.py, cli_setup.py (cmd_init), store.py, model.py, config.py, errors.py, render.py, ids.py, templates.py, ARCHITECTURE.md. ../slicer is outside your sandbox. The orchestrator runs the SLICER_PY_SRC parity check at landing.",
+          "created_at": "2026-12-05T01:29:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a7e81e8f-b9cc-4970-9d52-11bdc9bac406",
+          "kind": "",
+          "text": "**2026-12-05** — S18 implemented and green (246 passed, 0 failed; vet and gofmt clean); only the Python-backed TestParity/init run remains unverified because the sandbox denies SLICER_PY_SRC.",
+          "created_at": "2026-12-05T01:50:22Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -1005,7 +1034,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/ops"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
@@ -222,6 +224,51 @@ func TestDispatch_Strict_BuffersOutputUntilSuccess(t *testing.T) {
 	d.Run([]string{"add", "Title", "--render"}, &stdout, &stderr)
 	if stdout.String() != "added S01  Title\n" || stderr.String() != "slicer: a warning\nslicer: render failed\n" {
 		t.Errorf("no --strict: stdout %q stderr %q", stdout.String(), stderr.String())
+	}
+}
+
+// TestDispatch_CheckAfterMutation_NotImplemented: --render --check on a
+// wrapped mutation is refused before the handler runs until the check gate
+// is ported (S28).
+func TestDispatch_CheckAfterMutation_NotImplemented(t *testing.T) {
+	ran := false
+	d := &Dispatcher{Root: Root(), Handlers: map[string]Handler{
+		"done": {Mutating: true, Run: func(*Context) (int, error) { ran = true; return 0, nil }},
+	}}
+	var stdout, stderr bytes.Buffer
+	code := d.Run([]string{"done", "S01", "--render", "--check", "--json"}, &stdout, &stderr)
+	message := "slicer-go does not implement --check after a mutation yet"
+	if code != 2 || stderr.String() != "slicer: "+message+"\n" ||
+		!strings.Contains(stdout.String(), "\"code\": \"not_implemented\",\n    \"message\": \""+message+"\"") {
+		t.Errorf("done --render --check = %d, %q, %q", code, stdout.String(), stderr.String())
+	}
+	if ran {
+		t.Error("the handler ran despite the refused --check")
+	}
+}
+
+// TestContext_RenderMode: a wrapped mutation reads its ops mode from
+// --render and --strict; a dry run renders nothing.
+func TestContext_RenderMode(t *testing.T) {
+	var got []ops.Mode
+	d := &Dispatcher{Root: Root(), Handlers: map[string]Handler{
+		"start":  {Mutating: true, Run: func(ctx *Context) (int, error) { got = append(got, ctx.RenderMode()); return 0, nil }},
+		"import": {Mutating: true, Run: func(ctx *Context) (int, error) { got = append(got, ctx.RenderMode()); return 0, nil }},
+	}}
+	for _, argv := range [][]string{
+		{"start", "S01"},
+		{"start", "S01", "--render"},
+		{"start", "S01", "--render", "--strict"},
+		{"import", "o.md", "--dry-run", "--render"},
+	} {
+		var stdout, stderr bytes.Buffer
+		if code := d.Run(argv, &stdout, &stderr); code != 0 {
+			t.Fatalf("%q = %d, %q", argv, code, stderr.String())
+		}
+	}
+	want := []ops.Mode{ops.SaveOnly, ops.SaveThenRender, ops.RenderFirst, ops.SaveOnly}
+	if !slices.Equal(got, want) {
+		t.Errorf("modes = %v; want %v", got, want)
 	}
 }
 

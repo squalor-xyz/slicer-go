@@ -11,6 +11,7 @@ import (
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/ops"
 	"github.com/squalor-xyz/slicer-go/internal/output"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
@@ -108,6 +109,13 @@ func positive(s string) (any, string) {
 type Context struct {
 	Args           *Args
 	Stdout, Stderr io.Writer
+}
+
+// RenderMode is the ops mode of a wrapped mutation's --render and --strict:
+// save only, save then render, or render first. A --dry-run renders
+// nothing.
+func (c *Context) RenderMode() ops.Mode {
+	return ops.ModeFor(c.Args.Bool("render") && !c.Args.Bool("dry_run"), c.Args.Bool("strict"))
 }
 
 // Handler runs one command path. Run returns the exit status of a completed
@@ -241,6 +249,12 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 		}
 		if a.Bool("check") && !renderOn {
 			return usageErr("--check has no effect without --render")
+		}
+		// The check gate is not ported yet (S28): refuse before the mutation
+		// runs rather than save without the check asked for.
+		if a.Bool("check") {
+			return fail(stdout, stderr, &serr.SlicerError{Code: "not_implemented",
+				Message: "slicer-go does not implement --check after a mutation yet", Command: &command}, jsonOut)
 		}
 		strict = a.Bool("strict")
 	}

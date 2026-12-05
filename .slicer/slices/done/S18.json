@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/ops/ops.go`, `internal/ops/history.go`, `internal/cli/setup.go`, tests"
+      "body": "- `internal/ops/ops.go`, `internal/ops/history.go`, `internal/cli/setup.go`, `internal/cli/common.go` (the Mutating wrapper `--render`/`--strict` plumbing), `parity/scenarios/init.json`, `internal/cli/testdata/python/init/`, tests (`internal/ops/ops_test.go`, `internal/cli/setup_test.go`)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestOps_StrictRenderFailure_LeavesStateUntouched`\n- `TestInit_MatchesPythonInit`"
+      "body": "- `TestOps_StrictRenderFailure_LeavesStateUntouched` (`internal/ops/ops_test.go`)\n- `TestInit_MatchesPythonInit` (`internal/cli/setup_test.go`)"
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/ops/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/init` passes"
+      "body": "- `go test ./internal/ops/ ./internal/cli/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/init` passes and does not skip"
     },
     {
       "heading": "Git",

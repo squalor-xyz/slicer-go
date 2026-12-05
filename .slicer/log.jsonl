@@ -304,3 +304,10 @@
 {"when": "2026-12-05T01:26:49Z", "item": "S17", "action": "note", "from": "", "to": "", "note": "Ported the read side of goals, prose list/show, catalog list", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:26:50Z", "item": "S17", "action": "status", "from": "started", "to": "done", "note": "Ported the read side of goals, prose list/show, catalog list/show, config and recommended-workflow into internal/prose and internal/cli/prose.go. The three review fixes are in: goals drops only trailing newlines from its prose; config prints null for a key the file stores as null and (unset) for an absent top-level key, keeping value:null under --lean; ARCHITECTURE.md is corrected. The prose and prose-edge scenarios plus a probe scenario (84 commands) match the installed Python slicer 1.24.0 byte for byte.", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:26:56Z", "item": "S25", "action": "note", "from": "", "to": "", "note": "From S17 review (later finding, low impact): internal/prose/", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:29:02Z", "item": "S18", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T01:29:03Z", "item": "S18", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T01:29:03Z", "item": "S18", "action": "note", "from": "", "to": "", "note": "Python reference (read-only copies for this run): /home/jon/", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:29:04Z", "item": "S18", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:29:06Z", "item": "S18", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:50:22Z", "item": "S18", "action": "note", "from": "", "to": "", "note": "S18 implemented and green (246 passed, 0 failed; vet and gof", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:50:22Z", "item": "S18", "action": "status", "from": "started", "to": "done", "note": "S18 implemented and green (246 passed, 0 failed; vet and gofmt clean); only the Python-backed TestParity/init run remains unverified because the sandbox denies SLICER_PY_SRC.", "by": "Jon Robbins"}
