@@ -73,7 +73,7 @@
 | 34 | [S59](slices/S59.md) | status command | S | 1 |  | sliver of S16 | — |
 | 35 | [S60](slices/S60.md) | stats command | S | 1 |  | sliver of S16 | — |
 | 36 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  | sliver of S16 | — |
-| 37 | S62 | Replace prose's private repr with pytext.Repr | S | 1 |  |  | — |
+| 37 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | — |
 
 ---
 

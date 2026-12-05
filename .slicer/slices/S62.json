@@ -1,0 +1,39 @@
+{
+  "id": "S62",
+  "title": "Replace prose's private repr with pytext.Repr",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S55 moved the Python-compat string helpers into internal/pytext, but internal/prose/prose.go keeps a private repr (prose.go:285-315) that duplicates pytext.Repr byte for byte (S55 reviewer finding). One implementation keeps repr parity in one place."
+    },
+    {
+      "heading": "Files",
+      "body": "- internal/prose/prose.go"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None new: the change is a refactor with no behaviour change. Existing prose and catalog tests (go test ./internal/prose/ ./internal/cli/) must stay green."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Delete the private func repr in internal/prose/prose.go.\n- Replace its call sites (prose.go:157, NormalizeKind's unknown-kind message, and any other) with pytext.Repr.\n- Drop imports that become unused (unicode, unicode/utf8, fmt if unused)."
+    },
+    {
+      "heading": "Check",
+      "body": "- `grep -nE 'func repr\\b' internal/prose/prose.go` prints nothing\n- `go vet ./...` passes\n- `go test ./...` passes"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

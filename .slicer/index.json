@@ -2985,7 +2985,7 @@
       "title": "Replace prose's private repr with pytext.Repr",
       "short_title": "Replace prose's private repr with pytext.Repr",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S55"
       ],
