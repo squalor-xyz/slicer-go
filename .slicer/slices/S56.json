@@ -24,7 +24,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Port _begin_write once in the shared mutating wrapper, for every locked write, as in cli_common.py and cli.py."
+      "body": "- Port _begin_write once in the shared mutating wrapper, for every locked write, as in cli_common.py and cli.py.\n\nOwner decisions (2026-12-05):\nThe S21-gate note conflicts with \"for every locked write\" in Implement. Which one should the implementer follow? -> follow the note: refuse a merge only for the writes Python refuses, using the cli.py:250-253 `_changes_state` condition, so `next --start` takes the lock but gets no merge refusal (cli_common.py:147-148)."
     },
     {
       "heading": "Check",
