@@ -919,12 +919,41 @@
       "id": "S17",
       "title": "Goals prose catalog and config reads",
       "short_title": "goals prose catalog reads",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S11"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cba1206d-128e-4877-a0dd-236463790dc1",
+          "kind": "note",
+          "text": "**2026-12-05** — Python reference (read-only copies for this run): /home/jon/.local/state/ork/t/fca2ef22740b7374/1e47cdaaaf5efcd7/python-ref — cli_prose.py, cli_common.py, prose.py, workflow.py, generic-recommended-project-workflow.md (the real file behind Python's symlink; embed a byte-identical copy), model.py, config.py, errors.py, templates.py, cli_parser.py, ARCHITECTURE.md. ../slicer is outside your sandbox. The orchestrator runs the SLICER_PY_SRC parity check at landing.",
+          "created_at": "2026-12-05T01:11:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "18c1cd79-8480-4be3-a8ec-48840a5ca923",
+          "kind": "",
+          "text": "**2026-12-05** — Ported the read side of goals, prose list/show, catalog list/show, config and recommended-workflow into internal/prose and internal/cli/prose.go. The three review fixes are in: goals drops only trailing newlines from its prose; config prints null for a key the file stores as null and (unset) for an absent top-level key, keeping value:null under --lean; ARCHITECTURE.md is corrected. The prose and prose-edge scenarios plus a probe scenario (84 commands) match the installed Python slicer 1.24.0 byte for byte.",
+          "created_at": "2026-12-05T01:26:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -944,7 +973,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -37,8 +37,21 @@ Python also renders `RELAY-ROLES.md` from it. S09 adds id allocation to
 `internal/ids` as a library: `Allocate` and `FormatNext` read the `next_id`
 high-water mark, refuse a reused id, a case-only clash and a lowered
 `next_id`, and `CheckPrefixChange` allows only a case change of the prefix.
-The `next-id` and `id-prefix` commands are not ported yet. The other internal packages contain package documentation; their
-behavior will be ported in later slices.
+The `next-id` and `id-prefix` commands are not ported yet. S17 adds the
+pure `internal/prose` package and the read commands it serves, whose output
+the `prose` and `prose-edge` parity scenarios compare with Python byte for
+byte: `goals` (prose without its trailing newlines, with its goal and
+non_goal records), `prose list` and `prose show` (the preamble, goals,
+non_goals, epilogue and `pass.KEY.heading|intro|outro` blocks), `catalog
+list` and `catalog show` (records grouped by kind, active before retired,
+with the items that cite a record), `config` without a VALUE (the effective
+config or one dotted key, read from `config.json` alone; a key the file
+stores as null reads `null`, a top-level key the config lacks reads
+`(unset)`), and `recommended-workflow`, which prints the embedded
+`generic-recommended-project-workflow.md` unchanged. A `config` write (a
+VALUE or `--unset`) is still code `not_implemented`. The other
+internal packages contain package documentation; their behavior will be
+ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
 Python paths below are relative to its `src/slicer/` directory.
@@ -58,6 +71,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
 | `internal/ops` | `ops.py` | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
+| `internal/prose` | `prose.py`, `workflow.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection and the recommended workflow (pure) |
 | `internal/sync` | `sync.py` | Derived document lines |
 | `internal/verify` | `verify.py` | Integrity verification |
 | `internal/check` | `check.py` | Composition of render, sync and verify |

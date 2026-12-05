@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/prose.go`, `internal/prose/`, tests, `parity/scenarios/prose/`"
+      "body": "- `internal/cli/prose.go`, `internal/prose/` (with the embedded `generic-recommended-project-workflow.md`), tests, `parity/scenarios/prose.json` and `parity/scenarios/prose-edge.json` (the harness loads only `parity/scenarios/*.json`; `TestParity/prose` matches both), `ARCHITECTURE.md`"
     },
     {
       "heading": "Failing tests",

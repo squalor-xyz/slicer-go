@@ -1,0 +1,23 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{\"boundary\": null}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 3, \"preamble\": \"\\rX\\ry\", \"passes\": [{\"key\": \"a-very-long-pass-key-name\", \"heading\": \"H\", \"intro\": \" \\n  \\nreal\", \"outro\": \"\\u2028Z\"}], \"items\": [{\"id\": \"S01\", \"title\": \"First\", \"short_title\": \"First\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [\"C01\"], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}, {\"id\": \"S02\", \"title\": \"Second\", \"short_title\": \"Second\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [\"C02\", \"C01\"], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}], \"epilogue\": \"\\t\", \"goals\": \"Goal text.  \\n\\n\", \"non_goals\": \"Only text.\\t\\r\\n\", \"catalog\": {\"next_id\": 3, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": [{\"id\": \"C01\", \"kind\": \"goal\", \"title\": \"Cited\", \"body\": \"One\\rTwo\\n\", \"status\": \"active\", \"reason\": \"\", \"successor\": \"\"}, {\"id\": \"C02\", \"kind\": \"requirement\", \"title\": \"Req\", \"body\": \"\", \"status\": \"active\", \"reason\": \"\", \"successor\": \"\"}]}}\n"
+  },
+  "commands": [
+    ["goals"],
+    ["goals", "--json", "--lean"],
+    ["prose", "list"],
+    ["prose", "list", "--json", "--lean"],
+    ["catalog", "list"],
+    ["catalog", "show", "C01"],
+    ["catalog", "show", "C01", "--json"],
+    ["catalog", "show", "C01", "--json", "--lean"],
+    ["catalog", "show", "C02", "--json", "--lean"],
+    ["config"],
+    ["config", "boundary"],
+    ["config", "boundary", "--json"],
+    ["config", "boundary", "--json", "--lean"],
+    ["config", "relay_contract"],
+    ["config", "relay_contract", "--json", "--lean"]
+  ]
+}
