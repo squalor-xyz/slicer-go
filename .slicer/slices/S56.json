@@ -1,0 +1,39 @@
+{
+  "id": "S56",
+  "title": "Refuse writes during a git merge and heal stale renders before every locked write",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "From the S19 gate: Python's _begin_write (cli_common.py:168-172) refuses a locked write during a git merge and regenerates stale render files first, printing 'regenerated stale render files before this write'. Go has vcs.RequireNoMerge (internal/vcs/vcs.go:390) but nothing calls it, so add/set/move/sort write index.json mid-merge."
+    },
+    {
+      "heading": "Files",
+      "body": "- internal/cli/common.go (Dispatcher.Run mutating path), internal/cli tests, parity/scenarios/begin-write.json"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestMutating_DuringMerge_Refused`: with MERGE_HEAD present, `slicer add X` fails with Python's code and leaves index.json byte-identical.\n- `TestMutating_StaleRender_HealedFirst`: with a stale render, a write prints the heal line on stderr and leaves render current."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Port _begin_write once in the shared mutating wrapper, for every locked write, as in cli_common.py and cli.py."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/cli/` exits 0\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/begin-write` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

@@ -353,3 +353,13 @@
 {"when": "2026-12-05T13:23:21Z", "item": "S19", "action": "note", "from": "", "to": "", "note": "Ported add, set (single, batch and stdin), move and sort to ", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:23:21Z", "item": "S19", "action": "status", "from": "started", "to": "done", "note": "Ported add, set (single, batch and stdin), move and sort to internal/ops/items.go and internal/cli/track.go with Python's validation codes, messages and history notes, and moved Python's _mutating render tail (rendered N file(s), and saved-but-render-failed with exit 1) into Dispatcher.Run. Added the add-set parity scenario and timestamp normalisation for log.jsonl. Section bodies from --file and --stdin now share jsonio.UniversalNewlines. go vet and go test ./... pass (302 passed, 0 failed).", "by": "Jon Robbins"}
 {"when": "2026-12-05T12:58:07Z", "item": "S19", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T13:23:47Z", "item": "S56", "action": "add", "from": "", "to": "open", "note": "Refuse writes during a git merge and heal stale renders before every locked write"}
+{"when": "2026-12-05T13:23:53Z", "item": "S56", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:23:53Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T13:23:54Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T13:23:54Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T13:23:54Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T13:23:54Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T13:23:54Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T13:23:54Z", "item": "S27", "action": "note", "from": "", "to": "", "note": "From S19 gate (later): add --id uses refuseIDTakenElsewhere ", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:23:54Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "Also from S19 gate (later, low): cover add --file/--stdin (t", "by": "Jon Robbins"}

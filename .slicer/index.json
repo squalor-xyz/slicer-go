@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 56,
+  "next_id": 57,
   "preamble": "",
   "passes": [],
   "items": [
@@ -1534,7 +1534,22 @@
         "S18",
         "S10"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c128fb43-576a-445d-ba87-0a333064f128",
+          "kind": "note",
+          "text": "**2026-12-05** — From S19 gate (later): add --id uses refuseIDTakenElsewhere (internal/ops/items.go:313-327), which returns not_implemented for any id a sibling worktree has. Once verify.inherited_ids exists, skip ids inherited from the merge base and refuse via ids.allocate / id_taken_elsewhere / case_collision as Python ops.py:371-373.",
+          "created_at": "2026-12-05T13:23:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -2584,6 +2599,51 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S56",
+      "title": "Refuse writes during a git merge and heal stale renders before every locked write",
+      "short_title": "Refuse writes during a git merge and heal stale renders before every locked write",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S19"
+      ],
+      "note_records": [
+        {
+          "id": "411080f1-b626-4afb-b5b9-fcef8369d642",
+          "kind": "note",
+          "text": "**2026-12-05** — Also from S19 gate (later, low): cover add --file/--stdin (track.go:95-106), set --no-flags (:315-317) and --no-effort (:327-329), add --key K --render printing no rendered line, and non-strict render failure under --json (exit 1, JSON kept).",
+          "created_at": "2026-12-05T13:23:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
         "attempts": 0
       }
     }
