@@ -1,0 +1,77 @@
+{
+  "version": 11,
+  "id_prefix": "S",
+  "id_width": 2,
+  "next_id": 3,
+  "preamble": "",
+  "passes": [],
+  "items": [
+    {
+      "id": "S01",
+      "title": "First | one",
+      "short_title": "First | one",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S02",
+      "title": "Second",
+      "short_title": "Second",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "none",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    }
+  ],
+  "epilogue": "",
+  "goals": "",
+  "non_goals": "",
+  "catalog": {
+    "next_id": 1,
+    "id_prefix": "C",
+    "id_width": 2,
+    "records": []
+  }
+}

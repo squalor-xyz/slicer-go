@@ -26,7 +26,14 @@ flag name), an argparse-compatible parser, `--version`, `--about`, and the
 dispatcher with the project lock for writing handlers and, for handlers
 wrapped as Python's `_mutating`, the `--strict`/`--check` checks and
 `--render --strict` output buffering. Every command answers code `not_implemented` until its handler
-lands. The other internal packages contain package documentation; their
+lands. S12 ports `internal/render` (Python `render.py` and `templates.py`):
+the `{{key}}` expander, the embedded default templates, ROADMAP.md,
+ROADMAP.html and per-slice markdown byte-identical to Python, the generated
+banner with the render format, the plan/compare/write split that `check`
+will reuse, orphan deletion that keeps files without the banner, and the
+`slicer render` handler. Until the relay-roles port lands, rendering a
+project with `.slicer/relay-roles.json` is code `not_implemented`, because
+Python also renders `RELAY-ROLES.md` from it. The other internal packages contain package documentation; their
 behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
@@ -46,7 +53,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/vcs` | `vcs.py` | Allowlisted Git operations |
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
 | `internal/ops` | `ops.py` | Single roadmap mutation path |
-| `internal/render` | `render.py` | Generated views and byte comparison |
+| `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
 | `internal/sync` | `sync.py` | Derived document lines |
 | `internal/verify` | `verify.py` | Integrity verification |
 | `internal/check` | `check.py` | Composition of render, sync and verify |
@@ -56,7 +63,7 @@ Python paths below are relative to its `src/slicer/` directory.
 only: it runs JSON scenarios through the Python slicer and slicer-go and
 compares their output and `.slicer/` trees (see `parity/README.md`). Additional
 Python modules
-listed in Shape, including templates, migration and the TUI, are outside this
+listed in Shape, including migration and the TUI, are outside this
 scaffold.
 
 As behavior is ported, JSON in the checkout remains canonical and generated

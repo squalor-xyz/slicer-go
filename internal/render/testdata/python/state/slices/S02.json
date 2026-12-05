@@ -1,0 +1,39 @@
+{
+  "id": "S02",
+  "title": "Second widget",
+  "lead": [],
+  "depends_note": "**Depends on:** S01",
+  "findings_note": "3 found",
+  "size": "M",
+  "flags": ["hold"],
+  "trees_note": "core, ui",
+  "trees_plural": true,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": ["Legacy note one.", "Legacy   note two.  "]
+}

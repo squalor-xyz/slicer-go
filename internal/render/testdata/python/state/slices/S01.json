@@ -1,0 +1,42 @@
+{
+  "id": "S01",
+  "title": "Parse <input> | emit & tidy",
+  "lead": [
+    "Lead one.",
+    "Lead two."
+  ],
+  "depends_note": null,
+  "findings_note": "two | bugs",
+  "size": "S",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** the GUI.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Why: users asked.\n\n- one\n- two"
+    },
+    {
+      "heading": "Files",
+      "body": "- `src/a.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "step one  \n\n\n\n\nstep two\t\n\n"
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

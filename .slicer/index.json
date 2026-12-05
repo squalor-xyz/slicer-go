@@ -613,12 +613,27 @@
       "id": "S12",
       "title": "Render engine templates and the render command",
       "short_title": "Render",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S11"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5cfaea55-81e1-4683-8570-168bd074dd0c",
+          "kind": "",
+          "text": "**2026-12-05** — Ported render.py and templates.py to internal/render (expander, embedded default templates, ROADMAP.md, ROADMAP.html and slice markdown byte-identical to Python on two Python-generated fixtures, banner with render format 1, plan/compare/write/write_atomic, orphan deletion that keeps foreign files) and wired `slicer render`; per owner decision render.relayroles a project with relay-roles.json is refused with not_implemented, and the RELAY-ROLES.md render is noted on S29.",
+          "created_at": "2026-12-05T00:59:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
@@ -638,7 +653,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -1253,7 +1268,22 @@
       "depends_on": [
         "S18"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b55efb09-43e6-4e4d-9dc3-cee2a1e55fc2",
+          "kind": "",
+          "text": "**2026-12-05** — Owner decision render.relayroles (2026-12-05, S12): S29 also ports the RELAY-ROLES.md render (Python roles.render_markdown, called from render.plan). Until then internal/render.Plan refuses a project with .slicer/relay-roles.json with code not_implemented (TestPlan_RelayRoles_NotImplemented); S29 replaces that refusal with the render and adds a byte-identity test against Python output.",
+          "created_at": "2026-12-05T00:53:34Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",

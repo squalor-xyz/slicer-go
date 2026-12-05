@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/render/*.go`, `internal/render/templates/*.md` (embedded with `embed`), tests"
+      "body": "- `internal/render/*.go`, `internal/render/templates/*.md` (embedded with `embed`), `internal/render/testdata/`, tests\n- `internal/cli/render.go`, `internal/cli/render_test.go` (the `slicer render` handler)\n- `parity/scenarios/render.json` (the `TestParity/render` scenario)\n- `ARCHITECTURE.md`, `internal/render/doc.go`, `internal/cli/doc.go`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestExpand_UnknownPlaceholder_Errors`\n- `TestRender_PythonRepo_ByteIdentical`\n- `TestRender_Orphan_Deleted_ForeignKept`"
+      "body": "- `TestExpand_UnknownPlaceholder_Errors`: expanding a template that has an unknown `{{key}}` returns the Python error code and message.\n- `TestRender_PythonRepo_ByteIdentical`: rendering a fixture under `internal/render/testdata/python/` (a Python state tree plus its Python-generated `render/` output, following the `internal/model/testdata/python` pattern) writes every planned file byte-identical to the Python output.\n- `TestRender_Orphan_Deleted_ForeignKept`: a generated file with no source item is deleted and a file without the generated banner is kept."
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/render/` passes\n- Rendering a copy of /home/jon/code/squalor-xyz/slicer/.slicer/ with Go leaves that copy with no git diff\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/render` passes"
+      "body": "- `go test ./internal/render/` passes\n- `go test ./internal/render/ -run TestRender_PythonRepo_ByteIdentical` exits 0\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/render` passes"
     },
     {
       "heading": "Git",

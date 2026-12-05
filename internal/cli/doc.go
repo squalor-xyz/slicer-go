@@ -32,4 +32,9 @@
 // --render, or with --dry-run, is code usage, and under --render --strict
 // its stdout and stderr are buffered and written only when it succeeds; on
 // failure only the error is printed.
+//
+// render.go registers `slicer render` (S12): it plans, compares and writes
+// .slicer/render/ without the project lock, printing "rendered N file(s)" or
+// "render already current", or {"written": [...]} under --json. A failed
+// write keeps what it wrote and is code io.
 package cli
