@@ -474,3 +474,5 @@
 {"when": "2026-12-05T19:33:34Z", "item": "S64", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T19:33:35Z", "item": "S64", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T19:36:48Z", "item": "S23", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T19:37:06Z", "item": "S65", "action": "add", "from": "", "to": "open", "note": "Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)"}
+{"when": "2026-12-05T19:37:07Z", "item": "S65", "action": "note", "from": "", "to": "", "note": "Split from S23 (spec-check question, 2026-12-05): port Pytho", "by": "Jon Robbins"}
