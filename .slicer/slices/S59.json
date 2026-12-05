@@ -1,0 +1,39 @@
+{
+  "id": "S59",
+  "title": "status command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Sliver of S16. Python cli_queue.py:1020 cmd_status and store.py:912 sibling_work (docs/commands.md)."
+    },
+    {
+      "heading": "Files",
+      "body": "- internal/cli/status.go, internal/queries (SiblingWork), tests, parity/scenarios/status.json"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestStatus_MatchesPythonText`: on a fixture with open, started and done items, `status` and `status --json` print Python's exact bytes (write expectations from python-ref cli_queue.py)."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Port cmd_status and sibling_work into queries.SiblingWork.\n- Fold next.go's inWorkElsewhere/elsewhereCounts and displayTitle into queries.SiblingWork and model.Item.DisplayTitle so list, find, deps, next and status share one reader (see S16 notes)."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/queries/ ./internal/cli/` exits 0\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/status` passes (orchestrator runs it)"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 58,
+  "next_id": 62,
   "preamble": "",
   "passes": [],
   "items": [
@@ -1010,6 +1010,20 @@
           "kind": "note",
           "text": "**2026-12-05** — Carried from S15 (owner answer #3=2): next --show still refuses not_implemented; wire it here or in the slice that exports slice bodies, and test inWorkElsewhere against a real worktree pair.",
           "created_at": "2026-12-05T12:56:50Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a05d3473-8281-48f9-87fb-87a491d72e8e",
+          "kind": "note",
+          "text": "**2026-12-05** — Slivered 2026-12-05 (owner): S59 status, S60 stats, S61 plan-parallel, each size S for the local slot. The sibling-work and next --show notes apply to S59.",
+          "created_at": "2026-12-05T16:32:33Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -2830,6 +2844,124 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S58",
+      "title": "adj: the brief should say when the project has no adj repo, so the spec check does not try adj check",
+      "short_title": "adj: the brief should say when the project has no adj repo, so the spec check does not try adj check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S55",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-532a9728",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S59",
+      "title": "status command",
+      "short_title": "status command",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S14"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "S16",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S60",
+      "title": "stats command",
+      "short_title": "stats command",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S14"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "S16",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S61",
+      "title": "plan-parallel command",
+      "short_title": "plan-parallel command",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S14"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "S16",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

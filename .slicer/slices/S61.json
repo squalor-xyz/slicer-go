@@ -1,0 +1,39 @@
+{
+  "id": "S61",
+  "title": "plan-parallel command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Sliver of S16. Python queries.py:455 plan_parallel and cli_queue.py:464 cmd_plan_parallel (docs/commands.md, \"Waves\")."
+    },
+    {
+      "heading": "Files",
+      "body": "- internal/queries/parallel.go, internal/cli/parallel.go, tests, parity/scenarios/plan-parallel.json"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestPlanParallel_FilesOverlap_SplitsSets`: two ready items whose Files sections name the same path land in different sets; overlap_ignore paths do not split.\n- `TestPlanParallel_WaveConflict_Reported`: items in one wave that overlap are reported as a conflict, as Python does."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Port plan_parallel with overlap_ignore and files_section from config."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/queries/ ./internal/cli/` exits 0\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/plan-parallel` passes (orchestrator runs it)"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

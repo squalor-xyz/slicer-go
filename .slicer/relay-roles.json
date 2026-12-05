@@ -2,6 +2,26 @@
   "version": 3,
   "rows": [
     {
+      "id": "r22",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": false,
+        "sliver": null
+      },
+      "agent": "claude-local",
+      "vendor": "Local",
+      "model": "qwen3.6-35b-a3b",
+      "reasoning": "low",
+      "note": "First choice for a well-specified size S whole slice, cloud rows are the fallback (owner 2026-12-05 11:35 ET: 'Make local the first choice for small slices', applied to slicer-go at the owner's request)"
+    },
+    {
       "id": "r3",
       "role": "implementer",
       "when": {
@@ -371,6 +391,6 @@
       "text": "The spec check before a wave runs the Spec check row (r18): one read-only pass over every ticked slice, answered in one sitting. It is a reviewer row that no lineup uses."
     }
   ],
-  "next_row": 22,
+  "next_row": 23,
   "next_rule": 11
 }
