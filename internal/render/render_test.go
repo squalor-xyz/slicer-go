@@ -355,7 +355,8 @@ func TestPlan_MissingTemplate_StateError(t *testing.T) {
 	if code := codeOf(t, err); code != "state" {
 		t.Errorf("code = %q, want state", code)
 	}
-	if want := path + ": template missing; run `slicer template reset row.md` to restore it"; err.Error() != want {
+	want := filepath.Join(st.Root, store.DirName, store.TemplatesDirName, "row.md")
+	if want := want + ": template missing; run `slicer template reset row.md` to restore it"; err.Error() != want {
 		t.Errorf("message = %q, want %q", err.Error(), want)
 	}
 }
