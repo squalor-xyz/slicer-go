@@ -367,3 +367,10 @@
 {"when": "2026-12-05T13:27:28Z", "item": "S57", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T13:27:28Z", "item": "S57", "action": "note", "from": "", "to": "", "note": "possible duplicate of S49", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:27:47Z", "item": "S21", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T13:37:52Z", "item": "S47", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05)"}
+{"when": "2026-12-05T13:37:53Z", "item": "S49", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05)"}
+{"when": "2026-12-05T13:37:53Z", "item": "S51", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05)"}
+{"when": "2026-12-05T13:37:53Z", "item": "S53", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05)"}
+{"when": "2026-12-05T13:37:53Z", "item": "S57", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05)"}
+{"when": "2026-12-05T13:37:53Z", "item": "S50", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1269 (owner, 2026-12-05)"}
+{"when": "2026-12-05T13:37:53Z", "item": "S48", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1327 (owner, 2026-12-05)"}
