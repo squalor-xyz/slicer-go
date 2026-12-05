@@ -31,9 +31,9 @@ the `{{key}}` expander, the embedded default templates, ROADMAP.md,
 ROADMAP.html and per-slice markdown byte-identical to Python, the generated
 banner with the render format, the plan/compare/write split that `check`
 will reuse, orphan deletion that keeps files without the banner, and the
-`slicer render` handler. Until the relay-roles port lands, rendering a
-project with `.slicer/relay-roles.json` is code `not_implemented`, because
-Python also renders `RELAY-ROLES.md` from it. S09 adds id allocation to
+`slicer render` handler. Since S29 a project with
+`.slicer/relay-roles.json` also renders `RELAY-ROLES.md` from it, as Python
+does. S09 adds id allocation to
 `internal/ids` as a library: `Allocate` and `FormatNext` read the `next_id`
 high-water mark, refuse a reused id, a case-only clash and a lowered
 `next_id`, and `CheckPrefixChange` allows only a case change of the prefix.
@@ -57,9 +57,8 @@ failure leaves state and `render/` untouched. History lines carry Python's
 fields in Python's order with a UTC timestamp, and `--owner` and
 `SLICER_CLAIM_OWNER` name the actor. `slicer init` writes the same files as
 Python, byte for byte, which the `init` parity scenario compares, and in a
-Git work tree prints Python's merge-driver setup commands. Until
-their ports land, `init --relay-roles` (S29) and `--check` after a mutation
-(S28) are code `not_implemented`. S14 ports `internal/queries`: the ranking
+Git work tree prints Python's merge-driver setup commands. Until its port
+lands, `--check` after a mutation (S28) is code `not_implemented`. S14 ports `internal/queries`: the ranking
 `next`, `list` and the TUI share (tier, declared release target, planned
 wave, effective score, queue order) and next's pool with its held, blocked,
 unspecified, capped, sibling-held and claimed skips, one pickup at an offset
@@ -149,6 +148,24 @@ prompt or config write that would change nothing writes, logs and renders
 nothing. The built-in prompts are embedded in `internal/prose/prompts/`.
 `--render --check` after these writes stays code `not_implemented` until
 the check gate (S28).
+S29 ports the relay role matrix (`internal/roles`, `internal/store/roles.go`,
+`internal/ops/roles.go`, `internal/cli/relay.go`): `.slicer/relay-roles.json`
+at schema 3, where a schema 1 or 2 file loads as it is and the next write
+stamps 3; rows with their conditions, including `when.sliver` (an item with
+a parent); rules; and the id counters, so an id is never issued twice. The
+`relay-roles` commands `show`, `init`, `add`, `set`, `remove`, `move`,
+`rule-add`, `rule-edit`, `rule-remove` and `apply` print Python's text,
+JSON, codes and history lines, which the `relay-roles` parity scenario
+compares. `apply` runs a change set of steps, or a `replace` of the whole
+matrix from which the steps are derived. It is all or nothing: every
+problem is reported, naming its step, and nothing is written. An `expect`
+revision that does not match is code `stale_revision`. `recommend` is read
+only. It is built on `roles.Resolve`, which reads nothing from the
+environment: an override, then the preferred agent, then matrix order.
+`init --relay-roles` writes the example matrix after the project. A matrix
+is staged with the index, so a failed `--render --strict` writes nothing.
+`ai relay-roles` is not ported (S32). Casefold moves to `pytext.Casefold`,
+which `roles` and `queries.Casefold` share, since `roles` sits below `queries`.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -171,6 +188,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
 | `internal/outline` | `outline.py` | The `slicer import` outline parser (pure) |
 | `internal/refs` | `refs.py` | `file:line` references in slice text: finding, checking and rewriting |
+| `internal/roles` | `roles.py` | The relay role matrix, change sets and the environment-free resolve (pure) |
 | `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
 | `internal/prose` | `prose.py`, `workflow.py`, the prompt texts of `ai.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection, catalog kinds, the recommended workflow and the built-in prompts (pure) |

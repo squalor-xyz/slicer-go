@@ -7,7 +7,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/squalor-xyz/slicer-go/internal/config"
@@ -166,19 +165,8 @@ func fieldText(st *store.State, it *model.Item, field string) (string, error) {
 	return strings.Join(parts, "\n"), nil
 }
 
-// Casefold approximates Python's str.casefold: each code point lowered after
-// uppercasing, and the sharp s expanded to "ss".
-func Casefold(s string) string {
-	var b strings.Builder
-	for _, r := range s {
-		if r == 'ß' || r == 'ẞ' {
-			b.WriteString("ss")
-			continue
-		}
-		b.WriteRune(unicode.ToLower(unicode.ToUpper(r)))
-	}
-	return b.String()
-}
+// Casefold approximates Python's str.casefold; it is pytext.Casefold.
+func Casefold(s string) string { return pytext.Casefold(s) }
 
 // Snippet is a one-line window of pad code points around a hit at idx of
 // length code points, whitespace collapsed, with "…" where it was cut.

@@ -14,6 +14,7 @@ import (
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/roles"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
@@ -512,16 +513,54 @@ func TestWrite_PartialOnFailure_IOError(t *testing.T) {
 	}
 }
 
-func TestPlan_RelayRoles_NotImplemented(t *testing.T) {
+// TestPlan_RelayRoles_MatchesPython: with the example matrix in
+// .slicer/relay-roles.json, Plan renders RELAY-ROLES.md byte for byte as
+// Python's render.plan does (banner, blank line, roles.render_markdown). The
+// golden file is derived from Python's render_markdown and skeleton.
+func TestPlan_RelayRoles_MatchesPython(t *testing.T) {
 	root := project(t, "python")
-	if err := os.WriteFile(filepath.Join(root, store.DirName, RelayRolesName), []byte("{}\n"), 0o666); err != nil {
+	if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, RelayRolesName), roles.Skeleton(1, 1).ToDict()); err != nil {
 		t.Fatal(err)
 	}
 	st, err := store.Load(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Plan(st); err == nil || codeOf(t, err) != "not_implemented" {
-		t.Errorf("Plan with relay-roles.json = %v, want code not_implemented", err)
+	plan, err := Plan(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := os.ReadFile(filepath.Join("testdata", "python-relay-roles", RelayRolesRenderName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := plan[RelayRolesRenderName]; string(got) != string(want) {
+		t.Errorf("RELAY-ROLES.md =\n%s\nwant\n%s", got, want)
+	}
+}
+
+// Without relay-roles.json Plan has no RELAY-ROLES.md, and a corrupt one
+// fails the plan with code corrupt.
+func TestPlan_RelayRoles_AbsentOrCorrupt(t *testing.T) {
+	root := project(t, "python")
+	st, err := store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := Plan(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := plan[RelayRolesRenderName]; ok {
+		t.Errorf("Plan without relay-roles.json has %s", RelayRolesRenderName)
+	}
+	if err := os.WriteFile(filepath.Join(root, store.DirName, RelayRolesName), []byte("{}\n"), 0o666); err != nil {
+		t.Fatal(err)
+	}
+	if st, err = store.Load(root); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Plan(st); err == nil || codeOf(t, err) != "corrupt" {
+		t.Errorf("Plan with a corrupt relay-roles.json = %v, want code corrupt", err)
 	}
 }

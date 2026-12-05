@@ -13,6 +13,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/ids"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/roles"
 )
 
 // The .slicer/ layout.
@@ -145,16 +146,20 @@ type stage struct {
 	moves  [][2]string
 	files  *ordered[*string]
 	config jsonio.Object
+	roles  bool
 }
 
-// State is a loaded project: config, index, and slice bodies read only when
-// requested.
+// State is a loaded project: config, index, and slice bodies and the
+// relay-roles matrix read only when requested.
 type State struct {
 	Root   string
 	Config *config.Config
 	Index  *model.Index
 	Slices *Slices
 	stage  *stage
+
+	roles       *roles.Matrix
+	rolesLoaded bool
 }
 
 // Load discovers the project from start and reads its config and index.
@@ -371,8 +376,9 @@ func (s *State) BeginStage() error {
 func (s *State) DiscardStage() { s.stage = nil }
 
 // CommitStage flushes held writes in the order unstaged mutations use:
-// moves, slice bodies, the index, config.json, templates and prompts, then
-// history, so a crash mid-flush leaves what an unstaged mutation would. A
+// moves, slice bodies, the index, config.json, relay-roles.json, templates,
+// prompts and file removals, then history, so a crash mid-flush leaves what
+// an unstaged mutation would. A
 // failed history append after the rest saved is code io.
 func (s *State) CommitStage() error {
 	st := s.stage
@@ -403,6 +409,11 @@ func (s *State) CommitStage() error {
 	}
 	if st.config != nil {
 		if err := jsonio.WriteJSON(filepath.Join(s.Dir(), ConfigName), st.config); err != nil {
+			return err
+		}
+	}
+	if st.roles {
+		if err := jsonio.WriteJSON(s.RolesPath(), s.roles.ToDict()); err != nil {
 			return err
 		}
 	}

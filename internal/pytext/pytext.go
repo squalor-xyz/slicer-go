@@ -1,6 +1,6 @@
 // Package pytext holds Go versions of the Python str builtins whose output
 // the port must match byte for byte: str.isspace, str.strip, str.split,
-// repr and shlex.quote. It is pure and uses only the standard library.
+// str.casefold, repr and shlex.quote. It is pure and uses only the standard library.
 //
 // Python's str counts the \x1c-\x1f separators as whitespace, which Go's
 // unicode.IsSpace and strings.Fields do not, so code that ports a Python
@@ -19,6 +19,20 @@ func IsSpace(r rune) bool { return unicode.IsSpace(r) || (r >= 0x1c && r <= 0x1f
 
 // Strip is Python's str.strip() with no argument.
 func Strip(s string) string { return strings.TrimFunc(s, IsSpace) }
+
+// Casefold approximates Python's str.casefold: each code point lowered after
+// uppercasing, and the sharp s expanded to "ss".
+func Casefold(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r == 'ß' || r == 'ẞ' {
+			b.WriteString("ss")
+			continue
+		}
+		b.WriteRune(unicode.ToLower(unicode.ToUpper(r)))
+	}
+	return b.String()
+}
 
 // Fields is Python's str.split() with no separator, except that it returns
 // nil where Python returns an empty list.

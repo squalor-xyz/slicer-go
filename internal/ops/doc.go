@@ -126,6 +126,18 @@
 // a starting id of the scheme, an index with items) and writes nothing when
 // one fails. An existing index is kept unless --id or a new scheme changes
 // it, and a rewritten one keeps its schema version; history is never
-// touched. --relay-roles is code not_implemented until
-// the relay-roles matrix is ported (S29).
+// touched. With --relay-roles it then writes the example matrix under the
+// project lock as `relay-roles init --render --strict` does, and keeps a
+// matrix that already exists.
+//
+// The relay-roles mutations (roles.go) edit a copy of the matrix:
+// PlanRoleAdd, PlanRoleSet, PlanRoleRemove, PlanRoleMove, PlanRuleAdd,
+// PlanRuleEdit and PlanRuleRemove return a RoleChange, which Apply saves
+// and records as one history line (item relay-roles.ID, action
+// relay-roles, the op as the note). A change that changes nothing writes
+// nothing. PlanRolesApply runs a change set, all or nothing: every problem
+// is collected, each naming its step, and the set is refused with the first
+// problem's code. A stale expect is stale_revision. RolesInit writes the
+// example matrix; with force it replaces one and numbers the example from
+// the old counters.
 package ops

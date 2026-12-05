@@ -15,9 +15,9 @@
 // a template write it holds; a missing one is code state, never a fallback,
 // and one that is not UTF-8 is code io. The
 // embedded templates/*.md are the defaults Python `slicer init` writes and
-// `slicer template reset` restores. While the relay-roles port is pending,
-// Plan refuses a project with .slicer/relay-roles.json (code
-// not_implemented), since Python also renders RELAY-ROLES.md from it.
+// `slicer template reset` restores. When .slicer/relay-roles.json exists,
+// Plan also returns RELAY-ROLES.md, the banner and roles.RenderMarkdown of the
+// matrix the state holds; a corrupt matrix fails the render with its code.
 //
 // Compare reads the render directory: a planned file is missing or
 // differing, and any other .md or .html file is an orphan when its first

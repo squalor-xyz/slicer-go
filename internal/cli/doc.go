@@ -102,8 +102,9 @@
 // "next id ID" when --id was given, a relay-roles hint while no
 // relay-roles.json exists and, in a Git work tree, the merge-driver setup
 // (why the drivers exist and the `git config` commands that enable them), or
-// {"root", "dir"} under --json. --relay-roles is
-// code not_implemented until the relay-roles matrix is ported (S29).
+// {"root", "dir"} under --json. --relay-roles (S29) writes the example
+// matrix and prints "wrote PATH", or "kept PATH: ..." for an existing one,
+// and adds relay_roles (the path) under --json.
 //
 // verify.go registers `slicer verify` (S27), without the project lock: it
 // prints the offline findings, then the git ones (internal/verify), one
@@ -161,4 +162,17 @@
 // not_implemented until the check gate is ported (S28). template show
 // --default and ai show need no project; ai show outside a project prints the
 // built-in prompt.
+//
+// relay.go registers the relay-roles commands (S29). show and recommend take
+// no lock and write nothing: show prints the matrix Markdown, or {relay_roles,
+// rows, rules, revision} under --json; recommend prints each role's row and
+// why it was chosen ([override], [preferred_agent], [matrix_order]) with its
+// alternatives, from --well-specified, --split, --prefer-agent and --select
+// alone, never the environment. init, add, set, remove, move, rule-add,
+// rule-edit and rule-remove are wrapped and run under the project lock; an
+// edit that changes nothing prints "ID unchanged" and writes, logs and
+// renders nothing. apply reads a change set from --file (relative to --root)
+// or --stdin. It prints one line per step, "dry run: nothing was written"
+// under --dry-run, then "revision X", or "revision X (unchanged)" when
+// nothing changed. It takes the lock unless --dry-run is given.
 package cli

@@ -117,11 +117,15 @@ type InitOptions struct {
 }
 
 // InitResult is what Init did: the project root and its .slicer directory,
-// the starting id when one was given, and whether a relay-roles.json exists.
+// the starting id when one was given, and whether a relay-roles.json
+// exists. Under --relay-roles, RelayRolesPath is the matrix and
+// RelayRolesWritten says whether this call wrote it.
 type InitResult struct {
-	Root, Dir  string
-	StartID    string
-	RelayRoles bool
+	Root, Dir         string
+	StartID           string
+	RelayRoles        bool
+	RelayRolesPath    string
+	RelayRolesWritten bool
 }
 
 func initError(code, format string, args ...any) error {
@@ -175,8 +179,11 @@ func resolve(path string) (string, error) {
 // is given or the scheme changed, keeping the schema version it was read
 // with; otherwise the index is left as it is. It
 // appends to .gitignore the gitignoreLines it lacks, and makes the done
-// folder. History is never touched. RelayRoles is not ported yet (S29) and
-// is code not_implemented, after the checks and before any write.
+// folder. With RelayRoles it then writes the example relay-roles matrix as
+// Python's init --relay-roles does: under the project lock, rendered first
+// (render/ gets the roadmap and RELAY-ROLES.md) with its relay-roles init
+// history line, unless a relay-roles.json already exists, which is kept.
+// Otherwise history is never touched.
 func Init(root string, opts InitOptions) (*InitResult, error) {
 	// An empty root resolves to the working directory.
 	root, err := resolve(root)
@@ -233,10 +240,6 @@ func Init(root string, opts InitOptions) (*InitResult, error) {
 				"Use `add --id` instead", dir)
 		}
 	}
-	if opts.RelayRoles {
-		return nil, initError("not_implemented", "slicer-go does not implement `slicer init --relay-roles` yet")
-	}
-
 	if err := os.MkdirAll(dir, 0o777); err != nil {
 		return nil, err
 	}
@@ -281,7 +284,36 @@ func Init(root string, opts InitOptions) (*InitResult, error) {
 	if opts.StartID != nil {
 		result.StartID = *opts.StartID
 	}
+	if opts.RelayRoles {
+		result.RelayRolesPath = filepath.Join(dir, render.RelayRolesName)
+		if result.RelayRolesWritten, err = initRelayRoles(root, result.RelayRolesPath); err != nil {
+			return nil, err
+		}
+	}
 	return result, nil
+}
+
+// initRelayRoles is init --relay-roles: the example matrix relay-roles init
+// --render --strict writes, under the project lock. An existing matrix is
+// kept, never replaced. It reports whether it wrote one.
+func initRelayRoles(root, path string) (bool, error) {
+	release, err := store.ProjectLock(root, store.LockTimeout())
+	if err != nil {
+		return false, err
+	}
+	defer release()
+	st, err := store.Load(root)
+	if err != nil {
+		return false, err
+	}
+	if isFile(path) {
+		return false, nil
+	}
+	_, err = RenderGated(st, RenderFirst, func() error {
+		_, _, err := RolesInit(st, false, false)
+		return err
+	})
+	return err == nil, err
 }
 
 // lineBoundaries are the characters Python's str.splitlines splits at; the

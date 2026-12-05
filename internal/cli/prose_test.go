@@ -420,7 +420,7 @@ func TestTemplateSet_StrictRender(t *testing.T) {
 	if !strings.Contains(roadmap, "| One |") || !strings.Contains(roadmap, " S01 |\n") {
 		t.Errorf("ROADMAP.md does not use the new row template:\n%s", roadmap)
 	}
-	// slicer-go cannot render the relay-roles matrix yet, so its file makes
+	// A relay-roles.json that is not a usable matrix (code corrupt) makes
 	// every render fail.
 	writeFile(t, filepath.Join(root, store.DirName, render.RelayRolesName), "{}\n")
 	before := slicerTree(t, root)

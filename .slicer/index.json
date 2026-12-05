@@ -1822,7 +1822,7 @@
       "id": "S29",
       "title": "Relay role matrix and relay-roles commands",
       "short_title": "relay-roles",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S18"
@@ -1855,6 +1855,48 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "999e4988-7c91-4117-a9c9-191a1275ac38",
+          "kind": "note",
+          "text": "**2026-12-05** — Python reference (read-only), per role: architect /home/jon/.local/state/ork/t/51a1d73b2a84f3ae/9b9369aea11f16f1/python-ref, implementer round 1 /home/jon/.local/state/ork/t/51a1d73b2a84f3ae/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/51a1d73b2a84f3ae/77bdb253f5073eb1/python-ref. Files: src/slicer/{roles,cli_relay,cli_setup,cli_parser,render,ops,model,config,jsonio}.py, src/slicer/templates/, tests/test_*role*.py, docs/{commands,configuration,agents}.md, ARCHITECTURE.md. Use Read/Grep on it; do not ask for ../slicer access. The orchestrator runs the parity check.",
+          "created_at": "2026-12-05T21:10:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "c9f2949e-16a4-4db3-a832-80f00b127707",
+          "kind": "note",
+          "text": "**2026-12-05** — Orchestrator parity run after round 3 (2026-12-05) fails: TestParity/relay-roles command 32 of 66 (relay-roles set r23 --model opus --render). (1) Python prints 'slicer: regenerated stale render files before this write: RELAY-ROLES.md': an earlier step left RELAY-ROLES.md stale. Healing stale renders before locked writes is S56's scope; change the scenario so no step leaves renders stale before the next write. (2) Real diff in RELAY-ROLES.md after that command. Python row: '| r23 | Reviewer | well specified, whole slice, size S, M or XL, importance 2 or 3, urgency 1 | Codex CLI | OpenAI | opus | high | second \\| opinion |'. Go row: '| r23 | Reviewer | well specified, whole slice, not a sliver, effort 1 or 2, size S, M or XL, importance 2 or 3, urgency 1 | Codex CLI | OpenAI | m1 | high | second \\| opinion |'. Go shows the old model m1 and extra 'not a sliver, effort 1 or 2' conditions; find which earlier step set them and why Python's state differs (compare relay-roles.json after each step against python-ref roles.py). Add a unit test for each fix. The orchestrator reruns the parity check.",
+          "created_at": "2026-12-05T22:10:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d2f7276b-46b1-438f-b5dd-eeb3101b4978",
+          "kind": "",
+          "text": "**2026-12-05** — S29 ports the relay role matrix (schema 3, with schemas 1 and 2 loading without a write, and when.sliver), the relay-roles commands (show, recommend on an environment-free resolve, init, add, set, remove, move, the rule commands, apply with change sets and replace), the RELAY-ROLES.md render and init --relay-roles. The parity scenario renders after every matrix change, so no step leaves RELAY-ROLES.md stale, and a test pins the Python row from the parity run. The full suite passes (434), vet and slicer check are clean, and the Python parity run is left to the orchestrator.",
+          "created_at": "2026-12-05T22:18:53Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -1876,7 +1918,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

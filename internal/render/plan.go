@@ -14,14 +14,16 @@ import (
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/ids"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/roles"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
 // Plan returns the full expected contents of .slicer/render/, keyed by
-// slash path relative to it: ROADMAP.md, ROADMAP.html and one markdown file
-// per item that has a slice body. Templates are read in Python's order
-// (roadmap.md, row.md, then slice.md), so the first problem reported is the
-// same.
+// slash path relative to it: ROADMAP.md, ROADMAP.html, RELAY-ROLES.md when
+// .slicer/relay-roles.json exists, and one markdown file per item that has a
+// slice body. Templates and the matrix are read in Python's order
+// (roadmap.md, row.md, the matrix, then slice.md), so the first problem
+// reported is the same.
 func Plan(st *store.State) (map[string][]byte, error) {
 	cfg, ix := st.Config, st.Index
 	roadmapTemplate, err := Template(st, "roadmap.md")
@@ -39,11 +41,12 @@ func Plan(st *store.State) (map[string][]byte, error) {
 	if out[RoadmapHTMLName], err = RenderHTML(ix, cfg); err != nil {
 		return nil, err
 	}
-	// Python renders the relay-roles matrix to RELAY-ROLES.md. Its port has
-	// not landed; rendering without it would delete that file as an orphan.
-	if info, err := os.Stat(filepath.Join(st.Dir(), RelayRolesName)); err == nil && info.Mode().IsRegular() {
-		return nil, &serr.SlicerError{Code: "not_implemented", Message: fmt.Sprintf(
-			"slicer-go cannot render %s from %s yet", RelayRolesRenderName, RelayRolesName)}
+	matrix, err := st.Roles()
+	if err != nil {
+		return nil, err
+	}
+	if matrix != nil {
+		out[RelayRolesRenderName] = []byte(Banner(".slicer/"+RelayRolesName) + "\n\n" + roles.RenderMarkdown(matrix, 1))
 	}
 	sliceTemplate, err := Template(st, "slice.md")
 	if err != nil {

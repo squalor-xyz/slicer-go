@@ -15,8 +15,10 @@ func init() { handlers["init"] = Handler{Run: runInit} }
 
 // runInit makes --root, or the working directory, a project through
 // ops.Init and prints "initialised DIR", "next id ID" when --id was given,
-// and a hint while no relay-roles.json exists; --json prints the root and
-// the .slicer directory.
+// then under --relay-roles "wrote PATH" or, for an existing matrix, "kept
+// PATH: ...", and otherwise a hint while no relay-roles.json exists; --json
+// prints the root and the .slicer directory, and relay_roles (the matrix
+// path) under --relay-roles.
 func runInit(ctx *Context) (int, error) {
 	a := ctx.Args
 	opts := ops.InitOptions{Force: a.Bool("force"), RelayRoles: a.Bool("relay_roles")}
@@ -39,16 +41,27 @@ func runInit(ctx *Context) (int, error) {
 	if opts.StartID != nil {
 		lines = append(lines, "next id "+res.StartID)
 	}
-	if !res.RelayRoles {
+	payload := jsonio.Object{
+		{Key: "root", Value: jsonio.String(res.Root)},
+		{Key: "dir", Value: jsonio.String(res.Dir)},
+	}
+	switch {
+	case opts.RelayRoles:
+		payload = append(payload, jsonio.Member{Key: "relay_roles", Value: jsonio.String(res.RelayRolesPath)})
+		if res.RelayRolesWritten {
+			lines = append(lines, "wrote "+res.RelayRolesPath)
+		} else {
+			lines = append(lines, "kept "+res.RelayRolesPath+": it already exists, and init never replaces it; "+
+				"`slicer relay-roles init --force` replaces it")
+		}
+	case !res.RelayRoles:
+		// Only while no matrix exists: the hint names relay-roles init, which
+		// refuses otherwise.
 		lines = append(lines, "relay roles: no matrix written; run `slicer relay-roles init` to write the example one")
 	}
 	// The merge-driver setup is human output only, and only in a Git work tree.
 	if vcs.IsRepo(res.Root) {
 		lines = append(lines, "", renderDriverSetup())
-	}
-	payload := jsonio.Object{
-		{Key: "root", Value: jsonio.String(res.Root)},
-		{Key: "dir", Value: jsonio.String(res.Dir)},
 	}
 	b, err := output.Emit(payload, strings.Join(lines, "\n"), output.Options{JSON: a.Bool("json"), Lean: a.Bool("lean")})
 	if err != nil {

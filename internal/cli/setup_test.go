@@ -381,17 +381,21 @@ func TestInit_GitRepo_PrintsDriverSetup(t *testing.T) {
 	}
 }
 
-// init --relay-roles is not ported until the relay-roles matrix is (S29); it
-// refuses before writing anything.
-func TestInit_RelayRoles_NotImplemented(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "p")
+// init --relay-roles writes the example matrix once the project exists, and
+// its --json adds the matrix path; TestInit_RelayRoles_WritesMatrix in
+// relay_test.go checks the files.
+func TestInit_RelayRoles_JSON(t *testing.T) {
+	root := filepath.Join(realTemp(t), "p")
+	dir := filepath.Join(root, store.DirName)
+	path := filepath.Join(dir, "relay-roles.json")
 	code, out, errOut := run(t, "init", "--root", root, "--relay-roles", "--json")
-	message := "slicer-go does not implement `slicer init --relay-roles` yet"
-	if code != 2 || !strings.Contains(out, `"code": "not_implemented"`) || errOut != "slicer: "+message+"\n" {
-		t.Errorf("init --relay-roles = %d, %q, %q", code, out, errOut)
+	want := "{\n  \"root\": \"" + jsonEsc(root) + "\",\n  \"dir\": \"" + jsonEsc(dir) + "\",\n  \"relay_roles\": \"" +
+		jsonEsc(path) + "\"\n}\n"
+	if code != 0 || out != want || errOut != "" {
+		t.Errorf("init --relay-roles --json = %d, %q, %q; want %q", code, out, errOut, want)
 	}
-	if _, err := os.Stat(root); err == nil {
-		t.Errorf("init --relay-roles wrote %s", root)
+	if !exists(path) {
+		t.Errorf("init --relay-roles did not write %s", path)
 	}
 }
 
