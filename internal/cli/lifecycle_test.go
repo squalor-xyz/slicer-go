@@ -9,6 +9,7 @@ import (
 
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/render"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
@@ -651,10 +652,11 @@ func TestLand_PrintsGitCommands(t *testing.T) {
 	main, wt := landProject(t, started("S01"))
 	head := gitOut(t, main, "rev-parse", "HEAD")
 	code, out, errOut := run(t, "land", "S01", "--branch", "feat", "--note", "landed", "--owner", "kim", "--root", main)
+	qm, qwt := pytext.ShlexQuote(main), pytext.ShlexQuote(wt)
 	want := "S01 -> done\nrendered 3 file(s)\ngit commands left to run:\n" +
-		"git -C " + main + " add -A .slicer && git -C " + main + " commit -m \"S01 done\"\n" +
-		"git -C " + main + " worktree remove " + wt + "\n" +
-		"git -C " + main + " branch -d feat\n"
+		"git -C " + qm + " add -A .slicer && git -C " + qm + " commit -m \"S01 done\"\n" +
+		"git -C " + qm + " worktree remove " + qwt + "\n" +
+		"git -C " + qm + " branch -d feat\n"
 	if code != 0 || out != want || errOut != "" {
 		t.Fatalf("land = %d\n%s\n%q; want\n%s", code, out, errOut, want)
 	}
@@ -693,6 +695,9 @@ func TestLand_Refusals(t *testing.T) {
 	}
 	plain := lifecycleProject(t, started("S01"))
 	code, _, errOut := run(t, "land", "S01", "--branch", "feat", "--note", "x", "--root", plain)
+	if resolved, err := filepath.EvalSymlinks(plain); err == nil {
+		plain = resolved
+	}
 	if code != 2 || errOut != "slicer: "+plain+" is not a git repository; run land in the repository that merged the slice\n" {
 		t.Errorf("land outside git = %d, %q", code, errOut)
 	}
