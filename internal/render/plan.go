@@ -62,7 +62,7 @@ func Plan(st *store.State) (map[string][]byte, error) {
 		if err := ids.RequireValid(it.ID); err != nil {
 			return nil, err
 		}
-		data, err := renderSlice(sl, sliceTemplate, it.RenderedNotes(), headerLines(ix, it))
+		data, err := RenderSlice(sl, sliceTemplate, it.RenderedNotes(), HeaderLines(ix, it))
 		if err != nil {
 			return nil, err
 		}

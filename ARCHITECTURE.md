@@ -72,8 +72,20 @@ as Python for `-n`, `--tree`, `--size`, `--flag`, `--no-flag`,
 null item and what is blocked. `--start`, `--show`, note packs and `-r` are
 code `not_implemented` until their ports land. S14 also adds
 `internal/pytext`, the Python string builtins (str.isspace, str.strip,
-str.split, repr and shlex.quote) that `queries` and `next` use. The other
-internal packages contain
+str.split, repr and shlex.quote) that `queries` and `next` use. S15 ports
+the read commands `list`, `find`, `show` (with `--section` and `--context`),
+`deps` (with `--overlap` and `--format mermaid`), `sections` and `log`
+(`internal/cli/queue.go`) with Python's text and JSON, including list's `!`
+blocked marker and legend, the hidden count and sibling-worktree work
+(`wt:NAME` claims and `only_in_sibling`). The `reads-*` parity scenarios
+compare them. `internal/queries` gains the find search, path overlap, live
+spec gaps, slivers and the sibling-worktree read; `internal/model` gains the
+lookups render, graph and the read commands share (display title, item and
+catalog lookup, records of a kind, release-target keys, score, quadrant,
+effort order and the log line). `internal/render` exports `RenderSlice`,
+`HeaderLines` and `Citations` for `show`. `list -r` and show's note packs
+(`--min-trust`, `--notes-budget`) are code `not_implemented` until their ports
+land. The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.

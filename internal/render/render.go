@@ -95,76 +95,8 @@ func Banner(source string) string {
 		"Do not edit. -->", BannerPrefix, source, RenderFormat)
 }
 
-// The index lookups render needs, as Python's Index and Catalog provide them.
-
-func itemByID(ix *model.Index, id string) *model.Item {
-	for n := range ix.Items {
-		if ix.Items[n].ID == id {
-			return &ix.Items[n]
-		}
-	}
-	return nil
-}
-
-func recordByID(ix *model.Index, id string) *model.CatalogRecord {
-	for n := range ix.Catalog.Records {
-		if ix.Catalog.Records[n].ID == id {
-			return &ix.Catalog.Records[n]
-		}
-	}
-	return nil
-}
-
-// recordsOfKind lists a kind's active records, then its retired ones, each
-// in catalog order.
-func recordsOfKind(ix *model.Index, kind string) []model.CatalogRecord {
-	var active, retired []model.CatalogRecord
-	for _, r := range ix.Catalog.Records {
-		switch {
-		case r.Kind != kind:
-		case r.Status == catalogRetired:
-			retired = append(retired, r)
-		default:
-			active = append(active, r)
-		}
-	}
-	return append(active, retired...)
-}
-
-// passKeys lists the declared release targets, then the other keys items
-// use, in first-use order.
-func passKeys(ix *model.Index) []string {
-	var keys []string
-	for _, p := range ix.Passes {
-		if !slices.Contains(keys, p.Key) {
-			keys = append(keys, p.Key)
-		}
-	}
-	for _, it := range ix.Items {
-		if !slices.Contains(keys, it.PassKey) {
-			keys = append(keys, it.PassKey)
-		}
-	}
-	return keys
-}
-
-func passInfo(ix *model.Index, key string) *model.PassInfo {
-	for n := range ix.Passes {
-		if ix.Passes[n].Key == key {
-			return &ix.Passes[n]
-		}
-	}
-	return nil
-}
-
-// displayTitle is the short title when it is a non-empty string, else the
-// title.
-func displayTitle(it *model.Item) string {
-	if short, ok := it.ShortTitle.(jsonio.String); ok && short != "" {
-		return string(short)
-	}
-	return it.Title
-}
+// The index and catalog lookups and the display title come from
+// internal/model, as Python's render reads them from model.py.
 
 // textField returns a field Python keeps unchecked (size, findings) as the
 // string it must be; nil is the default "". Python fails on any other type.
@@ -216,7 +148,7 @@ func joinPresent(sep string, parts ...string) string {
 func citeHeader(ix *model.Index, it *model.Item) string {
 	var parts []string
 	for _, id := range it.Cites {
-		r := recordByID(ix, id)
+		r := ix.Catalog.Get(id)
 		if r == nil {
 			parts = append(parts, id)
 			continue
@@ -238,15 +170,36 @@ func parentHeader(ix *model.Index, it *model.Item) string {
 	if it.Parent == "" {
 		return ""
 	}
-	if parent := itemByID(ix, it.Parent); parent != nil {
-		return "Parent: " + it.Parent + " " + displayTitle(parent)
+	if parent := ix.Get(it.Parent); parent != nil {
+		return "Parent: " + it.Parent + " " + parent.DisplayTitle()
 	}
 	return "Parent: " + it.Parent
 }
 
-// headerLines are an item's extra slice header lines: parent, then cites.
-func headerLines(ix *model.Index, it *model.Item) string {
+// HeaderLines are an item's extra slice header lines: parent, then cites.
+func HeaderLines(ix *model.Index, it *model.Item) string {
 	return joinPresent("\n", parentHeader(ix, it), citeHeader(ix, it))
+}
+
+// Citations resolves the catalog records an item cites, in cite order; an
+// id the catalog lacks keeps only its id, with every other field empty.
+func Citations(ix *model.Index, it *model.Item) jsonio.Array {
+	out := jsonio.Array{}
+	for _, id := range it.Cites {
+		r := ix.Catalog.Get(id)
+		if r == nil {
+			r = &model.CatalogRecord{ID: id}
+		}
+		out = append(out, jsonio.Object{
+			{Key: "id", Value: jsonio.String(r.ID)},
+			{Key: "kind", Value: jsonio.String(r.Kind)},
+			{Key: "title", Value: jsonio.String(r.Title)},
+			{Key: "status", Value: jsonio.String(r.Status)},
+			{Key: "reason", Value: jsonio.String(r.Reason)},
+			{Key: "successor", Value: jsonio.String(r.Successor)},
+		})
+	}
+	return out
 }
 
 // citeCallouts are the roadmap-row notes for cited retired assumptions and
@@ -254,7 +207,7 @@ func headerLines(ix *model.Index, it *model.Item) string {
 func citeCallouts(ix *model.Index, it *model.Item) []string {
 	var notes []string
 	for _, id := range it.Cites {
-		r := recordByID(ix, id)
+		r := ix.Catalog.Get(id)
 		if r != nil && r.Status == catalogRetired && calloutKind(r.Kind) {
 			notes = append(notes, "retired "+r.Kind+" "+r.ID)
 		}
@@ -332,8 +285,9 @@ func sliceBody(sl *model.Slice, template string, itemNotes []string, cites strin
 	return tidy(body), nil
 }
 
-// renderSlice is a slice's generated markdown.
-func renderSlice(sl *model.Slice, template string, itemNotes []string, cites string) ([]byte, error) {
+// RenderSlice is a slice's generated markdown, banner included: what render
+// writes and `slicer show` prints.
+func RenderSlice(sl *model.Slice, template string, itemNotes []string, cites string) ([]byte, error) {
 	body, err := sliceBody(sl, template, itemNotes, cites)
 	if err != nil {
 		return nil, err
@@ -374,7 +328,7 @@ func renderRow(it *model.Item, position int, cfg *config.Config, template string
 	if err != nil {
 		return "", err
 	}
-	title := cell(displayTitle(it))
+	title := cell(it.DisplayTitle())
 	if title == "" {
 		title = "(untitled " + it.ID + ")"
 	}
@@ -445,12 +399,12 @@ type displayGroup struct {
 }
 
 // displayGroups returns the tables in roadmap order: version keys newest
-// first, then other keys in passKeys order, then the items with no release
+// first, then other keys in PassKeys order, then the items with no release
 // target (not done first, then done). A declared target with no items still
 // gets a table.
 func displayGroups(ix *model.Index, cfg *config.Config) []displayGroup {
 	var versions, others []string
-	for _, key := range passKeys(ix) {
+	for _, key := range ix.PassKeys() {
 		switch {
 		case key == "":
 		case versionParts(key) != nil:
@@ -477,7 +431,7 @@ func displayGroups(ix *model.Index, cfg *config.Config) []displayGroup {
 	}
 	contemporary := members(func(it *model.Item) bool { return it.PassKey == "" && it.Status != cfg.DoneStatus })
 	archive := members(func(it *model.Item) bool { return it.PassKey == "" && it.Status == cfg.DoneStatus })
-	declaredEmpty := passInfo(ix, "") != nil
+	declaredEmpty := ix.PassInfo("") != nil
 	if len(contemporary) > 0 || (declaredEmpty && len(archive) == 0) {
 		groups = append(groups, displayGroup{"", contemporary, true})
 	}
@@ -575,7 +529,7 @@ func RenderRoadmap(ix *model.Index, cfg *config.Config, template, rowTemplate st
 	for _, shown := range displayGroups(ix, cfg) {
 		var info *model.PassInfo
 		if shown.prose {
-			info = passInfo(ix, shown.key)
+			info = ix.PassInfo(shown.key)
 		}
 		var lines []string
 		if info != nil && info.Heading != "" {
@@ -618,8 +572,8 @@ func RenderRoadmap(ix *model.Index, cfg *config.Config, template, rowTemplate st
 	}
 	body, err := Expand(template, map[string]string{
 		"preamble":  ix.Preamble,
-		"goals":     kindMarkdown("Goals", ix.Goals, recordsOfKind(ix, "goal")),
-		"non_goals": kindMarkdown("Non-goals", ix.NonGoals, recordsOfKind(ix, "non_goal")),
+		"goals":     kindMarkdown("Goals", ix.Goals, ix.Catalog.OfKind("goal", true)),
+		"non_goals": kindMarkdown("Non-goals", ix.NonGoals, ix.Catalog.OfKind("non_goal", true)),
 		"catalog":   catalogMarkdown(ix),
 		"summary":   summary(ix, cfg, identity),
 		"groups":    strings.Join(chunks, "\n\n---\n\n"),
@@ -674,7 +628,7 @@ func kindMarkdown(heading, prose string, records []model.CatalogRecord) string {
 func catalogMarkdown(ix *model.Index) string {
 	var sections []string
 	for _, kh := range catalogHeadings[2:] {
-		if records := recordsOfKind(ix, kh[0]); len(records) > 0 {
+		if records := ix.Catalog.OfKind(kh[0], true); len(records) > 0 {
 			sections = append(sections, kindMarkdown(kh[1], "", records))
 		}
 	}
@@ -775,15 +729,15 @@ func RenderHTML(ix *model.Index, cfg *config.Config) ([]byte, error) {
 		parts = append(parts, `<div class="prose">`+proseHTML(ix.Preamble)+`</div>`)
 	}
 	for _, block := range []string{
-		kindHTML("Goals", ix.Goals, recordsOfKind(ix, "goal")),
-		kindHTML("Non-goals", ix.NonGoals, recordsOfKind(ix, "non_goal")),
+		kindHTML("Goals", ix.Goals, ix.Catalog.OfKind("goal", true)),
+		kindHTML("Non-goals", ix.NonGoals, ix.Catalog.OfKind("non_goal", true)),
 	} {
 		if block != "" {
 			parts = append(parts, block)
 		}
 	}
 	for _, kh := range catalogHeadings[2:] {
-		if block := kindHTML(kh[1], "", recordsOfKind(ix, kh[0])); block != "" {
+		if block := kindHTML(kh[1], "", ix.Catalog.OfKind(kh[0], true)); block != "" {
 			parts = append(parts, block)
 		}
 	}
@@ -793,7 +747,7 @@ func RenderHTML(ix *model.Index, cfg *config.Config) ([]byte, error) {
 	for _, shown := range displayGroups(ix, cfg) {
 		var info *model.PassInfo
 		if shown.prose {
-			info = passInfo(ix, shown.key)
+			info = ix.PassInfo(shown.key)
 		}
 		if info != nil && info.Heading != "" {
 			parts = append(parts, "<h2>"+e(info.Heading)+"</h2>")
@@ -827,7 +781,7 @@ func RenderHTML(ix *model.Index, cfg *config.Config) ([]byte, error) {
 				if err != nil {
 					return nil, err
 				}
-				title := displayTitle(it)
+				title := it.DisplayTitle()
 				if title == "" {
 					title = "(untitled " + it.ID + ")"
 				}

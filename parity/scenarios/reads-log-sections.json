@@ -1,0 +1,37 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{\"sections\": [\"Why\", \"Files\", \"Implement\", \"Check\"], \"required_sections\": [\"Implement\", \"Check\"]}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 3, \"preamble\": \"\", \"passes\": [], \"items\": [{\"id\": \"S01\", \"title\": \"One\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": true, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}, {\"id\": \"S02\", \"title\": \"Two\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": true, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}], \"epilogue\": \"\", \"goals\": \"\", \"non_goals\": \"\", \"catalog\": {\"next_id\": 1, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": []}}\n",
+    ".slicer/slices/S01.json": "{\"id\": \"S01\", \"title\": \"One\", \"lead\": [], \"depends_note\": null, \"findings_note\": \"\", \"size\": \"\", \"flags\": [], \"trees_note\": \"\", \"trees_plural\": false, \"boundary\": \"\", \"sections\": [{\"heading\": \"Files\", \"body\": \"- `a/x.go`\\n- `b/y.go`\"}], \"notes\": []}\n",
+    ".slicer/slices/S02.json": "{\"id\": \"S02\", \"title\": \"Two\", \"lead\": [], \"depends_note\": null, \"findings_note\": \"\", \"size\": \"\", \"flags\": [], \"trees_note\": \"\", \"trees_plural\": false, \"boundary\": \"\", \"sections\": [{\"heading\": \"Files\", \"body\": \"- `a/x.go`\"}], \"notes\": []}\n",
+    ".slicer/templates/slice.md": "# {{id}} {{emdash}} {{title}}\n\n{{header}}\n\n{{sections}}\n",
+    ".slicer/log.jsonl": "{\"when\": \"2026-01-01T10:00:00Z\", \"item\": \"S01\", \"action\": \"add\", \"from\": \"\", \"to\": \"open\", \"note\": \"One\"}\n{\"when\": \"2026-01-02T10:00:00Z\", \"item\": \"S02\", \"action\": \"add\", \"from\": \"\", \"to\": \"open\", \"note\": \"Two  \", \"by\": \"kim\"}\n{\"when\": \"2026-01-01T10:00:00Z\", \"item\": \"S01\", \"action\": \"edit\", \"from\": \"open\", \"to\": \"open\", \"note\": \"\"}\n{\"when\": \"2026-01-03T10:00:00+02:00\", \"item\": \"S01\", \"action\": \"start\", \"from\": \"open\", \"to\": \"started\", \"note\": \"go\", \"by\": \"lee\"}\n{\"when\": \"2026-01-03T09:30:00.5Z\", \"item\": \"S02\", \"action\": \"edit\", \"from\": \"open\", \"to\": \"open\", \"note\": \"tweak\", \"by\": \"kim\"}\n{\"when\": \"yesterday\", \"item\": \"S09\", \"action\": \"add\", \"from\": \"\", \"to\": \"open\", \"note\": \"bad when\"}\n"
+  },
+  "commands": [
+    ["sections"],
+    ["sections", "--json"],
+    ["sections", "--json", "--lean"],
+    ["log"],
+    ["log", "--json"],
+    ["log", "--json", "--lean"],
+    ["log", "--limit", "2"],
+    ["log", "--limit", "-2"],
+    ["log", "--limit", "0"],
+    ["log", "--limit", "0", "--json"],
+    ["log", "--item", "S01"],
+    ["log", "--item", "S01", "--item", "S02", "--action", "edit"],
+    ["log", "--by", "kim"],
+    ["log", "--action", "nope"],
+    ["log", "--item", "S77", "--json"],
+    ["log", "--item", "S01", "--since", "2026-01-01T10:00:00Z"],
+    ["log", "--item", "S01", "--since", "2026-01-01T11:00:00+01:00", "--until", "2026-01-03T08:00:00Z"],
+    ["log", "--item", "S02", "--until", "20260103T093000.5Z"],
+    ["log", "--item", "S02", "--since", "2026-01-03 09:30:00.500001+00:00"],
+    ["log", "--since", "2026-01-02"],
+    ["log", "--until", "nope"],
+    ["log", "--since", "2026-01-03T00:00:00Z", "--until", "2026-01-02T00:00:00Z"],
+    ["log", "--since", "2026-01-01T00:00:00Z"],
+    ["log", "--item", "S09", "--since", "2026-01-01T00:00:00Z", "--json"],
+    ["deps", "--overlap", "S01", "S02"]
+  ]
+}

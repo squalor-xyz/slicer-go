@@ -1,0 +1,21 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{\"statuses\": {\"open\": \"—\", \"started\": \"in progress now\", \"done\": \"done\", \"parked\": \"parked\"}, \"started_status\": \"started\", \"files_section\": \"Paths\"}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 6, \"preamble\": \"\", \"passes\": [{\"key\": \"v1\", \"heading\": \"## First\", \"intro\": \"\", \"outro\": \"\"}, {\"key\": \"v2\", \"heading\": \"\", \"intro\": \"\", \"outro\": \"\"}], \"items\": [{\"id\": \"S01\", \"title\": \"Wave two in v1\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"M\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"v1\", \"wave\": 2, \"group\": \"\", \"reason\": \"\", \"importance\": 3, \"urgency\": 3, \"effort\": 2, \"attempts\": 0}}, {\"id\": \"S02\", \"title\": \"Wave one in v1\", \"short_title\": \"\", \"status\": \"started\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"S\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"v1\", \"wave\": 1, \"group\": \"\", \"reason\": \"\", \"importance\": 1, \"urgency\": 1, \"effort\": 1, \"attempts\": 0}}, {\"id\": \"S03\", \"title\": \"No target\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [\"S01\"], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 3, \"urgency\": 3, \"effort\": null, \"attempts\": 0}}, {\"id\": \"S04\", \"title\": \"Undeclared target\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"later-release\", \"wave\": 12, \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 1, \"effort\": null, \"attempts\": 0}}, {\"id\": \"S05\", \"title\": \"In v2\", \"short_title\": \"\", \"status\": \"done\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": {\"owner\": \"kim\", \"at\": \"2026-01-01T00:00:00Z\"}, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"v2\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}], \"epilogue\": \"\", \"goals\": \"\", \"non_goals\": \"\", \"catalog\": {\"next_id\": 1, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": []}}\n"
+  },
+  "commands": [
+    ["list"],
+    ["list", "--all"],
+    ["list", "--release-target", "v1"],
+    ["list", "--pass", "v1"],
+    ["list", "--wave", "1"],
+    ["list", "--wave", "02"],
+    ["list", "--in-work"],
+    ["list", "--review"],
+    ["list", "--sort", "score", "--all"],
+    ["list", "--json", "--lean"],
+    ["deps"],
+    ["deps", "--overlap", "S01", "S02"],
+    ["find", "wave"]
+  ]
+}

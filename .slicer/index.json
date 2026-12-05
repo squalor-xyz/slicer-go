@@ -868,7 +868,7 @@
       "id": "S15",
       "title": "Read commands list find show deps sections log",
       "short_title": "list find show deps log",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S14"
@@ -929,6 +929,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "77faa4fd-0cef-4cd1-9007-d765cee3063f",
+          "kind": "note",
+          "text": "**2026-12-05** — Read-only Python reference copies for this run: /home/jon/.local/state/ork/t/2c5a4da4248731b8/1e47cdaaaf5efcd7/python-ref (ARCHITECTURE.md cli_args.py cli_common.py cli_parser.py cli_queue.py cli_report.py cli_track.py commands.md config.py errors.py graph.py model.py note_pack.py queries.py relayrun.py render.py store.py vcs.py ). ../slicer is outside the sandbox; use these. The SLICER_PY_SRC parity check is run by the orchestrator at landing.",
+          "created_at": "2026-12-05T03:28:30Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "36a4fdbd-b88e-41cf-a1d1-9526ef3ba853",
+          "kind": "",
+          "text": "**2026-12-05** — Ported list, find, show, deps, sections and log with Python-identical text and JSON (five reads-* parity scenarios plus sibling-worktree cases checked against the Python oracle); SiblingWork now keeps the last copy of a duplicate local id as Python does; full suite 285 passed, 0 failed.",
+          "created_at": "2026-12-05T12:56:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -950,7 +978,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

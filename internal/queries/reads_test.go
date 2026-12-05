@@ -1,0 +1,151 @@
+package queries
+
+import (
+	"reflect"
+	"slices"
+	"testing"
+
+	"github.com/squalor-xyz/slicer-go/internal/config"
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/model"
+)
+
+// Find matches the casefolded needle in each field in scope order and keeps
+// a whitespace-collapsed window of 25 code points around the first hit.
+func TestFind_FirstFieldAndSnippet(t *testing.T) {
+	one := item("S01", 2, 2)
+	one.Title = "Ärger with the parser"
+	one.Findings = jsonio.String("parser")
+	two := item("S02", 2, 2)
+	two.Title = "Other"
+	st := project(t, "{}\n", nil, []model.Item{one, two}, model.Slice{ID: "S02", Title: "Other",
+		Boundary: "**B**", Lead: []string{"lead"}, Sections: []model.Section{
+			{Heading: "Why", Body: "a\n\nlong   body text that mentions the PARSER somewhere in the middle of it all"}}})
+	hits, err := Find(st, FindFields, "parser")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got [][3]string
+	for _, h := range hits {
+		got = append(got, [3]string{h.Item.ID, h.Field, h.Snippet})
+	}
+	want := [][3]string{
+		{"S01", "title", "Ärger with the parser"},
+		{"S02", "body", "…y text that mentions the PARSER somewhere in the middle…"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("hits = %q; want %q", got, want)
+	}
+	hits, err = Find(st, []string{"findings"}, "ärger")
+	if err != nil || len(hits) != 0 {
+		t.Fatalf("findings-only hits = %v, %v; want none", hits, err)
+	}
+	if hits, _ := Find(st, []string{"title"}, "ÄRGER"); len(hits) != 1 || hits[0].Snippet != "Ärger with the parser" {
+		t.Fatalf("casefolded title hit = %v", hits)
+	}
+	// The ellipsis marks any cut, even of one code point at either end.
+	for _, c := range []struct {
+		text             string
+		idx, length, pad int
+		want             string
+	}{
+		{"äbcdef", 2, 1, 1, "…bcd…"},
+		{"äbcdef", 1, 1, 1, "äbc…"},
+		{"äbcdef", 4, 1, 1, "…def"},
+		{"äb c\n\td", 0, 7, 0, "äb c d"},
+	} {
+		if got := Snippet(c.text, c.idx, c.length, c.pad); got != c.want {
+			t.Errorf("Snippet(%q, %d, %d, %d) = %q; want %q", c.text, c.idx, c.length, c.pad, got, c.want)
+		}
+	}
+}
+
+// Slivers are the items whose parent names the id, in index order.
+func TestSliversOf_IndexOrder(t *testing.T) {
+	a, b, c := item("S01", 2, 2), item("S02", 2, 2), item("S03", 2, 2)
+	b.Parent, c.Parent = "S01", "S01"
+	ix := &model.Index{Items: []model.Item{c, a, b}}
+	if got := ids(SliversOf(ix, "S01")); !slices.Equal(got, []string{"S03", "S02"}) {
+		t.Fatalf("slivers = %q", got)
+	}
+}
+
+// LiveSpecGaps reports gaps only for an open or started item.
+func TestLiveSpecGaps_OpenOrStartedOnly(t *testing.T) {
+	open, done := item("S01", 2, 2), item("S02", 2, 2)
+	open.HasSlice, done.HasSlice, done.Status = true, true, "done"
+	empty := func(id string) model.Slice {
+		return model.Slice{ID: id, Sections: []model.Section{{Heading: "Failing tests", Body: "no names"}}}
+	}
+	st := project(t, "{}\n", nil, []model.Item{open, done}, empty("S01"), empty("S02"))
+	e, p, err := LiveSpecGaps(st, &st.Index.Items[0])
+	if err != nil || !slices.Equal(e, []string{"Implement", "Check"}) || !slices.Equal(p, []string{"Failing tests"}) {
+		t.Fatalf("open gaps = %q, %q, %v", e, p, err)
+	}
+	e, p, err = LiveSpecGaps(st, &st.Index.Items[1])
+	if err != nil || len(e) != 0 || len(p) != 0 {
+		t.Fatalf("done gaps = %q, %q, %v; want none", e, p, err)
+	}
+}
+
+// ItemFilePaths reads the files_section; PathOverlap pairs the items in
+// argument order and leaves out overlap_ignore paths.
+func TestPaths_FilesAndOverlap(t *testing.T) {
+	a, b, c := item("S01", 2, 2), item("S02", 2, 2), item("S03", 2, 2)
+	a.HasSlice, b.HasSlice = true, true
+	files := func(id, body string) model.Slice {
+		return model.Slice{ID: id, Sections: []model.Section{{Heading: "Files", Body: body}}}
+	}
+	st := project(t, `{"files_section": "Files", "overlap_ignore": ["internal/c.go"]}`+"\n", nil, []model.Item{a, b, c},
+		files("S01", "- `internal/a.go`\n- `internal/c.go`\n- `internal/b.go`"), files("S02", "- `internal/b.go`, `internal/c.go`"))
+	got, err := ItemFilePaths(st, "S01")
+	if err != nil || !slices.Equal(got, []string{"internal/a.go", "internal/c.go", "internal/b.go"}) {
+		t.Fatalf("ItemFilePaths(S01) = %q, %v", got, err)
+	}
+	if got, _ := ItemFilePaths(st, "S03"); len(got) != 0 {
+		t.Fatalf("ItemFilePaths(S03) = %q; want none", got)
+	}
+	pairs, err := PathOverlap(st, []string{"S02", "S01", "S03"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Overlap{{"S02", "S01", []string{"internal/b.go"}}, {"S02", "S03", []string{}}, {"S01", "S03", []string{}}}
+	if !reflect.DeepEqual(pairs, want) {
+		t.Fatalf("overlap = %v; want %v", pairs, want)
+	}
+	if _, err := PathOverlap(st, []string{"S01", "S09"}); err == nil {
+		t.Fatal("PathOverlap with an unknown id succeeded")
+	}
+	st.Config.FilesSection = ""
+	if _, err := PathOverlap(st, []string{"S01", "S02"}); err == nil {
+		t.Fatal("PathOverlap without files_section succeeded")
+	}
+}
+
+// The claim cell names the owner, `*` for unclaimed work in progress, the
+// first sibling worktree (+N more), else `-`; a sibling's review shows on
+// an open row as the review status.
+func TestClaimCellAndDisplayedStatus(t *testing.T) {
+	cfg := config.New()
+	sib := []Sibling{{Worktree: "wt1", Status: "review"}, {Worktree: "wt2", Status: "started"}}
+	for _, tc := range []struct {
+		it       model.Item
+		siblings []Sibling
+		claim    string
+		status   string
+	}{
+		{model.Item{Status: "open", ClaimOwner: "kim"}, nil, "kim", "open"},
+		{model.Item{Status: "done", ClaimOwner: "kim"}, nil, "-", "done"},
+		{model.Item{Status: "started"}, sib, "*", "started"},
+		{model.Item{Status: "open"}, sib, "wt:wt1+1", "review"},
+		{model.Item{Status: "open"}, sib[1:], "wt:wt2", "open"},
+		{model.Item{Status: "parked"}, sib, "wt:wt1+1", "parked"},
+	} {
+		if got := ClaimCell(cfg, &tc.it, tc.siblings); got != tc.claim {
+			t.Errorf("ClaimCell(%s, %v) = %q; want %q", tc.it.Status, tc.siblings, got, tc.claim)
+		}
+		if got := DisplayedStatus(cfg, &tc.it, tc.siblings); got != tc.status {
+			t.Errorf("DisplayedStatus(%s, %v) = %q; want %q", tc.it.Status, tc.siblings, got, tc.status)
+		}
+	}
+}

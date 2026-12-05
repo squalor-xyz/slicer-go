@@ -210,14 +210,7 @@ func Mermaid(ix *model.Index, focus *string) string {
 	lines := []string{"graph TD"}
 	for _, it := range ix.Items {
 		if nodes[it.ID] {
-			// ShortTitle holds any stored JSON value (model.Item); only a
-			// non-empty string is used as the label.
-			short, _ := it.ShortTitle.(jsonio.String)
-			title := string(short)
-			if title == "" {
-				title = it.Title
-			}
-			label := strings.ReplaceAll(strings.ReplaceAll(title, `"`, "'"), "\n", " ")
+			label := strings.ReplaceAll(strings.ReplaceAll(it.DisplayTitle(), `"`, "'"), "\n", " ")
 			lines = append(lines, "  "+it.ID+`["`+it.ID+" "+label+`"]`)
 		}
 	}

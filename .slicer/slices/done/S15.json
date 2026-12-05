@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/queue.go`, `internal/queries/*.go`, tests, `parity/scenarios/reads/`"
+      "body": "- `internal/cli/queue.go`, `internal/queries/*.go`, tests, `parity/scenarios/reads-*.json` (scenarios with inline fixtures)\n- `internal/model/*.go` (display_title, item/record lookup, records-of-kind and pass helpers moved from `internal/render/render.go` and the short_title fallback from `internal/graph/graph.go`), `internal/render/render.go`, `internal/graph/graph.go`"
     },
     {
       "heading": "Failing tests",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/queries/ ./internal/cli/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/reads` passes on a copy of /home/jon/code/squalor-xyz/slicer/.slicer/"
+      "body": "- `go test ./internal/queries/ ./internal/cli/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/reads -v` exits 0 and prints at least one \"--- PASS: TestParity/reads\" line"
     },
     {
       "heading": "Git",
