@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 62,
+  "next_id": 63,
   "preamble": "",
   "passes": [],
   "items": [
@@ -2976,6 +2976,51 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S62",
+      "title": "Replace prose's private repr with pytext.Repr",
+      "short_title": "Replace prose's private repr with pytext.Repr",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S55"
+      ],
+      "note_records": [
+        {
+          "id": "ddd95aaf-e600-438e-a296-fc8f972d211d",
+          "kind": "note",
+          "text": "**2026-12-05** — From S55 review (run ork-20261205-163209-a5e817d4): internal/prose/prose.go:285-315 repr duplicates pytext.Repr byte for byte (used at prose.go:157); delete it and call pytext.Repr.",
+          "created_at": "2026-12-05T17:47:34Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
         "effort": 1,
         "attempts": 0
       }
