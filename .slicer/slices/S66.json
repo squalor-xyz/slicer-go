@@ -1,0 +1,39 @@
+{
+  "id": "S66",
+  "title": "claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on claude-code in spec check of S56, project slicer-go, item S56:\n\nallow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case)\n\nEvidence: four Writes under tmp/fake/.git/ (HEAD, objects/.keep, refs/heads/.keep, MERGE_HEAD) were denied as \"a sensitive file\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
