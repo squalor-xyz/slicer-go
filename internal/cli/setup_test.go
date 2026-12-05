@@ -151,7 +151,7 @@ func TestInit_JSON_AlreadyExists_Force(t *testing.T) {
 	writeFile(t, filepath.Join(dir, "templates", "extra.md"), "mine\n")
 	writeFile(t, filepath.Join(dir, "index.json"), "{\"x\": 1}\n")
 	writeFile(t, filepath.Join(dir, "log.jsonl"), "{}\n")
-	if code, out, errOut := run(t, "init", "--root", root, "--force", "--json", "--lean"); code != 0 || out != `{"root":"`+root+`","dir":"`+dir+`"}`+"\n" {
+	if code, out, errOut := run(t, "init", "--root", root, "--force", "--json", "--lean"); code != 0 || out != `{"root":"`+jsonEsc(root)+`","dir":"`+jsonEsc(dir)+`"}`+"\n" {
 		t.Fatalf("init --force = %d, %q, %q", code, out, errOut)
 	}
 	python := pythonInitTree(t)
