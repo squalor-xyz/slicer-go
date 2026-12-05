@@ -105,6 +105,15 @@
 // {"root", "dir"} under --json. --relay-roles is
 // code not_implemented until the relay-roles matrix is ported (S29).
 //
+// verify.go registers `slicer verify` (S27), without the project lock: it
+// prints the offline findings, then the git ones (internal/verify), one
+// "LEVEL ITEM MESSAGE" line each with "-" for no item, or "N items verified;
+// nothing to report", or {checked, git, errors, findings} under --json, and
+// exits 1 when any finding is an error. --landed ID prints whether the item
+// is done and committed on --on REF (HEAD by default), or the landed report
+// under --json, and exits 1 when it has not landed; --on without --landed is
+// code usage.
+//
 // render.go registers `slicer render` (S12): it plans, compares and writes
 // .slicer/render/ without the project lock, printing "rendered N file(s)" or
 // "render already current", or {"written": [...]} under --json. A failed

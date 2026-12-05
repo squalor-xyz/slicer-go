@@ -2,6 +2,7 @@ package ops
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/queries"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 	"github.com/squalor-xyz/slicer-go/internal/vcs"
+	"github.com/squalor-xyz/slicer-go/internal/verify"
 )
 
 // The item mutations of Python ops.py: add, set_fields_many, move and
@@ -306,22 +308,49 @@ func IDFloor(st *store.State) int {
 	return ids.FloorFrom(indexes, st.Index.IDPrefix)
 }
 
-// refuseIDTakenElsewhere is Python's check that an explicit id is not one a
-// sibling checkout filed itself. Telling a sibling's own id from one both
-// inherited needs the merge-base read of verify.inherited_ids, which is not
-// ported, so an explicit id a sibling checkout has is code not_implemented.
+// refuseIDTakenElsewhere is Python's _refuse_id_taken_elsewhere: an explicit
+// id that a sibling checkout filed itself would collide on merge, so it is
+// refused with code id_taken_elsewhere, or case_collision when only the case
+// differs. An id both checkouts inherited from their merge base
+// (verify.InheritedIDs) is one item, not a clash, and is left to
+// ids.Allocate.
 func refuseIDTakenElsewhere(st *store.State, id string) error {
 	if !vcs.IsRepo(st.Root) {
 		return nil
 	}
-	_, indexes := SiblingIndexes(st.Root)
+	oursHead, _ := vcs.Resolve(st.Root, "HEAD")
+	paths, indexes := SiblingIndexes(st.Root)
 	folded := queries.Casefold(id)
-	for _, ix := range indexes {
-		for _, it := range ix.Items {
-			if queries.Casefold(it.ID) == folded {
-				return stateErr("not_implemented", "slicer-go does not implement `add --id` for an id a sibling worktree has yet")
+	for n, ix := range indexes {
+		var theirs *model.Item
+		for i := range ix.Items {
+			if queries.Casefold(ix.Items[i].ID) == folded {
+				theirs = &ix.Items[i]
+				break
 			}
 		}
+		if theirs == nil {
+			continue
+		}
+		inherited := false
+		for value := range verify.InheritedIDs(st, oursHead, paths[n]) {
+			if queries.Casefold(value) == folded {
+				inherited = true
+				break
+			}
+		}
+		if inherited {
+			continue
+		}
+		name := filepath.Base(paths[n])
+		if theirs.ID != id {
+			return stateErr("case_collision", "id %s differs only in case from %s, filed in worktree %s as %s; "+
+				"on a case-insensitive filesystem they would be the same file. "+
+				"Use `slicer next-id` for a free id, or leave out --id", id, theirs.ID, name, pytext.Repr(theirs.Title))
+		}
+		return stateErr("id_taken_elsewhere", "id %s is already filed in worktree %s as %s, and this "+
+			"checkout did not inherit it from their merge base, so the two would collide on merge. "+
+			"Use `slicer next-id` for a free id, or leave out --id", id, name, pytext.Repr(theirs.Title))
 	}
 	return nil
 }

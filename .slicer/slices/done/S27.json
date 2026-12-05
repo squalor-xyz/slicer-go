@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/verify/verify.go`, tests, `parity/scenarios/verify/`"
+      "body": "- `internal/verify/verify.go`, `internal/verify/verify_test.go`, `internal/verify/doc.go`\n- `internal/cli/verify.go` (new: `verify` handler with `--landed` and `--on`), `internal/cli/doc.go`\n- `internal/ops/items.go` refuseIDTakenElsewhere (items.go:309-327), `internal/ops/items_test.go`, `internal/ops/doc.go:30-32`\n- `parity/scenarios/verify.json` (replaces the directory `parity/scenarios/verify/`)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestVerify_DanglingCite_Fails`\n- `TestVerifyLanded_NoHistory_Passes`"
+      "body": "- `TestVerify_DanglingCite_Fails` (internal/verify/verify_test.go)\n- `TestVerifyLanded_NoHistory_Passes` (internal/verify/verify_test.go)\n- `TestAdd_ExplicitIDTakenElsewhere` (internal/ops/items_test.go): a sibling worktree own id is refused with id_taken_elsewhere or case_collision; an id inherited from the merge base goes to ids.Allocate"
     },
     {
       "heading": "Implement",

@@ -2,7 +2,9 @@ package ops
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
@@ -155,5 +157,89 @@ func TestSet_BatchCorruptTarget_RefusesAll(t *testing.T) {
 		if it.Status != "open" {
 			t.Errorf("%s status = %q; want open", it.ID, it.Status)
 		}
+	}
+}
+
+// gitT runs a test-setup git command in dir with no global or system
+// configuration and a fixed identity.
+func gitT(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+filepath.Join(dir, ".no-gitconfig"),
+		"GIT_AUTHOR_NAME=Test", "GIT_AUTHOR_EMAIL=test@example.invalid",
+		"GIT_COMMITTER_NAME=Test", "GIT_COMMITTER_EMAIL=test@example.invalid")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
+	}
+}
+
+// writeIndex writes the default config and an index of items (prefix S,
+// width 2, next_id 10) under root.
+func writeIndex(t *testing.T, root string, items ...model.Item) {
+	t.Helper()
+	dir := filepath.Join(root, store.DirName)
+	if err := os.MkdirAll(dir, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, store.ConfigName), []byte("{}\n"), 0o666); err != nil {
+		t.Fatal(err)
+	}
+	ix := &model.Index{Version: model.SchemaVersion, IDPrefix: "S", IDWidth: 2, NextID: 10,
+		Items: items, Catalog: model.Catalog{NextID: 1, IDPrefix: "C", IDWidth: 2}}
+	if err := jsonio.WriteJSON(filepath.Join(dir, store.IndexName), ix.ToDict()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestAdd_ExplicitIDTakenElsewhere: `add --id` refuses an id a sibling
+// worktree filed itself (id_taken_elsewhere, or case_collision when only the
+// case differs), naming the worktree and the sibling's title, and saves
+// nothing. An id both checkouts inherited from their merge base is one item,
+// so it is left to ids.Allocate, which refuses it as already_exists here.
+func TestAdd_ExplicitIDTakenElsewhere(t *testing.T) {
+	parent, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	main := filepath.Join(parent, "main")
+	if err := os.MkdirAll(main, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	gitT(t, main, "init", "-q", "-b", "main")
+	writeIndex(t, main, item("S01", "One"))
+	gitT(t, main, "add", "-A")
+	gitT(t, main, "commit", "-q", "-m", "base")
+	sibling := filepath.Join(parent, "wt-a")
+	gitT(t, main, "worktree", "add", "-q", "-b", "a", sibling)
+	writeIndex(t, sibling, item("S01", "One"), item("S05", "Five in a"))
+	before := snapshot(t, filepath.Join(main, store.DirName))
+
+	for _, c := range []struct{ id, code, message string }{
+		{"S05", "id_taken_elsewhere", "id S05 is already filed in worktree wt-a as 'Five in a', and this checkout " +
+			"did not inherit it from their merge base, so the two would collide on merge. " +
+			"Use `slicer next-id` for a free id, or leave out --id"},
+		{"s05", "case_collision", "id s05 differs only in case from S05, filed in worktree wt-a as 'Five in a'; " +
+			"on a case-insensitive filesystem they would be the same file. " +
+			"Use `slicer next-id` for a free id, or leave out --id"},
+		{"S01", "already_exists", "id S01 already exists; ids are never reused"},
+	} {
+		st := load(t, main)
+		id := c.id
+		_, err := Add(st, "Mine", AddOptions{ID: &id})
+		wantCode(t, err, c.code)
+		if err.Error() != c.message {
+			t.Errorf("add --id %s message = %q; want %q", c.id, err.Error(), c.message)
+		}
+		if st.Index.NextID != 10 || len(st.Index.Items) != 1 {
+			t.Errorf("add --id %s changed the index in memory", c.id)
+		}
+	}
+	if diff := changed(before, snapshot(t, filepath.Join(main, store.DirName))); len(diff) != 0 {
+		t.Fatalf("a refused add changed %q", diff)
+	}
+	id := "S06"
+	if added, err := Add(load(t, main), "Mine", AddOptions{ID: &id}); err != nil || added.ID != "S06" {
+		t.Fatalf("add --id S06 = %v, %v; want the free id taken", added, err)
 	}
 }

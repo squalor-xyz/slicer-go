@@ -28,8 +28,10 @@
 // ids (no_such_item), self-dependency, a retired dependency and new cycles,
 // every problem in one error. An omitted release target inherits the
 // previous item's. An explicit id goes through ids.Allocate above the
-// sibling worktrees' floor; an explicit id a sibling worktree has is code
-// not_implemented until verify's inherited-id read is ported. SetFieldsMany
+// sibling worktrees' floor; an explicit id a sibling worktree filed itself
+// is code id_taken_elsewhere (case_collision when only the case differs),
+// while one both inherited from their merge base (verify.InheritedIDs) is
+// left to ids.Allocate. SetFieldsMany
 // validates the whole request, reads every target's slice (an unreadable one
 // refuses the batch before anything changes), then sets the fields in the
 // order given, keeps an unchosen short title in step with the title, moves

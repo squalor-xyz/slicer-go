@@ -1627,7 +1627,7 @@
       "id": "S27",
       "title": "Verify integrity and landed history",
       "short_title": "verify",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S18",
@@ -1640,6 +1640,34 @@
           "text": "**2026-12-05** — From S19 gate (later): add --id uses refuseIDTakenElsewhere (internal/ops/items.go:313-327), which returns not_implemented for any id a sibling worktree has. Once verify.inherited_ids exists, skip ids inherited from the merge base and refuse via ids.allocate / id_taken_elsewhere / case_collision as Python ops.py:371-373.",
           "created_at": "2026-12-05T13:23:54Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "59d7f48b-eea0-4e9d-b859-42f0e5bfda23",
+          "kind": "note",
+          "text": "**2026-12-05** — Read-only Python reference copies for this run: /home/jon/.local/state/ork/t/0517bc5d48ae7790/1e47cdaaaf5efcd7/python-ref (verify.py, cli_report, cli_track, cli_common, ops, ids, vcs, store, model, refs, docs/commands.md, ARCHITECTURE.md). Use them; do not ask for ../slicer access. The orchestrator runs the parity check at landing.",
+          "created_at": "2026-12-05T16:34:59Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bee93c8a-5883-4eaa-a5a5-79194a366af0",
+          "kind": "",
+          "text": "**2026-12-05** — Ported verify.py to internal/verify (Offline, AgainstGit, Landed, IndexAt, InheritedIDs), added the `slicer verify` handler with --landed and --on (Python parity: --landed refuses with not_git outside git, per the owner's answer), replaced add --id's not_implemented sibling refusal with id_taken_elsewhere / case_collision and inherited-id skipping, and added parity/scenarios/verify.json; go vet and the full suite pass, parity is left to the orchestrator.",
+          "created_at": "2026-12-05T17:49:54Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -1668,7 +1696,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
