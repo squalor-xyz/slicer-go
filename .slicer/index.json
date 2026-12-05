@@ -3041,7 +3041,7 @@
       "id": "S62",
       "title": "Replace prose's private repr with pytext.Repr",
       "short_title": "Replace prose's private repr with pytext.Repr",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S55"
@@ -3053,6 +3053,20 @@
           "text": "**2026-12-05** — From S55 review (run ork-20261205-163209-a5e817d4): internal/prose/prose.go:285-315 repr duplicates pytext.Repr byte for byte (used at prose.go:157); delete it and call pytext.Repr.",
           "created_at": "2026-12-05T17:47:34Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e5de9595-b5a3-4776-ab83-554deeb5e4fb",
+          "kind": "",
+          "text": "**2026-12-05** — Slice S62 complete — private `repr` in internal/prose/prose.go replaced with `pytext.Repr`, import `\"unicode\"` removed, test file updated; all existing tests pass.",
+          "created_at": "2026-12-05T19:31:19Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -3079,7 +3093,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
