@@ -11,6 +11,7 @@ import (
 
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/render"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
@@ -269,13 +270,13 @@ func TestEdit_Editor(t *testing.T) {
 	root := sliceProject(t)
 	mustRun(t, "promote", "S01", "--root", root)
 	mustRun(t, "edit", "S01", "--section", "Why", "--text", "kept\n\n", "--root", root)
-	t.Setenv("EDITOR", ok)
+	t.Setenv("EDITOR", pytext.ShlexQuote(ok))
 	mustRun(t, "edit", "S01", "--section", "Why", "--root", root)
 	if body := readSlice(t, root, "S01").Section("Why").Body; body != "kept" {
 		t.Errorf("editor round trip: %q; want %q", body, "kept")
 	}
 	lines := history(t, root)
-	t.Setenv("EDITOR", fail)
+	t.Setenv("EDITOR", pytext.ShlexQuote(fail))
 	code, _, errOut := run(t, "edit", "S01", "--boundary", "--root", root)
 	if code != 2 || errOut != "slicer: editor exited non-zero; slice unchanged\n" {
 		t.Errorf("failing editor = %d, %q", code, errOut)
