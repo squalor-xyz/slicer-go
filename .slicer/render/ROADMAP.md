@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-55 items · — 32 · done 20 · retired 3
+56 items · — 33 · done 20 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -72,31 +72,32 @@
 | 33 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | — |
 | 34 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | — |
 | 35 | [S56](slices/S56.md) | Refuse writes during a git merge and heal stale renders before every locked write | S | 2 |  |  | — |
+| 36 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | discovered from S21 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 36 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 37 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 38 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 39 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 40 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 41 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 42 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
-| 43 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
-| 44 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
-| 45 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 46 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
+| 37 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 38 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 39 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 40 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 41 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 42 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 43 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
+| 44 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
+| 45 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
+| 46 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
+| 47 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
 | Phase 1 — Read path | | | | | | | |
-| 47 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
-| 48 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
-| 49 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
-| 50 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
-| 51 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
+| 48 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
+| 49 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
+| 50 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
+| 51 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
+| 52 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
 | Phase 2 — Mutations | | | | | | | |
-| 52 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
-| 53 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
-| 54 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
-| 55 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
+| 53 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
+| 54 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
+| 55 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 56 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |

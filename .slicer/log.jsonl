@@ -363,3 +363,7 @@
 {"when": "2026-12-05T13:23:54Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-05T13:23:54Z", "item": "S27", "action": "note", "from": "", "to": "", "note": "From S19 gate (later): add --id uses refuseIDTakenElsewhere ", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:23:54Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "Also from S19 gate (later, low): cover add --file/--stdin (t", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:27:28Z", "item": "S57", "action": "add", "from": "", "to": "open", "note": "adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step"}
+{"when": "2026-12-05T13:27:28Z", "item": "S57", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:27:28Z", "item": "S57", "action": "note", "from": "", "to": "", "note": "possible duplicate of S49", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:27:47Z", "item": "S21", "action": "edit", "from": "", "to": "", "note": "Implement"}
