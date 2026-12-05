@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-51 items · — 34 · done 14 · retired 3
+52 items · — 35 · done 14 · retired 3
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -75,24 +75,25 @@
 | 35 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | discovered from S45 | — |
 | 36 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | discovered from S08 | — |
 | 37 | [S51](slices/S51.md) | adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this) |  | - |  | discovered from S13 | — |
+| 38 | [S53](slices/S53.md) | adj: say in the spec-check brief when the project has no adj repo so the role skips adj check |  | - |  | discovered from S17 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 38 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 39 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 40 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 41 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 42 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 43 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 44 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
-| 45 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
-| 46 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 47 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
+| 39 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 40 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 41 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 42 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 43 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 44 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 45 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
+| 46 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
+| 47 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
+| 48 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
 | Phase 1 — Read path | | | | | | | |
-| 48 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
-| 49 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
-| 50 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
-| 51 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
+| 49 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
+| 50 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
+| 51 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 52 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
