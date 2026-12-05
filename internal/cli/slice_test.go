@@ -11,7 +11,6 @@ import (
 
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
-	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/render"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
@@ -262,21 +261,24 @@ func TestEdit_Refusals(t *testing.T) {
 // a clean exit saves what it left, and a failing one is editor_aborted and
 // writes nothing.
 func TestEdit_Editor(t *testing.T) {
-	ok, okErr := exec.LookPath("true")
-	fail, failErr := exec.LookPath("false")
+	// EDITOR is split on whitespace as in Python, so use the bare names: the
+	// full path has a space on Windows (C:\Program Files\Git\...).
+	_, okErr := exec.LookPath("true")
+	_, failErr := exec.LookPath("false")
+	ok, fail := "true", "false"
 	if okErr != nil || failErr != nil {
 		t.Skip("needs the true and false commands")
 	}
 	root := sliceProject(t)
 	mustRun(t, "promote", "S01", "--root", root)
 	mustRun(t, "edit", "S01", "--section", "Why", "--text", "kept\n\n", "--root", root)
-	t.Setenv("EDITOR", pytext.ShlexQuote(ok))
+	t.Setenv("EDITOR", ok)
 	mustRun(t, "edit", "S01", "--section", "Why", "--root", root)
 	if body := readSlice(t, root, "S01").Section("Why").Body; body != "kept" {
 		t.Errorf("editor round trip: %q; want %q", body, "kept")
 	}
 	lines := history(t, root)
-	t.Setenv("EDITOR", pytext.ShlexQuote(fail))
+	t.Setenv("EDITOR", fail)
 	code, _, errOut := run(t, "edit", "S01", "--boundary", "--root", root)
 	if code != 2 || errOut != "slicer: editor exited non-zero; slice unchanged\n" {
 		t.Errorf("failing editor = %d, %q", code, errOut)
