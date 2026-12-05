@@ -42,7 +42,7 @@
 - No byte parity for `--help` text or argparse usage-error wording; command names, flags<br>
   and exit codes still match.<br>
 - No third-party dependency outside the TUI without the owner&#x27;s approval.</p></div></section>
-<p class="summary">56 items · — 23 · done 23 · retired 10</p>
+<p class="summary">60 items · — 27 · done 23 · retired 10</p>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 1 — Read path</strong></td></tr>
 <tr class="open"><td>1</td><td>S16</td><td>status stats plan-parallel</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">—</td></tr>
@@ -85,33 +85,37 @@
 <tr class="open"><td>31</td><td>S55</td><td>Move Python-compat string helpers into internal/pytext</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>32</td><td>S56</td><td>Refuse writes during a git merge and heal stale renders before every locked write</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="retired"><td>33</td><td>S57</td><td>adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step</td><td></td><td>-</td><td></td><td>ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21</td><td class="status">retired</td></tr>
+<tr class="open"><td>34</td><td>S58</td><td>adj: the brief should say when the project has no adj repo, so the spec check does not try adj check</td><td></td><td>-</td><td></td><td>discovered from S55</td><td class="status">—</td></tr>
+<tr class="open"><td>35</td><td>S59</td><td>status command</td><td>S</td><td>1</td><td></td><td>sliver of S16</td><td class="status">—</td></tr>
+<tr class="open"><td>36</td><td>S60</td><td>stats command</td><td>S</td><td>1</td><td></td><td>sliver of S16</td><td class="status">—</td></tr>
+<tr class="open"><td>37</td><td>S61</td><td>plan-parallel command</td><td>S</td><td>1</td><td></td><td>sliver of S16</td><td class="status">—</td></tr>
 </tbody></table>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 0 — Foundation</strong></td></tr>
-<tr class="done"><td>34</td><td>S01</td><td>Go module scaffold</td><td>S</td><td>1</td><td>build</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>35</td><td>S02</td><td>Parity harness</td><td>M</td><td>2</td><td>parity</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>36</td><td>S03</td><td>Errors and output envelope</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>37</td><td>S04</td><td>Upstream drift check</td><td>S</td><td>1</td><td>parity</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>38</td><td>S05</td><td>jsonio</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>39</td><td>S06</td><td>Model types</td><td>L</td><td>3</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>40</td><td>S07</td><td>Config</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>41</td><td>S08</td><td>Store and lock</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>42</td><td>S09</td><td>Ids</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>43</td><td>S10</td><td>vcs allowlist</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>44</td><td>S11</td><td>CLI framework</td><td>M</td><td>2</td><td>cli</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>38</td><td>S01</td><td>Go module scaffold</td><td>S</td><td>1</td><td>build</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>39</td><td>S02</td><td>Parity harness</td><td>M</td><td>2</td><td>parity</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>40</td><td>S03</td><td>Errors and output envelope</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>41</td><td>S04</td><td>Upstream drift check</td><td>S</td><td>1</td><td>parity</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>42</td><td>S05</td><td>jsonio</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>43</td><td>S06</td><td>Model types</td><td>L</td><td>3</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>44</td><td>S07</td><td>Config</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>45</td><td>S08</td><td>Store and lock</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>46</td><td>S09</td><td>Ids</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>47</td><td>S10</td><td>vcs allowlist</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>48</td><td>S11</td><td>CLI framework</td><td>M</td><td>2</td><td>cli</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 1 — Read path</strong></td></tr>
-<tr class="done"><td>45</td><td>S12</td><td>Render</td><td>L</td><td>3</td><td>render</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>46</td><td>S13</td><td>Graph</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>47</td><td>S14</td><td>next</td><td>L</td><td>3</td><td>queries</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>48</td><td>S15</td><td>list find show deps log</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>49</td><td>S17</td><td>goals prose catalog reads</td><td>S</td><td>1</td><td>cli</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>49</td><td>S12</td><td>Render</td><td>L</td><td>3</td><td>render</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>50</td><td>S13</td><td>Graph</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>51</td><td>S14</td><td>next</td><td>L</td><td>3</td><td>queries</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>52</td><td>S15</td><td>list find show deps log</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>53</td><td>S17</td><td>goals prose catalog reads</td><td>S</td><td>1</td><td>cli</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 2 — Mutations</strong></td></tr>
-<tr class="done"><td>50</td><td>S18</td><td>ops core</td><td>M</td><td>2</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>51</td><td>S19</td><td>add set move sort</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>52</td><td>S20</td><td>edit promote note decide ready refs</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>53</td><td>S21</td><td>Lifecycle commands</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>54</td><td>S24</td><td>import</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>55</td><td>S44</td><td>Narrow version normalisation</td><td>S</td><td>1</td><td></td><td>discovered from S02</td><td class="status">done</td></tr>
-<tr class="done"><td>56</td><td>S45</td><td>jsonio state reads</td><td>S</td><td>1</td><td></td><td>discovered from S05</td><td class="status">done</td></tr>
+<tr class="done"><td>54</td><td>S18</td><td>ops core</td><td>M</td><td>2</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>55</td><td>S19</td><td>add set move sort</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>56</td><td>S20</td><td>edit promote note decide ready refs</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>57</td><td>S21</td><td>Lifecycle commands</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>58</td><td>S24</td><td>import</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>59</td><td>S44</td><td>Narrow version normalisation</td><td>S</td><td>1</td><td></td><td>discovered from S02</td><td class="status">done</td></tr>
+<tr class="done"><td>60</td><td>S45</td><td>jsonio state reads</td><td>S</td><td>1</td><td></td><td>discovered from S05</td><td class="status">done</td></tr>
 </tbody></table>
 </body></html>
