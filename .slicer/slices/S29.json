@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- `resolve` reads nothing from the environment."
+      "body": "- `resolve` reads nothing from the environment.\n\nOwner decisions (2026-12-05):\nS29's spec leaves out the RELAY-ROLES.md render and `init --relay-roles` that its two later notes assign to it. Which wins? -> follow the note: The implementer does what the notes say. Remove the refusal in `internal/render/plan.go:42-47` (`Plan`) and render RELAY-ROLES.md instead, porting Python `roles.render_markdown`. Change `TestPlan_RelayRoles_NotImplemented` to a byte-identity test against Python output. Remove the refusal in `internal/ops/ops.go:236-237` (`ops.Init`) so `init --relay-roles` writes the matrix. Change `TestInit_RelayRoles_NotImplemented` (`internal/cli/setup_test.go:386`) to match. Add `internal/render/`, `internal/ops/ops.go` and `internal/cli/setup.go` to Files.."
     },
     {
       "heading": "Check",
