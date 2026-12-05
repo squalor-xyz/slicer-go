@@ -15,7 +15,16 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      # The repo uses SHA-256 object ids; actions/checkout initialises a SHA-1
+      # repo and cannot fetch them, so check out by hand.
+      - name: Check out (SHA-256)
+        shell: bash
+        run: |
+          git init --object-format=sha256 -q .
+          git config core.autocrlf false
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 -q origin "$GITHUB_SHA" || git fetch --depth=1 -q origin "$GITHUB_REF"
+          git checkout -q --detach FETCH_HEAD
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -26,7 +35,16 @@ jobs:
   drift-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # The repo uses SHA-256 object ids; actions/checkout initialises a SHA-1
+      # repo and cannot fetch them, so check out by hand.
+      - name: Check out (SHA-256)
+        shell: bash
+        run: |
+          git init --object-format=sha256 -q .
+          git config core.autocrlf false
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 -q origin "$GITHUB_SHA" || git fetch --depth=1 -q origin "$GITHUB_REF"
+          git checkout -q --detach FETCH_HEAD
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
