@@ -319,7 +319,8 @@ func parseWorktreePorcelain(porcelain string) []worktreeEntry {
 	for _, line := range lines(porcelain) {
 		switch {
 		case strings.HasPrefix(line, "worktree "):
-			entries = append(entries, worktreeEntry{Path: strings.TrimPrefix(line, "worktree ")})
+			// git prints forward slashes; Python's Path uses the OS separator.
+			entries = append(entries, worktreeEntry{Path: filepath.FromSlash(strings.TrimPrefix(line, "worktree "))})
 		case strings.HasPrefix(line, "branch ") && len(entries) > 0:
 			entries[len(entries)-1].Branch = strings.TrimPrefix(line, "branch ")
 		}
@@ -354,7 +355,7 @@ func SiblingWorktrees(root string) []string {
 		}
 	}
 	slices.SortFunc(paths, func(a, b string) int {
-		return slices.Compare(strings.Split(a, "/"), strings.Split(b, "/"))
+		return slices.Compare(strings.Split(filepath.ToSlash(a), "/"), strings.Split(filepath.ToSlash(b), "/"))
 	})
 	return paths
 }
