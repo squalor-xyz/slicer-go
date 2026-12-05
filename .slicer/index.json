@@ -1243,12 +1243,41 @@
       "id": "S20",
       "title": "Edit promote note decide ready and refs",
       "short_title": "edit promote note decide ready refs",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S19"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1e92bfcc-b0a2-475f-b9ad-c55bde608f46",
+          "kind": "note",
+          "text": "**2026-12-05** — Read-only Python reference copies for this run: /home/jon/.local/state/ork/t/e5489422019a9541/1e47cdaaaf5efcd7/python-ref (cli_track, cli_prose, cli_common, ops, refs, outline, model, store, note_pack, vocab, tests test_boundary/test_decide/test_refs, docs/commands.md, ARCHITECTURE.md). Use them; do not ask for ../slicer access. The orchestrator runs the parity check at landing.",
+          "created_at": "2026-12-05T16:08:48Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6f9143d2-1897-4c53-940f-ca508d6f9dd0",
+          "kind": "",
+          "text": "**2026-12-05** — S20 ports edit, promote, note, decide, ready and refs (new internal/refs, ops/slice.go, CLI handlers, edit parity scenario); refs default selection follows slice files as Python does; 363 Go tests pass, vet is clean and every mutation went red; the parity check against Python is not yet run and is left for landing.",
+          "created_at": "2026-12-05T16:33:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
@@ -1268,7 +1297,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

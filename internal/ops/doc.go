@@ -72,6 +72,28 @@
 // the checked-out one (invalid_branch, not_merged), and the commit,
 // worktree-remove and branch-delete commands land prints but never runs.
 //
+// slice.go ports the slice-text mutations (S20). Promote creates an item's
+// slice, from the configured sections or from a one-item outline parsed by
+// internal/outline (bad_promote_source, field_in_promote_source); an
+// existing slice needs Force (state), and a Boundary replaces the scope
+// boundary. EditSection replaces or appends to a section (adding it when
+// missing; an empty append saves nothing), EditBoundary and EditLead replace
+// the boundary and the lead; each records "edit" with the heading,
+// "boundary" or "lead". An item without a slice is code no_slice. MarkReady
+// records who ran the spec check, when, an optional note and
+// model.SpecDigest of the slice; a blank --by is usage, a newline in --by or
+// --note newline_in_field, and a slice with empty or placeholder sections
+// unspecified. AddNote adds a dated note with a random UUID for the current
+// attempt, a kind among note_kinds, the actor and an optional timezone-aware
+// --stale-after stored in UTC. Decide adds the owner's answer as a
+// "decision" note and removes every configured hold flag from the item and
+// its slice; an item with no hold flag, and a blank answer, are usage.
+// History notes carry the text's first line, at most 60 characters.
+// FixRefs rewrites the moved references internal/refs found in the lead,
+// boundary and sections (never notes, nor a section that repeats an earlier
+// heading) through EditLead, EditBoundary and EditSection, so each records
+// its ordinary "edit" line; Fixable counts them without writing.
+//
 // Init writes the files Python `slicer init` writes, byte for byte:
 // config.json, index.json, the default templates, .gitattributes and the
 // .gitignore lines, plus the empty slices/done/ folder. It runs every check
