@@ -383,3 +383,7 @@
 {"when": "2026-12-05T13:37:53Z", "item": "S57", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05)"}
 {"when": "2026-12-05T13:37:53Z", "item": "S50", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1269 (owner, 2026-12-05)"}
 {"when": "2026-12-05T13:37:53Z", "item": "S48", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, not port work; moved to ork S1327 (owner, 2026-12-05)"}
+{"when": "2026-12-05T14:04:07Z", "item": "S33", "action": "note", "from": "", "to": "", "note": "From S21 gate (later): port land's run_active refusal (land.", "by": "Jon Robbins"}
+{"when": "2026-12-05T14:04:07Z", "item": "S35", "action": "note", "from": "", "to": "", "note": "From S21 gate (later): port changelog_missing_entries stderr", "by": "Jon Robbins"}
+{"when": "2026-12-05T14:04:07Z", "item": "S28", "action": "note", "from": "", "to": "", "note": "From S21 gate (later): land must run Python's post-check (cl", "by": "Jon Robbins"}
+{"when": "2026-12-05T14:04:07Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "From S21 gate (later): do not key the merge refusal on the p", "by": "Jon Robbins"}

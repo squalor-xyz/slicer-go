@@ -1624,6 +1624,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "fb1bdc07-ff23-443e-be27-d7c80f8e6b08",
+          "kind": "note",
+          "text": "**2026-12-05** — From S21 gate (later): land must run Python's post-check (cli_track.py:835). Today runLand (internal/cli/track.go:511-549) exits 0 without it.",
+          "created_at": "2026-12-05T14:04:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -1817,7 +1831,22 @@
         "S29",
         "S10"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "506c9dec-d014-4ed1-8e79-f52b5fce4c58",
+          "kind": "note",
+          "text": "**2026-12-05** — From S21 gate (later): port land's run_active refusal (land.py:72-80) between ops.CheckLanding and ops.Done in runLand (internal/cli/track.go:521-528), keeping relay-run imports out of internal/ops. Until then slicer-go's land marks an item done while a relay run on it is still active.",
+          "created_at": "2026-12-05T14:04:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
@@ -1881,7 +1910,22 @@
       "depends_on": [
         "S18"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7ba203fd-8a70-4741-b025-554ca9384a58",
+          "kind": "note",
+          "text": "**2026-12-05** — From S21 gate (later): port changelog_missing_entries stderr warnings for handoff and land (cli_track.py:780-781, :833-834); slicer-go never prints them.",
+          "created_at": "2026-12-05T14:04:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -2645,6 +2689,20 @@
           "kind": "note",
           "text": "**2026-12-05** — Also from S19 gate (later, low): cover add --file/--stdin (track.go:95-106), set --no-flags (:315-317) and --no-effort (:327-329), add --key K --render printing no rendered line, and non-strict render failure under --json (exit 1, JSON kept).",
           "created_at": "2026-12-05T13:23:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "183f2357-3259-461f-9ef9-36c010f963c5",
+          "kind": "note",
+          "text": "**2026-12-05** — From S21 gate (later): do not key the merge refusal on the project lock alone. next --start now takes the lock (internal/cli/next.go:26), but Python's next --start runs no merge refusal (cli_common.py:147-148).",
+          "created_at": "2026-12-05T14:04:07Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
