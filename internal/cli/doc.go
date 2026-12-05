@@ -1,2 +1,35 @@
-// Package cli reserves the Go port of Python slicer/cli.py.
+// Package cli is the Go port of Python slicer/cli.py and cli_parser.py: the
+// command table, an argparse-compatible parser and the dispatcher.
+//
+// commands.go holds every subcommand and flag of Python's build_parser():
+// option strings, nargs, choices, required flags, mutually exclusive groups
+// and argparse-level integer checks. Help wording is not carried. Surface
+// exposes the names to the drift check in parity/drift.
+//
+// parser.go follows argparse's parse_args: options and positionals mix in any
+// order, "--x v" and "--x=v" are the same, an unambiguous long-option prefix
+// is accepted, -nVALUE works for a short option, a repeated store flag keeps
+// the last value and an append flag collects every value, "--" ends the
+// options and argparse's positional matching (including its quirk that an
+// optional positional is consumed empty when an option follows) is kept.
+// Errors carry argparse's messages and usage text, wrapped at COLUMNS less
+// two (78 when unset). A subcommand's --root overrides the top-level one.
+//
+// common.go holds the shared flags and the dispatcher. A usage error prints
+// the usage and "PROG: error: MESSAGE" to stderr and exits 2; when --json is
+// among the options (before any "--") the error envelope also goes to stdout
+// first, with command null until the top-level command parsed. An
+// "unrecognized arguments" error naming --render or --strict on a read-only
+// command (show, list, ...) gains a hint that those flags belong on commands
+// that change state. --about anywhere among the options switches to a small
+// parser that accepts only --root, --json and --lean and prints the about
+// text or its JSON object. A parsed --pass prints its deprecation note to
+// stderr. A command path with no registered handler fails with code
+// not_implemented (exit 2) until its slice lands. A handler whose Locks
+// reports true for the invocation runs under the project's .slicer/lock
+// (internal/store ProjectLock, released on every path). A handler marked
+// Mutating gets Python's _mutating wrapper: --strict or --check without
+// --render, or with --dry-run, is code usage, and under --render --strict
+// its stdout and stderr are buffered and written only when it succeeds; on
+// failure only the error is printed.
 package cli

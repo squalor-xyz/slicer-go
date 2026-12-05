@@ -20,8 +20,14 @@ working directory or `--root`, the `.slicer/` layout, folder-is-status slice
 paths, lazy slice loading with Python's lookup rules, staged writes and the
 `.slicer/lock` flock with its timeout (a no-op on Windows). It also adds the id
 check of `internal/ids` (`IsValid`, `RequireValid`) and the pure
-`internal/paths` package. The other internal packages contain package
-documentation; their behavior will be ported in later slices.
+`internal/paths` package. S11 adds `internal/cli`: the full command table
+of Python `cli_parser.py` (every subcommand, nested subcommand, alias and
+flag name), an argparse-compatible parser, `--version`, `--about`, and the
+dispatcher with the project lock for writing handlers and, for handlers
+wrapped as Python's `_mutating`, the `--strict`/`--check` checks and
+`--render --strict` output buffering. Every command answers code `not_implemented` until its handler
+lands. The other internal packages contain package documentation; their
+behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
 Python paths below are relative to its `src/slicer/` directory.
@@ -72,5 +78,8 @@ Exit statuses are 0 for success, 1 for a completed check reporting drift,
 `corrupt`, `locked`, `io`, `config` and `schema_too_new`. The error
 envelope is `{"error":{"code":...,"message":...,"command":...}}`;
 `command` is null before parsing. Optional file/line context is kept on
-the Go error, outside this envelope. CLI flag parsing and handler wiring
-remain for later slices.
+the Go error, outside this envelope. A usage error prints argparse's usage
+and error lines to stderr; with `--json` among the options (before any
+`--`) the envelope goes to stdout. Command handlers register per command path and decide per
+invocation whether they write and so take the lock; they land with their
+slices.

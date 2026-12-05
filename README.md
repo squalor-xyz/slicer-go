@@ -4,8 +4,10 @@ A Go port of slicer, the repository-local roadmap tool.
 
 S01 provides the Go module, package scaffolding and version command. S02 adds
 the parity harness in `parity/`, which compares slicer-go with the Python
-slicer; see [parity/README.md](parity/README.md). Roadmap operations arrive in
-later slices.
+slicer; see [parity/README.md](parity/README.md). S11 adds the full command
+line: every Python command and flag parses, and `--version` and `--about`
+work. A command without a ported handler fails with code `not_implemented`.
+Roadmap operations arrive in later slices.
 
 Requires Go 1.26 or later. The core has no external dependencies.
 

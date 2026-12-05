@@ -95,9 +95,10 @@ Run it inside the slicer-go module. `parity/drift/extract.py` runs as
   `src/slicer`, the `code` attribute of `SlicerError` and of every class
   derived from it, and the members of `INTERNAL_CODES` in `errors.py`.
 
-The Go surface is kept in `parity/drift` until the packages that own the
-command table, versions and error codes are ported. Today it holds only the
-global `--version` flag.
+The Go commands and flags come from the `internal/cli` command table
+(`cli.Surface`), with the same `__top__` and `/` path rules; an alias such as
+`ui` is its own path, as in Python. Versions and error codes are not wired
+in yet, so every Python version and code reports as missing.
 
 The report prints one sorted line per difference:
 

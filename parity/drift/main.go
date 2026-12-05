@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"sort"
 
+	"github.com/squalor-xyz/slicer-go/internal/cli"
 	"github.com/squalor-xyz/slicer-go/parity"
 )
 
@@ -51,7 +52,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		goS := buildGoSurface()
 		matches = diff(py, goS)
 	} else {
-		// No --py-src: just validate that the stub Go surface is consistent.
+		// No --py-src: just validate that the Go surface is consistent.
 		py := buildGoSurface()
 		goS := buildGoSurface()
 		matches = diff(py, goS)
@@ -97,12 +98,13 @@ func runExtract(pySrc string, stderr io.Writer) (surface, error) {
 }
 
 // buildGoSurface builds the Go side of the surface from the current
-// implementation. Today that is the --version flag from cmd/slicer/main.go.
-// S11 and later slices replace this stub with reads from their packages.
+// implementation: the commands and flags of the internal/cli command table.
+// Versions and error codes stay empty until their packages are wired in.
 func buildGoSurface() surface {
 	s := newSurface()
-	// Go stub: no subcommands, only --version at top level.
-	s.addCommand("__top__", []string{"--version"})
+	for path, flags := range cli.Surface() {
+		s.addCommand(path, flags)
+	}
 	return s
 }
 

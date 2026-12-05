@@ -1,14 +1,13 @@
 package main
 
 import (
-	"fmt"
 	"os"
+
+	"github.com/squalor-xyz/slicer-go/internal/cli"
 )
 
-const version = "0.0.0-dev"
-
 func main() {
-	if len(os.Args) > 1 && os.Args[1] == "--version" {
-		fmt.Println("slicer", version)
+	if code := cli.Run(os.Args[1:], os.Stdout, os.Stderr); code != 0 {
+		os.Exit(code)
 	}
 }

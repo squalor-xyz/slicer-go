@@ -1,0 +1,318 @@
+package cli
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"regexp"
+	"strconv"
+	"strings"
+
+	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/output"
+	"github.com/squalor-xyz/slicer-go/internal/store"
+)
+
+// Version is the slicer-go version that --version and --about print.
+const Version = "0.0.0-dev"
+
+// description and sourceURL are what --about prints, as Python's _DESCRIPTION
+// and __url__ do.
+const (
+	description = "roadmap and slice manager"
+	sourceURL   = "https://github.com/squalor-xyz/slicer"
+)
+
+// opt is a flag that stores one value.
+func opt(names ...string) Flag { return Flag{Names: names} }
+
+// on is a store_true flag.
+func on(names ...string) Flag { return Flag{Names: names, Kind: KindTrue} }
+
+func (f Flag) meta(m string) Flag       { f.Metavar = m; return f }
+func (f Flag) dest(d string) Flag       { f.Dest = d; return f }
+func (f Flag) app() Flag                { f.Kind = KindAppend; return f }
+func (f Flag) req() Flag                { f.Required = true; return f }
+func (f Flag) hide() Flag               { f.Hidden = true; return f }
+func (f Flag) plus() Flag               { f.Nargs = "+"; return f }
+func (f Flag) choices(c ...string) Flag { f.Choices = c; return f }
+func (f Flag) conv(c Converter) Flag    { f.Convert = c; return f }
+
+// The flags many commands share (Python cli_parser's common parents).
+var (
+	fRoot   = opt("--root")
+	fJSON   = on("--json")
+	fLean   = on("--lean")
+	fRender = on("--render")
+	fStrict = on("--strict")
+	fCheck  = on("--check")
+	fRecur  = on("-r", "--recursive")
+)
+
+// reads is --root, --json and --lean, then more.
+func reads(more ...Flag) []Flag { return append([]Flag{fRoot, fJSON, fLean}, more...) }
+
+// writes is reads plus --render and --strict, then more.
+func writes(more ...Flag) []Flag {
+	return append([]Flag{fRoot, fJSON, fLean, fRender, fStrict}, more...)
+}
+
+// pos is a positional; nargs is "", "?", "*" or "+".
+func pos(dest, nargs string) Positional { return Positional{Dest: dest, Nargs: nargs} }
+
+// posMeta is a positional with its own metavar.
+func posMeta(dest, metavar, nargs string) Positional {
+	return Positional{Dest: dest, Metavar: metavar, Nargs: nargs}
+}
+
+var pyIntPattern = regexp.MustCompile(`^[+-]?[0-9]+(_[0-9]+)*$`)
+
+// pyInt parses s as Python's int(str) does for decimal text.
+func pyInt(s string) (int, bool) {
+	s = strings.TrimSpace(s)
+	if !pyIntPattern.MatchString(s) {
+		return 0, false
+	}
+	n, err := strconv.Atoi(strings.ReplaceAll(s, "_", ""))
+	return n, err == nil
+}
+
+// intType is argparse's type=int.
+func intType(s string) (any, string) {
+	if n, ok := pyInt(s); ok {
+		return n, ""
+	}
+	return nil, "invalid int value: " + pyRepr(s)
+}
+
+// nonNegative accepts an integer >= 0.
+func nonNegative(s string) (any, string) {
+	if n, ok := pyInt(s); ok && n >= 0 {
+		return n, ""
+	}
+	return nil, "must be a nonnegative integer"
+}
+
+// positive accepts an integer >= 1.
+func positive(s string) (any, string) {
+	if n, ok := pyInt(s); ok && n >= 1 {
+		return n, ""
+	}
+	return nil, "must be an integer >= 1"
+}
+
+// Context is what a handler gets: its parsed arguments and the streams to
+// write. Under --strict the streams are buffers flushed only on success.
+type Context struct {
+	Args           *Args
+	Stdout, Stderr io.Writer
+}
+
+// Handler runs one command path. Run returns the exit status of a completed
+// command (0, or 1 for a failed check) or a *errors.SlicerError. Locks
+// reports whether this invocation writes and so runs under the project lock;
+// nil means it never does. Mutating is Python's _mutating wrapper: --strict
+// and --check need --render (a --dry-run does not render), and under
+// --render --strict the handler's output is held until it succeeds. A
+// handler that is not wrapped reads those flags itself.
+type Handler struct {
+	Run      func(*Context) (int, error)
+	Locks    func(*Args) bool
+	Mutating bool
+}
+
+// Dispatcher parses argv against Root and runs the handler registered for
+// the command path ("show", "relay-roles/recommend").
+type Dispatcher struct {
+	Root     *Command
+	Handlers map[string]Handler
+}
+
+// handlers is the registry each command's slice fills in as it lands.
+var handlers = map[string]Handler{}
+
+// Run runs one slicer invocation with the built-in handlers and returns the
+// process exit status.
+func Run(argv []string, stdout, stderr io.Writer) int {
+	return (&Dispatcher{Root: Root(), Handlers: handlers}).Run(argv, stdout, stderr)
+}
+
+// passAliasNote is printed to stderr once a command line using --pass parses.
+const passAliasNote = "slicer: --pass is deprecated; use --release-target (same value). " +
+	"The `pass` JSON field and `by_pass` stay as aliases of `release_target` and `by_release_target`."
+
+// readOnlyFlagHint follows an "unrecognized arguments" error naming --render
+// or --strict on a command that only reads.
+const readOnlyFlagHint = "; this command only reads and does not render: --render and --strict belong on commands" +
+	" that change state, such as `slicer start` and `slicer edit`"
+
+// aboutCommand is the parser Python builds for a command line holding --about.
+func aboutCommand() *Command {
+	return cmd("slicer", []Flag{on("--about"), fRoot, fJSON, fLean})
+}
+
+// options is argv up to a "--": only those tokens can ask for --json or --about.
+func options(argv []string) []string {
+	for i, tok := range argv {
+		if tok == "--" {
+			return argv[:i]
+		}
+	}
+	return argv
+}
+
+// Run parses argv, applies the shared flags, takes the project lock for a
+// writing invocation, and runs the handler. A usage error prints argparse's
+// usage and error lines to stderr and exits 2; with --json among the options
+// (before any "--") the error envelope also goes to stdout.
+func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
+	jsonOption := contains(options(argv), "--json")
+	about := contains(options(argv), "--about")
+	root := d.Root
+	if about {
+		root = aboutCommand()
+	}
+	a, err := parse(root, argv, usageWidth())
+	if err != nil {
+		var ue *UsageError
+		if !errors.As(err, &ue) {
+			return fail(stdout, stderr, &serr.SlicerError{Code: "io", Message: err.Error()}, jsonOption)
+		}
+		message := ue.Message
+		if strings.HasPrefix(message, "unrecognized arguments:") && root.at(ue.Path) != nil && root.at(ue.Path).ReadsOnly {
+			for _, tok := range strings.Fields(strings.TrimPrefix(message, "unrecognized arguments:")) {
+				if tok == "--render" || tok == "--strict" || strings.HasPrefix(tok, "--render=") || strings.HasPrefix(tok, "--strict=") {
+					message += readOnlyFlagHint
+					break
+				}
+			}
+		}
+		if jsonOption {
+			writeEnvelope(stdout, &serr.SlicerError{Code: "usage", Message: message, Command: ue.Command})
+		}
+		io.WriteString(stderr, ue.Usage)
+		fmt.Fprintf(stderr, "%s: error: %s\n", ue.Prog, message)
+		return serr.Usage
+	}
+	switch a.exit {
+	case KindHelp:
+		io.WriteString(stdout, a.help)
+		return serr.OK
+	case KindVersion:
+		fmt.Fprintf(stdout, "slicer %s\n", Version)
+		return serr.OK
+	}
+	if about {
+		return emitAbout(stdout, a)
+	}
+	if a.Bool(passAliasUsed) {
+		fmt.Fprintln(stderr, passAliasNote)
+	}
+	command := a.Command()
+	jsonOut := a.Bool("json")
+
+	path := strings.Join(a.Path, "/")
+	h, ok := d.Handlers[path]
+	if !ok || h.Run == nil {
+		return fail(stdout, stderr, &serr.SlicerError{Code: "not_implemented",
+			Message: fmt.Sprintf("slicer-go does not implement `slicer %s` yet", strings.Join(a.Path, " ")),
+			Command: &command}, jsonOut)
+	}
+	if h.Locks != nil && h.Locks(a) {
+		release, err := store.ProjectLock(a.String("root"), store.LockTimeout())
+		if err != nil {
+			return fail(stdout, stderr, slicerError(err, command), jsonOut)
+		}
+		defer release()
+	}
+
+	ctx := &Context{Args: a, Stdout: stdout, Stderr: stderr}
+	var outBuf, errBuf bytes.Buffer
+	strict := false
+	if h.Mutating {
+		usageErr := func(msg string) int {
+			return fail(stdout, stderr, &serr.SlicerError{Code: "usage", Message: msg, Command: &command}, jsonOut)
+		}
+		renderOn := a.Bool("render") && !a.Bool("dry_run")
+		if a.Bool("strict") && !renderOn {
+			return usageErr("--strict has no effect without --render")
+		}
+		if a.Bool("check") && !renderOn {
+			return usageErr("--check has no effect without --render")
+		}
+		strict = a.Bool("strict")
+	}
+	if strict {
+		ctx.Stdout, ctx.Stderr = &outBuf, &errBuf
+	}
+	code, err := h.Run(ctx)
+	if err != nil {
+		return fail(stdout, stderr, slicerError(err, command), jsonOut)
+	}
+	if strict {
+		stderr.Write(errBuf.Bytes())
+		stdout.Write(outBuf.Bytes())
+	}
+	return code
+}
+
+// at returns the command reached by path from c, or nil.
+func (c *Command) at(path []string) *Command {
+	cur := c
+	for _, name := range path {
+		if cur = cur.subcommand(name); cur == nil {
+			return nil
+		}
+	}
+	return cur
+}
+
+// emitAbout prints the --about text, or its JSON object under --json.
+func emitAbout(stdout io.Writer, a *Args) int {
+	payload := jsonio.Object{
+		{Key: "name", Value: jsonio.String("slicer")},
+		{Key: "version", Value: jsonio.String(Version)},
+		{Key: "description", Value: jsonio.String(description)},
+		{Key: "url", Value: jsonio.String(sourceURL)},
+		{Key: "issues", Value: jsonio.String(sourceURL + "/issues")},
+	}
+	text := fmt.Sprintf("slicer %s\n%s\nSource: %s\nIssues: %s/issues", Version, description, sourceURL, sourceURL)
+	b, err := output.Emit(payload, text, output.Options{JSON: a.Bool("json"), Lean: a.Bool("lean")})
+	if err != nil {
+		return fail(stdout, io.Discard, &serr.SlicerError{Code: "io", Message: err.Error()}, false)
+	}
+	stdout.Write(b)
+	return serr.OK
+}
+
+// slicerError returns err as a SlicerError naming command; an error that is
+// not a deliberate failure is reported with code io.
+func slicerError(err error, command string) *serr.SlicerError {
+	var se *serr.SlicerError
+	if errors.As(err, &se) {
+		cp := *se
+		cp.Command = &command
+		return &cp
+	}
+	return &serr.SlicerError{Code: "io", Message: err.Error(), Command: &command}
+}
+
+// fail prints "slicer: MESSAGE" to stderr and, in JSON mode, the error
+// envelope to stdout, and returns the error's exit status.
+func fail(stdout, stderr io.Writer, e *serr.SlicerError, jsonOut bool) int {
+	fmt.Fprintf(stderr, "slicer: %s\n", e.Message)
+	if jsonOut {
+		writeEnvelope(stdout, e)
+	}
+	return e.ExitCode()
+}
+
+// writeEnvelope writes the JSON error envelope. Encoding three strings
+// cannot fail, so an encoder error writes nothing.
+func writeEnvelope(w io.Writer, e *serr.SlicerError) {
+	if b, err := output.ErrorJSON(e); err == nil {
+		w.Write(b)
+	}
+}

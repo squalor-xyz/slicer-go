@@ -12,13 +12,21 @@ import (
 	"testing"
 )
 
+// stubSurface is a fixed Go side for the diff tests: only the global
+// --version flag.
+func stubSurface() surface {
+	s := newSurface()
+	s.addCommand("__top__", []string{"--version"})
+	return s
+}
+
 func TestDrift_MissingFlag_Reported(t *testing.T) {
 	// Python has a global flag and a command that the Go stub lacks.
 	py := newSurface()
 	py.addCommand("__top__", []string{"--root", "--version"})
 	py.addCommand("next", []string{"--json"})
 
-	got := diff(py, buildGoSurface())
+	got := diff(py, stubSurface())
 	want := []string{
 		"missing command: next",
 		"missing flag: __top__ --root",
@@ -33,7 +41,7 @@ func TestDrift_SchemaBump_Reported(t *testing.T) {
 	py.addCommand("__top__", []string{"--version"})
 	py.addVersion("schema", 12)
 
-	goS := buildGoSurface()
+	goS := stubSurface()
 	goS.addVersion("schema", 11)
 
 	got := diff(py, goS)
@@ -53,7 +61,7 @@ func TestDrift_Labels_Directions(t *testing.T) {
 	py.addVersion("py-v", 1)
 	py.addCodes([]string{"py-code", "shared"})
 
-	goS := buildGoSurface()
+	goS := stubSurface()
 	goS.addCommand("both", []string{"--go-only"})
 	goS.addCommand("go-cmd", nil)
 	goS.addVersion("go-v", 1)
@@ -79,7 +87,7 @@ func TestDrift_NoDrift_Empty(t *testing.T) {
 	py := newSurface()
 	goS := buildGoSurface()
 
-	// Same surface: both have __top__ with --version.
+	// Same surface: Python's is a copy of Go's.
 	for path, flags := range goS.commands {
 		py.addCommand(path, flags)
 	}
@@ -93,22 +101,19 @@ func TestDrift_NoDrift_Empty(t *testing.T) {
 	}
 }
 
-// TestDrift_BuildGoSurface tests that the stub Go surface has the expected --version flag.
+// TestDrift_BuildGoSurface tests that the Go surface is the internal/cli
+// command table: global flags, nested commands and aliases.
 func TestDrift_BuildGoSurface(t *testing.T) {
 	goS := buildGoSurface()
-	flags := goS.commands["__top__"]
-	if len(flags) == 0 {
-		t.Fatal("expected --version flag in Go surface")
+	want := map[string][]string{
+		"__top__":               {"--about", "--root", "--version"},
+		"relay-roles/recommend": {"--json", "--lean", "--prefer-agent", "--root", "--select", "--split", "--well-specified"},
+		"ui":                    {"--root"},
 	}
-	found := false
-	for _, f := range flags {
-		if f == "--version" {
-			found = true
-			break
+	for path, flags := range want {
+		if got := goS.commands[path]; !reflect.DeepEqual(got, flags) {
+			t.Errorf("commands[%q] = %q; want %q", path, got, flags)
 		}
-	}
-	if !found {
-		t.Fatalf("expected --version in top-level flags, got: %v", flags)
 	}
 }
 
@@ -121,7 +126,7 @@ func TestDrift_SortedOutput(t *testing.T) {
 	py.addVersion("aaa", 1)
 	py.addCodes([]string{"zzz", "aaa"})
 
-	goS := buildGoSurface()
+	goS := stubSurface()
 
 	matches := diff(py, goS)
 	if len(matches) == 0 {
@@ -332,12 +337,20 @@ func TestRun_Drift_Exit1(t *testing.T) {
 	if code != 1 {
 		t.Fatalf("exit = %d; want 1; stderr: %s", code, stderr.String())
 	}
-	want := "missing command: bare\n" +
-		"missing command: next\n" +
-		"missing command: relay-roles\n" +
-		"missing command: relay-roles/recommend\n" +
-		"missing flag: __top__ --root\n"
-	if stdout.String() != want {
-		t.Fatalf("stdout = %q; want %q", stdout.String(), want)
+	// The fixture's commands against the real Go table: a command only the
+	// fixture has, flags only Go has, and a command only Go has.
+	for _, line := range []string{
+		"missing command: bare\n",
+		"extra flag: __top__ --about\n",
+		"extra flag: next --lean\n",
+		"extra command: show\n",
+	} {
+		if !strings.Contains(stdout.String(), line) {
+			t.Errorf("stdout lacks %q; stdout: %q", line, stdout.String())
+		}
+	}
+	if strings.Contains(stdout.String(), "missing flag: __top__ --root") ||
+		strings.Contains(stdout.String(), "missing command: relay-roles/recommend") {
+		t.Errorf("stdout reports a flag or command Go has; stdout: %q", stdout.String())
 	}
 }
