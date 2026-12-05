@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- The parser does no I/O; the history append after the index commit follows Python's `OutlineCommittedError` behaviour."
+      "body": "- The parser does no I/O; the history append after the index commit follows Python's `OutlineCommittedError` behaviour.\n\nOwner decisions (2026-12-05):\nHow should S24's Check and failing tests say when the slice is done, given that \"this roadmap's own outline file\" does not exist? -> tighten: replace the clause with a fixture outline in `parity/scenarios/import.json` that uses every key in cli_track.py:27-67, plus a `--skeleton`, a `--dry-run`, a problem outline and a key retry; put both tests in `internal/ops/import_test.go`: `TestOutline_AllProblemsReported_NothingWritten` asserts an outline with two or more problems reports every one and leaves `index.json` and the slice files byte-identical, and `TestImport_RetryByKey_NoDuplicate` asserts a second import of an entry with `key: K` adds no item and marks it existing; add `internal/cli/track.go` to Files and the Check `go test ./internal/outline/ ./internal/ops/ ./internal/cli/` (exits 0)."
     },
     {
       "heading": "Check",
