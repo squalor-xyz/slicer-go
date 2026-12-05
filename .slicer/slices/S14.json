@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Ranking shared with `list` and the TUI.\n- `--start` waits on the lifecycle slice; until then it returns `not_implemented`."
+      "body": "- Ranking shared with `list` and the TUI.\n- `--start` waits on the lifecycle slice; until then it returns `not_implemented`.\n\nOwner decisions (2026-12-05):\nThe S11 review note asks S14 to add a `Default` field to `Flag` and `Args` in `internal/cli/parser.go`, but S14's Files and Implement do not include this. Which governs? -> follow the spec: S14 changes only the files it lists, and the first slice with a defaulted flag adds `Default`..\nThe S06 architect note suggests a typed readiness value with a JSON encoding before `next` uses `model.ReadinessOf`. S14's Files and Implement do not mention it. Which governs? -> follow the spec: S14 uses `ReadinessOf` as it is and leaves `internal/model` alone.."
     },
     {
       "heading": "Check",
