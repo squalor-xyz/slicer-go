@@ -60,7 +60,20 @@ fields in Python's order with a UTC timestamp, and `--owner` and
 Python, byte for byte, which the `init` parity scenario compares, and in a
 Git work tree prints Python's merge-driver setup commands. Until
 their ports land, `init --relay-roles` (S29) and `--check` after a mutation
-(S28) are code `not_implemented`. The other internal packages contain
+(S28) are code `not_implemented`. S14 ports `internal/queries`: the ranking
+`next`, `list` and the TUI share (tier, declared release target, planned
+wave, effective score, queue order) and next's pool with its held, blocked,
+unspecified, capped, sibling-held and claimed skips, one pickup at an offset
+and dependency-ordered batches. `slicer next` prints the same text and JSON
+as Python for `-n`, `--tree`, `--size`, `--flag`, `--no-flag`,
+`--max-attempts`, `--status`, `--ready`, `--section`, `--notes-kind`,
+`--path`, `--batch` and `--disjoint`, which the `next`, `next-empty` and
+`next-blocked` parity scenarios compare; nothing eligible exits 2 with the
+null item and what is blocked. `--start`, `--show`, note packs and `-r` are
+code `not_implemented` until their ports land. S14 also adds
+`internal/pytext`, the Python string builtins (str.isspace, str.strip,
+str.split, repr and shlex.quote) that `queries` and `next` use. The other
+internal packages contain
 package documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.
@@ -74,6 +87,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/config` | `config.py` | Configuration and defaults |
 | `internal/jsonio` | `jsonio.py` | Deterministic, atomic JSON I/O |
 | `internal/ids` | `ids.py` | Identifier rules |
+| `internal/pytext` | Python `str`, `repr` and `shlex.quote` | Python string semantics the port must match (pure) |
 | `internal/store` | `store.py` | Discovery and on-disk state layout |
 | `internal/paths` | `paths.py` | Paths named in slice text (pure) |
 | `internal/graph` | `graph.py` | Dependency edges |

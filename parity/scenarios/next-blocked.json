@@ -1,0 +1,16 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 4, \"preamble\": \"\", \"passes\": [], \"items\": [{\"id\": \"S01\", \"title\": \"Waits on parked\", \"short_title\": \"Waits\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [\"S02\"], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}, {\"id\": \"S02\", \"title\": \"Parked\", \"short_title\": \"Parked\", \"status\": \"parked\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}, {\"id\": \"S03\", \"title\": \"Waits on S01\", \"short_title\": \"Waits on S01\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [\"S01\"], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 3, \"urgency\": 3, \"effort\": null, \"attempts\": 0}}], \"epilogue\": \"\", \"goals\": \"\", \"non_goals\": \"\", \"catalog\": {\"next_id\": 1, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": []}}\n"
+  },
+  "commands": [
+    ["next"],
+    ["next", "--json"],
+    ["next", "--json", "--lean"],
+    ["next", "-n", "2"],
+    ["next", "-n", "2", "--json"],
+    ["next", "--ready"],
+    ["next", "--batch", "2"],
+    ["next", "--batch", "2", "--json"]
+  ]
+}

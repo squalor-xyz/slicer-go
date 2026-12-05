@@ -48,4 +48,18 @@
 // .slicer/render/ without the project lock, printing "rendered N file(s)" or
 // "render already current", or {"written": [...]} under --json. A failed
 // write keeps what it wrote and is code io.
+//
+// next.go registers `slicer next` (S14), without the project lock: Python's
+// flag checks in Python's order, then one pickup from internal/queries
+// (-n offset, --tree, --size, --flag, --no-flag, --max-attempts, --status for
+// the review queue or a custom status), --ready's bounded pickup with
+// --section and --notes-kind, --path, and --batch K with --disjoint. Output
+// carries the held, capped, unknown_files, unspecified, in_work_elsewhere
+// (read from sibling git worktrees, as Python's store.in_work_elsewhere) and
+// claimed_elsewhere skips. Nothing eligible prints {"item": null, "blocked":
+// [...]} (or {"items": [], ...}) with the blocked lines, "nothing unmarked",
+// "nothing in review" or "nothing in STATUS", and exits 2. --start (with
+// --render, --owner and --start-to) waits on the lifecycle port; it, --show,
+// note packs (--min-trust, --notes-budget) and -r are code not_implemented
+// after the usage checks.
 package cli

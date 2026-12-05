@@ -1,0 +1,17 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 1, \"preamble\": \"\", \"passes\": [], \"items\": [], \"epilogue\": \"\", \"goals\": \"\", \"non_goals\": \"\", \"catalog\": {\"next_id\": 1, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": []}}\n"
+  },
+  "commands": [
+    ["next"],
+    ["next", "--json"],
+    ["next", "--json", "--lean"],
+    ["next", "-n", "2"],
+    ["next", "--ready", "--json"],
+    ["next", "--status", "review"],
+    ["next", "--status", "later", "--json"],
+    ["next", "--batch", "2"],
+    ["next", "--batch", "2", "--json"]
+  ]
+}

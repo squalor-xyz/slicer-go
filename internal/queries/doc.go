@@ -1,2 +1,17 @@
-// Package queries reserves the Go port of Python slicer/queries.py.
+// Package queries is the Go port of Python slicer/queries.py and the ranking
+// in graph.py: read-only questions over a loaded project. It writes nothing.
+//
+// rank.go holds the order `next`, `list` and the TUI share: RankedOrder groups
+// items by Tier (in work, open, blocked or other, parked), then by declared
+// release target, then by planned wave inside a declared target, then by
+// effective score, with stored queue order breaking ties; rows with no
+// release target merge in by score.
+//
+// next.go holds next's pool: open and started work (or the review queue, or
+// a custom status) narrowed by tree, size and flag patterns (Python
+// fnmatchcase), with held, blocked, unspecified, capped, sibling-held and
+// claimed items left out and reported. NextItem returns the item at an
+// offset without simulating the skipped items' completion; NextBatch takes up
+// to K items, each dependency before its dependents, optionally with disjoint
+// files. --ready's preference moves ready items ahead inside their group only.
 package queries

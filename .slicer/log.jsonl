@@ -316,3 +316,10 @@
 {"when": "2026-12-05T01:50:33Z", "item": "S29", "action": "note", "from": "", "to": "", "note": "S18 refuses `slicer init --relay-roles` with code not_implem", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:50:33Z", "item": "S19", "action": "note", "from": "", "to": "", "note": "From S18 review: map an ops.SaveThenRender render error to P", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:50:33Z", "item": "S21", "action": "note", "from": "", "to": "", "note": "From S18 review: done --render must call ops.ModeFor(render,", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:51:51Z", "item": "S14", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:51:53Z", "item": "S14", "action": "note", "from": "", "to": "", "note": "Read-only Python reference copies for this run: /home/jon/.l", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:51:59Z", "item": "S14", "action": "note", "from": "", "to": "", "note": "python-ref also holds cli_queue.py (the next command), cli_a", "by": "Jon Robbins"}
+{"when": "2026-12-05T02:04:58Z", "item": "S14", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T03:23:11Z", "item": "S14", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T03:26:26Z", "item": "S14", "action": "note", "from": "", "to": "", "note": "Created the pure, stdlib-only package internal/pytext (IsSpa", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:26:26Z", "item": "S14", "action": "status", "from": "started", "to": "done", "note": "Created the pure, stdlib-only package internal/pytext (IsSpace, Strip, Fields, Repr, ReprList, ShlexQuote) with a table test, and moved S14's own Python string helpers into it. internal/queries and internal/cli/next.go now use it and their private copies are deleted. next --ready now collapses the boundary with Python's str.split() rules (\\x1c-\\x1f count as whitespace), and TestNext_Ready_TextAndSections pins that.", "by": "Jon Robbins"}

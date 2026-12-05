@@ -764,7 +764,7 @@
       "id": "S14",
       "title": "Ranking and the next command",
       "short_title": "next",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S13",
@@ -798,6 +798,48 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "9b3f5a21-47f7-47df-a4a7-201e5d15f7df",
+          "kind": "note",
+          "text": "**2026-12-05** — Read-only Python reference copies for this run: /home/jon/.local/state/ork/t/32d23b63f504a404/1e47cdaaaf5efcd7/python-ref (ranking.py, graph.py, cli_read.py, cli_common.py, cli_parser.py, queries.py, model.py, config.py, errors.py, vcs.py, ARCHITECTURE.md). ../slicer is outside the sandbox; use these.",
+          "created_at": "2026-12-05T01:51:53Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ba577215-4d1d-4d23-b4e1-f4b5df51fa93",
+          "kind": "note",
+          "text": "**2026-12-05** — python-ref also holds cli_queue.py (the next command), cli_args.py, store.py, relayrun.py and paths.py (in_work_elsewhere).",
+          "created_at": "2026-12-05T01:51:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8d00c0b1-e50f-48ff-ba35-ca167ac81f79",
+          "kind": "",
+          "text": "**2026-12-05** — Created the pure, stdlib-only package internal/pytext (IsSpace, Strip, Fields, Repr, ReprList, ShlexQuote) with a table test, and moved S14's own Python string helpers into it. internal/queries and internal/cli/next.go now use it and their private copies are deleted. next --ready now collapses the boundary with Python's str.split() rules (\\x1c-\\x1f count as whitespace), and TestNext_Ready_TextAndSections pins that.",
+          "created_at": "2026-12-05T03:26:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -819,7 +861,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

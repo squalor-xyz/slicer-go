@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/queries/rank.go`, `internal/queries/next.go`, `internal/cli/next.go`, tests\n- `parity/scenarios/next/`"
+      "body": "- `internal/queries/rank.go`, `internal/queries/next.go`, `internal/cli/next.go`, tests\n- `internal/pytext/pytext.go`, tests\n- `parity/scenarios/next.json`, `parity/scenarios/next-empty.json`, `parity/scenarios/next-blocked.json`"
     },
     {
       "heading": "Failing tests",
