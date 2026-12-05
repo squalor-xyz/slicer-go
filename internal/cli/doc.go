@@ -119,6 +119,13 @@
 // "render already current", or {"written": [...]} under --json. A failed
 // write keeps what it wrote and is code io.
 //
+// sync.go registers `slicer sync` (S26), without the project lock and not
+// wrapped: it writes each stale sync target (internal/sync) and prints "wrote
+// PATH" for each, or "sync targets already current". With --check it writes
+// nothing, prints "stale PATH: DETAIL" for each stale target or "sync targets
+// are current", and exits 1 when any target is stale. --json prints the list
+// of {target, path, stale, detail}.
+//
 // next.go registers `slicer next` (S14), without the project lock unless
 // --start is given: Python's
 // flag checks in Python's order, then one pickup from internal/queries
