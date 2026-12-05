@@ -1,0 +1,39 @@
+{
+  "id": "S58",
+  "title": "adj: the brief should say when the project has no adj repo, so the spec check does not try adj check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on adj in spec check of S55, project slicer-go, item S55:\n\nthe brief should say when the project has no adj repo, so the spec check does not try adj check\n\nEvidence: `adj check \"python compat helpers repr\"` -> \"adj check: no repo root found: no .adjudicate.json in /home/jon/code/squalor-xyz/slicer-go or above; run `adj init` first\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
