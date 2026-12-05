@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"slices"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
@@ -115,11 +114,11 @@ func Resolve(ix *model.Index, ref string) (string, error) {
 	rest, isPass := strings.CutPrefix(ref, "pass.")
 	dot := strings.LastIndex(rest, ".")
 	if !isPass || dot < 0 {
-		return "", stateError("unknown prose block %s; %s", repr(ref), validForms)
+		return "", stateError("unknown prose block %s; %s", pytext.Repr(ref), validForms)
 	}
 	key, field := rest[:dot], rest[dot+1:]
 	if !slices.Contains(passFields, field) {
-		return "", stateError("unknown prose field %s; %s", repr(field), validForms)
+		return "", stateError("unknown prose field %s; %s", pytext.Repr(field), validForms)
 	}
 	if key == "" {
 		return "", stateError("a pass reference needs a key; %s", validForms)
@@ -141,7 +140,7 @@ func Resolve(ix *model.Index, ref string) (string, error) {
 	if len(declared) > 0 {
 		names = strings.Join(declared, ", ")
 	}
-	return "", stateError("no pass %s; declared passes: %s", repr(key), names)
+	return "", stateError("no pass %s; declared passes: %s", pytext.Repr(key), names)
 }
 
 // NormalizeKind reads a --kind value: stripped, lowercased, with "-" read
@@ -154,7 +153,7 @@ func NormalizeKind(raw string) (string, error) {
 	kind := strings.ReplaceAll(strings.ToLower(pytext.Strip(raw)), "-", "_")
 	if !slices.Contains(Kinds, kind) {
 		return "", &serr.SlicerError{Code: "usage", Message: fmt.Sprintf(
-			"unknown catalog kind %s; known: %s", repr(raw), strings.Join(Kinds, ", "))}
+			"unknown catalog kind %s; known: %s", pytext.Repr(raw), strings.Join(Kinds, ", "))}
 	}
 	return kind, nil
 }
@@ -280,36 +279,4 @@ func splitLines(s string) []string {
 		lines = append(lines, s[start:])
 	}
 	return lines
-}
-
-// repr returns s as Python repr() writes a str.
-func repr(s string) string {
-	quote := byte('\'')
-	if strings.Contains(s, "'") && !strings.Contains(s, "\"") {
-		quote = '"'
-	}
-	b := []byte{quote}
-	for _, r := range s {
-		switch {
-		case r == '\\':
-			b = append(b, `\\`...)
-		case r == rune(quote):
-			b = append(b, '\\', quote)
-		case r == '\t':
-			b = append(b, `\t`...)
-		case r == '\n':
-			b = append(b, `\n`...)
-		case r == '\r':
-			b = append(b, `\r`...)
-		case unicode.IsPrint(r):
-			b = utf8.AppendRune(b, r)
-		case r < 0x100:
-			b = fmt.Appendf(b, `\x%02x`, r)
-		case r < 0x10000:
-			b = fmt.Appendf(b, `\u%04x`, r)
-		default:
-			b = fmt.Appendf(b, `\U%08x`, r)
-		}
-	}
-	return string(append(b, quote))
 }

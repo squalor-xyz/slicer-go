@@ -7,6 +7,7 @@ import (
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 )
 
 // The expectations below are the Python slicer's output for the same text.
@@ -91,7 +92,7 @@ func TestNormalizeKind(t *testing.T) {
 	for _, raw := range []string{"  ", "non goal", "non--goal", "Bogus-X"} {
 		_, err := NormalizeKind(raw)
 		se, ok := err.(*serr.SlicerError)
-		if want := "unknown catalog kind " + repr(raw) + known; !ok || se.Code != "usage" || se.Message != want {
+		if want := "unknown catalog kind " + pytext.Repr(raw) + known; !ok || se.Code != "usage" || se.Message != want {
 			t.Errorf("NormalizeKind(%q) error = %#v; want usage, %q", raw, err, want)
 		}
 	}

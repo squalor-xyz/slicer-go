@@ -459,3 +459,6 @@
 {"when": "2026-12-05T18:57:07Z", "item": "S62", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-05T18:57:11Z", "item": "S58", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106"}
 {"when": "2026-12-05T18:57:11Z", "item": "S63", "action": "retire", "from": "open", "to": "retired", "note": "ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106"}
+{"when": "2026-12-05T18:59:11Z", "item": "S62", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:31:19Z", "item": "S62", "action": "note", "from": "", "to": "", "note": "Slice S62 complete — private `repr` in internal/prose/prose.", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:31:19Z", "item": "S62", "action": "status", "from": "started", "to": "done", "note": "Slice S62 complete — private `repr` in internal/prose/prose.go replaced with `pytext.Repr`, import `\"unicode\"` removed, test file updated; all existing tests pass.", "by": "Jon Robbins"}
