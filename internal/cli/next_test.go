@@ -16,7 +16,10 @@ import (
 // returns its root.
 func nextProject(t *testing.T, items ...model.Item) string {
 	t.Helper()
-	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	dir := filepath.Join(root, store.DirName)
 	if err := os.MkdirAll(dir, 0o777); err != nil {
 		t.Fatal(err)

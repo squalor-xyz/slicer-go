@@ -77,6 +77,9 @@ func realTemp(t *testing.T) string {
 	return dir
 }
 
+// jsonEsc escapes a path as a JSON string body (Windows backslashes).
+func jsonEsc(s string) string { return strings.ReplaceAll(s, `\`, `\\`) }
+
 func writeFile(t *testing.T, path, data string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
@@ -132,7 +135,7 @@ func TestInit_MatchesPythonInit(t *testing.T) {
 func TestInit_JSON_AlreadyExists_Force(t *testing.T) {
 	root := realTemp(t)
 	dir := filepath.Join(root, store.DirName)
-	want := "{\n  \"root\": \"" + root + "\",\n  \"dir\": \"" + dir + "\"\n}\n"
+	want := "{\n  \"root\": \"" + jsonEsc(root) + "\",\n  \"dir\": \"" + jsonEsc(dir) + "\"\n}\n"
 	if code, out, _ := run(t, "init", "--root", root, "--json"); code != 0 || out != want {
 		t.Fatalf("init --json = %d, %q; want %q", code, out, want)
 	}
@@ -295,7 +298,7 @@ func TestInit_ExistingIndex(t *testing.T) {
 		path := filepath.Join(dir, "index.json")
 		writeFile(t, path, c.index)
 		code, _, errOut := run(t, append([]string{"init", "--root", root}, c.args...)...)
-		message := strings.ReplaceAll(c.message, "DIR", dir)
+		message := strings.ReplaceAll(strings.ReplaceAll(c.message, "DIR/", dir+string(filepath.Separator)), "DIR", dir)
 		if code != c.code || (c.code != 0 && errOut != "slicer: "+message+"\n") {
 			t.Errorf("%q on %q = %d, %q; want %d, %q", c.args, c.index, code, errOut, c.code, message)
 			continue
@@ -372,7 +375,7 @@ func TestInit_GitRepo_PrintsDriverSetup(t *testing.T) {
 	if code, out, errOut := run(t, "init", "--root", root); code != 0 || out != want {
 		t.Errorf("init in a repository = %d, %q, %q; want %q", code, out, errOut, want)
 	}
-	wantJSON := `{"root":"` + root + `","dir":"` + dir + `"}` + "\n"
+	wantJSON := `{"root":"` + jsonEsc(root) + `","dir":"` + jsonEsc(dir) + `"}` + "\n"
 	if code, out, _ := run(t, "init", "--root", root, "--force", "--json", "--lean"); code != 0 || out != wantJSON {
 		t.Errorf("init --json in a repository = %d, %q", code, out)
 	}
