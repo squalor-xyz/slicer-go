@@ -816,6 +816,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "c4244368-cc3d-41df-bde9-4496b01e8e41",
+          "kind": "note",
+          "text": "**2026-12-05** — From S12 review (later finding): render's private model helpers (displayTitle, itemByID, recordByID, recordsOfKind, passKeys, passInfo at internal/render/render.go:100-167) mirror Python model.py; the short_title fallback is also duplicated in internal/graph. Move them into internal/model when this slice needs them for list/show, and use them from render and graph.",
+          "created_at": "2026-12-05T00:59:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,

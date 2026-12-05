@@ -286,3 +286,4 @@
 {"when": "2026-12-05T00:21:39Z", "item": "S53", "action": "add", "from": "", "to": "open", "note": "adj: say in the spec-check brief when the project has no adj repo so the role skips adj check"}
 {"when": "2026-12-05T00:21:40Z", "item": "S53", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T00:21:40Z", "item": "S53", "action": "note", "from": "", "to": "", "note": "possible duplicate of S47, S49, S51", "by": "Jon Robbins"}
+{"when": "2026-12-05T00:59:09Z", "item": "S15", "action": "note", "from": "", "to": "", "note": "From S12 review (later finding): render's private model help", "by": "Jon Robbins"}
