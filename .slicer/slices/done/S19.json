@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/ops/items.go`, `internal/cli/track.go`, tests, `parity/scenarios/add-set/`"
+      "body": "- `internal/ops/items.go`, `internal/ops/items_test.go`, `internal/cli/track.go`, `internal/cli/track_test.go`, `internal/cli/common.go`, `parity/scenarios/add-set.json`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestAdd_KeyRetry_ReturnsExisting`\n- `TestSet_NestedParent_Refused`\n- `TestSet_BatchCorruptTarget_RefusesAll`"
+      "body": "- `TestAdd_KeyRetry_ReturnsExisting` (`internal/cli/track_test.go`)\n- `TestSet_NestedParent_Refused` (`internal/ops/items_test.go`)\n- `TestSet_BatchCorruptTarget_RefusesAll` (`internal/ops/items_test.go`)"
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/add-set` passes"
+      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/add-set` passes\n- `go test ./internal/ops/ ./internal/cli/` exits 0"
     },
     {
       "heading": "Git",

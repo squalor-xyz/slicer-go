@@ -1168,7 +1168,7 @@
       "id": "S19",
       "title": "Add set move and sort",
       "short_title": "add set move sort",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S18"
@@ -1180,6 +1180,34 @@
           "text": "**2026-12-05** — From S18 review: map an ops.SaveThenRender render error to Python's 'saved, but render failed' stderr line and DRIFT exit, and print 'rendered N file(s)', in one shared place in internal/cli (Mutating wrapper, internal/cli/common.go), not in each handler. Python: cli_common.py _mutating.",
           "created_at": "2026-12-05T01:50:33Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7ae5eebb-062b-420a-8147-723d54c533fd",
+          "kind": "note",
+          "text": "**2026-12-05** — Read-only Python reference copies for this run: /home/jon/.local/state/ork/t/ced086f8600b00e8/1e47cdaaaf5efcd7/python-ref (cli_track, cli_common, ops, model, ids, graph, store, queries, refs, vocab, docs/commands.md, ARCHITECTURE.md). Use them; the orchestrator runs the parity check at landing.",
+          "created_at": "2026-12-05T12:59:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "67a035a6-40bf-42e6-bc5b-e62da7fd847a",
+          "kind": "",
+          "text": "**2026-12-05** — Ported add, set (single, batch and stdin), move and sort to internal/ops/items.go and internal/cli/track.go with Python's validation codes, messages and history notes, and moved Python's _mutating render tail (rendered N file(s), and saved-but-render-failed with exit 1) into Dispatcher.Run. Added the add-set parity scenario and timestamp normalisation for log.jsonl. Section bodies from --file and --stdin now share jsonio.UniversalNewlines. go vet and go test ./... pass (302 passed, 0 failed).",
+          "created_at": "2026-12-05T13:23:21Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -1208,7 +1236,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

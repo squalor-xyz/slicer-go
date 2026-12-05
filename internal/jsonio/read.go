@@ -42,6 +42,10 @@ func Read(path string) (Value, error) {
 // universalNewlines turns \r\n and \r into \n, as Python's read_text does.
 var universalNewlines = strings.NewReplacer("\r\n", "\n", "\r", "\n")
 
+// UniversalNewlines is Python's text-mode reading of s: "\r\n" and "\r"
+// become "\n".
+func UniversalNewlines(s string) string { return universalNewlines.Replace(s) }
+
 // loadText parses file bytes as json.loads(path.read_text(encoding="utf-8"))
 // does: bytes that are not UTF-8 give the UnicodeDecodeError text, and line
 // breaks are translated before the JSON is parsed.
@@ -141,8 +145,10 @@ func isPythonSpace(r rune) bool {
 	return unicode.IsSpace(r) || (r >= 0x1c && r <= 0x1f)
 }
 
-// utf8Error returns "" for valid UTF-8, and otherwise the text of the
+// UTF8Error returns "" for valid UTF-8, and otherwise the text of the
 // UnicodeDecodeError Python's bytes.decode("utf-8") raises for data.
+func UTF8Error(data []byte) string { return utf8Error(data) }
+
 func utf8Error(data []byte) string {
 	i := 0
 	for i < len(data) {

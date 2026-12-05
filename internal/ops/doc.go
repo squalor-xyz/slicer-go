@@ -18,6 +18,26 @@
 // SLICER_CLAIM_OWNER, then claim_owner, then git user.name, then the
 // worktree's or root's name (vcs.Identity).
 //
+// items.go ports the item mutations (S19). Add files an item: a filing key
+// another item has returns that item unchanged; a blank key is blank_key, a
+// blank title blank_title, a newline in a one-line field, tree or flag
+// newline_in_field, a bad wave usage, a score outside 1-3 or an unknown
+// status state; discovered_from must exist; a parent that is the item
+// (parent_self), is itself a sliver or would make the item's slivers
+// nested (parent_nested) is refused; dependencies are checked for unknown
+// ids (no_such_item), self-dependency, a retired dependency and new cycles,
+// every problem in one error. An omitted release target inherits the
+// previous item's. An explicit id goes through ids.Allocate above the
+// sibling worktrees' floor; an explicit id a sibling worktree has is code
+// not_implemented until verify's inherited-id read is ported. SetFieldsMany
+// validates the whole request, reads every target's slice (an unreadable one
+// refuses the batch before anything changes), then sets the fields in the
+// order given, keeps an unchosen short title in step with the title, moves
+// a slice whose status changed, drops a done item's claim, syncs each
+// slice's duplicated fields, saves once and records "KEY OLD→NEW" changes;
+// a flag adjustment every item already matches saves nothing. Move and
+// SortQueue reorder the queue and record the move or sort.
+//
 // Init writes the files Python `slicer init` writes, byte for byte:
 // config.json, index.json, the default templates, .gitattributes and the
 // .gitignore lines, plus the empty slices/done/ folder. It runs every check

@@ -318,10 +318,24 @@ func snapshot(root string) (map[string]string, error) {
 		if err != nil {
 			return err
 		}
-		files[filepath.ToSlash(rel)] = string(data)
+		text := string(data)
+		if filepath.ToSlash(rel) == ".slicer/log.jsonl" {
+			text = normaliseWhen(text)
+		}
+		files[filepath.ToSlash(rel)] = text
 		return nil
 	})
 	return files, err
+}
+
+// WhenPlaceholder replaces the timestamp of each history line in
+// .slicer/log.jsonl: each implementation stamps the time it ran.
+const WhenPlaceholder = "<WHEN>"
+
+var whenField = regexp.MustCompile(`"when": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"`)
+
+func normaliseWhen(text string) string {
+	return whenField.ReplaceAllLiteralString(text, `"when": "`+WhenPlaceholder+`"`)
 }
 
 // rootForms lists the spellings of root a process may print, longest first:

@@ -66,7 +66,10 @@ Before comparison, stdout and stderr are normalised:
   whose args include `--version`. The `version` scenario therefore checks
   the output's shape and exit code, not the version number.
 
-File contents are compared without normalisation.
+File contents are compared without normalisation, except that in
+`.slicer/log.jsonl` each `"when": "YYYY-MM-DDTHH:MM:SSZ"` becomes
+`"when": "<WHEN>"`, because each implementation stamps history lines with the
+time it ran.
 
 A failure reports only the first command that differs, as
 `command N of M: [args]`. The report lists the exit codes when they differ,

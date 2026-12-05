@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -105,10 +106,18 @@ func positive(s string) (any, string) {
 }
 
 // Context is what a handler gets: its parsed arguments and the streams to
-// write. Under --strict the streams are buffers flushed only on success.
+// read and write. Under --strict the output streams are buffers flushed only
+// on success.
 type Context struct {
 	Args           *Args
+	Stdin          io.Reader
 	Stdout, Stderr io.Writer
+
+	// rendered is how many render files the mutation's render wrote, nil
+	// when it did not render; renderErr is a --render failure after the
+	// save.
+	rendered  *int
+	renderErr error
 }
 
 // RenderMode is the ops mode of a wrapped mutation's --render and --strict:
@@ -118,13 +127,46 @@ func (c *Context) RenderMode() ops.Mode {
 	return ops.ModeFor(c.Args.Bool("render") && !c.Args.Bool("dry_run"), c.Args.Bool("strict"))
 }
 
+// Mutate runs mutate through ops.RenderGated in the invocation's render mode
+// and records what the render did for the dispatcher to report. A --render
+// failure after mutate saved (without --strict) is not the handler's error:
+// the change landed, so the handler prints its result and the dispatcher
+// reports the failure. Any other failure comes back.
+func (c *Context) Mutate(st *store.State, mutate func() error) error {
+	mode := c.RenderMode()
+	saved := false
+	touched, err := ops.RenderGated(st, mode, func() error {
+		if err := mutate(); err != nil {
+			return err
+		}
+		saved = true
+		return nil
+	})
+	if err != nil {
+		if mode == ops.SaveThenRender && saved {
+			c.renderErr = err
+			return nil
+		}
+		return err
+	}
+	if mode != ops.SaveOnly {
+		n := len(touched)
+		c.rendered = &n
+	}
+	return nil
+}
+
 // Handler runs one command path. Run returns the exit status of a completed
 // command (0, or 1 for a failed check) or a *errors.SlicerError. Locks
 // reports whether this invocation writes and so runs under the project lock;
 // nil means it never does. Mutating is Python's _mutating wrapper: --strict
 // and --check need --render (a --dry-run does not render), and under
-// --render --strict the handler's output is held until it succeeds. A
-// handler that is not wrapped reads those flags itself.
+// --render --strict the handler's output is held until it succeeds. After a
+// wrapped handler that rendered through Context.Mutate succeeds, the
+// dispatcher prints "rendered N file(s)" (to stderr under --print-id, not at
+// all under --json); when the render failed after the save it prints
+// "slicer: saved, but render failed: ...; run `slicer render`" to stderr and
+// exits 1. A handler that is not wrapped reads those flags itself.
 type Handler struct {
 	Run      func(*Context) (int, error)
 	Locks    func(*Args) bool
@@ -136,15 +178,17 @@ type Handler struct {
 type Dispatcher struct {
 	Root     *Command
 	Handlers map[string]Handler
+	// Stdin is what a handler reads with --stdin or "-"; nil reads nothing.
+	Stdin io.Reader
 }
 
 // handlers is the registry each command's slice fills in as it lands.
 var handlers = map[string]Handler{}
 
-// Run runs one slicer invocation with the built-in handlers and returns the
-// process exit status.
+// Run runs one slicer invocation with the built-in handlers, reading the
+// process's standard input, and returns the process exit status.
 func Run(argv []string, stdout, stderr io.Writer) int {
-	return (&Dispatcher{Root: Root(), Handlers: handlers}).Run(argv, stdout, stderr)
+	return (&Dispatcher{Root: Root(), Handlers: handlers, Stdin: os.Stdin}).Run(argv, stdout, stderr)
 }
 
 // passAliasNote is printed to stderr once a command line using --pass parses.
@@ -236,7 +280,10 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 		defer release()
 	}
 
-	ctx := &Context{Args: a, Stdout: stdout, Stderr: stderr}
+	ctx := &Context{Args: a, Stdin: d.Stdin, Stdout: stdout, Stderr: stderr}
+	if ctx.Stdin == nil {
+		ctx.Stdin = strings.NewReader("")
+	}
 	var outBuf, errBuf bytes.Buffer
 	strict := false
 	if h.Mutating {
@@ -269,7 +316,30 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 		stderr.Write(errBuf.Bytes())
 		stdout.Write(outBuf.Bytes())
 	}
+	if h.Mutating && code == serr.OK {
+		return renderTail(ctx, stdout, stderr)
+	}
 	return code
+}
+
+// renderTail is the end of Python's _mutating wrapper after the handler
+// succeeded: a render that failed after the save is reported on stderr with
+// exit 1, because the change landed and only render/ is stale; a render
+// that ran prints its file count, to stderr under --print-id and not at all
+// under --json.
+func renderTail(ctx *Context, stdout, stderr io.Writer) int {
+	if ctx.renderErr != nil {
+		fmt.Fprintf(stderr, "slicer: saved, but render failed: %s; run `slicer render`\n", ctx.renderErr)
+		return serr.CheckFailed
+	}
+	if ctx.rendered != nil && !ctx.Args.Bool("json") {
+		w := stdout
+		if ctx.Args.Bool("print_id") {
+			w = stderr
+		}
+		fmt.Fprintf(w, "rendered %d file(s)\n", *ctx.rendered)
+	}
+	return serr.OK
 }
 
 // at returns the command reached by path from c, or nil.

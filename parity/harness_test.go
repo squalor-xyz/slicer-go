@@ -309,6 +309,25 @@ func TestHarness_TempPaths_Normalised(t *testing.T) {
 	}
 }
 
+// TestHarness_LogTimestamps_Normalised: history lines carry the wall-clock
+// time each implementation ran at, so the "when" of .slicer/log.jsonl is
+// compared as <WHEN>; the rest of the line still counts.
+func TestHarness_LogTimestamps_Normalised(t *testing.T) {
+	s := Scenario{Commands: [][]string{{`write:.slicer/log.jsonl={"when": "2026-12-0{v}T01:02:03Z", "item": "S01"}`}}}
+	if report := compare(t, s, "1", "2"); report != "" {
+		t.Fatalf("report = %q; want empty", report)
+	}
+	literal := Scenario{Commands: [][]string{{`write:.slicer/log.jsonl={"when": "2026-12-05T01:02:03Z", "item": "S01"}`}}}
+	got := runFake(t, literal)[0].Files[".slicer/log.jsonl"]
+	if want := `{"when": "<WHEN>", "item": "S01"}`; got != want {
+		t.Fatalf("log.jsonl = %q; want %q", got, want)
+	}
+	other := Scenario{Commands: [][]string{{`write:.slicer/log.jsonl={"when": "2026-12-01T01:02:03Z", "item": "S0{v}"}`}}}
+	if report := compare(t, other, "1", "2"); report == "" {
+		t.Fatal("a difference outside the timestamp was not reported")
+	}
+}
+
 func TestHarness_VersionToken_Normalised(t *testing.T) {
 	s := Scenario{Commands: [][]string{{"--version", "out:slicer {v}"}}}
 	if report := compare(t, s, "1.4.2", "0.0.0-dev"); report != "" {

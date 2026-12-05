@@ -85,7 +85,17 @@ catalog lookup, records of a kind, release-target keys, score, quadrant,
 effort order and the log line). `internal/render` exports `RenderSlice`,
 `HeaderLines` and `Citations` for `show`. `list -r` and show's note packs
 (`--min-trust`, `--notes-budget`) are code `not_implemented` until their ports
-land. The other internal packages contain
+land. S19 ports `add`, `set`, `move` and `sort` (`internal/ops/items.go`,
+`internal/cli/track.go`): every field flag, filing-key retries, `add
+--section`, batch and stdin `set`, flag adjustments, release target, wave,
+parent and discovery provenance with Python's validation codes and history
+notes, which the `add-set` parity scenario compares. The dispatcher ends a
+wrapped mutation as Python's `_mutating` does: "rendered N file(s)" after a
+render, and "saved, but render failed" with exit 1 when `--render` fails
+after the save. The parity harness compares `log.jsonl` with its timestamps
+replaced by `<WHEN>`. Until their ports land, the pre-write render heal and
+merge refusal are not run, and `add --id` with an id a sibling worktree has
+is code `not_implemented`. The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
 The package map follows the Shape section of the Python slicer ARCHITECTURE.md.

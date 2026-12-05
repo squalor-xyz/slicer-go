@@ -31,10 +31,30 @@
 // Mutating gets Python's _mutating wrapper: --strict or --check without
 // --render, or with --dry-run, is code usage, and under --render --strict
 // its stdout and stderr are buffered and written only when it succeeds; on
-// failure only the error is printed. Such a handler reads its ops mode
-// (save only, save then render, render first) from Context.RenderMode and
-// passes it to ops.RenderGated. --render --check is code not_implemented,
-// before the handler runs, until the check gate is ported (S28).
+// failure only the error is printed. Such a handler runs its mutation
+// through Context.Mutate, which calls ops.RenderGated in the mode of
+// Context.RenderMode (save only, save then render, render first). After it
+// succeeds the dispatcher ends the output as Python's _mutating does (S19):
+// a render that ran prints "rendered N file(s)" (to stderr under --print-id,
+// not at all under --json), and a --render that failed after the save
+// prints "slicer: saved, but render failed: MESSAGE; run `slicer render`" to
+// stderr and exits 1. A handler that changed nothing (add's keyed retry)
+// does not call Mutate and prints no count. --render --check is code
+// not_implemented, before the handler runs, until the check gate is ported
+// (S28). Context.Stdin is the process's standard input for --stdin and "-".
+//
+// track.go registers add, set, move and sort (S19), each wrapped and under
+// the project lock. add files every field flag through ops.Add, with
+// --section and --text, --file or --stdin seeding the slice; a --key another
+// item was filed under prints "existing ID TITLE" (the id alone under
+// --print-id) and changes nothing. It prints "added ID TITLE" with the
+// release target and the slice section, or the id under --print-id
+// (refused with --json), and warns on stderr about an unscored open or
+// started item and an undeclared release target. set takes one or more
+// ids, or "-" to read them from stdin, and prints "updated ID" lines or the
+// item JSON (an array for a batch); a no_such_item id that is a catalog
+// record names `slicer catalog show`. move prints "ID is now at position N"
+// and sort "sorted by BY: N item(s) moved" or "already sorted by BY".
 //
 // setup.go registers `slicer init` (S18), without the project lock: it runs
 // ops.Init on --root or the working directory and prints "initialised DIR",
