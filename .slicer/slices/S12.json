@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Plan/compare/write split as in Python, so `check` can reuse plan and compare.\n- Templates read from `.slicer/templates/` with embedded defaults.\n- HTML view byte-identical to Python's."
+      "body": "- Plan/compare/write split as in Python, so `check` can reuse plan and compare.\n- Templates read from `.slicer/templates/` with embedded defaults.\n- HTML view byte-identical to Python's.\n\nOwner decisions (2026-12-05):\nHow should S12's failing tests and its \"rendering a copy of the Python .slicer/\" Check say when the slice is done? -> tighten: give each test a stated assertion. `TestExpand_UnknownPlaceholder_Errors`: expanding a template that has an unknown `{{key}}` returns Python's error code and message. `TestRender_PythonRepo_ByteIdentical`: rendering a fixture under `internal/render/testdata/python/` (a Python state tree plus its Python-generated `render/` output, following the `internal/model/testdata/python` pattern) writes every planned file byte-identical to Python's. `TestRender_Orphan_Deleted_ForeignKept`: a generated file with no source item is deleted and a file without the generated banner is kept. Replace Check line 2 with `go test ./internal/render/ -run TestRender_PythonRepo_ByteIdentical`, done when it exits 0.."
     },
     {
       "heading": "Check",
