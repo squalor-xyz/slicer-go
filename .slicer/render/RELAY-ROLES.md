@@ -6,6 +6,7 @@
 
 | ID | Role | When | Agent | Vendor | Model | Reasoning | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| r22 | Implementer | well specified, whole slice, size S | claude-local | Local | qwen3.6-35b-a3b | low | First choice for a well-specified size S whole slice, cloud rows are the fallback (owner 2026-12-05 11:35 ET: 'Make local the first choice for small slices', applied to slicer-go at the owner's request) |
 | r3 | Implementer | whole slice | Claude Code | Claude | sonnet | high | anything the rows above do not match |
 | r8 | Implementer | sliver | Claude Code | Claude | haiku | xhigh | per sliver |
 | r1 | Implementer | well specified, whole slice, effort 1, size S or M | Claude Code | Claude | haiku | xhigh | - |
