@@ -261,8 +261,11 @@ func TestEdit_Refusals(t *testing.T) {
 // a clean exit saves what it left, and a failing one is editor_aborted and
 // writes nothing.
 func TestEdit_Editor(t *testing.T) {
-	ok, okErr := exec.LookPath("true")
-	fail, failErr := exec.LookPath("false")
+	// EDITOR is split on whitespace as in Python, so use the bare names: the
+	// full path has a space on Windows (C:\Program Files\Git\...).
+	_, okErr := exec.LookPath("true")
+	_, failErr := exec.LookPath("false")
+	ok, fail := "true", "false"
 	if okErr != nil || failErr != nil {
 		t.Skip("needs the true and false commands")
 	}

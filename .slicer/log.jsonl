@@ -405,6 +405,9 @@
 {"when": "2026-12-05T16:08:43Z", "item": "S20", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T16:27:51Z", "item": "relay-roles.r22", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
 {"when": "2026-12-05T16:27:51Z", "item": "relay-roles.r22", "action": "relay-roles", "from": "18", "to": "1", "note": "move"}
+{"when": "2026-12-05T16:32:21Z", "item": "S55", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T17:46:56Z", "item": "S55", "action": "note", "from": "", "to": "", "note": "Slice S55 complete - all 6 files changed, all private Python", "by": "Jon Robbins"}
+{"when": "2026-12-05T17:46:56Z", "item": "S55", "action": "status", "from": "started", "to": "done", "note": "Slice S55 complete - all 6 files changed, all private Python-compat copies removed, all calls routed to internal/pytext, grep check confirms no remaining private copies, go vet and go test ./... pass.", "by": "Jon Robbins"}
 {"when": "2026-12-05T16:32:04Z", "item": "S58", "action": "add", "from": "", "to": "open", "note": "adj: the brief should say when the project has no adj repo, so the spec check does not try adj check"}
 {"when": "2026-12-05T16:32:04Z", "item": "S58", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T16:32:07Z", "item": "S55", "action": "edit", "from": "", "to": "", "note": "Implement"}
@@ -439,3 +442,12 @@
 {"when": "2026-12-05T17:36:48Z", "item": "S27", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T17:49:54Z", "item": "S27", "action": "note", "from": "", "to": "", "note": "Ported verify.py to internal/verify (Offline, AgainstGit, La", "by": "Jon Robbins"}
 {"when": "2026-12-05T17:49:55Z", "item": "S27", "action": "status", "from": "started", "to": "done", "note": "Ported verify.py to internal/verify (Offline, AgainstGit, Landed, IndexAt, InheritedIDs), added the `slicer verify` handler with --landed and --on (Python parity: --landed refuses with not_git outside git, per the owner's answer), replaced add --id's not_implemented sibling refusal with id_taken_elsewhere / case_collision and inherited-id skipping, and added parity/scenarios/verify.json; go vet and the full suite pass, parity is left to the orchestrator.", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:34:52Z", "item": "S27", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T17:47:34Z", "item": "S62", "action": "add", "from": "", "to": "open", "note": "Replace prose's private repr with pytext.Repr"}
+{"when": "2026-12-05T17:47:34Z", "item": "S62", "action": "note", "from": "", "to": "", "note": "From S55 review (run ork-20261205-163209-a5e817d4): internal", "by": "Jon Robbins"}
+{"when": "2026-12-05T17:49:01Z", "item": "S62", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T17:49:01Z", "item": "S62", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T17:49:01Z", "item": "S62", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T17:49:01Z", "item": "S62", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T17:49:02Z", "item": "S62", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T17:49:02Z", "item": "S62", "action": "edit", "from": "", "to": "", "note": "Check"}

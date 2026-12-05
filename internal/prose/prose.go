@@ -15,6 +15,7 @@ import (
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 )
 
 // RecommendedWorkflow is generic-recommended-project-workflow.md, the text
@@ -79,7 +80,7 @@ func Lines(text string) int {
 // line is blank.
 func Preview(text string) string {
 	for _, line := range strings.Split(text, "\n") {
-		line = pyStrip(line)
+		line = pytext.Strip(line)
 		if line == "" {
 			continue
 		}
@@ -150,7 +151,7 @@ func NormalizeKind(raw string) (string, error) {
 	if raw == "" {
 		return "", nil
 	}
-	kind := strings.ReplaceAll(strings.ToLower(pyStrip(raw)), "-", "_")
+	kind := strings.ReplaceAll(strings.ToLower(pytext.Strip(raw)), "-", "_")
 	if !slices.Contains(Kinds, kind) {
 		return "", &serr.SlicerError{Code: "usage", Message: fmt.Sprintf(
 			"unknown catalog kind %s; known: %s", repr(raw), strings.Join(Kinds, ", "))}
@@ -212,7 +213,7 @@ func RecordLines(r model.CatalogRecord) []string {
 		head += "  retired"
 	}
 	lines := []string{head}
-	if pyStrip(r.Body) != "" {
+	if pytext.Strip(r.Body) != "" {
 		for _, line := range splitLines(r.Body) {
 			lines = append(lines, "    "+line)
 		}
@@ -244,16 +245,10 @@ func GroupedLines(records []model.CatalogRecord) []string {
 	return lines
 }
 
-// isPySpace reports whether Python's str.isspace() is true for r.
-func isPySpace(r rune) bool { return unicode.IsSpace(r) || (r >= 0x1c && r <= 0x1f) }
-
-// pyStrip is Python's str.strip() with no argument.
-func pyStrip(s string) string { return strings.TrimFunc(s, isPySpace) }
-
 // GoalsText is the goals or non-goals prose as `slicer goals` prints it:
 // without its trailing newlines, or "" when it is only whitespace.
 func GoalsText(text string) string {
-	if pyStrip(text) == "" {
+	if pytext.Strip(text) == "" {
 		return ""
 	}
 	return strings.TrimRight(text, "\n")

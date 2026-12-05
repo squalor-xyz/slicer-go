@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 )
 
 // pyWS is a regexp class body for Python's str whitespace, which is also
@@ -15,17 +17,8 @@ const pyWS = `\t\n\v\f\r \x{1c}-\x{1f}\x{85}\x{a0}\x{1680}\x{2000}-\x{200a}\x{20
 // numbers and the underscore.
 const pyWord = `\p{L}\p{N}_`
 
-// isPySpace reports whether Python's str.isspace() is true for r.
-func isPySpace(r rune) bool { return unicode.IsSpace(r) || (r >= 0x1c && r <= 0x1f) }
-
-// pyFields is Python's str.split() with no separator.
-func pyFields(s string) []string { return strings.FieldsFunc(s, isPySpace) }
-
-// pyStrip is Python's str.strip() with no argument.
-func pyStrip(s string) string { return strings.TrimFunc(s, isPySpace) }
-
 // pyRstrip is Python's str.rstrip() with no argument.
-func pyRstrip(s string) string { return strings.TrimRightFunc(s, isPySpace) }
+func pyRstrip(s string) string { return strings.TrimRightFunc(s, pytext.IsSpace) }
 
 // escapeHTML is Python's html.escape with quote=True; Go's html package
 // spells the quotes differently.
