@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-64 items · — 23 · done 29 · retired 12
+65 items · — 24 · done 29 · retired 12
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -71,42 +71,43 @@
 | 33 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
 | 34 | [S64](slices/S64.md) | sync: report every stat error as file not found, as Python is_file does | S | 1 |  |  | — |
 | 35 | S65 | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 |  |  | — |
+| 36 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | discovered from S56 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 36 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 37 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 38 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 39 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 40 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 41 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 42 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
-| 43 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
-| 44 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
-| 45 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 46 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
+| 37 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 38 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 39 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 40 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 41 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 42 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 43 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
+| 44 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
+| 45 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
+| 46 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
+| 47 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
 | Phase 1 — Read path | | | | | | | |
-| 47 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
-| 48 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
-| 49 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
-| 50 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
-| 51 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
+| 48 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
+| 49 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
+| 50 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
+| 51 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
+| 52 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
 | Phase 2 — Mutations | | | | | | | |
-| 52 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
-| 53 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
-| 54 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | done |
-| 55 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | done |
-| 56 | [S24](slices/S24.md) | import | L | 3 | ops |  | done |
-| 57 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | done |
+| 53 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
+| 54 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
+| 55 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | done |
+| 56 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | done |
+| 57 | [S24](slices/S24.md) | import | L | 3 | ops |  | done |
+| 58 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | done |
 | Phase 3 — The gate | | | | | | | |
-| 58 | [S26](slices/S26.md) | sync | M | 2 | gate |  | done |
-| 59 | [S27](slices/S27.md) | verify | M | 2 | gate |  | done |
+| 59 | [S26](slices/S26.md) | sync | M | 2 | gate |  | done |
+| 60 | [S27](slices/S27.md) | verify | M | 2 | gate |  | done |
 | Phase 5 — Agent surface | | | | | | | |
-| 60 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | done |
-| 61 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
-| 62 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
-| 63 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
-| 64 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
+| 61 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | done |
+| 62 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 63 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
+| 64 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
+| 65 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
