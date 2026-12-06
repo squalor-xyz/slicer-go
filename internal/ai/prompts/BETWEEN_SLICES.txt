@@ -1,0 +1,4 @@
+## Between slices
+
+After the finish step and before claiming the next slice, compact or start a fresh session; state lives in slicer.
+

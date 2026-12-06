@@ -1,0 +1,3 @@
+This project has no role matrix. `slicer relay-roles init` writes an example for the
+owner to adjust.
+

@@ -1,0 +1,1 @@
+This section applies when `implement_finish` is `handoff`. When step 4 is done, that command is the finish.

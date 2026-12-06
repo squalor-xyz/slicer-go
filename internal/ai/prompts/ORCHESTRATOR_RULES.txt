@@ -1,0 +1,83 @@
+{opening}
+
+## Rules
+
+{worktree}
+{record}
+- Relay run: record a new step for every round (implement, each fix round, review, the
+  UI pass as role `ui`, gate) with
+  `slicer relay-run step RUN --role ROLE --agent AGENT --vendor VENDOR --model MODEL --reasoning REASONING --parent STEP --phase start --task TASK`,
+  where STEP is your own step id, and mark it done or failed when the round ends. A gate
+  round is closed with its verdict, `--phase done --verdict pass` or `--verdict fail`. A
+  heartbeat, `slicer relay-run step RUN --step STEP --phase start`, passes no new
+  `--task`. A heartbeat on a waiting step ends its wait: do not heartbeat a step
+  that waits.
+{tracking}{answers}
+{questions}
+{waiting}
+- Read thin: read the implementer's report and the diff stat. Read the full diff or
+  the cited lines only for a finding the reviewer and the architect disagree on, a
+  finding the implementer disputes, a deviation, or a diff from a role the role
+  matrix marks for your own read. That read is a scope-and-honesty check before
+  review, not a correctness review.
+- Disputes: a reproduction the reviewer ran beats the implementer's "does not
+  reproduce". A dispute inside the slice goes back to the implementer; one outside
+  it goes in the report as a later note.
+- Gate: after FAIL, resume the agent that raised the blockers. Start a fresh
+  reviewer only when that agent is gone or the fixes rewrote much of the diff.
+  A headless role you resume is given the slice worktree as its working directory,
+  and you ask it to name the directory it ran in. Check that the directory it names
+  is the slice worktree before you go on.
+{commit}
+- A small fix round (accepted findings only, no new files) is checked and gated in one
+  pass: resume the read-only role that raised those findings (the reviewer, the
+  architect or the gate), which checks the new diff against them and gives the VERDICT.
+  Anything larger gets a review round, then a gate round.
+- A role's slicer step that a harness permission check denies: do not run it yourself
+  and do not work around it. Stop before the commit with OUTCOME stopped and put the
+  denial's exact text under owner needed, as a `blocker` question whose reasoning is
+  that exact text, with options such as `grant:` and `skip:`.
+- A role whose round ends in a vendor limit or an error exit: record its step failed
+  with `--reason`, start the same round as a new step on a fresh agent on the next
+  matching row and put `role switched: ROLE FROM to TO (REASON)` on the deviations line.
+  Stop says what counts, how the next row is chosen and when to stop.
+{stop_return}
+
+## Order
+
+{order_intro}
+
+{order}
+
+Recording is advisory: a failed `relay-run` call never stops the relay.
+
+In a split, the parts run in the slice worktree, in parallel only when their
+files are disjoint, otherwise one after another. The orchestrator runs the full
+suite on the combined diff, then one review and one gate cover the whole slice.
+Accepted findings go back to the part that owns the file.
+
+A whole-slice implementer runs the full suite once; in a split, parts run only
+their own tests and the orchestrator's run on the combined diff is the one full
+run. The orchestrator reruns the suite only if the diff changed after that run or
+main moved.
+
+{shared_sections}## Run report
+
+At most {max_lines} lines, in this order, and nothing else:
+
+```
+{report}
+```
+
+Each owner question is one line and counts toward the line limit. Number the
+questions from 1 and give each 2 to 4 options.
+{question_rule}
+`reasoning` is the last field and takes the rest of the line. With no question, the line
+is `owner needed: none`. A role switched after a vendor limit or an error exit goes on
+the deviations line as `role switched: ROLE FROM to TO (REASON)`, so the report names it
+without a line of its own.
+
+{tool_feedback_rule}
+
+Write the last line only after you check that nothing you
+started still runs.

@@ -1,0 +1,230 @@
+{
+  "order": [
+    {
+      "step": 1,
+      "text": "The implementer runs `slicer start ID --render --strict`, red tests and implementation."
+    },
+    {
+      "step": 2,
+      "text": "Review; on a slice the project marks as UI, the UI pass runs in parallel with the reviewer. Then accepted findings back to the implementer for each fix round (a small fix round is checked and gated in one pass; see Rules), then the architect, when the owner chose one, then the gate, which still decides."
+    },
+    {
+      "step": 3,
+      "text": "Only after `VERDICT: PASS`, the implementer runs the closing note and finish step (a program orchestrator may run them itself, as Conformance says): `slicer note ID --text \"Describe the verified outcome\" --render` and then the finish step, `slicer handoff ID --render --check`."
+    },
+    {
+      "step": 4,
+      "text": "After the finish step, commit on the slice branch only when Setup's end point is `commit` or `landed`."
+    },
+    {
+      "step": 5,
+      "text": "This session is the outer session too: run Approve and Land as Order steps 5 and 6 of `slicer ai relay` and its Land section say, once the owner approves. Between slices, compact or start a fresh session; state lives in slicer."
+    }
+  ],
+  "report": {
+    "max_lines": 30,
+    "lines": [
+      {
+        "key": "contract",
+        "template": "Contract: relay v13"
+      },
+      {
+        "key": "slice",
+        "template": "SLICE ID OUTCOME pass|fail|stopped BRANCH NAME @ SHA"
+      },
+      {
+        "key": "worktree",
+        "template": "worktree: PATH"
+      },
+      {
+        "key": "rounds",
+        "template": "rounds: N, last verdict: VERDICT LINE"
+      },
+      {
+        "key": "tests",
+        "template": "tests: COUNTS"
+      },
+      {
+        "key": "diff_stat",
+        "template": "diff stat: STAT"
+      },
+      {
+        "key": "deviations",
+        "template": "deviations accepted: LIST OR none"
+      },
+      {
+        "key": "later_notes",
+        "template": "later notes: LIST OR none"
+      },
+      {
+        "key": "owner_needed",
+        "template": "owner needed: N. TITLE | options: LABEL:SUMMARY; LABEL:SUMMARY | recommend: LABEL | blocker (optional) | key: AREA.TOPIC (optional) | reasoning: TEXT"
+      },
+      {
+        "key": "tool_feedback",
+        "template": "tool feedback: N. ROLE | tool: slicer|ork|NAME | kind: friction|feature|deterministic-check | proposal: TEXT | evidence: TEXT"
+      },
+      {
+        "key": "role_steps",
+        "template": "role steps: STEP IDS"
+      },
+      {
+        "key": "nothing_left_running",
+        "template": "nothing left running: yes"
+      }
+    ]
+  },
+  "outcomes": [
+    "pass",
+    "fail",
+    "stopped"
+  ],
+  "stop": [
+    {
+      "key": "gate_fail_3",
+      "text": "the same slice fails its gate three times"
+    },
+    {
+      "key": "spec_wrong",
+      "text": "the spec turns out ambiguous or wrong"
+    },
+    {
+      "key": "permission_denied",
+      "text": "a harness permission check denies a role's slicer step"
+    },
+    {
+      "key": "no_eligible_row",
+      "text": "a role's round ends in a vendor limit or an error exit and no eligible row is left to rerun it on (a project with no role matrix has none)"
+    }
+  ],
+  "changes": [
+    {
+      "version": 5,
+      "text": "Setup resolves the role lineup, orchestrator included, with `relay-roles recommend` and the owner accepts it as a whole or overrides rows; a role runs as a native subagent on the orchestrator's harness and as a headless session on another."
+    },
+    {
+      "version": 6,
+      "text": "A failed review is recorded with `slicer note ID --text \"Review FAIL: ...\" --render` on the started item, not `reject`."
+    },
+    {
+      "version": 7,
+      "text": "A small fix round is reviewed and gated in one pass; a role's slicer step that a harness permission check denies stops the run before the commit instead of being worked around."
+    },
+    {
+      "version": 8,
+      "text": "A hand-back that names the role it waits on (`waiting on: ROLE AGENT-ID`) is a wait: the outer session relays that role's report to the orchestrator and stops it only when nothing is waited on."
+    },
+    {
+      "version": 9,
+      "text": "Findings carry a kind (`fix`, `owner`, `later`), and `Review FAIL` is written only after `VERDICT: FAIL`; a UI pass role runs beside the reviewer; an optional spec check runs before any worktree exists and owner answers reach the run; a `blocker` owner question waits in the ledger (`relay-run ask`, `answer`) instead of stopping the relay, and a step waiting on the owner or on approval records `--phase wait` and never goes stale; the outer session adds Approve and Land steps with ff-only landing; the ledger records the `ui` and `spec-check` roles under their own names; and a Conformance section states what a scripted orchestrator owes."
+    },
+    {
+      "version": 10,
+      "text": "Roles wait in the foreground: the outer session and the orchestrator spawn in the foreground where the harness can and wait for the report in the same turn, and wait on a headless role's process in the foreground (a timed-out wait is re-issued, never a hand-back). A harness that can only spawn in the background does not end the turn while a spawned role runs and waits for the completion notice. An early hand-back is sent only for an owner question, a permission denial or a failure; `waiting on: ROLE AGENT-ID` is only for a harness that forces the turn to end. Every role runs its own shell commands in the foreground and backgrounds none, and every brief says so. A vendor limit (a rate limit or out of credits) is not a stop: the failed step is recorded with its reason (`relay-run step --phase fail --reason`) and the round reruns as a new step on a fresh agent on the role's next matching row (never breaking the reviewer's independence), with the partial diff; the outer session does the same for an orchestrator; the switch is named on the deviations line; any other failure, or no eligible row, still stops."
+    },
+    {
+      "version": 11,
+      "text": "The contract states each rule once and carries its data in `--json`. Every role, the read-only ones included, uses absolute paths and `git -C` and never `cd`, and the orchestrator resumes a headless role in the slice worktree and checks the directory it names. Before each review, fix rounds included, the implementer checks its own diff (concurrency and handle lifetime, docs updated in the same diff, a test that fails when the new wiring is removed) and reports each check or `n/a`. A gate round is closed with `--verdict pass` or `--verdict fail`, and a heartbeat on a waiting step ends its wait. `slicer ai relay-orchestrator --session` is a variant for a session that orchestrates every slice itself: it begins and ends the run, records its own step, asks the owner directly and runs Approve and Land, and the owner may choose the session variant at Setup even where nesting works. A small fix round is checked and gated in one pass by the read-only role that raised its findings; a non-blocker owner question is asked in the ledger as it arises, without a wait, and read with `relay-run answer --get` before the finish step, and the session variant takes the same non-blocker question rule; a Check line marked `[AFTER LAND]` is deferred to Land step 6; a clean merge of main is regated by the one-pass small-fix check. A `blocker` owner question is a wait, not a stop. Every `fix` finding fails the gate, with no severity scale, and a minor item is tagged `later`. An error exit of the agent process falls back like a vendor limit, to a fresh agent on the role's next matching row, with `role_fallback` as the conformance key (was `vendor_limit`); with no eligible row (a project with no role matrix has none), or on any other failure, the run still stops. `stop` rules carry keys (`gate_fail_3`, `spec_wrong`, `permission_denied`, `no_eligible_row`), the stop no longer lists a blocker owner decision, and conformance splits the stop obligation from a new `blocker_wait` one. `roles` carries the gate with ledger role `gate`. The orchestrator always runs as a general-purpose agent briefed with `slicer ai relay-orchestrator`, never an agent type, and an unmatched orchestrator means the outer session orchestrates."
+    },
+    {
+      "version": 12,
+      "text": "Every role, the read-only ones included, may end its report with up to 3 tool feedback lines about slicer or another tool (kind `friction`, `feature` or `deterministic-check`), and the orchestrator carries them into the run report. The run report gains a `tool feedback` line per entry before `role_steps` (`tool feedback: none` when empty, at most 3, counted toward the line limit, `evidence` last), and `--json` gains a `tool_feedback` key after `conformance`. Tool feedback is advisory: it is not a finding, is never gated and is never acted on in the slice."
+    },
+    {
+      "version": 13,
+      "text": "The contract says who runs the closing note and the finish step: an orchestrator that is a program may run them itself, after `VERDICT: PASS` and in the same order, taking the note text from the `Outcome:` line of the implementer's report and recording itself as the actor with `--owner`. The implementer then writes `Outcome:` (one line) in its report and runs neither command; the implementer still runs them when the orchestrator is an agent. Conformance gains the obligation `finish_runner` after `finish_after_pass`, and Order's step 3 and the implementer's role say the same."
+    }
+  ],
+  "gate": {
+    "criteria": [
+      "earlier blockers resolved with a proving test",
+      "no `fix` finding",
+      "no `blocker` owner finding",
+      "tests green",
+      "docs matching the code"
+    ],
+    "verdicts": [
+      "VERDICT: PASS",
+      "VERDICT: FAIL"
+    ]
+  },
+  "finding_kinds": [
+    {
+      "kind": "fix",
+      "text": "goes to the fix round."
+    },
+    {
+      "kind": "owner",
+      "text": "a design call for the owner, with 2 to 4 options and a preferred one. It goes in the run report as an owner-needed question and does not block the gate unless it is marked `blocker`."
+    },
+    {
+      "kind": "later",
+      "text": "a follow-up item with a one-line title. It goes in the report's later notes."
+    }
+  ],
+  "conformance": [
+    {
+      "key": "role_order",
+      "text": "Run the roles in Order's sequence: the implementer, the reviewer (with the UI pass beside it on a UI slice), the architect when the owner chose one, then the gate. Accepted findings go back to the implementer before the next review or gate."
+    },
+    {
+      "key": "gate_rule",
+      "text": "Decide the gate on the criteria in Gate, with its verdict as the first line as Gate says. A FAIL, or an implementer change after a review, needs another gate."
+    },
+    {
+      "key": "finding_kinds",
+      "text": "Tag every reviewer, UI pass and gate finding `fix`, `owner` or `later`, and route each as Gate says."
+    },
+    {
+      "key": "stop_rules",
+      "text": "Stop when a stop condition in Stop holds, with OUTCOME stopped, and return the run report. Do not go on past it and do not ask the owner. A permission denial stops before the commit, with the denial's exact text as a `blocker` owner-needed question."
+    },
+    {
+      "key": "blocker_wait",
+      "text": "Wait for the answer to a `blocker` owner question instead of stopping: record it with `relay-run ask`, then wait for the answer where the owner gives it. An orchestrator an outer session spawned ends its turn with `waiting on: owner QUESTION_ID` and goes on only from the answer the outer session records and resumes it with; a session that orchestrates itself waits for the owner in its own session. Stop with OUTCOME stopped only when the answer cannot be waited for."
+    },
+    {
+      "key": "role_fallback",
+      "text": "When a role's round ends in a vendor limit (a rate limit or out of credits) or an error exit of the agent process, record the failed step with its reason, rerun the same round as a new step on a fresh agent on the role's next matching row (later rows on the same vendor skipped on out of credits, independence kept as Stop says) with the partial diff, and name the switch on the run report's deviations line. A gate FAIL, a wrong spec or a permission denial is not an error exit. The same fallback applies to an orchestrator, as Stop says. With no eligible row left, or on any other failure, stop as Stop says."
+    },
+    {
+      "key": "ledger",
+      "text": "Record each role's round in the run ledger with `relay-run step`: a new step for every round, a parent step for a spawned role, and done or fail when the round ends; a gate round is closed with `--verdict pass` or `--verdict fail`. The outer session begins and ends the run. A failed record never stops the relay."
+    },
+    {
+      "key": "finish_after_pass",
+      "text": "Run the closing note and the finish step only after `VERDICT: PASS`. A fix round that follows runs them again only after its own PASS."
+    },
+    {
+      "key": "finish_runner",
+      "text": "An orchestrator that is a program may run the closing note and the finish step itself, after `VERDICT: PASS`, in the worktree: it takes the note text from the `Outcome:` line of the implementer's last report and records itself as the actor with `--owner`. The implementer then runs neither. An orchestrator that is an agent leaves both steps to the implementer."
+    },
+    {
+      "key": "run_report",
+      "text": "Return one run report, in the line order of Run report and within its line limit. Send it once, never an interim run report. Its first line is the contract marker and its last is `nothing left running: yes`, written only after nothing the run started still runs."
+    },
+    {
+      "key": "worktree_scope",
+      "text": "Work only in the worktree the brief names, with absolute paths and no change of directory, and write no product code."
+    },
+    {
+      "key": "commit_scope",
+      "text": "Commit on the slice branch only when the brief allows it. Never merge, land, push or rebase onto main: the outer session owns those."
+    }
+  ],
+  "tool_feedback": {
+    "max_entries": 3,
+    "kinds": [
+      "friction",
+      "feature",
+      "deterministic-check"
+    ],
+    "fields": [
+      "tool",
+      "kind",
+      "proposal",
+      "evidence"
+    ]
+  },
+  "session": true
+}

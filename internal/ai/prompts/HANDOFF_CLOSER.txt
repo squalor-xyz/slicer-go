@@ -1,0 +1,2 @@
+`slicer handoff ID --render --json` records work ready for review. Mark that work done
+only after review and merge are complete.

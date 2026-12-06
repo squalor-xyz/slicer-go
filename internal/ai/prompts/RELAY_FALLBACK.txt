@@ -1,0 +1,19 @@
+A vendor limit or an error exit is not a stop condition. A role's round that ends in a
+rate limit, out of credits or an error exit of the agent process is a failed round;
+classify it from the vendor's or harness's error or the process's exit, not from the
+role's own account. A gate FAIL, a wrong spec or a permission denial is not an error
+exit and keeps its own rule. Record the failed step with that error as its reason
+(`slicer relay-run step RUN --step STEP --phase fail --reason TEXT`), then start the
+same round as a new `relay-run step` on a fresh agent on the role's next matching matrix
+row, with the partial diff left in the worktree. Rows only move forward: on out of
+credits skip later rows on the same vendor, on a rate limit or an error exit take the
+plain next matching row. The new row keeps the role for the rest of the run. The fresh
+agent is never a resumed one. Independence holds on the new row as on every row: a
+reviewer or gate never wrote code in the slice (in a split, in any part of it), and an
+implementer never reuses the reviewer's or gate's agent. Name the switch on the report's
+deviations line as `role switched: ROLE FROM to TO (REASON)`, FROM and TO being row ids.
+With no eligible row left (a project with no role matrix has none), or on any other
+failure, stop. When the orchestrator's own round ends in a vendor limit or an error
+exit, the next matching row takes over from the ledger and the worktree: the outer
+session starts a new orchestrator on it, or the owner restarts the session when the
+session orchestrates itself.

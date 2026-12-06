@@ -1,0 +1,18 @@
+[
+ [
+  "gate_fail_3",
+  "the same slice fails its gate three times"
+ ],
+ [
+  "spec_wrong",
+  "the spec turns out ambiguous or wrong"
+ ],
+ [
+  "permission_denied",
+  "a harness permission check denies a role's slicer step"
+ ],
+ [
+  "no_eligible_row",
+  "a role's round ends in a vendor limit or an error exit and no eligible row is left to rerun it on (a project with no role matrix has none)"
+ ]
+]

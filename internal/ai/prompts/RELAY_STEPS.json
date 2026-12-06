@@ -1,0 +1,26 @@
+[
+ [
+  1,
+  "Create the worktree, then start the run and record the orchestrator's step,\n   with the role `orchestrator` (see Record the run below)."
+ ],
+ [
+  2,
+  "Spawn the orchestrator in the foreground where the harness can, with a brief that\n   starts \"First run `slicer ai relay-orchestrator` and follow it.\", then the\n   environment lines, the slice, the worktree and branch, the roles with agent,\n   vendor, model and reasoning effort, whether the slice is a UI slice and whether\n   the reviewer carries the UI pass, for a separate UI pass the skills the project's\n   role matrix names for the UI pass or its vendor-neutral UI prompt, the slice's\n   `Owner decisions` paragraph and any owner answer since, the end point, a temp\n   directory per role, RUN and the orchestrator's step id."
+ ],
+ [
+  3,
+  "Wait for its run report in the same turn. A harness that can spawn only in the\n   background (its spawn notifies on completion) does not end the outer turn while\n   the orchestrator runs: wait for the completion notice. One slice runs at a time.\n   The orchestrator hands back early only for an owner question, a permission denial\n   or a failure, or with the last line `waiting on: ROLE AGENT-ID` when the harness\n   forces its turn to end while a role runs. That last-line hand-back is a wait, not\n   a report: wait for that role's report, then resume the orchestrator with the\n   report pasted in. Do not stop the orchestrator for it. An owner answer given while\n   the run waits goes in a note on the item in the worktree,\n   `slicer note ID --text \"Owner answer: ...\" --render`, and in the resumed role's\n   brief, not in the slice on main. A hand-back whose last line is\n   `waiting on: owner QUESTION_ID` is a wait for the owner's answer to a question the\n   orchestrator asked with `relay-run ask`, not a report: `slicer relay-run list RUN`\n   shows the question. If the question is already answered (a dashboard recorded it),\n   read it with `slicer relay-run answer RUN QUESTION_ID --get` and resume the\n   orchestrator with it. Otherwise put it to the owner, record the answer with\n   `slicer relay-run answer RUN QUESTION_ID --option LABEL --why TEXT --by NAME`\n   (`slicer relay-run answer RUN QUESTION_ID --text TEXT` for a free-text answer),\n   which ends the step's owner wait, then record the note as above and resume the\n   orchestrator with the answer pasted in."
+ ],
+ [
+  4,
+  "Check the report's first line, the contract marker, and its last line,\n   `nothing left running: yes`. Stop the orchestrator first when a hand-back lacks\n   that last line and names no running role and no unanswered owner question, or\n   names a role that has already finished and whose report the orchestrator already\n   has, or a question whose answer the orchestrator was already resumed with."
+ ],
+ [
+  5,
+  "Approve, unless the end point is `finish`: end the run there with\n   `slicer relay-run end RUN --outcome pass --close-steps done`. Nothing is merged or\n   landed before the owner approves; the only commit before it is the slice commit\n   the orchestrator's brief allows. While the owner decides, record the wait on the\n   orchestrator's step with\n   `slicer relay-run step RUN --step STEP --phase wait --waiting-on approval`, or\n   with `--waiting-on owner` while the owner answers an owner-needed question from\n   the report. A `blocker` question the orchestrator asked with `relay-run ask`\n   already holds its step in that wait. Do not end the run while it waits: a waiting\n   step never makes its run stale. Show the owner the gate verdict, the tests, the\n   diff stat, each owner-needed question, and each `[HUMAN CHECK]` line of the\n   slice's Check section. Show each `[AFTER LAND]` line the report names as\n   `deferred to land:` too; it runs at Land step 6, not here. Record each human check\n   the owner confirms as a note on the item in the worktree with\n   `slicer note ID --text \"Human check: ...\" --render`. Add `--kind human-check` only\n   when `note_kinds` configures that kind. A human check the owner has not confirmed is\n   shown with a warning and does not block landing.\n   The owner approves, or sends a fix note. On approval, record\n   `slicer relay-run step RUN --step STEP --phase start` to end the wait. Record a\n   fix note as a note on the item in the worktree, record `--phase start` on the step\n   to end the wait, and resume the orchestrator with the note for a fix round, which\n   is reviewed and gated again before Approve repeats. When the finish step already\n   ran, send the item back to the project's started status with\n   `slicer set ID --status STATUS --render` (`slicer config started_status` names it)\n   before the fix round; after its PASS, the closing note and the finish step run\n   again."
+ ],
+ [
+  6,
+  "Land when the end point is `commit` or `landed` and the owner approved: follow\n   the Land section."
+ ]
+]

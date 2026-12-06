@@ -1,0 +1,20 @@
+## Hand off for review
+
+When the implementation is ready for someone else to review, merge, or clean up, record
+the context with `slicer note ID --text "Ready for review: ..." --render`, then run
+`slicer handoff ID --render --json`. A reviewer picks up the next review item with
+`slicer next --status review --start --ready --render --section "Check" --json`: it claims the
+item and moves it to `reviewing`, so `next` never hands it to an implementer, and the
+same command resumes it later. If the review fails, run
+`slicer reject ID --note "VERDICT: FAIL - reason" --render --json`: it sends the item back
+to open (or `--to STATUS`), records the verdict, and clears the claim. This section applies when `implement_finish` is `handoff`. When step 4 is done, that command is the finish.
+
+Read `slicer config handoff_requires_note_kind` before handing off. A nonempty value
+requires `slicer note ID --kind KIND --text "Describe the verified outcome" --render` for the
+current attempt. Previous-attempt and legacy unknown-attempt notes do not satisfy it;
+`handoff --note` only records history. Changing attempts manually changes report association.
+
+To run one slice through implementer, reviewer, architect and gate agents, print
+the slice relay with `slicer ai relay`. Read the project's role matrix with
+`slicer relay-roles show`, and change it only with the other `relay-roles` commands.
+

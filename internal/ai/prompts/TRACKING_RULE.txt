@@ -1,0 +1,1 @@
+Do not open, search, parse, or edit tracking files; use the slicer commands.

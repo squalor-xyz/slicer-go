@@ -1,0 +1,23 @@
+## Gate
+
+Name the diff under review. The criteria are: earlier blockers resolved with a
+proving test, no `fix` finding, no `blocker` owner finding, tests green, and docs
+matching the code.
+The first line is exactly `VERDICT: PASS` or `VERDICT: FAIL`.
+FAIL goes back to the implementer and then the gate again.
+A `fix` finding fails the gate: tag a minor item `later` instead.
+Write a `Review FAIL` note only after `VERDICT: FAIL`.
+Record a failed review on the started item with
+`slicer note ID --text "Review FAIL: ..." --render`.
+A gate that passed writes none, even when a fix round follows it (UI edits, say).
+Add `--kind` only when `note_kinds` configures a kind for reviews.
+Any implementer change after a review needs another gate.
+
+Findings: every reviewer, UI pass and gate finding is tagged with one kind.
+
+- `fix`: goes to the fix round.
+- `owner`: a design call for the owner, with 2 to 4 options and a preferred one.
+  It goes in the run report as an owner-needed question and does not block the gate
+  unless it is marked `blocker`.
+- `later`: a follow-up item with a one-line title. It goes in the report's later notes.
+

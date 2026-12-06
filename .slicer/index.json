@@ -2032,13 +2032,56 @@
       "id": "S32",
       "title": "AI prompts skill hooks and guard commands",
       "short_title": "ai commands",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S25",
         "S29"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "eb308ffa-42d9-4e55-9c80-c24724e00a6b",
+          "kind": "note",
+          "text": "**2026-12-06** — Python reference (read-only), run ork-20261206-064119-8bfb7a4b: round 1 /home/jon/.local/state/ork/t/d0636283525ba148/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/d0636283525ba148/77bdb253f5073eb1/python-ref, round 3 /home/jon/.local/state/ork/t/d0636283525ba148/006f97501d5a8182/python-ref, round 4 /home/jon/.local/state/ork/t/d0636283525ba148/cd6001597ba49c26/python-ref; reviewer /home/jon/.local/state/ork/t/d0636283525ba148/3b735833065ebf2c/python-ref. Whole src/slicer tree (ai.py, cli_ai.py), tests/test_ai*, test_guard*, docs. Do not ask for ../slicer access; use Read/Grep on those paths. Owner decisions (delegated): generator = committed python3 -I -B script run with --py-src (like parity/drift/extract.py) that dumps ai.py text constants into internal/ai/prompts/, Go ports only assembly; a test that skips without Python regenerates to a temp dir and diffs. Tests: TestAiInstructions_MatchesPython and TestGuard_TrackingFileRead_Denied as the spec-check answer #1 describes; implementer Check is go test ./internal/ai/ ./internal/cli/; parity scenarios parity/scenarios/ai-*.json run by the orchestrator.",
+          "created_at": "2026-12-06T06:41:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "32f6696a-b757-43c8-a336-9cc0fa39a296",
+          "kind": "",
+          "text": "**2026-12-06** — Review FAIL: - Diff under review: the S32 worktree against base 2084f0c8. It holds `internal/ai/` (the Go code, `generate.py`, the generated prompts and goldens), `internal/cli/ai.go` and its test, `parity/scenarios/ai-*.json`, and changes to `ARCHITECTURE.md` and `internal/cli/doc.go`. `git status --porcelain` matches the round-start list, and the tree is unchanged since round 4. - Earlier blockers resolved with a proving test: met. - `TestAiInstructions_MatchesPython` (`internal/ai/texts_test.go:57`) passes all 5 subtests against the Python-generated goldens. It fails to build with `instructions.go` reve...",
+          "created_at": "2026-12-06T14:12:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e66ea35a-9c29-4de8-a872-2a84ca6c26cf",
+          "kind": "",
+          "text": "**2026-12-06** — S32 ports the ai commands (instructions, build-roadmap, getting-started, relay, relay-roles, relay-orchestrator, relay-brief, skill, hooks, guard) with a committed generator for the Python text constants; this round fixed the gate's doc finding, and `go vet ./...` is clean, `go test ./...` passes (566 passed, 0 failed, 3 skipped for lack of a Python checkout) and `slicer check` passes.",
+          "created_at": "2026-12-06T14:15:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -2058,7 +2101,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

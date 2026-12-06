@@ -1,0 +1,38 @@
+[
+ [
+  5,
+  "Setup resolves the role lineup, orchestrator included, with `relay-roles recommend` and the owner accepts it as a whole or overrides rows; a role runs as a native subagent on the orchestrator's harness and as a headless session on another."
+ ],
+ [
+  6,
+  "A failed review is recorded with `slicer note ID --text \"Review FAIL: ...\" --render` on the started item, not `reject`."
+ ],
+ [
+  7,
+  "A small fix round is reviewed and gated in one pass; a role's slicer step that a harness permission check denies stops the run before the commit instead of being worked around."
+ ],
+ [
+  8,
+  "A hand-back that names the role it waits on (`waiting on: ROLE AGENT-ID`) is a wait: the outer session relays that role's report to the orchestrator and stops it only when nothing is waited on."
+ ],
+ [
+  9,
+  "Findings carry a kind (`fix`, `owner`, `later`), and `Review FAIL` is written only after `VERDICT: FAIL`; a UI pass role runs beside the reviewer; an optional spec check runs before any worktree exists and owner answers reach the run; a `blocker` owner question waits in the ledger (`relay-run ask`, `answer`) instead of stopping the relay, and a step waiting on the owner or on approval records `--phase wait` and never goes stale; the outer session adds Approve and Land steps with ff-only landing; the ledger records the `ui` and `spec-check` roles under their own names; and a Conformance section states what a scripted orchestrator owes."
+ ],
+ [
+  10,
+  "Roles wait in the foreground: the outer session and the orchestrator spawn in the foreground where the harness can and wait for the report in the same turn, and wait on a headless role's process in the foreground (a timed-out wait is re-issued, never a hand-back). A harness that can only spawn in the background does not end the turn while a spawned role runs and waits for the completion notice. An early hand-back is sent only for an owner question, a permission denial or a failure; `waiting on: ROLE AGENT-ID` is only for a harness that forces the turn to end. Every role runs its own shell commands in the foreground and backgrounds none, and every brief says so. A vendor limit (a rate limit or out of credits) is not a stop: the failed step is recorded with its reason (`relay-run step --phase fail --reason`) and the round reruns as a new step on a fresh agent on the role's next matching row (never breaking the reviewer's independence), with the partial diff; the outer session does the same for an orchestrator; the switch is named on the deviations line; any other failure, or no eligible row, still stops."
+ ],
+ [
+  11,
+  "The contract states each rule once and carries its data in `--json`. Every role, the read-only ones included, uses absolute paths and `git -C` and never `cd`, and the orchestrator resumes a headless role in the slice worktree and checks the directory it names. Before each review, fix rounds included, the implementer checks its own diff (concurrency and handle lifetime, docs updated in the same diff, a test that fails when the new wiring is removed) and reports each check or `n/a`. A gate round is closed with `--verdict pass` or `--verdict fail`, and a heartbeat on a waiting step ends its wait. `slicer ai relay-orchestrator --session` is a variant for a session that orchestrates every slice itself: it begins and ends the run, records its own step, asks the owner directly and runs Approve and Land, and the owner may choose the session variant at Setup even where nesting works. A small fix round is checked and gated in one pass by the read-only role that raised its findings; a non-blocker owner question is asked in the ledger as it arises, without a wait, and read with `relay-run answer --get` before the finish step, and the session variant takes the same non-blocker question rule; a Check line marked `[AFTER LAND]` is deferred to Land step 6; a clean merge of main is regated by the one-pass small-fix check. A `blocker` owner question is a wait, not a stop. Every `fix` finding fails the gate, with no severity scale, and a minor item is tagged `later`. An error exit of the agent process falls back like a vendor limit, to a fresh agent on the role's next matching row, with `role_fallback` as the conformance key (was `vendor_limit`); with no eligible row (a project with no role matrix has none), or on any other failure, the run still stops. `stop` rules carry keys (`gate_fail_3`, `spec_wrong`, `permission_denied`, `no_eligible_row`), the stop no longer lists a blocker owner decision, and conformance splits the stop obligation from a new `blocker_wait` one. `roles` carries the gate with ledger role `gate`. The orchestrator always runs as a general-purpose agent briefed with `slicer ai relay-orchestrator`, never an agent type, and an unmatched orchestrator means the outer session orchestrates."
+ ],
+ [
+  12,
+  "Every role, the read-only ones included, may end its report with up to 3 tool feedback lines about slicer or another tool (kind `friction`, `feature` or `deterministic-check`), and the orchestrator carries them into the run report. The run report gains a `tool feedback` line per entry before `role_steps` (`tool feedback: none` when empty, at most 3, counted toward the line limit, `evidence` last), and `--json` gains a `tool_feedback` key after `conformance`. Tool feedback is advisory: it is not a finding, is never gated and is never acted on in the slice."
+ ],
+ [
+  13,
+  "The contract says who runs the closing note and the finish step: an orchestrator that is a program may run them itself, after `VERDICT: PASS` and in the same order, taking the note text from the `Outcome:` line of the implementer's report and recording itself as the actor with `--owner`. The implementer then writes `Outcome:` (one line) in its report and runs neither command; the implementer still runs them when the orchestrator is an agent. Conformance gains the obligation `finish_runner` after `finish_after_pass`, and Order's step 3 and the implementer's role say the same."
+ ]
+]

@@ -1,0 +1,22 @@
+[
+ [
+  1,
+  "The implementer runs `slicer start ID --render --strict`, red tests and\n   implementation."
+ ],
+ [
+  2,
+  "Review; on a slice the project marks as UI, the UI pass runs in parallel with the\n   reviewer. Then accepted findings back to the implementer for each fix round (a small\n   fix round is checked and gated in one pass; see Rules), then the architect, when\n   the owner chose one, then the gate, which still decides."
+ ],
+ [
+  3,
+  "Only after `VERDICT: PASS`, the implementer runs the closing note and finish step (a\n   program orchestrator may run them itself, as Conformance says):\n   {finish_step}"
+ ],
+ [
+  4,
+  "After the finish step, commit on the slice branch only when Setup's end point is\n   `commit` or `landed`."
+ ],
+ [
+  5,
+  "This session is the outer session too: run Approve and Land as Order steps 5 and 6 of\n   `slicer ai relay` and its Land section say, once the owner approves. Between slices,\n   compact or start a fresh session; state lives in slicer."
+ ]
+]

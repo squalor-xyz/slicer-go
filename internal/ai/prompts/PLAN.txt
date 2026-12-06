@@ -1,0 +1,35 @@
+## Plan and record agreed work
+
+For a new project, agree on goals and acceptance criteria. For an existing
+project, review the code and roadmap, cite evidence, and check for duplicate work.
+Break accepted work into bounded slices with dependencies and concrete checks.
+
+If tracking is needed and does not exist, initialize it with `slicer init` after
+agreeing to do so. Use `slicer import --skeleton` for the project's outline shape.
+Validate an outline with `slicer import roadmap.md --dry-run --json`; resolve all
+reported problems before applying agreed work with
+`slicer import roadmap.md --render --json`. Then run `slicer check --json`.
+
+Score every item you file instead of leaving the defaults, which rank nothing:
+importance and urgency (1-3), effort (1-3), and size, tree, and findings where the
+project uses them. Give a one-line reason for each score in your reply; the owner
+adjusts them with `set`. To file one item with its fields and spec, pass `import`
+a one-item outline; `--dry-run` first. An outline takes the same keys as `add`,
+`short_title` included, and the sections the project configures, not assumed
+headings. For a row with no spec, use
+`slicer add "Title" --importance 3 --urgency 2 --effort 1 --render --json`; add
+dependencies with repeated `--depends-on ID`. To give an existing row its spec, use
+`slicer promote ID --stdin --render --json` with a one-item outline for its lead and
+sections.
+Name an item's release target, the release it is aimed at, with `--release-target KEY`
+(`--pass` is its deprecated name) and plan its stage inside the release target with
+`--wave N`, an integer from 1.
+A planned wave is the owner's label; `slicer plan-parallel` computes parallel sets from
+dependencies and Files paths, and reports an item planned in an earlier wave than a
+dependency in the same release target under `wave_conflicts`.
+Flag an open owner decision with `slicer set ID --add-flag needs-owner` instead of
+only writing prose. Configured `hold_flags` keep it out of `next` and list it under
+`held`; `status` and `list --held` show the waiting work. Record the owner's answer
+with `slicer decide ID --text "Answer" --render`; it adds a `decision` note and
+clears every hold flag.
+

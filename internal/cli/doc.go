@@ -193,4 +193,25 @@
 // or --stdin. It prints one line per step, "dry run: nothing was written"
 // under --dry-run, then "revision X", or "revision X (unchanged)" when
 // nothing changed. It takes the lock unless --dry-run is given.
+//
+// ai.go registers the ai commands that print agent-facing text (S32).
+// instructions (also bare ai, with --rest), build-roadmap, getting-started,
+// skill, hooks, relay and relay-orchestrator print text assembled by
+// internal/ai from the project's config, or the generic text outside a
+// project (instructions then warns on stderr). relay and relay-orchestrator
+// print the relay contract; under --json they print the contract's ordered
+// data, and a project whose relay pin differs from the contract version is
+// refused with code contract_mismatch. relay --init-roles writes the default
+// role matrix under the project lock and refuses an existing one without
+// --force. relay-roles is relay-roles show. relay-brief prints the brief for
+// one slice from --worktree, --branch, --run, --step, --well-specified and
+// --split, and reads only. skill --output PATH writes the printed bytes to
+// PATH; --install writes the .claude, .agents and .grok skill copies under the
+// project, never the home directory; either flag alone is enough, and both
+// together do both. hooks prints the settings
+// snippet, or with --install merges it into .claude/settings.json, keeping
+// other settings, and refuses a conflicting slicer hook without --force.
+// guard reads a PreToolUse payload on stdin and prints a deny decision as
+// JSON when the call would read or edit tracking state directly, else
+// nothing; it always exits 0.
 package cli

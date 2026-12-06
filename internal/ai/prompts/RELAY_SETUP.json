@@ -1,0 +1,34 @@
+[
+ [
+  "spec_check",
+  "whether to run a spec check on a batch of slices before any worktree exists (see\n  Roles). It is optional. The owner answers the whole batch in one sitting. The outer\n  session records each answer in its slice as an `Owner decisions` paragraph with\n  `slicer edit ID --section SECTION --append --text \"Owner decisions: ...\" --render`\n  (SECTION being the section the question concerns), and commits those filings on main\n  before the worktree is cut, because a worktree starts at HEAD and an uncommitted\n  filing never reaches it; the owner authorizes that commit. The brief carries the\n  same paragraph."
+ ],
+ [
+  "roles",
+  "which roles run. The architect is optional: the owner decides. On a slice the\n  project marks as UI, a UI pass runs beside the reviewer, or the reviewer carries it\n  where the project folds it in by slice size."
+ ],
+ [
+  "split",
+  "whether the implementation splits into parts. The default is one implementer.\n  A split needs parts with disjoint files and their own tests; a slice too big\n  for one implementer is two slices or a slivered slice."
+ ],
+ [
+  "sliver",
+  "whether to sliver the slice. The default is no. Propose slivers only when the\n  slice's effort and the cut allow it (see Slivers) and when that costs less than\n  one implementer. The outer session confirms the sliver list and which slivers\n  run in parallel with the owner."
+ ],
+ [
+  "role_models",
+  "the agent, vendor, model and reasoning effort for each role. A role on the\n  orchestrator's own harness runs as a native subagent; a role on another harness\n  runs as a headless session in the slice worktree with the same brief."
+ ],
+ [
+  "orchestrator",
+  "the orchestrator: either the outer session itself (the session variant,\n  `slicer ai relay-orchestrator --session`) or a spawned orchestrator with its agent,\n  model and reasoning effort set explicitly on every spawn. The owner may choose the\n  session variant, also where nesting works; an agent that cannot nest subagents has no\n  other choice, and an orchestrator that no matrix row matches, or a project with no\n  matrix, means the outer session orchestrates. A spawned orchestrator runs as a\n  general-purpose agent briefed with `slicer ai relay-orchestrator`."
+ ],
+ [
+  "environment",
+  "the environment lines every brief carries: the interpreter, the shell limits\n  and the scratch directory, taken from the project's own instructions."
+ ],
+ [
+  "end_point",
+  "where the run ends:\n  - after the finish step,\n  - after a commit on the slice branch, or\n  - landed. Land only when the owner asks."
+ ]
+]

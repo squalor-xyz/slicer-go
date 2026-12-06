@@ -228,7 +228,8 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/roles` | `roles.py` | The relay role matrix, change sets and the environment-free resolve (pure) |
 | `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
-| `internal/prose` | `prose.py`, `workflow.py`, the prompt texts of `ai.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection, catalog kinds, the recommended workflow and the built-in prompts (pure) |
+| `internal/prose` | `prose.py`, `workflow.py`, the overridable prompt texts of `ai.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection, catalog kinds, the recommended workflow and the built-in prompts (pure) |
+| `internal/ai` | `ai.py`, `cli_ai.py` | The agent-facing text: `ai instructions`, `--rest`, `build-roadmap`, `getting-started`, `relay`, `relay-orchestrator` and `skill`; the PreToolUse guard and the hooks snippet and merge (read-only: the guard checks for files and resolves symlinks, and reads no state). The Python text constants are generated into `internal/ai/prompts/` by `internal/ai/generate.py` |
 | `internal/sync` | `sync.py` | Derived document lines |
 | `internal/verify` | `verify.py` | Integrity verification |
 | `internal/check` | `check.py` | Composition of render, sync and verify, and the advisory warnings |

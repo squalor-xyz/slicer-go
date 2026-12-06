@@ -1,0 +1,50 @@
+[
+ [
+  "contract",
+  "Contract: {contract}"
+ ],
+ [
+  "slice",
+  "SLICE ID OUTCOME {outcomes} BRANCH NAME @ SHA"
+ ],
+ [
+  "worktree",
+  "worktree: PATH"
+ ],
+ [
+  "rounds",
+  "rounds: N, last verdict: VERDICT LINE"
+ ],
+ [
+  "tests",
+  "tests: COUNTS"
+ ],
+ [
+  "diff_stat",
+  "diff stat: STAT"
+ ],
+ [
+  "deviations",
+  "deviations accepted: LIST OR none"
+ ],
+ [
+  "later_notes",
+  "later notes: LIST OR none"
+ ],
+ [
+  "owner_needed",
+  "owner needed: N. TITLE | options: LABEL:SUMMARY; LABEL:SUMMARY | recommend: LABEL | blocker (optional) | key: AREA.TOPIC (optional) | reasoning: TEXT"
+ ],
+ [
+  "tool_feedback",
+  "tool feedback: N. ROLE | tool: slicer|ork|NAME | kind: friction|feature|deterministic-check | proposal: TEXT | evidence: TEXT"
+ ],
+ [
+  "role_steps",
+  "role steps: STEP IDS"
+ ],
+ [
+  "nothing_left_running",
+  "nothing left running: yes"
+ ]
+]

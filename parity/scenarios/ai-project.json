@@ -1,0 +1,23 @@
+{
+  "fixture": {},
+  "commands": [
+    ["init", "--relay-roles"],
+    ["add", "One", "--size", "S", "--effort", "1"],
+    ["ai", "instructions"],
+    ["ai", "instructions", "--rest"],
+    ["ai", "relay"],
+    ["ai", "relay", "--json"],
+    ["ai", "relay-orchestrator", "--session"],
+    ["ai", "relay-roles"],
+    ["ai", "relay-brief", "S01", "--worktree", ".worktrees/S01", "--branch", "S01", "--run", "run-1", "--step", "1", "--well-specified", "yes", "--split", "no"],
+    ["ai", "relay-brief", "S01", "--worktree", ".worktrees/S01", "--branch", "S01", "--run", "run-1", "--step", "1", "--well-specified", "yes", "--split", "no", "--json", "--lean"],
+    ["ai", "relay-brief", "S99", "--worktree", "w", "--branch", "b", "--run", "r", "--step", "1", "--well-specified", "yes", "--split", "no", "--json"],
+    ["ai", "relay", "--init-roles"],
+    ["ai", "relay", "--init-roles", "--force"],
+    ["ai", "skill", "--install"],
+    ["ai", "skill", "--install"],
+    ["ai", "hooks", "--install"],
+    ["ai", "hooks", "--install"],
+    ["ai", "hooks", "--install", "--force"]
+  ]
+}

@@ -1,0 +1,42 @@
+[
+ [
+  1,
+  "Rerun the slice's Check commands in the worktree, except `[AFTER LAND]` lines, which\n   step 6 runs."
+ ],
+ [
+  2,
+  "Commit on the slice branch what the worktree still holds: the human-check notes,\n   and the finish step's state when the orchestrator did not commit it. Then file the\n   report's later notes as one more commit on the slice branch."
+ ],
+ [
+  3,
+  "When main moved, merge main into the slice branch in the worktree with slicer's\n   merge drivers (`slicer setup-git` configures them); a conflict a driver leaves goes\n   to the owner. A merge can make a golden stale: rebaseline it and commit the result."
+ ],
+ [
+  4,
+  "Run `slicer render` in the worktree and commit any rewritten render files."
+ ],
+ [
+  5,
+  "Run `slicer check`; exit 1 means drift: fix it, then render and check again."
+ ],
+ [
+  6,
+  "Rerun the full suite on the merged branch, then run each `[AFTER LAND]` line shown\n   at Approve, now that main is merged in. A failure of either goes back to the\n   orchestrator as a fix round. When the suite passes and the merge needed no code\n   change beyond the merge drivers' and a rebaselined golden, the regate is the one-pass\n   small-fix check on the merge diff alone, as Order says; a merge that needs a code fix\n   gets a fix round and the usual gate."
+ ],
+ [
+  7,
+  "On main, merge the branch with `git merge --ff-only BRANCH`; ff-only is the\n   contract's default. When main moved after step 3, go back to Land step 3."
+ ],
+ [
+  8,
+  "End the run with `slicer relay-run end RUN --outcome pass --close-steps done`,\n   before the `land` command, which refuses (`run_active`) while a run on the slice is\n   not ended."
+ ],
+ [
+  9,
+  "On main, run `slicer land ID --branch BRANCH --note \"Describe the verified outcome\"`.\n   It refuses (`not_merged`) unless the branch tip is reachable from HEAD. It marks the\n   slice done, renders and checks, and prints the git commands left."
+ ],
+ [
+  10,
+  "Commit `.slicer` on main with the command `land` printed, push only when the owner\n   authorizes it, then remove the worktree and the branch with the commands `land`\n   printed."
+ ]
+]

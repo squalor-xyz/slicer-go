@@ -1,0 +1,8 @@
+## State and command results
+
+Change tracking state through slicer commands. Never hand-edit tracking JSON or
+generated `.slicer/render/` markdown. Do not open or hand-merge `.slicer/render/`.
+When `ROADMAP.md` or `ROADMAP.html` conflicts, run `slicer render` then `slicer check`.
+Use `--render` on supported mutations, or
+run `slicer render` separately, and finish with `slicer check`.
+

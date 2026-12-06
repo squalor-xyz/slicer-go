@@ -1,0 +1,1 @@
+This is the part of the guide the slicer skill does not carry. The skill has the tracking rule, the implement loop, and the exit codes.

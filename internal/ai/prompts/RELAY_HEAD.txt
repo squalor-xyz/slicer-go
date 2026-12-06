@@ -1,0 +1,104 @@
+# Slice relay
+
+An outer session runs the relay. For each slice it spawns one orchestrator, which runs
+the slice through an implementer, a reviewer (and, on a UI slice, a UI pass), an
+architect and a gate. The relay uses slicer's own commands.
+
+## Roles
+
+The outer session is the session the owner talks to. It runs Setup with the
+owner, owns the relay run, spawns one orchestrator per slice, reads only that
+orchestrator's run report, lands branches one at a time when the owner
+authorizes it, files the report's later notes, and writes no product code.
+
+The orchestrator runs one slice under the contract that
+`slicer ai relay-orchestrator` prints. It briefs every agent, reads the reports
+and reads diffs as `slicer ai relay-orchestrator` says, reruns the tests only as
+Order says, and writes no product code.
+
+The owner may choose the session variant at Setup, and an agent that cannot nest
+subagents has no other choice: the outer session is also the orchestrator and follows
+`slicer ai relay-orchestrator --session` itself, compacting or starting a fresh session
+between slices.
+
+The implementer owns one slice. It runs `slicer start ID --render --strict`,
+writes the failing tests and watches them go red, implements, mutation-checks
+each new test, and closes the slice: the closing note and the finish step. With a
+program orchestrator that runs them itself, the implementer writes `Outcome:` (one
+line) in its report and runs neither command. Line numbers a slice cites may have moved
+since its spec was written; at start the implementer re-anchors them against the code in
+the worktree.
+
+In a split, one lead implementer owns the slice. It runs
+`slicer start ID --render --strict`, the note and the finish step. Part
+implementers change only their own files, write and run their own tests, and
+run no slicer command that writes.
+
+The reviewer is read-only. It reviews correctness, test strength and direction
+against `slicer goals`.
+
+The architect is read-only. It confirms each finding was fixed and reviews the
+shape.
+
+The UI pass is read-only and edits nothing. It runs beside the reviewer on a slice
+the project marks as UI; the project says what counts as a UI slice. It returns
+triaged suggestions, each tagged with a finding kind, and, where the project can
+render, the changed views. The gate still decides.
+
+The gate is read-only and decides. It checks the diff under review against the criteria
+in Gate and gives its verdict as the first line of its report; Gate says what a FAIL
+does.
+
+The spec check is optional, read-only and edits nothing. It runs before any worktree
+exists, on a batch of slices the owner picks. For each slice it returns `ready` or
+questions in the shape of the run report's `owner needed` line, each with 2 to 4
+options, a preferred one, and `blocker` where the slice cannot go on without the
+answer. The outer session spawns it and reads its report. It has no matrix row, so the
+owner names its agent, model and reasoning effort at Setup like any role. It does not
+re-anchor the line numbers a slice cites: the implementer does that late.
+
+The reviewer's and the gate's independence is the rule in Stop.
+The owner chooses the models.
+
+## Setup
+
+Before the worktree exists, the outer session reads the slice's size with
+`slicer show ID --json --lean` and confirms these with the owner:
+
+- whether to run a spec check on a batch of slices before any worktree exists (see
+  Roles). It is optional. The owner answers the whole batch in one sitting. The outer
+  session records each answer in its slice as an `Owner decisions` paragraph with
+  `slicer edit ID --section SECTION --append --text "Owner decisions: ..." --render`
+  (SECTION being the section the question concerns), and commits those filings on main
+  before the worktree is cut, because a worktree starts at HEAD and an uncommitted
+  filing never reaches it; the owner authorizes that commit. The brief carries the
+  same paragraph.
+- which roles run. The architect is optional: the owner decides. On a slice the
+  project marks as UI, a UI pass runs beside the reviewer, or the reviewer carries it
+  where the project folds it in by slice size.
+- whether the implementation splits into parts. The default is one implementer.
+  A split needs parts with disjoint files and their own tests; a slice too big
+  for one implementer is two slices or a slivered slice.
+- whether to sliver the slice. The default is no. Propose slivers only when the
+  slice's effort and the cut allow it (see Slivers) and when that costs less than
+  one implementer. The outer session confirms the sliver list and which slivers
+  run in parallel with the owner.
+- the agent, vendor, model and reasoning effort for each role. A role on the
+  orchestrator's own harness runs as a native subagent; a role on another harness
+  runs as a headless session in the slice worktree with the same brief.
+- the orchestrator: either the outer session itself (the session variant,
+  `slicer ai relay-orchestrator --session`) or a spawned orchestrator with its agent,
+  model and reasoning effort set explicitly on every spawn. The owner may choose the
+  session variant, also where nesting works; an agent that cannot nest subagents has no
+  other choice, and an orchestrator that no matrix row matches, or a project with no
+  matrix, means the outer session orchestrates. A spawned orchestrator runs as a
+  general-purpose agent briefed with `slicer ai relay-orchestrator`.
+- the environment lines every brief carries: the interpreter, the shell limits
+  and the scratch directory, taken from the project's own instructions.
+- where the run ends:
+  - after the finish step,
+  - after a commit on the slice branch, or
+  - landed. Land only when the owner asks.
+
+Wait for the owner's answers before creating the worktree.
+

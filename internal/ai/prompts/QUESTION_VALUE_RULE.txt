@@ -1,0 +1,1 @@
+Use no `|` in any value but `reasoning`, no `;` in a label or summary, and the first `:` ends the label.

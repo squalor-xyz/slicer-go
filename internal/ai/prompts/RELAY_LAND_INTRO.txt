@@ -1,0 +1,4 @@
+Land follows Approve and covers only what the owner's end point and authorization
+allow. slicer runs no git command: the outer session runs the merge, commit, push and
+worktree removal itself. The end point `commit` stops after step 2 and then ends the run
+as in step 8; `landed` runs every step.

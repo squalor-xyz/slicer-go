@@ -1,0 +1,24 @@
+## Slivers
+
+A sliver is a small item carved from a slice and linked to it by `parent`, so a
+cheaper model can implement it. The orchestrator may sliver a slice at its
+discretion, only when that costs less than one implementer, and only after the
+owner confirms the sliver plan at Setup.
+
+- Eligibility: effort 1 at any size; effort 2 only when every sliver comes out at
+  effort 1; effort 3 never.
+- Filing: on main before the worktree is cut, with `slicer add TITLE --parent ID`
+  or one `slicer import` file. Each sliver gets its own spec, size S, effort 1,
+  with the parent's tree and pass.
+- Order: slivers run in the parent's worktree. Each goes implement, review, gate,
+  handoff; a project that closes slices another way uses that step in place of
+  handoff. Then the parent gets one combined gate on the whole diff and its own
+  handoff.
+- Parallel: slivers with disjoint files and their own tests may run in parallel as
+  the matrix rule allows, each with its own temp directory. Slivers that share
+  files run one after another. The orchestrator runs the full suite on the combined
+  diff before the combined gate.
+- Escalation: follow the matrix rule for a sliver that fails its gate twice or
+  whose diff falls short of the orchestrator's check. Without a matrix, move it
+  to the next model up.
+

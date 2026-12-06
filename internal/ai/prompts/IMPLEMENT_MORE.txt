@@ -1,0 +1,18 @@
+Do not combine `--ready` and `--show`.
+
+Projects can add statuses in `config.statuses`. `next` offers only open work and
+resumes started work; parked, review, reviewing, and custom statuses `draft` or
+`blocked` stay out. Configured `hold_flags` also hold items out without changing status.
+
+`start` claims the item. `wt:NAME` marks sibling work, including a sibling
+handoff, and `next` skips it (`in_work_elsewhere`). `slicer list --json` shows
+every claim, and `slicer release ID` clears a claim without changing status.
+Use `--owner NAME` on `start`, `next --start`, `handoff`,
+`release` and `done`, or set `SLICER_CLAIM_OWNER`; `slicer log --by NAME` shows
+what each did.
+
+Re-read one slice with
+`slicer show ID --section "Implement" --section "Check" --context --json`.
+Those headings are examples; use the section names the project configures.
+Run `--help` on any command for the rest of its options.
+

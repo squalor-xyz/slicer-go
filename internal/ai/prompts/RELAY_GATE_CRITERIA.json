@@ -1,0 +1,7 @@
+[
+ "earlier blockers resolved with a proving test",
+ "no `fix` finding",
+ "no `blocker` owner finding",
+ "tests green",
+ "docs matching the code"
+]

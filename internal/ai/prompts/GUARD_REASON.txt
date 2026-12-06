@@ -1,0 +1,1 @@
+Use slicer's CLI for tracking files: slicer show ID --json --lean, slicer list --json --lean, slicer log --json --lean; see slicer ai instructions for the tracking rule.

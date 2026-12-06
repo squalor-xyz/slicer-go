@@ -1,0 +1,7 @@
+These obligations bind any orchestrator, whether an LLM agent briefed with this text
+or a program that spawns the roles, records the ledger and applies the rules in code.
+The rest of this contract is worded for an agent; a program meets each obligation in its
+own code. `slicer ai relay --json` and `slicer ai relay-orchestrator --json` carry the
+order, the gate, the finding kinds, the run report, the outcomes, the stop rules and
+these obligations as data, so a program reads them there instead of restating them;
+`slicer ai relay --json` also carries the roles.

@@ -1,0 +1,42 @@
+[
+ [
+  "outer_session",
+  null,
+  "The outer session is the session the owner talks to. It runs Setup with the\nowner, owns the relay run, spawns one orchestrator per slice, reads only that\norchestrator's run report, lands branches one at a time when the owner\nauthorizes it, files the report's later notes, and writes no product code."
+ ],
+ [
+  "orchestrator",
+  "orchestrator",
+  "The orchestrator runs one slice under the contract that\n`slicer ai relay-orchestrator` prints. It briefs every agent, reads the reports\nand reads diffs as `slicer ai relay-orchestrator` says, reruns the tests only as\nOrder says, and writes no product code."
+ ],
+ [
+  "implementer",
+  "implementer",
+  "The implementer owns one slice. It runs `slicer start ID --render --strict`,\nwrites the failing tests and watches them go red, implements, mutation-checks\neach new test, and closes the slice: the closing note and the finish step. With a\nprogram orchestrator that runs them itself, the implementer writes `Outcome:` (one\nline) in its report and runs neither command. Line numbers a slice cites may have moved\nsince its spec was written; at start the implementer re-anchors them against the code in\nthe worktree."
+ ],
+ [
+  "reviewer",
+  "reviewer",
+  "The reviewer is read-only. It reviews correctness, test strength and direction\nagainst `slicer goals`."
+ ],
+ [
+  "architect",
+  "architect",
+  "The architect is read-only. It confirms each finding was fixed and reviews the\nshape."
+ ],
+ [
+  "ui_pass",
+  "ui",
+  "The UI pass is read-only and edits nothing. It runs beside the reviewer on a slice\nthe project marks as UI; the project says what counts as a UI slice. It returns\ntriaged suggestions, each tagged with a finding kind, and, where the project can\nrender, the changed views. The gate still decides."
+ ],
+ [
+  "gate",
+  "gate",
+  "The gate is read-only and decides. It checks the diff under review against the criteria\nin Gate and gives its verdict as the first line of its report; Gate says what a FAIL\ndoes."
+ ],
+ [
+  "spec_check",
+  "spec-check",
+  "The spec check is optional, read-only and edits nothing. It runs before any worktree\nexists, on a batch of slices the owner picks. For each slice it returns `ready` or\nquestions in the shape of the run report's `owner needed` line, each with 2 to 4\noptions, a preferred one, and `blocker` where the slice cannot go on without the\nanswer. The outer session spawns it and reads its report. It has no matrix row, so the\nowner names its agent, model and reasoning effort at Setup like any role. It does not\nre-anchor the line numbers a slice cites: the implementer does that late."
+ ]
+]

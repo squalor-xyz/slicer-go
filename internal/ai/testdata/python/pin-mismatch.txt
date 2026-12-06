@@ -1,0 +1,1 @@
+this project pins relay v12, but this slicer serves relay v13. Install a slicer that serves relay v12, or, once the tools that consume the contract follow v13, run `slicer config relay_contract 13`

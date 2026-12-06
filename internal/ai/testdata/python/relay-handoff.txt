@@ -1,0 +1,469 @@
+Contract: relay v13
+
+# Slice relay
+
+An outer session runs the relay. For each slice it spawns one orchestrator, which runs
+the slice through an implementer, a reviewer (and, on a UI slice, a UI pass), an
+architect and a gate. The relay uses slicer's own commands.
+
+## Roles
+
+The outer session is the session the owner talks to. It runs Setup with the
+owner, owns the relay run, spawns one orchestrator per slice, reads only that
+orchestrator's run report, lands branches one at a time when the owner
+authorizes it, files the report's later notes, and writes no product code.
+
+The orchestrator runs one slice under the contract that
+`slicer ai relay-orchestrator` prints. It briefs every agent, reads the reports
+and reads diffs as `slicer ai relay-orchestrator` says, reruns the tests only as
+Order says, and writes no product code.
+
+The owner may choose the session variant at Setup, and an agent that cannot nest
+subagents has no other choice: the outer session is also the orchestrator and follows
+`slicer ai relay-orchestrator --session` itself, compacting or starting a fresh session
+between slices.
+
+The implementer owns one slice. It runs `slicer start ID --render --strict`,
+writes the failing tests and watches them go red, implements, mutation-checks
+each new test, and closes the slice: the closing note and the finish step. With a
+program orchestrator that runs them itself, the implementer writes `Outcome:` (one
+line) in its report and runs neither command. Line numbers a slice cites may have moved
+since its spec was written; at start the implementer re-anchors them against the code in
+the worktree.
+
+In a split, one lead implementer owns the slice. It runs
+`slicer start ID --render --strict`, the note and the finish step. Part
+implementers change only their own files, write and run their own tests, and
+run no slicer command that writes.
+
+The reviewer is read-only. It reviews correctness, test strength and direction
+against `slicer goals`.
+
+The architect is read-only. It confirms each finding was fixed and reviews the
+shape.
+
+The UI pass is read-only and edits nothing. It runs beside the reviewer on a slice
+the project marks as UI; the project says what counts as a UI slice. It returns
+triaged suggestions, each tagged with a finding kind, and, where the project can
+render, the changed views. The gate still decides.
+
+The gate is read-only and decides. It checks the diff under review against the criteria
+in Gate and gives its verdict as the first line of its report; Gate says what a FAIL
+does.
+
+The spec check is optional, read-only and edits nothing. It runs before any worktree
+exists, on a batch of slices the owner picks. For each slice it returns `ready` or
+questions in the shape of the run report's `owner needed` line, each with 2 to 4
+options, a preferred one, and `blocker` where the slice cannot go on without the
+answer. The outer session spawns it and reads its report. It has no matrix row, so the
+owner names its agent, model and reasoning effort at Setup like any role. It does not
+re-anchor the line numbers a slice cites: the implementer does that late.
+
+The reviewer's and the gate's independence is the rule in Stop.
+The owner chooses the models.
+
+## Setup
+
+Before the worktree exists, the outer session reads the slice's size with
+`slicer show ID --json --lean` and confirms these with the owner:
+
+- whether to run a spec check on a batch of slices before any worktree exists (see
+  Roles). It is optional. The owner answers the whole batch in one sitting. The outer
+  session records each answer in its slice as an `Owner decisions` paragraph with
+  `slicer edit ID --section SECTION --append --text "Owner decisions: ..." --render`
+  (SECTION being the section the question concerns), and commits those filings on main
+  before the worktree is cut, because a worktree starts at HEAD and an uncommitted
+  filing never reaches it; the owner authorizes that commit. The brief carries the
+  same paragraph.
+- which roles run. The architect is optional: the owner decides. On a slice the
+  project marks as UI, a UI pass runs beside the reviewer, or the reviewer carries it
+  where the project folds it in by slice size.
+- whether the implementation splits into parts. The default is one implementer.
+  A split needs parts with disjoint files and their own tests; a slice too big
+  for one implementer is two slices or a slivered slice.
+- whether to sliver the slice. The default is no. Propose slivers only when the
+  slice's effort and the cut allow it (see Slivers) and when that costs less than
+  one implementer. The outer session confirms the sliver list and which slivers
+  run in parallel with the owner.
+- the agent, vendor, model and reasoning effort for each role. A role on the
+  orchestrator's own harness runs as a native subagent; a role on another harness
+  runs as a headless session in the slice worktree with the same brief.
+- the orchestrator: either the outer session itself (the session variant,
+  `slicer ai relay-orchestrator --session`) or a spawned orchestrator with its agent,
+  model and reasoning effort set explicitly on every spawn. The owner may choose the
+  session variant, also where nesting works; an agent that cannot nest subagents has no
+  other choice, and an orchestrator that no matrix row matches, or a project with no
+  matrix, means the outer session orchestrates. A spawned orchestrator runs as a
+  general-purpose agent briefed with `slicer ai relay-orchestrator`.
+- the environment lines every brief carries: the interpreter, the shell limits
+  and the scratch directory, taken from the project's own instructions.
+- where the run ends:
+  - after the finish step,
+  - after a commit on the slice branch, or
+  - landed. Land only when the owner asks.
+
+Wait for the owner's answers before creating the worktree.
+
+## Order
+
+The outer session, for each slice:
+
+1. Create the worktree, then start the run and record the orchestrator's step,
+   with the role `orchestrator` (see Record the run below).
+2. Spawn the orchestrator in the foreground where the harness can, with a brief that
+   starts "First run `slicer ai relay-orchestrator` and follow it.", then the
+   environment lines, the slice, the worktree and branch, the roles with agent,
+   vendor, model and reasoning effort, whether the slice is a UI slice and whether
+   the reviewer carries the UI pass, for a separate UI pass the skills the project's
+   role matrix names for the UI pass or its vendor-neutral UI prompt, the slice's
+   `Owner decisions` paragraph and any owner answer since, the end point, a temp
+   directory per role, RUN and the orchestrator's step id.
+3. Wait for its run report in the same turn. A harness that can spawn only in the
+   background (its spawn notifies on completion) does not end the outer turn while
+   the orchestrator runs: wait for the completion notice. One slice runs at a time.
+   The orchestrator hands back early only for an owner question, a permission denial
+   or a failure, or with the last line `waiting on: ROLE AGENT-ID` when the harness
+   forces its turn to end while a role runs. That last-line hand-back is a wait, not
+   a report: wait for that role's report, then resume the orchestrator with the
+   report pasted in. Do not stop the orchestrator for it. An owner answer given while
+   the run waits goes in a note on the item in the worktree,
+   `slicer note ID --text "Owner answer: ..." --render`, and in the resumed role's
+   brief, not in the slice on main. A hand-back whose last line is
+   `waiting on: owner QUESTION_ID` is a wait for the owner's answer to a question the
+   orchestrator asked with `relay-run ask`, not a report: `slicer relay-run list RUN`
+   shows the question. If the question is already answered (a dashboard recorded it),
+   read it with `slicer relay-run answer RUN QUESTION_ID --get` and resume the
+   orchestrator with it. Otherwise put it to the owner, record the answer with
+   `slicer relay-run answer RUN QUESTION_ID --option LABEL --why TEXT --by NAME`
+   (`slicer relay-run answer RUN QUESTION_ID --text TEXT` for a free-text answer),
+   which ends the step's owner wait, then record the note as above and resume the
+   orchestrator with the answer pasted in.
+4. Check the report's first line, the contract marker, and its last line,
+   `nothing left running: yes`. Stop the orchestrator first when a hand-back lacks
+   that last line and names no running role and no unanswered owner question, or
+   names a role that has already finished and whose report the orchestrator already
+   has, or a question whose answer the orchestrator was already resumed with.
+5. Approve, unless the end point is `finish`: end the run there with
+   `slicer relay-run end RUN --outcome pass --close-steps done`. Nothing is merged or
+   landed before the owner approves; the only commit before it is the slice commit
+   the orchestrator's brief allows. While the owner decides, record the wait on the
+   orchestrator's step with
+   `slicer relay-run step RUN --step STEP --phase wait --waiting-on approval`, or
+   with `--waiting-on owner` while the owner answers an owner-needed question from
+   the report. A `blocker` question the orchestrator asked with `relay-run ask`
+   already holds its step in that wait. Do not end the run while it waits: a waiting
+   step never makes its run stale. Show the owner the gate verdict, the tests, the
+   diff stat, each owner-needed question, and each `[HUMAN CHECK]` line of the
+   slice's Check section. Show each `[AFTER LAND]` line the report names as
+   `deferred to land:` too; it runs at Land step 6, not here. Record each human check
+   the owner confirms as a note on the item in the worktree with
+   `slicer note ID --text "Human check: ..." --render`. Add `--kind human-check` only
+   when `note_kinds` configures that kind. A human check the owner has not confirmed is
+   shown with a warning and does not block landing.
+   The owner approves, or sends a fix note. On approval, record
+   `slicer relay-run step RUN --step STEP --phase start` to end the wait. Record a
+   fix note as a note on the item in the worktree, record `--phase start` on the step
+   to end the wait, and resume the orchestrator with the note for a fix round, which
+   is reviewed and gated again before Approve repeats. When the finish step already
+   ran, send the item back to the project's started status with
+   `slicer set ID --status STATUS --render` (`slicer config started_status` names it)
+   before the fix round; after its PASS, the closing note and the finish step run
+   again.
+6. Land when the end point is `commit` or `landed` and the owner approved: follow
+   the Land section.
+
+Each slice gets a fresh orchestrator, so no orchestrator carries one slice's
+context into the next.
+
+The orchestrator runs its one slice in the worktree it was given:
+`slicer start ID --render --strict`, red tests, implementation, review (on a slice
+the project marks as UI, the UI pass runs in parallel with the reviewer),
+accepted findings back to the implementer, then
+the architect, when the owner chose one, then the gate, which still decides. Close with
+`slicer note ID --text "Describe the verified outcome" --render` plus the finish step.
+The orchestrator commits on the slice branch only when its brief allows it; merge
+and push are the outer session's, when the owner authorizes them.
+
+Record the run as it goes. The outer session starts it with
+`slicer relay-run begin ID --worktree PATH`, where PATH is the slice worktree. It prints
+the run id; keep that id as RUN. Record each role when it starts with
+`slicer relay-run step RUN --role ROLE --agent AGENT --vendor VENDOR --model MODEL --reasoning REASONING --phase start --task TASK`,
+which prints the step id. When the step ends, record it with
+`slicer relay-run step RUN --step STEP --phase done` or `--phase fail`. A gate round is
+closed with its verdict, the word of its `VERDICT:` line:
+`slicer relay-run step RUN --step STEP --phase done --verdict pass`
+or `--verdict fail`. A subagent adds
+`--parent STEP` for the step that spawned it. The spec check runs before any
+orchestrator, so the outer session records its round too, with `--role spec-check` and
+no `--parent`, in a run it begins on the batch's slices, and ends that run with
+`slicer relay-run end RUN --outcome pass --close-steps done` once it has read the spec
+check's report (`--outcome stopped` if the owner stops it).
+`slicer relay-run step RUN --step STEP --phase start` re-records a long-running step as
+a heartbeat, so its run does not go stale after 30 minutes. A heartbeat on a waiting
+step ends its wait: do not heartbeat a step that waits. A heartbeat passes no
+`--task`, so the step keeps the task it was recorded with; each round records its own
+step, without `--step`. End the run when its end point is reached, or when the relay or
+the owner stops it, with `slicer relay-run end RUN --outcome pass --close-steps done`
+(or `--outcome fail` or `stopped`, and `--close-steps fail` when the steps failed). It
+first marks each step still running, the orchestrator's own included, and without
+`--close-steps` it names those steps on stderr. For `landed`, that is after the ff-only
+merge and before the `land` command; see Land. For `commit`, after the commit on the
+slice branch. Never end a run while a step waits for the owner or for approval.
+Recording is advisory: a failed `relay-run` call never stops the relay. A role whose
+sandbox may write only inside its worktree still records: when the shared ledger is
+unwritable, `relay-run` writes the worktree's own `.slicer/relay-runs.jsonl` and says so
+on stderr, and `relay-run end` from a session that can write the shared ledger copies
+those events into it. Making `<main>/.git/slicer` a writable root for that vendor avoids
+the fallback.
+
+In a split, the parts run in the slice worktree, in parallel only when their
+files are disjoint, otherwise one after another. The orchestrator runs the full
+suite on the combined diff, then one review and one gate cover the whole slice.
+Accepted findings go back to the part that owns the file.
+
+A whole-slice implementer runs the full suite once; in a split, parts run only
+their own tests and the orchestrator's run on the combined diff is the one full
+run. The orchestrator reruns the suite only if the diff changed after that run or
+main moved.
+
+Owner answers: Order step 3 says where an owner answer goes. While the run goes on, the
+owner, or a dashboard that reads the ledger, may answer a non-blocker question with
+`relay-run answer`; the outer session does so only when its harness leaves it free while
+the orchestrator runs. A project that keeps a decision log also records
+there a design answer the owner explicitly picked, not a default an agent assumed.
+
+Run slices in parallel only when their files are disjoint. The outer session
+starts their orchestrators together and waits for the reports without polling.
+Review and land them one at a time. When main moved and the slice branch takes a merge
+of main (Land step 3), rerun the suite on the merged branch. If it passes and the merge
+needed no code change beyond the merge drivers' and a rebaselined golden, the regate is
+the one-pass small-fix check: resume the read-only role that gave the last VERDICT on
+the merge diff alone. A merge that needs a code fix gets a fix round and the usual gate.
+
+## Land
+
+Land follows Approve and covers only what the owner's end point and authorization
+allow. slicer runs no git command: the outer session runs the merge, commit, push and
+worktree removal itself. The end point `commit` stops after step 2 and then ends the run
+as in step 8; `landed` runs every step.
+
+1. Rerun the slice's Check commands in the worktree, except `[AFTER LAND]` lines, which
+   step 6 runs.
+2. Commit on the slice branch what the worktree still holds: the human-check notes,
+   and the finish step's state when the orchestrator did not commit it. Then file the
+   report's later notes as one more commit on the slice branch.
+3. When main moved, merge main into the slice branch in the worktree with slicer's
+   merge drivers (`slicer setup-git` configures them); a conflict a driver leaves goes
+   to the owner. A merge can make a golden stale: rebaseline it and commit the result.
+4. Run `slicer render` in the worktree and commit any rewritten render files.
+5. Run `slicer check`; exit 1 means drift: fix it, then render and check again.
+6. Rerun the full suite on the merged branch, then run each `[AFTER LAND]` line shown
+   at Approve, now that main is merged in. A failure of either goes back to the
+   orchestrator as a fix round. When the suite passes and the merge needed no code
+   change beyond the merge drivers' and a rebaselined golden, the regate is the one-pass
+   small-fix check on the merge diff alone, as Order says; a merge that needs a code fix
+   gets a fix round and the usual gate.
+7. On main, merge the branch with `git merge --ff-only BRANCH`; ff-only is the
+   contract's default. When main moved after step 3, go back to Land step 3.
+8. End the run with `slicer relay-run end RUN --outcome pass --close-steps done`,
+   before the `land` command, which refuses (`run_active`) while a run on the slice is
+   not ended.
+9. On main, run `slicer land ID --branch BRANCH --note "Describe the verified outcome"`.
+   It refuses (`not_merged`) unless the branch tip is reachable from HEAD. It marks the
+   slice done, renders and checks, and prints the git commands left.
+10. Commit `.slicer` on main with the command `land` printed, push only when the owner
+   authorizes it, then remove the worktree and the branch with the commands `land`
+   printed.
+
+## Slivers
+
+A sliver is a small item carved from a slice and linked to it by `parent`, so a
+cheaper model can implement it. The orchestrator may sliver a slice at its
+discretion, only when that costs less than one implementer, and only after the
+owner confirms the sliver plan at Setup.
+
+- Eligibility: effort 1 at any size; effort 2 only when every sliver comes out at
+  effort 1; effort 3 never.
+- Filing: on main before the worktree is cut, with `slicer add TITLE --parent ID`
+  or one `slicer import` file. Each sliver gets its own spec, size S, effort 1,
+  with the parent's tree and pass.
+- Order: slivers run in the parent's worktree. Each goes implement, review, gate,
+  handoff; a project that closes slices another way uses that step in place of
+  handoff. Then the parent gets one combined gate on the whole diff and its own
+  handoff.
+- Parallel: slivers with disjoint files and their own tests may run in parallel as
+  the matrix rule allows, each with its own temp directory. Slivers that share
+  files run one after another. The orchestrator runs the full suite on the combined
+  diff before the combined gate.
+- Escalation: follow the matrix rule for a sliver that fails its gate twice or
+  whose diff falls short of the orchestrator's check. Without a matrix, move it
+  to the next model up.
+
+## Gate
+
+Name the diff under review. The criteria are: earlier blockers resolved with a
+proving test, no `fix` finding, no `blocker` owner finding, tests green, and docs
+matching the code.
+The first line is exactly `VERDICT: PASS` or `VERDICT: FAIL`.
+FAIL goes back to the implementer and then the gate again.
+A `fix` finding fails the gate: tag a minor item `later` instead.
+Write a `Review FAIL` note only after `VERDICT: FAIL`.
+Record a failed review on the started item with
+`slicer note ID --text "Review FAIL: ..." --render`.
+A gate that passed writes none, even when a fix round follows it (UI edits, say).
+Add `--kind` only when `note_kinds` configures a kind for reviews.
+Any implementer change after a review needs another gate.
+
+Findings: every reviewer, UI pass and gate finding is tagged with one kind.
+
+- `fix`: goes to the fix round.
+- `owner`: a design call for the owner, with 2 to 4 options and a preferred one.
+  It goes in the run report as an owner-needed question and does not block the gate
+  unless it is marked `blocker`.
+- `later`: a follow-up item with a one-line title. It goes in the report's later notes.
+
+## Every brief
+
+Include the slice from `slicer show ID --json --lean`, the tracking rule below,
+and the workspace limit: stay inside the workspace the owner named and do not
+read or write outside it. Every brief carries the slice's `Owner decisions` paragraph,
+when it has one, and each owner answer recorded in a note since, verbatim. The report
+is a diff stat, red lines, test counts, a mutation table, the implementer's self-check
+(each of the three: what it checked, or `n/a`) and deviations. Every brief
+names the role's own temp directory, and no two agents share one. Every brief carries
+the environment lines verbatim. Every brief says the role runs its own shell commands in
+the foreground and backgrounds none, and runs long commands such as the full suite in
+the foreground with a long timeout.
+Reviewer, architect and gate briefs forbid git writes; a needed write stops and
+goes to the owner. Every brief says that every role, the read-only ones included,
+uses absolute paths and `git -C` and never `cd`. Reviewer, UI pass and gate briefs
+tell the agent to tag each finding `fix`, `owner` or `later` as Gate defines, and to
+give an `owner` finding its 2 to 4 options and a preferred one. The UI pass brief
+says the agent is read-only, edits nothing and makes no git writes, and tells it to
+load the skills the project's role matrix names for the UI pass; a vendor that
+cannot load skills gets the project's vendor-neutral UI prompt instead. It asks for
+each finding's kind and, where the project can render, the changed views. The
+project may fold the UI pass into the reviewer by slice size, such as the reviewer
+on a small slice and a separate role on a larger one; where it does, the reviewer's
+brief also carries the UI pass brief, and no separate UI pass runs. The implementer
+brief says cited line numbers may have moved and to re-anchor them at start. Before
+each review, fix rounds included, the implementer checks its own diff for concurrency
+and handle lifetime (locks, files and processes it opens are released on every path),
+for docs that describe the changed behaviour updated in the same diff, and for a test
+that fails when the new wiring is removed (a mutation that disconnects the call site),
+and fixes what it finds. When a program orchestrator runs the closing note and the
+finish step itself, the implementer brief says the implementer writes `Outcome:` (one
+line) in its report and runs neither command.
+The spec-check brief says the agent is read-only, edits
+nothing and makes no git writes, and asks for `ready` or `owner needed` lines for each
+slice. A part brief names the part's own files and the files it must not touch. A
+Check line marked `[AFTER LAND]` needs something main does not have yet, such as
+another slice landed. The implementer and the gate do not run it, the finish step does
+not wait for it, and the orchestrator names it on the deviations line as
+`deferred to land: LINE`. The outer session shows it at Approve and runs it at Land
+step 6, after main is merged in; a failure goes back as a fix round. With end point
+`finish` or `commit`, it goes in the report's later notes instead.
+
+Every role, the read-only ones included, may end its report with up to 3 tool feedback
+lines in the run report's shape, about slicer or another tool: `friction`, `feature` or
+`deterministic-check`. The orchestrator carries them into its run report, each prefixed
+with the role, at most 3 in all. Tool feedback is advisory: it is not a finding, the
+gate never decides on it, and no role changes code, files an item or runs
+`slicer feedback` in the slice because of it. Put no secret in `evidence`.
+
+Start each agent with the model and reasoning effort its role row names, set
+explicitly rather than inherited from the session. Launch it by its row's agent: on
+the orchestrator's own harness as a native subagent, on another harness as a headless
+session in the slice worktree with the same brief. Give each agent a short label
+`ID role`, for example `s279 implementer` or `s279 gate`, and pass the same label
+as the `--task` line of `relay-run step`.
+
+Do not open, search, parse, or edit tracking files; use the slicer commands.
+
+Reviewers get the direction sources: `slicer goals --json --lean` and the queue,
+`slicer list --json --lean`.
+
+## Stop
+
+Stop when the same slice fails its gate three times, the spec turns out ambiguous or
+wrong, a harness permission check denies a role's slicer step, or a role's round ends in
+a vendor limit or an error exit and no eligible row is left to rerun it on (a project
+with no role matrix has none).
+
+A vendor limit or an error exit is not a stop condition. A role's round that ends in a
+rate limit, out of credits or an error exit of the agent process is a failed round;
+classify it from the vendor's or harness's error or the process's exit, not from the
+role's own account. A gate FAIL, a wrong spec or a permission denial is not an error
+exit and keeps its own rule. Record the failed step with that error as its reason
+(`slicer relay-run step RUN --step STEP --phase fail --reason TEXT`), then start the
+same round as a new `relay-run step` on a fresh agent on the role's next matching matrix
+row, with the partial diff left in the worktree. Rows only move forward: on out of
+credits skip later rows on the same vendor, on a rate limit or an error exit take the
+plain next matching row. The new row keeps the role for the rest of the run. The fresh
+agent is never a resumed one. Independence holds on the new row as on every row: a
+reviewer or gate never wrote code in the slice (in a split, in any part of it), and an
+implementer never reuses the reviewer's or gate's agent. Name the switch on the report's
+deviations line as `role switched: ROLE FROM to TO (REASON)`, FROM and TO being row ids.
+With no eligible row left (a project with no role matrix has none), or on any other
+failure, stop. When the orchestrator's own round ends in a vendor limit or an error
+exit, the next matching row takes over from the ledger and the worktree: the outer
+session starts a new orchestrator on it, or the owner restarts the session when the
+session orchestrates itself.
+
+## Conformance
+
+These obligations bind any orchestrator, whether an LLM agent briefed with this text
+or a program that spawns the roles, records the ledger and applies the rules in code.
+The rest of this contract is worded for an agent; a program meets each obligation in its
+own code. `slicer ai relay --json` and `slicer ai relay-orchestrator --json` carry the
+order, the gate, the finding kinds, the run report, the outcomes, the stop rules and
+these obligations as data, so a program reads them there instead of restating them;
+`slicer ai relay --json` also carries the roles.
+
+- Run the roles in Order's sequence: the implementer, the reviewer (with the UI pass
+  beside it on a UI slice), the architect when the owner chose one, then the gate.
+  Accepted findings go back to the implementer before the next review or gate.
+- Decide the gate on the criteria in Gate, with its verdict as the first line as Gate
+  says. A FAIL, or an implementer change after a review, needs another gate.
+- Tag every reviewer, UI pass and gate finding `fix`, `owner` or `later`, and route
+  each as Gate says.
+- Stop when a stop condition in Stop holds, with OUTCOME stopped, and return the run
+  report. Do not go on past it and do not ask the owner. A permission denial stops
+  before the commit, with the denial's exact text as a `blocker` owner-needed question.
+- Wait for the answer to a `blocker` owner question instead of stopping: record it with
+  `relay-run ask`, then wait for the answer where the owner gives it. An orchestrator an
+  outer session spawned ends its turn with `waiting on: owner QUESTION_ID` and goes on
+  only from the answer the outer session records and resumes it with; a session that
+  orchestrates itself waits for the owner in its own session. Stop with OUTCOME stopped
+  only when the answer cannot be waited for.
+- When a role's round ends in a vendor limit (a rate limit or out of credits) or an
+  error exit of the agent process, record the failed step with its reason, rerun the
+  same round as a new step on a fresh agent on the role's next matching row (later rows
+  on the same vendor skipped on out of credits, independence kept as Stop says) with the
+  partial diff, and name the switch on the run report's deviations line. A gate FAIL, a
+  wrong spec or a permission denial is not an error exit. The same fallback applies to
+  an orchestrator, as Stop says. With no eligible row left, or on any other failure,
+  stop as Stop says.
+- Record each role's round in the run ledger with `relay-run step`: a new step for every
+  round, a parent step for a spawned role, and done or fail when the round ends; a gate
+  round is closed with `--verdict pass` or `--verdict fail`. The
+  outer session begins and ends the run. A failed record never stops the relay.
+- Run the closing note and the finish step only after `VERDICT: PASS`. A fix round that
+  follows runs them again only after its own PASS.
+- An orchestrator that is a program may run the closing note and the finish step itself,
+  after `VERDICT: PASS`, in the worktree: it takes the note text from the `Outcome:`
+  line of the implementer's last report and records itself as the actor with `--owner`.
+  The implementer then runs neither. An orchestrator that is an agent leaves both steps
+  to the implementer.
+- Return one run report, in the line order of Run report and within its line limit. Send
+  it once, never an interim run report. Its first line is the contract marker and its
+  last is `nothing left running: yes`,
+  written only after nothing the run started still runs.
+- Work only in the worktree the brief names, with absolute paths and no change of
+  directory, and write no product code.
+- Commit on the slice branch only when the brief allows it. Never merge, land, push or
+  rebase onto main: the outer session owns those.
+
+## Close
+
+Close the slice with `slicer handoff ID --render --check`.

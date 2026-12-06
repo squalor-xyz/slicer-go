@@ -1,0 +1,21 @@
+{
+  "fixture": {},
+  "commands": [
+    ["ai", "instructions"],
+    ["ai", "instructions", "--rest"],
+    ["ai", "--rest"],
+    ["ai", "build-roadmap"],
+    ["ai", "getting-started"],
+    ["ai", "skill"],
+    ["ai", "hooks"],
+    ["ai", "relay"],
+    ["ai", "relay", "--json"],
+    ["ai", "relay", "--json", "--lean"],
+    ["ai", "relay-orchestrator"],
+    ["ai", "relay-orchestrator", "--session"],
+    ["ai", "relay-orchestrator", "--json"],
+    ["ai", "relay-roles"],
+    ["ai", "relay", "--force"],
+    ["ai", "bogus"]
+  ]
+}

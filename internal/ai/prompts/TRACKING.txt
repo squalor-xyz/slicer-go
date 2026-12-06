@@ -1,0 +1,36 @@
+## Read and change tracking state through the CLI
+
+Use the slicer CLI to read and to change goals, items, slices, notes, history,
+and roadmap prose. This applies while reviewing a roadmap, planning work,
+implementing a slice, and validating the result.
+
+Do not open, search, parse, or edit tracking JSON, the history file, or generated roadmap and slice output to obtain or change that state.
+
+- Goals: `slicer goals --json --lean` returns the prose plus goal and non-goal records.
+- Catalog: `slicer catalog list --json --lean` reads requirements, constraints, decisions, and assumptions.
+- Inventory: `slicer list --json --lean`, `slicer status --json --lean`, and `slicer stats --json --lean`.
+  The text form of `list` and `find` marks an item that waits on a dependency not yet met with `!` after the row number; `slicer show ID --json --lean` names its `depends_on`.
+- Slice detail: `slicer show ID --json --lean` and `slicer next --ready --json --lean`.
+- Search: `slicer find topic --json --lean`.
+- Roadmap prose: `slicer prose list --json --lean` and `slicer prose show goals --json --lean`.
+- History: `slicer log --json --lean`. Notes on an item come back with `slicer show ID --json --lean`.
+- Validation: `slicer check --json`.
+
+Use --lean on reads; it drops empty fields and paths. Drop it only when you need the full shape.
+
+If a CLI read or edit is missing or fails, report that and propose a roadmap item.
+Do not switch to the tracking files.
+
+Source code, ordinary project documentation, templates, and this skill stay
+readable when you are implementing. Change a render template with
+`slicer template set NAME --stdin` or `slicer template reset NAME`, never by
+editing the file. Change a prompt with `slicer ai set NAME --stdin` or
+`slicer ai reset NAME`. A task that explicitly asks you to inspect or
+repair tracking internals is the only exception.
+
+When slicer warns that the running code belongs to another worktree, run
+`PYTHONPATH=src python3 -m slicer` for this checkout.
+
+Before handoff, read `slicer config handoff_requires_note_kind`. If nonempty,
+file `slicer note ID --kind KIND --text "Describe the verified outcome" --render`
+for this implementation attempt. A report from a previous attempt cannot satisfy it.

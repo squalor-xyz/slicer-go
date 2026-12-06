@@ -1,0 +1,1 @@
+[ -d "$CLAUDE_PROJECT_DIR/.slicer" ] && slicer ai getting-started || true

@@ -1,0 +1,15 @@
+# Getting started with slicer
+
+slicer is a local roadmap and slice manager. You supply the reasoning, planning,
+and implementation; slicer stores, prioritizes, validates, and renders the agreed
+work. It does not call an AI service. It also works before a project is initialized.
+
+## Read the project first
+
+Read the project's instructions (such as AGENTS.md), overview, relevant source,
+and tests before acting. Follow its constraints and required checks. Read the
+recorded product direction with `slicer goals --json`; ask about missing goals,
+scope, or acceptance criteria; do not infer product direction from the backlog.
+Only perform work the user has authorized. Commit or publish only when authorized;
+slicer itself never commits, pushes, or tags.
+

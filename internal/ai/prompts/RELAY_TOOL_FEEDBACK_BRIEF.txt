@@ -1,0 +1,6 @@
+Every role, the read-only ones included, may end its report with up to 3 tool feedback
+lines in the run report's shape, about slicer or another tool: `friction`, `feature` or
+`deterministic-check`. The orchestrator carries them into its run report, each prefixed
+with the role, at most 3 in all. Tool feedback is advisory: it is not a finding, the
+gate never decides on it, and no role changes code, files an item or runs
+`slicer feedback` in the slice because of it. Put no secret in `evidence`.

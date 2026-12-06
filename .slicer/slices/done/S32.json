@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/ai/*.go`, `internal/ai/prompts/` (embedded), tests, `parity/scenarios/ai/`"
+      "body": "- `internal/ai/*.go`, `internal/ai/prompts/` (embedded), tests, `parity/scenarios/ai-*.json`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestAiInstructions_MatchesPython`\n- `TestGuard_TrackingFileRead_Denied`"
+      "body": "- `TestAiInstructions_MatchesPython` (internal/ai) renders `ai instructions`, `--rest`, finish `handoff` and a required note kind, and asserts each equals the committed Python-generated text byte for byte.\n- `TestGuard_TrackingFileRead_Denied` pipes `{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\".slicer/index.json\"},\"cwd\":DIR}`, where DIR holds `.slicer/config.json`. It asserts exit 0 and stdout equal to the PreToolUse deny JSON carrying GUARD_REASON."
     },
     {
       "heading": "Implement",
@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/ai` passes for every prompt name"
+      "body": "- `go test ./internal/ai/ ./internal/cli/` exits 0, with the tests TestAiInstructions_MatchesPython and TestGuard_TrackingFileRead_Denied passing\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/ai` passes for every prompt name"
     },
     {
       "heading": "Git",

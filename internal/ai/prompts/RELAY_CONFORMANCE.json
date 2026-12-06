@@ -1,0 +1,50 @@
+[
+ [
+  "role_order",
+  "Run the roles in Order's sequence: the implementer, the reviewer (with the UI pass\n  beside it on a UI slice), the architect when the owner chose one, then the gate.\n  Accepted findings go back to the implementer before the next review or gate."
+ ],
+ [
+  "gate_rule",
+  "Decide the gate on the criteria in Gate, with its verdict as the first line as Gate\n  says. A FAIL, or an implementer change after a review, needs another gate."
+ ],
+ [
+  "finding_kinds",
+  "Tag every reviewer, UI pass and gate finding `fix`, `owner` or `later`, and route\n  each as Gate says."
+ ],
+ [
+  "stop_rules",
+  "Stop when a stop condition in Stop holds, with OUTCOME stopped, and return the run\n  report. Do not go on past it and do not ask the owner. A permission denial stops\n  before the commit, with the denial's exact text as a `blocker` owner-needed question."
+ ],
+ [
+  "blocker_wait",
+  "Wait for the answer to a `blocker` owner question instead of stopping: record it with\n  `relay-run ask`, then wait for the answer where the owner gives it. An orchestrator an\n  outer session spawned ends its turn with `waiting on: owner QUESTION_ID` and goes on\n  only from the answer the outer session records and resumes it with; a session that\n  orchestrates itself waits for the owner in its own session. Stop with OUTCOME stopped\n  only when the answer cannot be waited for."
+ ],
+ [
+  "role_fallback",
+  "When a role's round ends in a vendor limit (a rate limit or out of credits) or an\n  error exit of the agent process, record the failed step with its reason, rerun the\n  same round as a new step on a fresh agent on the role's next matching row (later rows\n  on the same vendor skipped on out of credits, independence kept as Stop says) with the\n  partial diff, and name the switch on the run report's deviations line. A gate FAIL, a\n  wrong spec or a permission denial is not an error exit. The same fallback applies to\n  an orchestrator, as Stop says. With no eligible row left, or on any other failure,\n  stop as Stop says."
+ ],
+ [
+  "ledger",
+  "Record each role's round in the run ledger with `relay-run step`: a new step for every\n  round, a parent step for a spawned role, and done or fail when the round ends; a gate\n  round is closed with `--verdict pass` or `--verdict fail`. The\n  outer session begins and ends the run. A failed record never stops the relay."
+ ],
+ [
+  "finish_after_pass",
+  "Run the closing note and the finish step only after `VERDICT: PASS`. A fix round that\n  follows runs them again only after its own PASS."
+ ],
+ [
+  "finish_runner",
+  "An orchestrator that is a program may run the closing note and the finish step itself,\n  after `VERDICT: PASS`, in the worktree: it takes the note text from the `Outcome:`\n  line of the implementer's last report and records itself as the actor with `--owner`.\n  The implementer then runs neither. An orchestrator that is an agent leaves both steps\n  to the implementer."
+ ],
+ [
+  "run_report",
+  "Return one run report, in the line order of Run report and within its line limit. Send\n  it once, never an interim run report. Its first line is the contract marker and its\n  last is `nothing left running: yes`,\n  written only after nothing the run started still runs."
+ ],
+ [
+  "worktree_scope",
+  "Work only in the worktree the brief names, with absolute paths and no change of\n  directory, and write no product code."
+ ],
+ [
+  "commit_scope",
+  "Commit on the slice branch only when the brief allows it. Never merge, land, push or\n  rebase onto main: the outer session owns those."
+ ]
+]

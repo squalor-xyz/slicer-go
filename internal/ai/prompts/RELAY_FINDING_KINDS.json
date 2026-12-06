@@ -1,0 +1,14 @@
+[
+ [
+  "fix",
+  "goes to the fix round."
+ ],
+ [
+  "owner",
+  "a design call for the owner, with 2 to 4 options and a preferred one.\n  It goes in the run report as an owner-needed question and does not block the gate\n  unless it is marked `blocker`."
+ ],
+ [
+  "later",
+  "a follow-up item with a one-line title. It goes in the report's later notes."
+ ]
+]

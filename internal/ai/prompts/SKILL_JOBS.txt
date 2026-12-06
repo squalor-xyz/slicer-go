@@ -1,0 +1,7 @@
+Pick the job you were asked to do:
+
+- Getting started in this project: run `slicer ai getting-started` and follow it.
+- Building a roadmap from the project's docs: run `slicer ai build-roadmap` and follow it.
+- Planning, filing, claims and review: run `slicer ai instructions --rest`.
+- Implementing a slice: follow the steps below.
+- A slice relay: run `slicer ai relay` (see the end of this skill).

@@ -1,0 +1,136 @@
+## Order
+
+The outer session, for each slice:
+
+1. Create the worktree, then start the run and record the orchestrator's step,
+   with the role `orchestrator` (see Record the run below).
+2. Spawn the orchestrator in the foreground where the harness can, with a brief that
+   starts "First run `slicer ai relay-orchestrator` and follow it.", then the
+   environment lines, the slice, the worktree and branch, the roles with agent,
+   vendor, model and reasoning effort, whether the slice is a UI slice and whether
+   the reviewer carries the UI pass, for a separate UI pass the skills the project's
+   role matrix names for the UI pass or its vendor-neutral UI prompt, the slice's
+   `Owner decisions` paragraph and any owner answer since, the end point, a temp
+   directory per role, RUN and the orchestrator's step id.
+3. Wait for its run report in the same turn. A harness that can spawn only in the
+   background (its spawn notifies on completion) does not end the outer turn while
+   the orchestrator runs: wait for the completion notice. One slice runs at a time.
+   The orchestrator hands back early only for an owner question, a permission denial
+   or a failure, or with the last line `waiting on: ROLE AGENT-ID` when the harness
+   forces its turn to end while a role runs. That last-line hand-back is a wait, not
+   a report: wait for that role's report, then resume the orchestrator with the
+   report pasted in. Do not stop the orchestrator for it. An owner answer given while
+   the run waits goes in a note on the item in the worktree,
+   `slicer note ID --text "Owner answer: ..." --render`, and in the resumed role's
+   brief, not in the slice on main. A hand-back whose last line is
+   `waiting on: owner QUESTION_ID` is a wait for the owner's answer to a question the
+   orchestrator asked with `relay-run ask`, not a report: `slicer relay-run list RUN`
+   shows the question. If the question is already answered (a dashboard recorded it),
+   read it with `slicer relay-run answer RUN QUESTION_ID --get` and resume the
+   orchestrator with it. Otherwise put it to the owner, record the answer with
+   `slicer relay-run answer RUN QUESTION_ID --option LABEL --why TEXT --by NAME`
+   (`slicer relay-run answer RUN QUESTION_ID --text TEXT` for a free-text answer),
+   which ends the step's owner wait, then record the note as above and resume the
+   orchestrator with the answer pasted in.
+4. Check the report's first line, the contract marker, and its last line,
+   `nothing left running: yes`. Stop the orchestrator first when a hand-back lacks
+   that last line and names no running role and no unanswered owner question, or
+   names a role that has already finished and whose report the orchestrator already
+   has, or a question whose answer the orchestrator was already resumed with.
+5. Approve, unless the end point is `finish`: end the run there with
+   `slicer relay-run end RUN --outcome pass --close-steps done`. Nothing is merged or
+   landed before the owner approves; the only commit before it is the slice commit
+   the orchestrator's brief allows. While the owner decides, record the wait on the
+   orchestrator's step with
+   `slicer relay-run step RUN --step STEP --phase wait --waiting-on approval`, or
+   with `--waiting-on owner` while the owner answers an owner-needed question from
+   the report. A `blocker` question the orchestrator asked with `relay-run ask`
+   already holds its step in that wait. Do not end the run while it waits: a waiting
+   step never makes its run stale. Show the owner the gate verdict, the tests, the
+   diff stat, each owner-needed question, and each `[HUMAN CHECK]` line of the
+   slice's Check section. Show each `[AFTER LAND]` line the report names as
+   `deferred to land:` too; it runs at Land step 6, not here. Record each human check
+   the owner confirms as a note on the item in the worktree with
+   `slicer note ID --text "Human check: ..." --render`. Add `--kind human-check` only
+   when `note_kinds` configures that kind. A human check the owner has not confirmed is
+   shown with a warning and does not block landing.
+   The owner approves, or sends a fix note. On approval, record
+   `slicer relay-run step RUN --step STEP --phase start` to end the wait. Record a
+   fix note as a note on the item in the worktree, record `--phase start` on the step
+   to end the wait, and resume the orchestrator with the note for a fix round, which
+   is reviewed and gated again before Approve repeats. When the finish step already
+   ran, send the item back to the project's started status with
+   `slicer set ID --status STATUS --render` (`slicer config started_status` names it)
+   before the fix round; after its PASS, the closing note and the finish step run
+   again.
+6. Land when the end point is `commit` or `landed` and the owner approved: follow
+   the Land section.
+
+Each slice gets a fresh orchestrator, so no orchestrator carries one slice's
+context into the next.
+
+The orchestrator runs its one slice in the worktree it was given:
+`slicer start ID --render --strict`, red tests, implementation, review (on a slice
+the project marks as UI, the UI pass runs in parallel with the reviewer),
+accepted findings back to the implementer, then
+the architect, when the owner chose one, then the gate, which still decides. Close with
+`slicer note ID --text "Describe the verified outcome" --render` plus the finish step.
+The orchestrator commits on the slice branch only when its brief allows it; merge
+and push are the outer session's, when the owner authorizes them.
+
+Record the run as it goes. The outer session starts it with
+`slicer relay-run begin ID --worktree PATH`, where PATH is the slice worktree. It prints
+the run id; keep that id as RUN. Record each role when it starts with
+`slicer relay-run step RUN --role ROLE --agent AGENT --vendor VENDOR --model MODEL --reasoning REASONING --phase start --task TASK`,
+which prints the step id. When the step ends, record it with
+`slicer relay-run step RUN --step STEP --phase done` or `--phase fail`. A gate round is
+closed with its verdict, the word of its `VERDICT:` line:
+`slicer relay-run step RUN --step STEP --phase done --verdict pass`
+or `--verdict fail`. A subagent adds
+`--parent STEP` for the step that spawned it. The spec check runs before any
+orchestrator, so the outer session records its round too, with `--role spec-check` and
+no `--parent`, in a run it begins on the batch's slices, and ends that run with
+`slicer relay-run end RUN --outcome pass --close-steps done` once it has read the spec
+check's report (`--outcome stopped` if the owner stops it).
+`slicer relay-run step RUN --step STEP --phase start` re-records a long-running step as
+a heartbeat, so its run does not go stale after 30 minutes. A heartbeat on a waiting
+step ends its wait: do not heartbeat a step that waits. A heartbeat passes no
+`--task`, so the step keeps the task it was recorded with; each round records its own
+step, without `--step`. End the run when its end point is reached, or when the relay or
+the owner stops it, with `slicer relay-run end RUN --outcome pass --close-steps done`
+(or `--outcome fail` or `stopped`, and `--close-steps fail` when the steps failed). It
+first marks each step still running, the orchestrator's own included, and without
+`--close-steps` it names those steps on stderr. For `landed`, that is after the ff-only
+merge and before the `land` command; see Land. For `commit`, after the commit on the
+slice branch. Never end a run while a step waits for the owner or for approval.
+Recording is advisory: a failed `relay-run` call never stops the relay. A role whose
+sandbox may write only inside its worktree still records: when the shared ledger is
+unwritable, `relay-run` writes the worktree's own `.slicer/relay-runs.jsonl` and says so
+on stderr, and `relay-run end` from a session that can write the shared ledger copies
+those events into it. Making `<main>/.git/slicer` a writable root for that vendor avoids
+the fallback.
+
+In a split, the parts run in the slice worktree, in parallel only when their
+files are disjoint, otherwise one after another. The orchestrator runs the full
+suite on the combined diff, then one review and one gate cover the whole slice.
+Accepted findings go back to the part that owns the file.
+
+A whole-slice implementer runs the full suite once; in a split, parts run only
+their own tests and the orchestrator's run on the combined diff is the one full
+run. The orchestrator reruns the suite only if the diff changed after that run or
+main moved.
+
+Owner answers: Order step 3 says where an owner answer goes. While the run goes on, the
+owner, or a dashboard that reads the ledger, may answer a non-blocker question with
+`relay-run answer`; the outer session does so only when its harness leaves it free while
+the orchestrator runs. A project that keeps a decision log also records
+there a design answer the owner explicitly picked, not a default an agent assumed.
+
+Run slices in parallel only when their files are disjoint. The outer session
+starts their orchestrators together and waits for the reports without polling.
+Review and land them one at a time. When main moved and the slice branch takes a merge
+of main (Land step 3), rerun the suite on the merged branch. If it passes and the merge
+needed no code change beyond the merge drivers' and a rebaselined golden, the regate is
+the one-pass small-fix check: resume the read-only role that gave the last VERDICT on
+the merge diff alone. A merge that needs a code fix gets a fix round and the usual gate.
+

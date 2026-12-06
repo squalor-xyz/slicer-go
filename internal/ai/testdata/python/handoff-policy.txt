@@ -1,0 +1,2 @@
+This project sets handoff_requires_note_kind to 'review'. Before handoff, run `slicer note ID --kind review --text "Describe the verified outcome" --render`. The note must be nonempty and belong to the current implementation attempt. Release and resume keep its association; reject then restart needs a new report. Changing attempts manually changes which reports belong to the current attempt.
+

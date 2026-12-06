@@ -1,0 +1,185 @@
+Do not open, search, parse, or edit tracking files; use the slicer commands.
+
+# Getting started with slicer
+
+slicer is a local roadmap and slice manager. You supply the reasoning, planning,
+and implementation; slicer stores, prioritizes, validates, and renders the agreed
+work. It does not call an AI service. It also works before a project is initialized.
+
+## Read the project first
+
+Read the project's instructions (such as AGENTS.md), overview, relevant source,
+and tests before acting. Follow its constraints and required checks. Read the
+recorded product direction with `slicer goals --json`; ask about missing goals,
+scope, or acceptance criteria; do not infer product direction from the backlog.
+Only perform work the user has authorized. Commit or publish only when authorized;
+slicer itself never commits, pushes, or tags.
+
+## Plan and record agreed work
+
+For a new project, agree on goals and acceptance criteria. For an existing
+project, review the code and roadmap, cite evidence, and check for duplicate work.
+Break accepted work into bounded slices with dependencies and concrete checks.
+
+If tracking is needed and does not exist, initialize it with `slicer init` after
+agreeing to do so. Use `slicer import --skeleton` for the project's outline shape.
+Validate an outline with `slicer import roadmap.md --dry-run --json`; resolve all
+reported problems before applying agreed work with
+`slicer import roadmap.md --render --json`. Then run `slicer check --json`.
+
+Score every item you file instead of leaving the defaults, which rank nothing:
+importance and urgency (1-3), effort (1-3), and size, tree, and findings where the
+project uses them. Give a one-line reason for each score in your reply; the owner
+adjusts them with `set`. To file one item with its fields and spec, pass `import`
+a one-item outline; `--dry-run` first. An outline takes the same keys as `add`,
+`short_title` included, and the sections the project configures, not assumed
+headings. For a row with no spec, use
+`slicer add "Title" --importance 3 --urgency 2 --effort 1 --render --json`; add
+dependencies with repeated `--depends-on ID`. To give an existing row its spec, use
+`slicer promote ID --stdin --render --json` with a one-item outline for its lead and
+sections.
+Name an item's release target, the release it is aimed at, with `--release-target KEY`
+(`--pass` is its deprecated name) and plan its stage inside the release target with
+`--wave N`, an integer from 1.
+A planned wave is the owner's label; `slicer plan-parallel` computes parallel sets from
+dependencies and Files paths, and reports an item planned in an earlier wave than a
+dependency in the same release target under `wave_conflicts`.
+Flag an open owner decision with `slicer set ID --add-flag needs-owner` instead of
+only writing prose. Configured `hold_flags` keep it out of `next` and list it under
+`held`; `status` and `list --held` show the waiting work. Record the owner's answer
+with `slicer decide ID --text "Answer" --render`; it adds a `decision` note and
+clears every hold flag.
+
+## Read and change tracking state through the CLI
+
+Use the slicer CLI to read and to change goals, items, slices, notes, history,
+and roadmap prose. This applies while reviewing a roadmap, planning work,
+implementing a slice, and validating the result.
+
+Do not open, search, parse, or edit tracking JSON, the history file, or generated roadmap and slice output to obtain or change that state.
+
+- Goals: `slicer goals --json --lean` returns the prose plus goal and non-goal records.
+- Catalog: `slicer catalog list --json --lean` reads requirements, constraints, decisions, and assumptions.
+- Inventory: `slicer list --json --lean`, `slicer status --json --lean`, and `slicer stats --json --lean`.
+  The text form of `list` and `find` marks an item that waits on a dependency not yet met with `!` after the row number; `slicer show ID --json --lean` names its `depends_on`.
+- Slice detail: `slicer show ID --json --lean` and `slicer next --ready --json --lean`.
+- Search: `slicer find topic --json --lean`.
+- Roadmap prose: `slicer prose list --json --lean` and `slicer prose show goals --json --lean`.
+- History: `slicer log --json --lean`. Notes on an item come back with `slicer show ID --json --lean`.
+- Validation: `slicer check --json`.
+
+Use --lean on reads; it drops empty fields and paths. Drop it only when you need the full shape.
+
+If a CLI read or edit is missing or fails, report that and propose a roadmap item.
+Do not switch to the tracking files.
+
+Source code, ordinary project documentation, templates, and this skill stay
+readable when you are implementing. Change a render template with
+`slicer template set NAME --stdin` or `slicer template reset NAME`, never by
+editing the file. Change a prompt with `slicer ai set NAME --stdin` or
+`slicer ai reset NAME`. A task that explicitly asks you to inspect or
+repair tracking internals is the only exception.
+
+When slicer warns that the running code belongs to another worktree, run
+`PYTHONPATH=src python3 -m slicer` for this checkout.
+
+Before handoff, read `slicer config handoff_requires_note_kind`. If nonempty,
+file `slicer note ID --kind KIND --text "Describe the verified outcome" --render`
+for this implementation attempt. A report from a previous attempt cannot satisfy it.
+
+## Implement one slice
+
+1. Run `slicer next --ready --section "Implement" --section "Check" --json --lean`
+   to get the next item and only those sections. The headings are examples;
+   pass the section names the project configures (`slicer sections`).
+   Read its scope, dependencies, and acceptance checks. Resolve missing or
+   ambiguous specifications before changing its status. If the specification is
+   trusted and needs no clarification, `slicer next --start --ready --render --section "Implement" --section "Check" --json --lean` may
+   combine them.
+2. Otherwise, run `slicer start ID --render --strict --json` after reviewing the slice.
+   Implement the agreed scope, update
+   affected documentation, and run the slice's checks and required project tests.
+   Edit a slice with `slicer edit ID --section NAME --text "Body" --render --strict --json`.
+3. Review the changes. Fix problems before marking work complete. The tracking
+   check in step 4 does not replace code tests.
+4. Run `slicer handoff ID --render --check --json`. Exit 1 means it landed but
+   the tracking check failed: fix what stderr names, then run `slicer check --json`.
+If `next` JSON includes `unspecified`, those ids are not ready. Fill each missing section with `slicer edit ID --section NAME` and run `next` again. Do not invent the section body.
+
+Do not combine `--ready` and `--show`.
+
+Projects can add statuses in `config.statuses`. `next` offers only open work and
+resumes started work; parked, review, reviewing, and custom statuses `draft` or
+`blocked` stay out. Configured `hold_flags` also hold items out without changing status.
+
+`start` claims the item. `wt:NAME` marks sibling work, including a sibling
+handoff, and `next` skips it (`in_work_elsewhere`). `slicer list --json` shows
+every claim, and `slicer release ID` clears a claim without changing status.
+Use `--owner NAME` on `start`, `next --start`, `handoff`,
+`release` and `done`, or set `SLICER_CLAIM_OWNER`; `slicer log --by NAME` shows
+what each did.
+
+Re-read one slice with
+`slicer show ID --section "Implement" --section "Check" --context --json`.
+Those headings are examples; use the section names the project configures.
+Run `--help` on any command for the rest of its options.
+
+## Hand off for review
+
+When the implementation is ready for someone else to review, merge, or clean up, record
+the context with `slicer note ID --text "Ready for review: ..." --render`, then run
+`slicer handoff ID --render --json`. A reviewer picks up the next review item with
+`slicer next --status review --start --ready --render --section "Check" --json`: it claims the
+item and moves it to `reviewing`, so `next` never hands it to an implementer, and the
+same command resumes it later. If the review fails, run
+`slicer reject ID --note "VERDICT: FAIL - reason" --render --json`: it sends the item back
+to open (or `--to STATUS`), records the verdict, and clears the claim. This section applies when `implement_finish` is `handoff`. When step 4 is done, that command is the finish. Run done only after review and merge are complete.
+
+Read `slicer config handoff_requires_note_kind` before handing off. A nonempty value
+requires `slicer note ID --kind KIND --text "Describe the verified outcome" --render` for the
+current attempt. Previous-attempt and legacy unknown-attempt notes do not satisfy it;
+`handoff --note` only records history. Changing attempts manually changes report association.
+
+To run one slice through implementer, reviewer, architect and gate agents, print
+the slice relay with `slicer ai relay`. Read the project's role matrix with
+`slicer relay-roles show`, and change it only with the other `relay-roles` commands.
+
+## Between slices
+
+After the finish step and before claiming the next slice, compact or start a fresh session; state lives in slicer.
+
+## State and command results
+
+Change tracking state through slicer commands. Never hand-edit tracking JSON or
+generated `.slicer/render/` markdown. Do not open or hand-merge `.slicer/render/`.
+When `ROADMAP.md` or `ROADMAP.html` conflicts, run `slicer render` then `slicer check`.
+Use `--render` on supported mutations, or
+run `slicer render` separately, and finish with `slicer check`.
+
+## Local feedback
+
+When a tool gets in your way, record it with slicer, without filing a roadmap item:
+`slicer feedback --kind friction --proposal "One line: what to change"
+--evidence "What you saw, such as a command and its output"`. Kinds: `friction`,
+`feature`, `deterministic-check` (a step done by hand that a tool should do).
+Name another tool with `--tool`, and yourself with `--by`. The same tool, kind
+and proposal is stored once. Where ork is installed, `ork ai feedback` prints the
+full shared format. The log is local and gitignored. Preview what would go upstream
+with `slicer feedback-report --dry-run`. Run it with `--yes` only when the owner
+asks: that files GitHub issues through `gh`, which is a publish. A missing or
+unauthenticated `gh` is code `external`. Open issues come back as roadmap rows
+with `slicer issues-pull`: preview with `--dry-run`, and pull only when the owner
+asks, because it files roadmap rows.
+
+Use `--json` for automation and inspect both the exit code and payload. Failures
+can return an `error` object containing `code`, `message`, and `command`; branch
+on the stable code rather than message wording. Human diagnostics also go to
+stderr. Exit 0 means success; exit 1 is a failed check or validation report whose
+details must be inspected; exit 2 means a usage or validation error, or no next item;
+exit 3 means an internal or state error (`corrupt`, `locked`, `io`, `config`, `schema_too_new`).
+In particular, `next` can return exit 2 with `{"item": null, "blocked": [...]}`
+and no error object: inspect the blocked items rather than assuming work is done.
+An empty `next --batch` is exit 2 with `{"items": [], "blocked": [...]}` and no error object.
+
+`slicer handoff ID --render --json` records work ready for review. Mark that work done
+only after review and merge are complete.

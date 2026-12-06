@@ -1,0 +1,2 @@
+4. Run `slicer handoff ID --render --check --json`. Exit 1 means it landed but
+   the tracking check failed: fix what stderr names, then run `slicer check --json`.

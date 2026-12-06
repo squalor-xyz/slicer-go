@@ -1,0 +1,1 @@
+Drive a slicer roadmap. Use when asked to get started with slicer, build a roadmap from a project's docs, review a roadmap, plan work, take a slice, implement the next slice, or drive slicer. Read and change roadmap state only through slicer commands, never by opening .slicer/ files.
