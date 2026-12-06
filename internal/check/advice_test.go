@@ -1,0 +1,241 @@
+package check
+
+import (
+	"path/filepath"
+	"slices"
+	"testing"
+
+	"github.com/squalor-xyz/slicer-go/internal/store"
+)
+
+const changelogConfig = `{"files_section": "Files", "changelog_path": "CHANGELOG.md", "changelog_categories": ["Added"]}` + "\n"
+
+// TestChangelogSpecWarnings: a slice whose spec sends the changelog entry the
+// wrong way is advised, one line per item, section and kind, in section order
+// and then kind order: a text line that leads with the changelog file, a Files
+// path in a changelog directory that is not the entries directory (and not in
+// the tree), and a `changelog add` line for the slice's own id whose --text is
+// double-quoted or holds an apostrophe. Done slices, other ids and a project
+// with the feature off are not judged.
+func TestChangelogSpecWarnings(t *testing.T) {
+	st, root := specProject(t, changelogConfig,
+		spec{id: "S01", sections: [][2]string{
+			// None of these leads with the changelog file: a longer name, a
+			// path in the middle of a line, a longer extension or a directory.
+			{"Why", "- CHANGELOG.mdx is another file\nsee CHANGELOG.md here\nCHANGELOG.md.bak is old\nCHANGELOG.md/x\n- CHANGELOG.md-old"},
+			// Each of these leads with it, by one way of getting there.
+			{"Bold", "**`./CHANGELOG.md`** gets a bullet"},
+			{"Number", "1) CHANGELOG.md"},
+			{"Star", "*   CHANGELOG.md"},
+			{"Tight", "-CHANGELOG.md"},
+			{"Plain", "CHANGELOG.md"},
+			{"Tick", "`CHANGELOG.md` is it"},
+			{"Dot", "./CHANGELOG.md is it"},
+			{"Files", "- `docs/changelog/new.md`\n- `docs/changelog/old.md`\n- `landed-changed/S01.md`\n- `src/changelog/`\n- `CHANGELOG.md`"},
+			{"Implement", "run `slicer changelog add S01 --text \"x\"`\nthen slicer changelog add S01 --text 'it's'"},
+			{"Notes", "slicer changelog add S01 --text 'fine'. And slicer changelog add S02 --text \"other\"\n" +
+				"slicer changelog add S01 --category Added\nslicer changelog add S01. --text \"x\"\n" +
+				"xchangelog add S01 --text \"x\"\n```\n- CHANGELOG.md in a fence\n```\n" +
+				"```sh slicer changelog add S01 --text \"x\"\ncode\n```"},
+			// A single-quoted value is fine when it closes where a value ends.
+			{"Closers", "(slicer changelog add S01 --text 'a')\nslicer changelog add S01 --text 'b',\n" +
+				"slicer changelog add S01 --text 'c';\nslicer changelog add S01 --text 'd':\n" +
+				"`slicer changelog add S01 --text 'e'`\nslicer changelog add S01 --text 'f'\n" +
+				"slicer changelog add S01 --text 'g' and more"},
+			{"Fenced", "```sh\nslicer changelog add s01 --text=\"x\"\n```"},
+		}},
+		spec{id: "S02", status: "done", sections: [][2]string{{"Why", "- CHANGELOG.md"}}},
+		spec{id: "S03"},
+	)
+	writeFile(t, filepath.Join(root, "docs", "changelog", "old.md"), "x\n")
+	got, err := ChangelogSpecWarnings(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry := "landed-changed/S01.md"
+	lead := " a line starts with CHANGELOG.md as a file to edit; this project writes changelog entries one file per " +
+		"slice, so name " + entry + " (written by slicer changelog add S01) instead"
+	want := []string{
+		"S01 / Bold:" + lead,
+		"S01 / Number:" + lead,
+		"S01 / Star:" + lead,
+		"S01 / Tight:" + lead,
+		"S01 / Plain:" + lead,
+		"S01 / Tick:" + lead,
+		"S01 / Dot:" + lead,
+		"S01 / Files:" + lead, // the `CHANGELOG.md` line of Files leads with it too
+		"S01 / Files: docs/changelog/new.md is not the changelog entries directory; entries live in landed-changed/, so name " + entry,
+		"S01 / Files: src/changelog/ is not the changelog entries directory; entries live in landed-changed/, so name " + entry,
+		"S01 / Implement: the slicer changelog add S01 text is double-quoted, which the shell expands; single-quote it with no apostrophe inside",
+		"S01 / Implement: the slicer changelog add S01 text holds an apostrophe, which ends the single-quoted string early; reword it without one",
+		"S01 / Fenced: the slicer changelog add S01 text is double-quoted, which the shell expands; single-quote it with no apostrophe inside",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+
+	custom, _ := specProject(t, `{"files_section": "Files", "changelog_path": "docs\\CHANGES.md", "changelog_entries_dir": "notes/log"}`+"\n",
+		spec{id: "S01", sections: [][2]string{
+			{"Why", "docs/CHANGES.md is the file"},
+			{"Files", "- `docs/changelog/x.md`\n- `notes/log/changelog/y.md`\n- `notes/log/S01.md`"},
+		}})
+	got, err = ChangelogSpecWarnings(custom, ids(custom))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want = []string{
+		"S01 / Why: a line starts with docs/CHANGES.md as a file to edit; this project writes changelog entries one file per " +
+			"slice, so name notes/log/S01.md (written by slicer changelog add S01) instead",
+		"S01 / Files: docs/changelog/x.md is not the changelog entries directory; entries live in notes/log/, so name notes/log/S01.md",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("custom directory:\n%q\nwant:\n%q", got, want)
+	}
+
+	off, _ := specProject(t, "", spec{id: "S01", sections: [][2]string{{"Why", "- CHANGELOG.md"}}})
+	if got, err := ChangelogSpecWarnings(off, ids(off)); err != nil || len(got) != 0 {
+		t.Errorf("feature off: %q, %v; want none", got, err)
+	}
+}
+
+const unittestSource = `import unittest
+
+
+class A(unittest.TestCase):
+    def test_alpha_one(self): pass
+    def test_alpha_two(self): pass
+    def test_beta(self): pass
+`
+
+// TestCheckLineCounts: a Check text line with one backticked `python -m
+// unittest` command that selects tests with -k, and one count such as "runs 4
+// tests" outside it, is judged against the tests the tree holds that -k
+// selects plus the Failing tests names -k matches. A right count, a
+// [AFTER LAND] or fenced line, a line with two spans or two counts, a command
+// with a positional test, a missing path, a scan the source cannot settle, and
+// done slices are not judged; a wrong line is warned about once.
+func TestCheckLineCounts(t *testing.T) {
+	check := "- `python -m unittest discover -s tests -t . -k alpha` runs 3 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k beta` ran 4 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k beta` ran 4 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k alpha -k beta` runs 1 test\n" +
+		// A count is the int of its digits: 01 is right for one test; 007 and 000 are stated as 7 and 0.
+		"- `python -m unittest discover -s tests -t . -k beta -v` ran 01 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k beta -q` ran 007 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k beta -f` ran 000 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k beta` ran 9 tests [AFTER LAND]\n" +
+		"- `python -m unittest tests.test_a -k beta` runs 2 tests\n" +
+		"- `python -m unittest discover -s nowhere -k beta` runs 2 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k beta` and `go test` run 2 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k beta` runs 1 test and ran 2 tests\n" +
+		"- `python -m unittest discover -s tests -t . -k beta && echo` ran 3 tests\n" +
+		"- run it: runs 2 tests\n" +
+		"```sh\npython -m unittest discover -s tests -t . -k beta  # runs 5 tests\n```"
+	st, root := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{
+			{"Check", check},
+			{"Failing tests", "- `test_alpha_new`\n- `Mod.Class.test_alpha_two`\n- `TestGo`"},
+		}},
+		spec{id: "S02", status: "done", sections: [][2]string{{"Check", check}}},
+	)
+	writeFile(t, filepath.Join(root, "tests", "__init__.py"), "")
+	writeFile(t, filepath.Join(root, "tests", "test_a.py"), unittestSource)
+	got, err := CheckLineCounts(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tail := "); fix the count or the pattern"
+	want := []string{
+		"S01 / Check: -k beta selects 1 tests (1 in the tree, 0 more named in Failing tests), not the 4 this line states " +
+			"(in `python -m unittest discover -s tests -t . -k beta`" + tail,
+		"S01 / Check: -k alpha -k beta selects 4 tests (3 in the tree, 1 more named in Failing tests), not the 1 this line states " +
+			"(in `python -m unittest discover -s tests -t . -k alpha -k beta`" + tail,
+		"S01 / Check: -k beta selects 1 tests (1 in the tree, 0 more named in Failing tests), not the 7 this line states " +
+			"(in `python -m unittest discover -s tests -t . -k beta -q`" + tail,
+		"S01 / Check: -k beta selects 1 tests (1 in the tree, 0 more named in Failing tests), not the 0 this line states " +
+			"(in `python -m unittest discover -s tests -t . -k beta -f`" + tail,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+
+	// A scan the source cannot settle is silent, as is a start that is not a package.
+	wrong := spec{id: "S01", sections: [][2]string{{"Check", "- `python -m unittest discover -s tests -t . -k beta` ran 4 tests"}}}
+	st, root = specProject(t, "", wrong)
+	writeFile(t, filepath.Join(root, "tests", "test_a.py"), unittestSource)
+	if got, err := CheckLineCounts(st, ids(st)); err != nil || len(got) != 0 {
+		t.Errorf("start without __init__.py: %q, %v; want none", got, err)
+	}
+	writeFile(t, filepath.Join(root, "tests", "__init__.py"), "")
+	if got, _ := CheckLineCounts(st, ids(st)); len(got) != 1 {
+		t.Errorf("with __init__.py: %q; want one line", got)
+	}
+	writeFile(t, filepath.Join(root, "tests", "test_u.py"), "def load_tests(*a): pass\n")
+	if got, err := CheckLineCounts(st, ids(st)); err != nil || len(got) != 0 {
+		t.Errorf("with load_tests: %q, %v; want none", got, err)
+	}
+}
+
+// TestGitignoreWarnings: the lines init writes that .slicer/.gitignore lacks
+// are one warning, naming them in order and where to add them; a file that
+// holds them all, or one that cannot be read, draws none.
+func TestGitignoreWarnings(t *testing.T) {
+	st, root := specProject(t, "", spec{id: "S01"})
+	path := filepath.Join(root, store.DirName, ".gitignore")
+	writeFile(t, path, "lock\nfeedback.md\n")
+	want := []string{".slicer/.gitignore lacks feedback-reported.json, relay-runs.jsonl; " +
+		"run `slicer setup-git --attributes` on main to add them"}
+	if got := gitignoreWarnings(st); !slices.Equal(got, want) {
+		t.Errorf("warnings = %q; want %q", got, want)
+	}
+	writeFile(t, path, "feedback.md\nfeedback-reported.json\nrelay-runs.jsonl\nlock\n")
+	if got := gitignoreWarnings(st); len(got) != 0 {
+		t.Errorf("complete file: %q; want none", got)
+	}
+	writeFile(t, path, "\xff\n")
+	if got := gitignoreWarnings(st); len(got) != 0 {
+		t.Errorf("unreadable file: %q; want none", got)
+	}
+}
+
+// TestCheck_Run_AdviceOrder: Run reports the changelog entry problems after
+// the offline ones, and orders the warnings as Python does: the .gitignore
+// advice before the prompt warnings, the relay pin last.
+func TestCheck_Run_AdviceOrder(t *testing.T) {
+	root := t.TempDir()
+	dangling := item("S01", "One")
+	dangling.DependsOn = []string{"S99"}
+	dangling.HasSlice = true
+	writeIndex(t, root, dangling)
+	// An empty Implement section and a vague Check line give the later advice
+	// families something to say, so the pin has to come after them.
+	writeFile(t, filepath.Join(root, store.DirName, store.SlicesDirName, "S01.json"),
+		`{"id": "S01", "title": "One", "lead": [], "depends_note": null, "findings_note": "", "size": "", "flags": [], `+
+			`"trees_note": "", "trees_plural": false, "boundary": "**Not in this slice:**", `+
+			`"sections": [{"heading": "Implement", "body": ""}, {"heading": "Check", "body": "it works"}], "notes": []}`+"\n")
+	writeFile(t, filepath.Join(root, store.DirName, store.ConfigName), `{"changelog_path": "CHANGELOG.md", "relay_contract": 12}`+"\n")
+	writeFile(t, filepath.Join(root, store.DirName, ".gitignore"), "lock\n")
+	writeFile(t, filepath.Join(root, store.DirName, store.PromptsDirName, "typo.md"), "x")
+	writeFile(t, filepath.Join(root, "landed-changed", "S99.md"), "text\n")
+	report := run(t, root)
+	if len(report.Problems) != 2 || report.Problems[0] != "S01: depends on unknown id S99" ||
+		report.Problems[1] != "landed-changed/S99.md: names no item; an entry file is named for its item id, or `entry-NNN` when `slicer changelog import` made it" {
+		t.Errorf("problems = %q; want the dependency, then the entry", report.Problems)
+	}
+	at := func(prefix string) int {
+		for n, w := range report.Warnings {
+			if len(w) >= len(prefix) && w[:len(prefix)] == prefix {
+				return n
+			}
+		}
+		t.Errorf("warnings %q lack one starting %q", report.Warnings, prefix)
+		return -1
+	}
+	git, prompt, pin := at(".slicer/.gitignore lacks"), at(filepath.Join(root, store.DirName, store.PromptsDirName, "typo.md")), at("this project pins relay v12")
+	if len(report.Warnings) < 5 {
+		t.Errorf("warnings = %q; want the gitignore, prompt and pin lines and the slice's two", report.Warnings)
+	}
+	if !(git < prompt && prompt < pin && pin == len(report.Warnings)-1) {
+		t.Errorf("order: gitignore %d, prompt %d, pin %d of %d; want them in that order with the pin last", git, prompt, pin, len(report.Warnings))
+	}
+}

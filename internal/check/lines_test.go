@@ -1,0 +1,254 @@
+package check
+
+import (
+	"path/filepath"
+	"reflect"
+	"slices"
+	"testing"
+
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/store"
+)
+
+// TestFenceLines: each line comes back with its kind; a fence closes on a
+// later line of at least as many of the same character and nothing else, and
+// an unclosed fence runs to the end.
+func TestFenceLines(t *testing.T) {
+	body := "text\n```sh\ngo test\n  ~~~\n````\nafter\n~~~~\nopen\n```\n~~~\n~~~~ x\n~~~~~\nback\n~~~~\nstill code"
+	got := FenceLines(body)
+	want := []Line{
+		{"text", "text"}, {"```sh", "fence"}, {"go test", "code"}, {"  ~~~", "code"}, {"````", "fence"},
+		{"after", "text"}, {"~~~~", "fence"}, {"open", "code"}, {"```", "code"}, {"~~~", "code"},
+		{"~~~~ x", "code"}, {"~~~~~", "fence"}, {"back", "text"}, {"~~~~", "fence"}, {"still code", "code"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("FenceLines = %q\nwant %q", got, want)
+	}
+}
+
+// TestShellCommands: commands are cut at control operators even when glued to
+// a word; redirections stay words; unbalanced quotes are an error.
+func TestShellCommands(t *testing.T) {
+	for _, c := range []struct {
+		in   string
+		want [][]string
+	}{
+		{"go test ./... && echo ok", [][]string{{"go", "test", "./..."}, {"echo", "ok"}}},
+		{"a --lean&&echo; b | c ;; d", [][]string{{"a", "--lean"}, {"echo"}, {"b"}, {"c"}, {"d"}}},
+		{"cmd > out.txt 2>&1", [][]string{{"cmd", ">", "out.txt", "2", ">&", "1"}}},
+		{`grep 'a b' "c d" e\ f`, [][]string{{"grep", "a b", "c d", "e f"}}},
+		{"x '' y", [][]string{{"x", "", "y"}}},
+		{"a # not a comment", [][]string{{"a", "#", "not", "a", "comment"}}},
+		{"   ", nil},
+	} {
+		got, err := ShellCommands(c.in)
+		if err != nil || !reflect.DeepEqual(got, c.want) {
+			t.Errorf("ShellCommands(%q) = %q, %v; want %q", c.in, got, err, c.want)
+		}
+	}
+	for _, bad := range []string{"echo 'open", `echo "open`, `echo trailing\`} {
+		if _, err := ShellCommands(bad); err == nil {
+			t.Errorf("ShellCommands(%q) = nil error; want one", bad)
+		}
+	}
+}
+
+// specProject writes a project with the config, one item per id in order with
+// a slice file holding the sections, and returns the loaded state.
+func specProject(t *testing.T, config string, specs ...spec) (*store.State, string) {
+	t.Helper()
+	root := t.TempDir()
+	var items []model.Item
+	for _, s := range specs {
+		it := item(s.id, s.id+" title")
+		if s.status != "" {
+			it.Status = s.status
+		}
+		it.HasSlice = s.sections != nil
+		items = append(items, it)
+	}
+	writeIndex(t, root, items...)
+	if config != "" {
+		writeFile(t, filepath.Join(root, store.DirName, store.ConfigName), config)
+	}
+	for _, s := range specs {
+		if s.sections == nil {
+			continue
+		}
+		sl := &model.Slice{ID: s.id, Title: s.id + " title", Boundary: "**Not in this slice:**"}
+		for _, kv := range s.sections {
+			sl.Sections = append(sl.Sections, model.Section{Heading: kv[0], Body: kv[1]})
+		}
+		if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, store.SlicesDirName, s.id+".json"), sl.ToDict()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return load(t, root), root
+}
+
+type spec struct {
+	id, status string
+	sections   [][2]string
+}
+
+func ids(st *store.State) []string {
+	var out []string
+	for _, it := range st.Index.Items {
+		out = append(out, it.ID)
+	}
+	return out
+}
+
+const filesConfig = `{"files_section": "Files"}` + "\n"
+
+// TestVagueAcceptance: a Check with no backticked command, HUMAN CHECK or
+// fenced code line, and a Failing tests with no backticked name, are
+// advisory; an empty or missing section, and done slices, are not judged.
+func TestVagueAcceptance(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "it works"}, {"Failing tests", "some tests"}}},
+		spec{id: "S02", sections: [][2]string{{"Check", "run `go test ./...`"}, {"Failing tests", "- `TestX`"}}},
+		spec{id: "S03", sections: [][2]string{{"Check", "[HUMAN CHECK] look at it"}}},
+		spec{id: "S04", sections: [][2]string{{"Check", "```\n\n```"}}},
+		spec{id: "S05", sections: [][2]string{{"Check", "```sh\ngo vet\n```"}}},
+		spec{id: "S06", sections: [][2]string{{"Check", "   "}}},
+		spec{id: "S07", status: "done", sections: [][2]string{{"Check", "nothing"}}},
+		spec{id: "S08"},
+	)
+	got, err := VagueAcceptanceWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Check: no command or [HUMAN CHECK] line; say how to tell the slice is done",
+		"S01 / Failing tests: no backticked test name",
+		"S04 / Check: no command or [HUMAN CHECK] line; say how to tell the slice is done",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineTargets: a project path argument that does not exist and a
+// literal -run or -k name no file holds are advisory; a path the Files section
+// names, a name Failing tests holds, flags, URLs, globs, redirects, absolute
+// paths, [AFTER LAND] lines and patterns are not.
+func TestCheckLineTargets(t *testing.T) {
+	st, root := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{
+			{"Files", "- `internal/new/new.go`\n- `internal/gen/`"},
+			{"Failing tests", "- `TestNamed`"},
+			{"Check", "- `go test ./internal/missing/ -run TestGhost`\n" +
+				"- `cat ./internal/gen/out.go`\n" +
+				"- `go test ./internal/new/ ./internal/there/ -run TestNamed`\n" +
+				"- `go test ./... -run 'Test A'` and `go test -run TestPresent ./internal/there/`\n" +
+				"- `cat ./nope.txt` [AFTER LAND]\n" +
+				"- `go build -o bin/slicer ./... && curl http://x/y.go --out /tmp/z $HOME/a.go`\n" +
+				"```sh\ngo test ./fenced/gone/\n```"}}},
+		spec{id: "S02", status: "done", sections: [][2]string{{"Check", "`ls ./gone/`"}}},
+	)
+	writeFile(t, filepath.Join(root, "internal", "there", "there_test.go"), "func TestPresent() {}\n")
+	st, err := store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := CheckLineTargets(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Check: ./internal/missing/ does not exist in the tree (in `go test ./internal/missing/ -run TestGhost`); " +
+			"fix the path, or name it in Files if the slice creates it",
+		"S01 / Check: no file in the tree holds TestGhost for -run (in `go test ./internal/missing/ -run TestGhost`); " +
+			"a runner that matches no test exits 0, so fix the name or name the test in Failing tests",
+		"S01 / Check: ./fenced/gone/ does not exist in the tree (in `go test ./fenced/gone/`); " +
+			"fix the path, or name it in Files if the slice creates it",
+	}
+	// The lines come in item order, then command and word order; a name the
+	// tree holds is dropped once the tree has been walked.
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineCommands: a backticked span or code line whose first word is
+// shaped like a key, flag or file name and is not on PATH is advisory; real
+// commands, builtins, words with a slash and comment lines are not.
+func TestCheckLineCommands(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- `RELEASE_KEY` and `--flag` and `notes.md` and `go vet`\n" +
+			"- `FOO=1 BAR_BAZ ok` [AFTER LAND] `./run.sh` `cd x && TARGET_X`\n" +
+			"```sh\n# a comment\nSOME_KEY arg\n```"}}},
+		spec{id: "S02", status: "done", sections: [][2]string{{"Check", "`BAD_KEY`"}}},
+	)
+	got, err := CheckLineCommands(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := func(word, command string) string {
+		return "S01 / Check: " + word + " is not a command (in `" + command + "`); each backticked span and code line " +
+			"in Check is run as a command, so write keys, flags and file names in plain words"
+	}
+	want := []string{
+		line("RELEASE_KEY", "RELEASE_KEY"),
+		line("--flag", "--flag"),
+		line("notes.md", "notes.md"),
+		line("BAR_BAZ", "FOO=1 BAR_BAZ ok"),
+		line("TARGET_X", "cd x && TARGET_X"),
+		line("SOME_KEY", "SOME_KEY arg"),
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestUnspecifiedWarnings: one line per open or started slice with empty
+// required sections, naming them; a placeholder Failing tests is the vague
+// line's business; done slices and rows with no slice are not judged.
+func TestUnspecifiedWarnings(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Implement", ""}, {"Check", "`go vet`"}}},
+		spec{id: "S02", status: "started", sections: [][2]string{{"Implement", " "}, {"Check", ""}}},
+		spec{id: "S03", status: "done", sections: [][2]string{{"Implement", ""}}},
+		spec{id: "S04"},
+		spec{id: "S05", sections: [][2]string{{"Implement", "do"}, {"Check", "`go vet`"}}},
+	)
+	got, err := UnspecifiedWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Implement: empty; next skips it as unspecified until filled with slicer edit S01 --section NAME",
+		"S02 / Implement, Check: empty; next skips it as unspecified until filled with slicer edit S02 --section NAME",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestFilesAnchorWarnings: a Files span whose anchor is not :N or :N-M drops
+// its path from the item's paths, which the line says; good anchors, done
+// slices and a project with no files_section are not judged.
+func TestFilesAnchorWarnings(t *testing.T) {
+	st, _ := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{{"Files", "- `a/b.go:1-2,5-9`\n- `a/c.go:12` and `a/d.go:3-4`\n- `a/e.go:12:30`"}}},
+		spec{id: "S02", status: "done", sections: [][2]string{{"Files", "`a/b.go:1,2`"}}},
+		spec{id: "S03", sections: [][2]string{{"Files", "  "}}},
+	)
+	got, err := FilesAnchorWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Files: a/b.go:1-2,5-9 has an anchor that is not :N or :N-M, so a/b.go is not in the item's paths; cite one range per span, such as a/b.go:N-M",
+		"S01 / Files: a/e.go:12:30 has an anchor that is not :N or :N-M, so a/e.go is not in the item's paths; cite one range per span, such as a/e.go:N-M",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+	plain, _ := specProject(t, "", spec{id: "S01", sections: [][2]string{{"Files", "`a/b.go:1,2`"}}})
+	if got, _ := FilesAnchorWarnings(plain); len(got) != 0 {
+		t.Errorf("without files_section: %q; want none", got)
+	}
+}

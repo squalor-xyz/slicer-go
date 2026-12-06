@@ -1,0 +1,554 @@
+package check
+
+import (
+	"bytes"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/paths"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
+	"github.com/squalor-xyz/slicer-go/internal/queries"
+	"github.com/squalor-xyz/slicer-go/internal/refs"
+	"github.com/squalor-xyz/slicer-go/internal/store"
+)
+
+const (
+	humanCheck = "[HUMAN CHECK]"
+	afterLand  = "[AFTER LAND]"
+)
+
+var (
+	fenceOpen = regexp.MustCompile("^(`{3,}|~{3,})")
+	// backtickSpan is Python's queries.BACKTICK_SPAN.
+	backtickSpan = regexp.MustCompile("`[^`\n]+`")
+	assignment   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+	commandChars = regexp.MustCompile(`^[A-Za-z0-9._+-]+$`)
+	testName     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+)
+
+// The test-name filters of runners (`go test -run`, `unittest -k`, `pytest
+// -k`), not of one project: a filter that matches no test makes the runner
+// exit 0 with nothing run.
+var testNameFlags = []string{"-run", "-k"}
+
+// Shell builtins and keywords that run but are not on PATH, so they are never
+// judged.
+var shellWords = map[string]bool{
+	"!": true, ".": true, ":": true, "[": true, "[[": true, "{": true, "(": true, "cd": true, "echo": true,
+	"printf": true, "test": true, "true": true, "false": true, "export": true, "set": true, "unset": true,
+	"source": true, "eval": true, "exec": true, "command": true, "env": true, "time": true, "if": true,
+	"then": true, "else": true, "elif": true, "fi": true, "for": true, "while": true, "until": true,
+	"do": true, "done": true, "case": true, "esac": true,
+}
+
+// Line is one line of a body with its kind: text, fence (an opening or
+// closing line) or code.
+type Line struct{ Text, Kind string }
+
+// FenceLines returns each line of body with its kind. A fence closes on a
+// later line of at least as many of the same character and nothing else; an
+// unclosed fence runs to the end, as CommonMark renders it.
+func FenceLines(body string) []Line {
+	var out []Line
+	fence := ""
+	for _, line := range strings.Split(body, "\n") {
+		text := pytext.Strip(line)
+		switch {
+		case fence == "":
+			if opened := fenceOpen.FindString(text); opened != "" {
+				fence = opened
+				out = append(out, Line{line, "fence"})
+			} else {
+				out = append(out, Line{line, "text"})
+			}
+		case strings.HasPrefix(text, fence) && strings.Trim(text, fence[:1]) == "":
+			fence = ""
+			out = append(out, Line{line, "fence"})
+		default:
+			out = append(out, Line{line, "code"})
+		}
+	}
+	return out
+}
+
+// skipStatuses is the statuses whose slices keep their history as written:
+// done and, when the project has one, retired.
+func skipStatuses(st *store.State) map[string]bool {
+	skip := map[string]bool{st.Config.DoneStatus: true}
+	if st.Config.RetiredStatus != "" {
+		skip[st.Config.RetiredStatus] = true
+	}
+	return skip
+}
+
+// checkSection is the Check section of item id's slice, with the item, when
+// the item is live and has one.
+func checkSection(st *store.State, id string, skip map[string]bool) (*model.Item, *model.Slice, *model.Section, error) {
+	item := st.Index.Get(id)
+	sl, ok, err := st.Slices.Get(id)
+	if err != nil || item == nil || !ok || skip[item.Status] {
+		return nil, nil, nil, err
+	}
+	check := sl.Section("Check")
+	if check == nil {
+		return nil, nil, nil, nil
+	}
+	return item, sl, check, nil
+}
+
+func itemIDs(st *store.State) []string {
+	out := make([]string, len(st.Index.Items))
+	for n := range st.Index.Items {
+		out[n] = st.Index.Items[n].ID
+	}
+	return out
+}
+
+// VagueAcceptance returns the advisory lines for one live slice whose Check
+// or Failing tests give nothing to run. Text only: a Check needs a line
+// holding a backticked command or [HUMAN CHECK], or a non-blank line inside a
+// fenced code block, and Failing tests needs a backticked name. A missing or
+// empty section is the empty-section rule's business, and done and retired
+// slices keep their history.
+func VagueAcceptance(st *store.State, id string) ([]string, error) {
+	item := st.Index.Get(id)
+	sl, ok, err := st.Slices.Get(id)
+	if err != nil || item == nil || !ok || skipStatuses(st)[item.Status] {
+		return nil, err
+	}
+	var lines []string
+	if check := sl.Section("Check"); check != nil && pytext.Strip(check.Body) != "" {
+		found := false
+		for _, l := range FenceLines(check.Body) {
+			if (l.Kind == "code" && pytext.Strip(l.Text) != "") || backtickSpan.MatchString(l.Text) || strings.Contains(l.Text, humanCheck) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			lines = append(lines, id+" / Check: no command or "+humanCheck+" line; say how to tell the slice is done")
+		}
+	}
+	if slices.Contains(queries.PlaceholderSections(sl), "Failing tests") {
+		lines = append(lines, id+" / Failing tests: no backticked test name")
+	}
+	return lines, nil
+}
+
+// VagueAcceptanceWarnings is VagueAcceptance for every item, in index order.
+func VagueAcceptanceWarnings(st *store.State) ([]string, error) {
+	var lines []string
+	for _, id := range itemIDs(st) {
+		more, err := VagueAcceptance(st, id)
+		if err != nil {
+			return nil, err
+		}
+		lines = append(lines, more...)
+	}
+	return lines, nil
+}
+
+// checkCommands returns the command texts in a Check body: each backticked
+// span on a text line, each code line. A line marked [AFTER LAND] is left out
+// unless withAfterLand is true.
+func checkCommands(body string, withAfterLand bool) []string {
+	var out []string
+	for _, l := range FenceLines(body) {
+		if !withAfterLand && strings.Contains(l.Text, afterLand) {
+			continue // needs what main does not have yet
+		}
+		switch {
+		case l.Kind == "code" && pytext.Strip(l.Text) != "":
+			out = append(out, pytext.Strip(l.Text))
+		case l.Kind == "text":
+			for _, span := range backtickSpan.FindAllString(l.Text, -1) {
+				out = append(out, span[1:len(span)-1])
+			}
+		}
+	}
+	return out
+}
+
+type target struct{ kind, word, detail string }
+
+// targets returns each path argument and literal test name of one command's
+// words, in word order. A path has the word as written and, as detail, the
+// path PathToken reads from it; a test has one piece of a filter's value and,
+// as detail, the flag.
+func targets(words, topLevel []string) []target {
+	var out []target
+	at := 0
+	for at < len(words) {
+		word := words[at]
+		at++
+		if word != "" && strings.Trim(word, "<>") == "" {
+			at++ // the target may be an output file the command writes
+			continue
+		}
+		flag, rest, eq := strings.Cut(word, "=")
+		value := rest
+		switch {
+		case !eq && slices.Contains(testNameFlags, word) && at < len(words):
+			flag, value = word, words[at]
+			at++
+		case !(eq && slices.Contains(testNameFlags, flag)):
+			flag = ""
+		}
+		if flag != "" {
+			for _, piece := range testNamePieces(value) {
+				out = append(out, target{"test", piece, flag})
+			}
+			continue
+		}
+		// PathToken refuses ~, :, $ and = already; the rule says so outright.
+		if strings.HasPrefix(word, "-") || strings.HasPrefix(word, "/") || strings.HasPrefix(word, "~") ||
+			strings.HasPrefix(word, "..") || strings.Contains(word, "://") || strings.Contains(word, "$") ||
+			strings.Contains(word, "=") {
+			continue
+		}
+		bare := strings.TrimSuffix(word, "/...") // a recursive package pattern
+		if bare == "." || bare == "./" || bare == "..." {
+			continue // the root (PathToken refuses these too)
+		}
+		if path, ok := paths.PathToken(bare, topLevel); ok {
+			out = append(out, target{"path", word, path})
+		}
+	}
+	return out
+}
+
+// testNamePieces returns the literal test names in a filter value, or none
+// when any piece is a pattern. A leading ^, a trailing $ and every * are
+// dropped; | separates names and a / starts a Go subtest. A piece that is not
+// a plain identifier holding a letter means the value is a regex or spaced
+// pattern, which is not judged.
+func testNamePieces(value string) []string {
+	var pieces []string
+	value = strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(value, "^"), "$"), "*", "")
+	for _, part := range strings.Split(value, "|") {
+		piece, _, _ := strings.Cut(part, "/")
+		if !testName.MatchString(piece) || !strings.ContainsFunc(piece, func(r rune) bool {
+			return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')
+		}) {
+			return nil
+		}
+		pieces = append(pieces, piece)
+	}
+	return pieces
+}
+
+// resolve makes path absolute and resolves the symlinks of the part of it that
+// exists, as Python's Path.resolve().
+func resolve(path string) string {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return filepath.Clean(path)
+	}
+	rest := ""
+	for dir := abs; ; dir = filepath.Dir(dir) {
+		if real, err := filepath.EvalSymlinks(dir); err == nil {
+			return filepath.Join(real, rest)
+		}
+		if filepath.Dir(dir) == dir {
+			return abs
+		}
+		rest = filepath.Join(filepath.Base(dir), rest)
+	}
+}
+
+// exists reports whether path, resolved under root, stays inside it and
+// exists.
+func exists(root, path string) bool {
+	full := resolve(filepath.Join(root, path))
+	rel, err := filepath.Rel(root, full)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return false
+	}
+	_, err = os.Stat(full)
+	return err == nil
+}
+
+// namedBy reports whether a Files path is path, sits below it, or is a
+// directory path sits under.
+func namedBy(path string, named []string) bool {
+	path = strings.TrimRight(path, "/")
+	for _, name := range named {
+		name = strings.TrimRight(name, "/")
+		if path == name || strings.HasPrefix(name, path+"/") || strings.HasPrefix(path, name+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// heldInTree returns the names some file under root holds, in one walk that
+// stops when all are found.
+func heldInTree(root string, names map[string]bool) map[string]bool {
+	missing := map[string][]byte{}
+	for name := range names {
+		missing[name] = []byte(name)
+	}
+	held := map[string]bool{}
+	for _, rel := range refs.WalkFiles(root) {
+		if len(missing) == 0 {
+			break
+		}
+		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+		if err != nil {
+			continue
+		}
+		for name, needle := range missing {
+			if bytes.Contains(data, needle) {
+				held[name] = true
+				delete(missing, name)
+			}
+		}
+	}
+	return held
+}
+
+// CheckLineTargets returns the advisory lines for live slices whose Check
+// commands name what the tree does not hold. Two kinds, both of which exit 0
+// or fail for the wrong reason before round 1: a project path argument that
+// does not exist under the root, and a literal -run or -k test name that no
+// file in the tree holds. A path the slice's files_section names (or a
+// directory above or below one it names) and a name its Failing tests section
+// holds are what the slice will create, so they are exempt. Commands are
+// parsed, never run; a line marked [AFTER LAND] is skipped, and a regex or
+// spaced test pattern is not judged. Lines come in item order, then word
+// order, once per item and word or test name. The tree is walked at most once.
+func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
+	cfg := st.Config
+	skip := skipStatuses(st)
+	root := resolve(st.Root)
+	var topLevel []string
+	haveTop := false
+	type finding struct{ id, kind, word, detail, command string }
+	var found []finding
+	unresolved := map[string]bool{}
+	for _, id := range itemIDs {
+		item, sl, check, err := checkSection(st, id, skip)
+		if err != nil {
+			return nil, err
+		}
+		if item == nil || check == nil {
+			continue
+		}
+		if !haveTop {
+			if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				return nil, err
+			}
+			haveTop = true
+		}
+		var named []string
+		if cfg.FilesSection != "" {
+			if named, err = queries.ItemPaths(st, id, topLevel); err != nil {
+				return nil, err
+			}
+		}
+		failingBody := ""
+		if failing := sl.Section("Failing tests"); failing != nil {
+			failingBody = failing.Body
+		}
+		seen := map[[2]string]bool{}
+		for _, command := range checkCommands(check.Body, false) {
+			commands, err := ShellCommands(command)
+			if err != nil {
+				continue // unbalanced quotes: not a command to read
+			}
+			for _, words := range commands {
+				for _, t := range targets(words, topLevel) {
+					key := [2]string{t.kind, t.word}
+					if seen[key] {
+						continue
+					}
+					seen[key] = true
+					if t.kind == "path" {
+						if exists(root, t.detail) || namedBy(t.detail, named) {
+							continue
+						}
+					} else if strings.Contains(failingBody, t.word) {
+						continue
+					} else {
+						unresolved[t.word] = true
+					}
+					found = append(found, finding{id, t.kind, t.word, t.detail, command})
+				}
+			}
+		}
+	}
+	var held map[string]bool
+	if len(unresolved) > 0 {
+		held = heldInTree(st.Root, unresolved)
+	}
+	var lines []string
+	for _, f := range found {
+		switch {
+		case f.kind == "path":
+			tail := ""
+			if cfg.FilesSection != "" {
+				tail = ", or name it in " + cfg.FilesSection + " if the slice creates it"
+			}
+			lines = append(lines, f.id+" / Check: "+f.word+" does not exist in the tree (in `"+f.command+"`); fix the path"+tail)
+		case !held[f.word]:
+			lines = append(lines, f.id+" / Check: no file in the tree holds "+f.word+" for "+f.detail+" (in `"+f.command+"`); "+
+				"a runner that matches no test exits 0, so fix the name or name the test in Failing tests")
+		}
+	}
+	return lines, nil
+}
+
+// CheckLineCommands returns the advisory lines for live slices whose Check
+// commands start with something no shell runs. A relay runs each backticked
+// span and each code line of Check as a command, so a span that quotes a key,
+// flag, file name or placeholder holds or fails the run. Every line is read,
+// [HUMAN CHECK] and [AFTER LAND] included; a code line starting with # is a
+// shell comment and is skipped, and a text with unbalanced quotes is not
+// judged. Leading NAME=value words are skipped; the next word is judged by
+// notACommand. Lines come in item order, then command and word order, once per
+// item and word.
+func CheckLineCommands(st *store.State, itemIDs []string) ([]string, error) {
+	skip := skipStatuses(st)
+	var lines []string
+	for _, id := range itemIDs {
+		item, _, check, err := checkSection(st, id, skip)
+		if err != nil {
+			return nil, err
+		}
+		if item == nil || check == nil {
+			continue
+		}
+		comments := map[string]bool{}
+		for _, l := range FenceLines(check.Body) {
+			if l.Kind == "code" && strings.HasPrefix(pytext.Strip(l.Text), "#") {
+				comments[pytext.Strip(l.Text)] = true
+			}
+		}
+		seen := map[string]bool{}
+		for _, command := range checkCommands(check.Body, true) {
+			if comments[command] {
+				continue
+			}
+			commands, err := ShellCommands(command)
+			if err != nil {
+				continue // unbalanced quotes: not a command to read
+			}
+			for _, words := range commands {
+				at := 0
+				for at < len(words) && assignment.MatchString(words[at]) {
+					at++
+				}
+				if at == len(words) {
+					continue // only assignments
+				}
+				word := words[at]
+				if seen[word] || !notACommand(word) {
+					continue
+				}
+				seen[word] = true
+				lines = append(lines, id+" / Check: "+word+" is not a command (in `"+command+"`); each backticked "+
+					"span and code line in Check is run as a command, so write keys, flags and file "+
+					"names in plain words")
+			}
+		}
+	}
+	return lines, nil
+}
+
+// notACommand reports whether word, the first word of a command, is shaped
+// like a key, flag or file name. A shell builtin or keyword and a word holding
+// a slash are not judged; a word starting with a dash always is. Any other
+// word is flagged only when it has a non-command shape (a character outside
+// letters, digits and ._+-, an underscore, a dot before a non-numeric suffix,
+// or letters with no lowercase one) and is not on PATH, so PATH can only
+// withhold the warning, never cause it.
+func notACommand(word string) bool {
+	if shellWords[word] || strings.Contains(word, "/") {
+		return false
+	}
+	if strings.HasPrefix(word, "-") {
+		return true
+	}
+	shaped := !commandChars.MatchString(word) || strings.Contains(word, "_")
+	if !shaped && strings.Contains(word, ".") {
+		suffix := word[strings.LastIndex(word, ".")+1:]
+		shaped = suffix == "" || strings.Trim(suffix, "0123456789") != ""
+	}
+	if !shaped {
+		hasAlpha := strings.ContainsFunc(word, func(r rune) bool { return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') })
+		hasLower := strings.ContainsFunc(word, func(r rune) bool { return r >= 'a' && r <= 'z' })
+		shaped = hasAlpha && !hasLower
+	}
+	if !shaped {
+		return false
+	}
+	_, err := exec.LookPath(word)
+	return err != nil
+}
+
+// UnspecifiedWarnings returns one advisory line per open or started slice with
+// an empty required section. The test is queries.LiveSpecGaps, the one next
+// skips on. A placeholder Failing tests section is left to VagueAcceptance, so
+// one gap never gets two lines.
+func UnspecifiedWarnings(st *store.State) ([]string, error) {
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		empty, _, err := queries.LiveSpecGaps(st, item)
+		if err != nil {
+			return nil, err
+		}
+		if len(empty) > 0 {
+			lines = append(lines, item.ID+" / "+strings.Join(empty, ", ")+": empty; next skips it as unspecified until filled "+
+				"with slicer edit "+item.ID+" --section NAME")
+		}
+	}
+	return lines, nil
+}
+
+// FilesAnchorWarnings returns one advisory line per live slice's files_section
+// span whose anchor drops its path. paths.BadAnchors decides which spans: a
+// comma list of ranges or :LINE:COL names no path, so that path is missing
+// from the item's paths without a word. Done and retired slices keep their
+// history as written. The project root is listed at most once, and only when
+// some section has text to read. Lines come in item order, then span order.
+func FilesAnchorWarnings(st *store.State) ([]string, error) {
+	cfg := st.Config
+	if cfg.FilesSection == "" {
+		return nil, nil
+	}
+	skip := skipStatuses(st)
+	var topLevel []string
+	haveTop := false
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		var section *model.Section
+		if ok {
+			section = sl.Section(cfg.FilesSection)
+		}
+		if skip[item.Status] || section == nil || pytext.Strip(section.Body) == "" {
+			continue
+		}
+		if !haveTop {
+			if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				return nil, err
+			}
+			haveTop = true
+		}
+		for _, a := range paths.BadAnchors(section.Body, topLevel) {
+			lines = append(lines, item.ID+" / "+cfg.FilesSection+": "+a.Span+" has an anchor that is not :N or :N-M, "+
+				"so "+a.Path+" is not in the item's paths; cite one range per span, such as "+a.Path+":N-M")
+		}
+	}
+	return lines, nil
+}

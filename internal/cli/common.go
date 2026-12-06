@@ -122,6 +122,21 @@ type Context struct {
 	// save.
 	rendered  *int
 	renderErr error
+
+	// last holds the lines WriteLast kept for the end of the output.
+	last []string
+}
+
+// WriteLast prints a line that must end the text output, after any render
+// summary, as Python's _write_last: a warning a reader must not miss belongs
+// at the tail. Under --render the line is held for the dispatcher to print
+// last; otherwise it is printed at once.
+func (c *Context) WriteLast(line string) {
+	if c.Args.Bool("render") && !c.Args.Bool("dry_run") {
+		c.last = append(c.last, line)
+		return
+	}
+	fmt.Fprintln(c.Stdout, line)
 }
 
 // RenderMode is the ops mode of a wrapped mutation's --render and --strict:
@@ -177,9 +192,11 @@ func (c *Context) MutateIn(st *store.State, mode ops.Mode, mutate func() error) 
 // "slicer: saved, but render failed: ...; run `slicer render`" to stderr and
 // exits 1. A handler that is not wrapped reads those flags itself, and so
 // does a wrapped one with OwnFlagChecks: the dispatcher then skips its
-// --strict and --check usage checks and its --check refusal so the
-// handler's own checks run in Python's order (next, which Python does not
-// wrap, and config, whose reads refuse those flags with their own message).
+// --strict and --check usage checks so the handler's own checks run in
+// Python's order (next, which Python does not wrap, and config, whose reads
+// refuse those flags with their own message). After a wrapped handler that
+// rendered succeeds, --check runs the check gate (postCheck): silent when it
+// passes, the report lines and a closing line on stderr and exit 1 when not.
 type Handler struct {
 	Run           func(*Context) (int, error)
 	Locks         func(*Args) bool
@@ -353,13 +370,6 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 		if a.Bool("check") && !renderOn && !h.OwnFlagChecks {
 			return usageErr("--check has no effect without --render")
 		}
-		// The check gate is not ported yet (S28): refuse before the mutation
-		// runs rather than save without the check asked for. A handler with
-		// OwnFlagChecks refuses it itself, after its own flag checks.
-		if a.Bool("check") && !h.OwnFlagChecks {
-			return fail(stdout, stderr, &serr.SlicerError{Code: "not_implemented",
-				Message: "slicer-go does not implement --check after a mutation yet", Command: &command}, jsonOut)
-		}
 		strict = a.Bool("strict")
 	}
 	if strict {
@@ -373,10 +383,31 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 		stderr.Write(errBuf.Bytes())
 		stdout.Write(outBuf.Bytes())
 	}
+	if h.Mutating && code != serr.OK {
+		printLast(ctx, stdout)
+	}
 	if h.Mutating && code == serr.OK {
-		return renderTail(ctx, stdout, stderr)
+		code = renderTail(ctx, stdout, stderr)
+		printLast(ctx, stdout)
+		// Python's _mutating runs the gate after a change that rendered: not
+		// after a render that failed, and not after a write that changed
+		// nothing unless --strict (whose buffered change always reaches it).
+		if code == serr.OK && a.Bool("check") && (strict || ctx.rendered != nil) {
+			code, err = postCheck(&Context{Args: a, Stdout: stdout, Stderr: stderr}, command)
+			if err != nil {
+				return fail(stdout, stderr, slicerError(err, command), jsonOut)
+			}
+		}
 	}
 	return code
+}
+
+// printLast prints the lines the handler held for the end of the output
+// (Python's _print_trailing).
+func printLast(ctx *Context, stdout io.Writer) {
+	for _, line := range ctx.last {
+		fmt.Fprintln(stdout, line)
+	}
 }
 
 // renderTail is the end of Python's _mutating wrapper after the handler

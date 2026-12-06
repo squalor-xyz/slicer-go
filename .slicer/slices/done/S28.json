@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/check/check.go`, tests, `parity/scenarios/check/`"
+      "body": "- `internal/check/check.go`, `internal/cli/check.go`, tests, `parity/scenarios/check.json`"
     },
     {
       "heading": "Failing tests",

@@ -227,23 +227,19 @@ func TestDispatch_Strict_BuffersOutputUntilSuccess(t *testing.T) {
 	}
 }
 
-// TestDispatch_CheckAfterMutation_NotImplemented: --render --check on a
-// wrapped mutation is refused before the handler runs until the check gate
-// is ported (S28).
-func TestDispatch_CheckAfterMutation_NotImplemented(t *testing.T) {
+// TestDispatch_CheckAfterMutation_NeedsRenderedChange: --render --check on a
+// wrapped mutation runs the handler and, only after a change that rendered,
+// the check gate. A handler that renders nothing (no change) is not checked
+// without --strict, and no project is loaded for it here.
+func TestDispatch_CheckAfterMutation_NeedsRenderedChange(t *testing.T) {
 	ran := false
 	d := &Dispatcher{Root: Root(), Handlers: map[string]Handler{
 		"done": {Mutating: true, Run: func(*Context) (int, error) { ran = true; return 0, nil }},
 	}}
 	var stdout, stderr bytes.Buffer
 	code := d.Run([]string{"done", "S01", "--render", "--check", "--json"}, &stdout, &stderr)
-	message := "slicer-go does not implement --check after a mutation yet"
-	if code != 2 || stderr.String() != "slicer: "+message+"\n" ||
-		!strings.Contains(stdout.String(), "\"code\": \"not_implemented\",\n    \"message\": \""+message+"\"") {
-		t.Errorf("done --render --check = %d, %q, %q", code, stdout.String(), stderr.String())
-	}
-	if ran {
-		t.Error("the handler ran despite the refused --check")
+	if code != 0 || stdout.String() != "" || stderr.String() != "" || !ran {
+		t.Errorf("done --render --check, nothing rendered = %d, %q, %q, ran %v; want 0, silent, ran", code, stdout.String(), stderr.String(), ran)
 	}
 }
 

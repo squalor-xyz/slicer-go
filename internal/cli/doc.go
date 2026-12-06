@@ -39,9 +39,15 @@
 // not at all under --json), and a --render that failed after the save
 // prints "slicer: saved, but render failed: MESSAGE; run `slicer render`" to
 // stderr and exits 1. A handler that changed nothing (add's keyed retry)
-// does not call Mutate and prints no count. --render --check is code
-// not_implemented, before the handler runs, until the check gate is ported
-// (S28). Context.Stdin is the process's standard input for --stdin and "-".
+// does not call Mutate and prints no count. --check (S28) then runs the check
+// gate on the landed state (postCheck, Python's _post_check), but only after a
+// change that rendered, or any --strict one: silent when check passes; when it
+// fails the report lines and "slicer: COMMAND landed, but check failed; run
+// `slicer check` for the report" go to stderr and the exit is 1, with the
+// handler's own output on stdout. A handler prints a line that must end the
+// output with Context.WriteLast (Python's _write_last): under --render it is
+// held until after the render summary. Context.Stdin is the process's standard
+// input for --stdin and "-".
 //
 // track.go registers add, set, move and sort (S19), each wrapped and under
 // the project lock. add files every field flag through ops.Add, with
@@ -70,11 +76,12 @@
 // branch (ops.CheckLanding), marks the item done render-first and prints "ID ->
 // done", "rendered N file(s)", "git commands left to run:" and the
 // commands, or {item, branch, tip, worktree, commands} under --json. It
-// runs none of the commands. Not yet ported: Python's land then runs
-// `slicer check`, which slicer-go skips until the check gate is ported
-// (S28); Python's land refuses with code run_active while a relay run that
-// names the item is still active; and Python's handoff and land write the
-// changelog_missing_entries lines to stderr. slicer-go does none of these.
+// runs none of the commands. Python's land then runs check on the landed state
+// (S28): silent when it passes, otherwise the report lines and "slicer: land
+// landed, but check failed; run `slicer check` for the report" on stderr and
+// exit 1. Not yet ported: Python's land refuses with code run_active while a
+// relay run that names the item is still active; and Python's handoff and land
+// write the changelog_missing_entries lines to stderr. slicer-go does neither.
 //
 // track.go also registers the slice-text commands (S20), wrapped and under
 // the project lock: promote prints "promoted ID -> PATH" or the slice JSON;
@@ -86,9 +93,10 @@
 // recorded by BY" or the item JSON with ready and ready_reason. The body of
 // edit, note and decide comes from --text, --file or --stdin, or else from
 // $EDITOR (vi when unset) on a temporary .md file; an editor exiting
-// non-zero is code editor_aborted. Not yet ported: Python's promote prints
-// `warn:` lines from the check module (S28) for the new slice; slicer-go
-// prints none. refs checks the file:line references in the lead, boundary,
+// non-zero is code editor_aborted. promote then prints `warn:` lines for the
+// new slice from internal/check (vague acceptance, Check-line targets,
+// changelog spec lines, Check-line commands and unittest counts), in the text
+// only and after any render summary. refs checks the file:line references in the lead, boundary,
 // sections and notes of the named items, or of every item that is neither
 // done nor retired and whose slice file exists, through internal/refs, and prints one line
 // per reference and a summary, or {fix, items, references, counts, fixed,
@@ -127,6 +135,16 @@
 // are current", and exits 1 when any target is stale. --json prints the list
 // of {target, path, stale, detail}.
 //
+// check.go registers `slicer check` (S28), without the project lock: the
+// report of internal/check plus the slices' own `slicer ...` examples whose
+// flags the parser rejects (problems), as finding lines ("stale render:",
+// "orphan render:", "stale sync:", "problem:", "warn:") and one closing line
+// ("check passed: N items, render and sync current", "check passed with
+// warnings" or "check failed: COUNTS; STEPS"), or the report as JSON. --diff
+// puts each stale file's unified diff (internal/render Unified, cut at 30
+// lines) under its line; the roadmap-only merge leftover gets its own line. It
+// exits 1 when the check failed. -r is code not_implemented.
+//
 // next.go registers `slicer next` (S14), without the project lock unless
 // --start is given: Python's
 // flag checks in Python's order, then one pickup from internal/queries
@@ -158,8 +176,8 @@
 // change nothing prints "ID unchanged", "NAME is already that text", "NAME
 // is already the default" or "KEY is already VALUE" and writes, logs and
 // renders nothing. config checks its own flags: --render, --strict and
-// --check on a read are usage, and --render --check on a write is
-// not_implemented until the check gate is ported (S28). template show
+// --check on a read are usage, and --render --check on a write runs the check
+// gate once the write has rendered (S28). template show
 // --default and ai show need no project; ai show outside a project prints the
 // built-in prompt.
 //

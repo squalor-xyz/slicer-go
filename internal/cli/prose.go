@@ -336,9 +336,6 @@ func runConfigWrite(ctx *Context) (int, error) {
 			return 0, usageError("--" + flag + " has no effect without --render")
 		}
 	}
-	if a.Bool("check") {
-		return 0, &serr.SlicerError{Code: "not_implemented", Message: "slicer-go does not implement --check after a mutation yet"}
-	}
 	st, err := store.Load(a.String("root"))
 	if err != nil {
 		return 0, err

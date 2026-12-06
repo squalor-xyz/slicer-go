@@ -1760,7 +1760,7 @@
       "id": "S28",
       "title": "Check gate with stale render details and sibling collisions",
       "short_title": "check",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S26",
@@ -1794,6 +1794,48 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "1d117fcb-c9a9-4105-9dc8-09ac5fad35d2",
+          "kind": "note",
+          "text": "**2026-12-06** — Python reference (read-only), run ork-20261206-051431-98e616e2: architect /home/jon/.local/state/ork/t/0f92d99c653c594f/9b9369aea11f16f1/python-ref, implementer rounds 1-4 /home/jon/.local/state/ork/t/0f92d99c653c594f/1e47cdaaaf5efcd7/python-ref .. /home/jon/.local/state/ork/t/0f92d99c653c594f/cd6001597ba49c26/python-ref (round N: implementer-N), reviewer /home/jon/.local/state/ork/t/0f92d99c653c594f/3b735833065ebf2c/python-ref. Files: src/slicer/{check,cli_common,cli_report,cli_track,sync,verify,vcs,render,store,config,model,queries,paths}.py, tests/test_check*.py, docs/{commands,how-it-works,landing}.md, ARCHITECTURE.md. Do not ask for ../slicer access. The orchestrator runs the parity check (parity/scenarios/check.json).",
+          "created_at": "2026-12-06T05:14:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1eed8494-1804-4d76-94a5-863a3f3a5388",
+          "kind": "",
+          "text": "**2026-12-06** — Review FAIL: S28 fails the gate on one thing: the `runPromote` comment rewritten in this round names the wrong function. Everything else holds. - Earlier blockers: there were none. The only earlier finding, from reviewer-1 section (D), asked to rewrite the out-of-date `runPromote` comment. It is rewritten at `internal/cli/track.go:516-522`. It now lists all five sources in the order the code uses (`track.go:585`, `slices.Concat(vague, targets, changelog, commands, counts)`), which matches Python `cli_track.py:337-342`, and the \"not ported\" clause is gone. The change is comment-only, so it needs no new test...",
+          "created_at": "2026-12-06T06:06:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "02ac8f44-3484-410e-b615-3d94c77d8a31",
+          "kind": "",
+          "text": "**2026-12-06** — corrected the `runPromote` comment in `internal/cli/track.go` to name `check.VagueAcceptance`, the function the code calls; full suite (501 tests), vet and gofmt are clean.",
+          "created_at": "2026-12-06T06:08:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -1815,7 +1857,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

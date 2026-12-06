@@ -65,8 +65,8 @@ failure leaves state and `render/` untouched. History lines carry Python's
 fields in Python's order with a UTC timestamp, and `--owner` and
 `SLICER_CLAIM_OWNER` name the actor. `slicer init` writes the same files as
 Python, byte for byte, which the `init` parity scenario compares, and in a
-Git work tree prints Python's merge-driver setup commands. Until its port
-lands, `--check` after a mutation (S28) is code `not_implemented`. S14 ports `internal/queries`: the ranking
+Git work tree prints Python's merge-driver setup commands. `--check` after a
+mutation runs the check gate (S28). S14 ports `internal/queries`: the ranking
 `next`, `list` and the TUI share (tier, declared release target, planned
 wave, effective score, queue order) and next's pool with its held, blocked,
 unspecified, capped, sibling-held and claimed skips, one pickup at an offset
@@ -111,9 +111,9 @@ warns on stderr when another worktree or branch names the id, and still
 claims it locally. `start` keeps an existing claim, `handoff` accepts review
 work, and `start`, `handoff` and `park` refuse when the project declares no
 started, review or parked status. `done --render` is always render-first.
-`land` prints the git commands left to run and never runs them. Not yet
-ported: `land` does not run `slicer check` after rendering until the check
-port (S28) lands, does not refuse with `run_active` while a relay run names
+`land` prints the git commands left to run and never runs them, then runs
+`slicer check` on the landed state (S28), silent when it passes. Not yet
+ported: `land` does not refuse with `run_active` while a relay run names
 the item, and neither `land` nor `handoff` writes Python's
 `changelog_missing_entries` lines to stderr. The parity harness compares a claim's `at`
 in `index.json` as `<WHEN>`. S24 ports `slicer import` (`internal/outline`,
@@ -139,7 +139,8 @@ digest) and `refs`, which checks `file:line` references against the files
 under the root and with `--fix` rewrites moved ones through the ordinary
 edit path. The `edit` parity scenario compares them; it includes no
 successful `note` or `decide`, whose note ids and times differ between
-runs. Not yet ported: `promote`'s `warn:` lines from the check module (S28).
+runs. `promote` prints `warn:` lines from `internal/check` for the new slice
+(S28), including the changelog spec and unittest-count lines.
 S25 ports the prose and configuration writes (`internal/ops/text.go`,
 `internal/cli/prose.go`): `prose edit`, the catalog mutations `catalog add`,
 `edit`, `retire`, `move`, `cite` and `uncite`, `template show`, `set` and
@@ -154,8 +155,31 @@ keep the rest as stored. `internal/store` stages template, prompt and
 uses the proposed text and a failure writes nothing. A cite, template,
 prompt or config write that would change nothing writes, logs and renders
 nothing. The built-in prompts are embedded in `internal/prose/prompts/`.
-`--render --check` after these writes stays code `not_implemented` until
-the check gate (S28).
+`--render --check` after these writes runs the check gate (S28).
+S28 ports `internal/check` (Python `check.py`) and `slicer check`: render
+staleness with each stale file's cause (`stale_render_details`: missing,
+renderer_format, unknown_provenance, conflict_markers or content) and
+`stale_render_kind`, stale sync targets, the offline verify problems and
+warnings, and the advisory warnings: new ids that collide with a sibling
+worktree's by case or title (an id both checkouts inherited from their merge
+base is one retitled item, so no warning), a leftover `relay-roles.md`, prompt
+files, vague Check and Failing tests, Check-line paths, test names and
+commands, a `.slicer/.gitignore` that lacks lines (`ops.MissingGitignoreLines`),
+changelog spec lines that add an entry by hand or quote `--text` wrongly,
+Check-line unittest counts the tree's tests contradict, empty required
+sections and Files anchors, and last the `relay_contract` pin that differs from
+the contract this slicer serves (`prose.PinMismatch`). The changelog entry
+files are parsed by the pure `internal/changelog` and checked by
+`ops.ChangelogProblems`, whose lines are problems that fail the check. The
+unittest counts come from `internal/unittestscan`, which tokenizes Python test
+files (Go has no Python parser) and follows imports and inheritance to name
+the tests a `unittest discover` run would load; a module it cannot read
+statically makes the count unknown, so no warning. `check` also reports the
+`slicer ...` examples in live slices whose flags the parser rejects, `--diff`
+adds each stale file's unified diff (`render.Unified`, a port of difflib), and
+the closing line names the steps that clear the failures. `--check` after a
+wrapped mutation and `land` run the same report (`postCheck`). `check -r`
+is not yet ported. The `check` parity scenario compares them.
 S29 ports the relay role matrix (`internal/roles`, `internal/store/roles.go`,
 `internal/ops/roles.go`, `internal/cli/relay.go`): `.slicer/relay-roles.json`
 at schema 3, where a schema 1 or 2 file loads as it is and the next write
@@ -188,7 +212,9 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/config` | `config.py` | Configuration and defaults |
 | `internal/jsonio` | `jsonio.py` | Deterministic, atomic JSON I/O |
 | `internal/ids` | `ids.py` | Identifier rules |
-| `internal/pytext` | Python `str`, `repr`, `shlex.quote` and `datetime.fromisoformat` | Python string semantics the port must match (pure) |
+| `internal/pytext` | Python `str`, `repr`, `shlex.quote`, `fnmatch` and `datetime.fromisoformat` | Python string semantics the port must match (pure) |
+| `internal/changelog` | `changelog.py` (entry parsing) | Changelog entry files: parsing and the imported-name rule (pure) |
+| `internal/unittestscan` | `unittest_scan.py` | The tests a `unittest discover` run would load, found by tokenizing Python files (read-only) |
 | `internal/store` | `store.py` | Discovery and on-disk state layout |
 | `internal/paths` | `paths.py` | Paths named in slice text (pure) |
 | `internal/graph` | `graph.py` | Dependency edges |
@@ -202,7 +228,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/prose` | `prose.py`, `workflow.py`, the prompt texts of `ai.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection, catalog kinds, the recommended workflow and the built-in prompts (pure) |
 | `internal/sync` | `sync.py` | Derived document lines |
 | `internal/verify` | `verify.py` | Integrity verification |
-| `internal/check` | `check.py` | Composition of render, sync and verify |
+| `internal/check` | `check.py` | Composition of render, sync and verify, and the advisory warnings |
 | `internal/cli` | `cli.py` and `cli_*.py` | CLI entry, parsing and handlers |
 
 `cmd/slicer/main.go` is the executable entry point. `parity` is test support

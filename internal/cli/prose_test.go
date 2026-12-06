@@ -749,8 +749,7 @@ func TestConfigUnset_EmptyObjectAlreadyInFile_ChangesNothing(t *testing.T) {
 }
 
 // Once the index has items, a write that changes the id width is state; a
-// bad value is bad_config_value; --render --check is not_implemented until
-// the check gate is ported (S28); a render that fails under --strict writes
+// bad value is bad_config_value; a render that fails under --strict writes
 // nothing.
 func TestConfigSet_Refusals(t *testing.T) {
 	root := trackProject(t)
@@ -763,7 +762,7 @@ func TestConfigSet_Refusals(t *testing.T) {
 		{[]string{"git_check", "maybe"}, "bad_config_value"},
 		{[]string{"nope", "1"}, "usage"},
 		{[]string{"implement_finish", "x", "--strict"}, "usage"},
-		{[]string{"boundary", "x", "--render", "--check"}, "not_implemented"},
+		{[]string{"boundary", "x", "--check"}, "usage"},
 	} {
 		args := append(append([]string{"config"}, c.args...), "--json", "--root", root)
 		if code, out, _ := run(t, args...); code != 2 || errorCode(t, out) != c.code {

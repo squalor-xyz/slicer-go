@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/squalor-xyz/slicer-go/internal/check"
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
@@ -515,8 +516,10 @@ func bodyFrom(ctx *Context, initial string) (*string, error) {
 // runPromote gives an item a slice file, as Python cmd_promote: --file or
 // --stdin is a one-item outline whose sections and lead fill it, and
 // --boundary replaces its scope boundary. Python then prints `warn:` lines
-// from the check module for the new slice; that module is not ported yet
-// (S28), so slicer-go prints none.
+// from the check module for the new slice, in this order: vague acceptance
+// (check.VagueAcceptance), Check-line targets, changelog spec lines
+// (check.ChangelogSpecWarnings), Check-line commands and unittest counts
+// (check.CheckLineCounts).
 func runPromote(ctx *Context) (int, error) {
 	a := ctx.Args
 	st, err := store.Load(a.String("root"))
@@ -551,7 +554,39 @@ func runPromote(ctx *Context) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	return emit(ctx, sl.ToDict(), "promoted "+sl.ID+" -> "+path)
+	if _, err := emit(ctx, sl.ToDict(), "promoted "+sl.ID+" -> "+path); err != nil {
+		return 0, err
+	}
+	if !a.Bool("json") {
+		// Advisory, and only in the text: the JSON stays the slice object.
+		// Under --render the warnings follow the rendered file count, so they
+		// end the output.
+		ids := []string{sl.ID}
+		vague, err := check.VagueAcceptance(st, sl.ID)
+		if err != nil {
+			return 0, err
+		}
+		targets, err := check.CheckLineTargets(st, ids)
+		if err != nil {
+			return 0, err
+		}
+		commands, err := check.CheckLineCommands(st, ids)
+		if err != nil {
+			return 0, err
+		}
+		changelog, err := check.ChangelogSpecWarnings(st, ids)
+		if err != nil {
+			return 0, err
+		}
+		counts, err := check.CheckLineCounts(st, ids)
+		if err != nil {
+			return 0, err
+		}
+		for _, line := range slices.Concat(vague, targets, changelog, commands, counts) {
+			ctx.WriteLast("warn: " + line)
+		}
+	}
+	return serr.OK, nil
 }
 
 // runEdit edits one slice section, the scope boundary or the lead, as
@@ -975,8 +1010,8 @@ func runDone(ctx *Context) (int, error) {
 // runLand marks a merged slice done, renders render-first, and prints the git
 // commands left to run without running them, as Python cmd_land. The actor
 // is resolved first, before the git checks, as Python's cmd_land does.
-// Python's land then runs `slicer check`; slicer-go does not run it until the
-// check port (S28) lands.
+// Python's land then runs check against the landed state (postCheck): silent
+// when it passes, exit 1 with the report on stderr when it does not.
 func runLand(ctx *Context) (int, error) {
 	a := ctx.Args
 	st, err := store.Load(a.String("root"))
@@ -1014,7 +1049,10 @@ func runLand(ctx *Context) (int, error) {
 	}
 	lines := append([]string{movedLine(st, it), fmt.Sprintf("rendered %d file(s)", len(touched)),
 		"git commands left to run:"}, landing.Commands...)
-	return emit(ctx, payload, strings.Join(lines, "\n"))
+	if _, err := emit(ctx, payload, strings.Join(lines, "\n")); err != nil {
+		return 0, err
+	}
+	return postCheck(ctx, "land")
 }
 
 // skeletonHead and skeletonExample are Python's SKELETON_HEAD and
