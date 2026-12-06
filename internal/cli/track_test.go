@@ -653,9 +653,10 @@ func TestMutating_StaleRender_MissingTemplate_Silent(t *testing.T) {
 }
 
 // TestMutating_HealScenarioFixture_Heals: the parity fixture
-// begin-write-heal.json is a project a real init would leave (templates and
-// .gitignore included), so its first write heals the stale render, prints the
-// heal line and creates no file Python's project lock would add.
+// begin-write-heal.json is a project with its templates and no .gitignore
+// yet, so its first write heals the stale
+// render, prints the heal line, and the project lock adds the lock line to a
+// new .slicer/.gitignore, as Python's does.
 func TestMutating_HealScenarioFixture_Heals(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join("..", "..", "parity", "scenarios", "begin-write-heal.json"))
 	if err != nil {
@@ -671,7 +672,9 @@ func TestMutating_HealScenarioFixture_Heals(t *testing.T) {
 	for rel, content := range sc.Fixture {
 		writeFile(t, filepath.Join(root, filepath.FromSlash(rel)), content)
 	}
-	gitignore := readFile(t, filepath.Join(root, store.DirName, ".gitignore"))
+	if _, err := os.Stat(filepath.Join(root, store.DirName, ".gitignore")); !os.IsNotExist(err) {
+		t.Fatalf("the fixture has a .gitignore: %v", err)
+	}
 	code, out, errOut := run(t, "set", "S01", "--size", "M", "--root", root)
 	if code != 0 {
 		t.Fatalf("set = %d, %q, %q", code, out, errOut)
@@ -679,8 +682,8 @@ func TestMutating_HealScenarioFixture_Heals(t *testing.T) {
 	if !strings.Contains(errOut, "slicer: regenerated stale render files before this write: ") {
 		t.Errorf("stderr = %q; want the heal line", errOut)
 	}
-	if got := readFile(t, filepath.Join(root, store.DirName, ".gitignore")); got != gitignore {
-		t.Errorf(".gitignore changed:\n%s", got)
+	if got := readFile(t, filepath.Join(root, store.DirName, ".gitignore")); got != "lock\n" {
+		t.Errorf(".gitignore = %q; want the lock line Python's project lock adds", got)
 	}
 }
 

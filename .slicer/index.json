@@ -3485,12 +3485,41 @@
       "id": "S67",
       "title": "Port the .slicer/.gitignore lock line that Python's project_lock writes",
       "short_title": "Port the .slicer/.gitignore lock line that Python's project_lock writes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S56"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0ff2e660-be72-42fd-a847-fb91648800c7",
+          "kind": "note",
+          "text": "**2026-12-06** — Python reference (read-only), run ork-20261206-061741-4fd52358: round 1 /home/jon/.local/state/ork/t/e78c51202e7f256f/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/e78c51202e7f256f/77bdb253f5073eb1/python-ref, round 3 /home/jon/.local/state/ork/t/e78c51202e7f256f/006f97501d5a8182/python-ref, round 4 /home/jon/.local/state/ork/t/e78c51202e7f256f/cd6001597ba49c26/python-ref; reviewer /home/jon/.local/state/ork/t/e78c51202e7f256f/3b735833065ebf2c/python-ref. Whole src/slicer tree, tests, docs. Spec-check findings to apply: Python's project_lock calls feedback.ensure_gitignore(root, 'lock') (store.py:252-255), not a plain append: when the project root is a linked git worktree the line goes to <common-dir>/info/exclude as '**/.slicer/lock' instead, and OSError/UnicodeDecodeError are swallowed. Port that, with a test for both the plain-file and the linked-worktree case. Fixtures to change: parity/scenarios/begin-write.json:9 and begin-write-heal.json:6 carry .slicer/.gitignore with 'lock' (drop it so the scenario exercises the write); check.json:15 is unaffected. internal/store/doc.go:54-55 lists the line under 'Not ported yet': reword the sentence. Do not ask for ../slicer access. The orchestrator runs the parity check.",
+          "created_at": "2026-12-06T06:17:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "73b6e3f0-1a09-4f66-bc57-02edf443deb2",
+          "kind": "",
+          "text": "**2026-12-06** — ProjectLock makes git ignore the lock file as Python project_lock does (lock line in .slicer/.gitignore, or **/.slicer/lock in info/exclude for a linked worktree root); go vet, the full suite (504 passed, 0 failed) and slicer check pass after re-rendering S67.",
+          "created_at": "2026-12-06T06:23:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -3508,7 +3537,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

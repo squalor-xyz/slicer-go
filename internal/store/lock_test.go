@@ -4,9 +4,13 @@ import (
 	"bytes"
 	"math"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
 func needFlock(t *testing.T) {
@@ -122,6 +126,195 @@ func TestProjectLock_LocksDiscoveredRoot(t *testing.T) {
 	noop()
 	if _, err := os.Stat(filepath.Join(empty, ".slicer")); !os.IsNotExist(err) {
 		t.Fatalf("ProjectLock without a project created .slicer/: %v", err)
+	}
+}
+
+// lockOnce takes and releases the project lock of the project at start.
+func lockOnce(t *testing.T, start string) {
+	t.Helper()
+	release, err := ProjectLock(start, 5)
+	if err != nil {
+		t.Fatalf("ProjectLock(%s): %v", start, err)
+	}
+	release()
+}
+
+// TestProjectLock_AddsGitignoreEntry: taking the project lock in a project
+// without .slicer/.gitignore creates it holding the lock line, as Python's
+// project_lock does through ensure_gitignore; taking it again leaves the file
+// byte for byte as it was.
+func TestProjectLock_AddsGitignoreEntry(t *testing.T) {
+	needFlock(t)
+	captureNotice(t)
+	root := newProject(t)
+	path := filepath.Join(root, ".slicer", ".gitignore")
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("fixture already has a .gitignore: %v", err)
+	}
+	lockOnce(t, root)
+	if got := readText(t, path); got != "lock\n" {
+		t.Fatalf(".gitignore after the first lock = %q; want %q", got, "lock\n")
+	}
+	lockOnce(t, root)
+	if got := readText(t, path); got != "lock\n" {
+		t.Fatalf(".gitignore after the second lock = %q; want it unchanged", got)
+	}
+}
+
+// TestProjectLock_GitignoreAddsOnlyWhenLineMissing: a .gitignore that lacks
+// the line gets it after a newline; one that lists it, whole and at
+// splitlines boundaries after universal newlines, is not rewritten; one that
+// is not UTF-8 is left alone and does not block the lock.
+func TestProjectLock_GitignoreAddsOnlyWhenLineMissing(t *testing.T) {
+	needFlock(t)
+	captureNotice(t)
+	for _, c := range []struct{ name, before, after string }{
+		{"no final newline", "feedback.md", "feedback.md\nlock\n"},
+		{"other lines", "feedback.md\nrelay-runs.jsonl\n", "feedback.md\nrelay-runs.jsonl\nlock\n"},
+		{"empty file", "", "lock\n"},
+		{"CRLF is read as LF", "feedback.md\r\n", "feedback.md\nlock\n"},
+		{"substring is not the line", "lock-file\n unlock\n", "lock-file\n unlock\nlock\n"},
+		{"line present", "lock\n", "lock\n"},
+		{"line present with CRLF", "feedback.md\r\nlock\r\n", "feedback.md\r\nlock\r\n"},
+		{"line present without final newline", "lock", "lock"},
+		{"line present after a form feed", "feedback.md\flock\n", "feedback.md\flock\n"},
+		{"not UTF-8", "\xff\n", "\xff\n"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			root := newProject(t)
+			path := filepath.Join(root, ".slicer", ".gitignore")
+			writeText(t, path, c.before)
+			lockOnce(t, root)
+			if got := readText(t, path); got != c.after {
+				t.Errorf(".gitignore = %q; want %q", got, c.after)
+			}
+		})
+	}
+}
+
+// gitRun runs git in dir with no user or system configuration.
+func gitRun(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+filepath.Join(dir, ".no-global-gitconfig"),
+		"GIT_AUTHOR_NAME=Test", "GIT_AUTHOR_EMAIL=test@example.invalid",
+		"GIT_COMMITTER_NAME=Test", "GIT_COMMITTER_EMAIL=test@example.invalid")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
+	}
+}
+
+// TestProjectLock_LinkedWorktreeUsesInfoExclude: when the project is at the
+// top of a linked worktree, .slicer/.gitignore is tracked and shared with the
+// branch, so the lock line goes to the repository's info/exclude as
+// **/.slicer/lock and .slicer/.gitignore is not created; a second lock leaves
+// the exclude file as it was.
+func TestProjectLock_LinkedWorktreeUsesInfoExclude(t *testing.T) {
+	needFlock(t)
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not installed")
+	}
+	captureNotice(t)
+	vcs.ClearCache()
+	main := resolved(t, t.TempDir())
+	gitRun(t, main, "init", "-q", "-b", "main")
+	gitRun(t, main, "commit", "-q", "--allow-empty", "-m", "init")
+	linked := filepath.Join(resolved(t, t.TempDir()), "linked")
+	gitRun(t, main, "worktree", "add", "-q", "-b", "feature", linked)
+	writeConfig(t, linked, nil)
+	writeIndex(t, linked, 11)
+
+	exclude := filepath.Join(main, ".git", "info", "exclude")
+	before := ""
+	if data, err := os.ReadFile(exclude); err == nil {
+		before = string(data)
+	}
+	lockOnce(t, linked)
+	want := before
+	if want != "" && !strings.HasSuffix(want, "\n") {
+		want += "\n"
+	}
+	want += "**/.slicer/lock\n"
+	if got := readText(t, exclude); got != want {
+		t.Fatalf("info/exclude = %q; want %q", got, want)
+	}
+	if _, err := os.Stat(filepath.Join(linked, ".slicer", ".gitignore")); !os.IsNotExist(err) {
+		t.Fatalf("a linked worktree got a .slicer/.gitignore: %v", err)
+	}
+	lockOnce(t, linked)
+	if got := readText(t, exclude); got != want {
+		t.Fatalf("info/exclude after the second lock = %q; want it unchanged", got)
+	}
+}
+
+// TestProjectLock_LinkedWorktreeGitignoreAlreadyListsLock: in a linked
+// worktree whose .slicer/.gitignore already lists the lock, nothing is
+// written to info/exclude.
+func TestProjectLock_LinkedWorktreeGitignoreAlreadyListsLock(t *testing.T) {
+	needFlock(t)
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not installed")
+	}
+	captureNotice(t)
+	vcs.ClearCache()
+	main := resolved(t, t.TempDir())
+	gitRun(t, main, "init", "-q", "-b", "main")
+	gitRun(t, main, "commit", "-q", "--allow-empty", "-m", "init")
+	linked := filepath.Join(resolved(t, t.TempDir()), "linked")
+	gitRun(t, main, "worktree", "add", "-q", "-b", "feature", linked)
+	writeConfig(t, linked, nil)
+	writeIndex(t, linked, 11)
+	writeText(t, filepath.Join(linked, ".slicer", ".gitignore"), "lock\n")
+	exclude := filepath.Join(main, ".git", "info", "exclude")
+	before := ""
+	if data, err := os.ReadFile(exclude); err == nil {
+		before = string(data)
+	}
+	lockOnce(t, linked)
+	after := ""
+	if data, err := os.ReadFile(exclude); err == nil {
+		after = string(data)
+	}
+	if after != before {
+		t.Errorf("info/exclude = %q; want it as it was, %q", after, before)
+	}
+}
+
+// TestProjectLock_ProjectBelowWorktreeRootUsesGitignore: only a project at the
+// top of a linked worktree counts; one below it, or in the main checkout,
+// gets the plain .slicer/.gitignore line and no info/exclude entry.
+func TestProjectLock_ProjectBelowWorktreeRootUsesGitignore(t *testing.T) {
+	needFlock(t)
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not installed")
+	}
+	captureNotice(t)
+	vcs.ClearCache()
+	main := resolved(t, t.TempDir())
+	gitRun(t, main, "init", "-q", "-b", "main")
+	gitRun(t, main, "commit", "-q", "--allow-empty", "-m", "init")
+	linked := filepath.Join(resolved(t, t.TempDir()), "linked")
+	gitRun(t, main, "worktree", "add", "-q", "-b", "feature", linked)
+	exclude := filepath.Join(main, ".git", "info", "exclude")
+	before := ""
+	if data, err := os.ReadFile(exclude); err == nil {
+		before = string(data)
+	}
+	for _, root := range []string{main, filepath.Join(linked, "sub")} {
+		writeConfig(t, root, nil)
+		writeIndex(t, root, 11)
+		lockOnce(t, root)
+		if got := readText(t, filepath.Join(root, ".slicer", ".gitignore")); got != "lock\n" {
+			t.Errorf("%s: .gitignore = %q; want %q", root, got, "lock\n")
+		}
+	}
+	after := ""
+	if data, err := os.ReadFile(exclude); err == nil {
+		after = string(data)
+	}
+	if after != before {
+		t.Errorf("info/exclude changed to %q; want it as it was, %q", after, before)
 	}
 }
 

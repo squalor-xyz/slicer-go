@@ -111,7 +111,10 @@ func FileLock(path string, timeout float64) (release func(), err error) {
 // ProjectLock serialises writers on the .slicer/lock of the project
 // discovered from start, so two mutations cannot interleave. With no project
 // there is nothing to serialise against and it is a no-op, as it is where
-// flock is unavailable.
+// flock is unavailable. Once it holds the lock it makes git ignore the lock
+// file: a "lock" line in .slicer/.gitignore, or in a linked worktree a
+// **/.slicer/lock line in the repository's info/exclude. Nothing is written
+// when the line is there, and a failure to write it is ignored.
 func ProjectLock(start string, timeout float64) (release func(), err error) {
 	if !flockSupported {
 		return func() {}, nil
@@ -124,5 +127,14 @@ func ProjectLock(start string, timeout float64) (release func(), err error) {
 		}
 		return nil, err
 	}
-	return FileLock(filepath.Join(root, DirName, LockName), timeout)
+	release, err = FileLock(filepath.Join(root, DirName, LockName), timeout)
+	if err != nil {
+		return nil, err
+	}
+	// Every writer lists the lock, so a project made before init listed it
+	// gets the line on its next write. The line is advisory: an unreadable or
+	// unwritable .slicer/.gitignore must not block the write, so the error is
+	// ignored here, as in Python.
+	_ = ensureGitignore(root, LockName)
+	return release, nil
 }

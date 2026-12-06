@@ -51,6 +51,13 @@
 // is a no-op without one. On Windows, and other platforms without flock,
 // both are no-ops, as in Python.
 //
-// Not ported yet: discover_all, the relay role matrix, sibling worktrees and
-// the .gitignore line Python's project_lock adds for the lock file.
+// Once ProjectLock holds the lock it makes git ignore the lock file, as
+// Python's project_lock does through feedback.ensure_gitignore: it adds a
+// "lock" line to .slicer/.gitignore (created when missing, a newline first
+// when the file lacks a final one), or, when the project is at the top of a
+// linked worktree, a "**/.slicer/lock" line to the repository's info/exclude
+// instead. A file that already lists the line is not touched, and an error
+// reading or writing it is ignored.
+//
+// Not ported yet: discover_all, the relay role matrix and sibling worktrees.
 package store

@@ -37,7 +37,9 @@ func proseProject(t *testing.T, config, index string) string {
 	if err := os.MkdirAll(dir, 0o777); err != nil {
 		t.Fatal(err)
 	}
-	files := map[string]string{store.ConfigName: config, store.IndexName: index}
+	// The lock line a writer would add to .slicer/.gitignore, so that taking the
+	// project lock changes nothing in a test that compares the tree.
+	files := map[string]string{store.ConfigName: config, store.IndexName: index, store.GitignoreName: "lock\n"}
 	for name, content := range files {
 		if content == "" {
 			continue

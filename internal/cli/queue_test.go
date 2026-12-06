@@ -40,6 +40,11 @@ func writeProject(t *testing.T, root string, items ...model.Item) {
 	if err := os.WriteFile(filepath.Join(dir, store.ConfigName), []byte("{}\n"), 0o666); err != nil {
 		t.Fatal(err)
 	}
+	// The lock line a writer would add to .slicer/.gitignore, so that taking the
+	// project lock changes nothing in a test that compares the tree.
+	if err := os.WriteFile(filepath.Join(dir, store.GitignoreName), []byte("lock\n"), 0o666); err != nil {
+		t.Fatal(err)
+	}
 	ix := &model.Index{Version: model.SchemaVersion, IDPrefix: "S", IDWidth: 2, NextID: 10,
 		Items: items, Catalog: model.Catalog{NextID: 1, IDPrefix: "C", IDWidth: 2}}
 	if err := jsonio.WriteJSON(filepath.Join(dir, store.IndexName), ix.ToDict()); err != nil {
