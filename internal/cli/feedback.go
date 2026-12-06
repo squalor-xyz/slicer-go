@@ -49,6 +49,14 @@ func locked(root string, fn func() error) error {
 
 // pyPath is str(Path(p)): empty parts and "." parts dropped, ".." kept.
 func pyPath(p string) string {
+	// Windows pathlib reads both separators and prints backslashes; here the two
+	// conversions do nothing off Windows, where a backslash is an ordinary
+	// character.
+	return filepath.FromSlash(pyPathSlash(filepath.ToSlash(p)))
+}
+
+// pyPathSlash is pyPath for a path written with forward slashes.
+func pyPathSlash(p string) string {
 	lead := ""
 	if strings.HasPrefix(p, "//") && !strings.HasPrefix(p, "///") {
 		lead = "//"
