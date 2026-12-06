@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- `feedback-reported.json` records an entry only when it still hashes to what was sent."
+      "body": "- `feedback-reported.json` records an entry only when it still hashes to what was sent.\n\nOwner decisions (2026-12-06):\nHow does the parity scenario put a stub `gh` on PATH, and how does it handle the feedback log's timestamps? -> harness field: add an optional scenario field (for example `stubs`, a map of command name to script text). The harness writes each stub as mode 0o755 into a directory inside the working directory but outside `.slicer/`, and prepends that directory to PATH. The scenario `parity/scenarios/feedback.json` seeds `.slicer/feedback.md` in its fixture, so no run depends on `at=` time stamps. Commands that append entries get Go unit tests only.."
     },
     {
       "heading": "Check",
