@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -15,7 +16,9 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/ops"
 	"github.com/squalor-xyz/slicer-go/internal/output"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
+	"github.com/squalor-xyz/slicer-go/internal/render"
 	"github.com/squalor-xyz/slicer-go/internal/store"
+	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
 // Version is the slicer-go version that --version and --about print.
@@ -182,7 +185,23 @@ type Handler struct {
 	Locks         func(*Args) bool
 	Mutating      bool
 	OwnFlagChecks bool
+	// ChangesState is Python's _changes_state: it reports whether this
+	// invocation changes tracking state, so a git merge in progress refuses
+	// it (before the lock, and again once the lock is held, as Python's main
+	// and _begin_write do) and a locked one heals a stale render first. nil
+	// means never. next --start locks and writes but is not marked, as
+	// Python's next --start runs no merge refusal; HealsOnLock makes it heal
+	// the render, unless a merge is in progress, as Python's _heal_render
+	// does at the next --start sites.
+	ChangesState func(*Args) bool
+	HealsOnLock  bool
+	// LockFirst skips the merge refusal before the lock: the handler's write
+	// takes the lock itself in Python (config), so the refusal comes only
+	// under the lock, after the lock file exists.
+	LockFirst bool
 }
+
+func alwaysChanges(*Args) bool { return true }
 
 // Dispatcher parses argv against Root and runs the handler registered for
 // the command path ("show", "relay-roles/recommend").
@@ -283,12 +302,38 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 			Message: fmt.Sprintf("slicer-go does not implement `slicer %s` yet", strings.Join(a.Path, " ")),
 			Command: &command}, jsonOut)
 	}
+	// Python's root is Path(args.root) when --root is given, else the working
+	// directory; the merge refusal names it.
+	project := a.String("root")
+	if project == "" {
+		if cwd, err := os.Getwd(); err == nil {
+			project = cwd
+		}
+	}
+	changes := h.ChangesState != nil && h.ChangesState(a)
+	// Python's main refuses a state change during a git merge before it takes
+	// the lock, so a locked project reports the merge, not the lock.
+	if changes && !h.LockFirst {
+		if err := vcs.RequireNoMerge(project); err != nil {
+			return fail(stdout, stderr, slicerError(err, command), jsonOut)
+		}
+	}
 	if h.Locks != nil && h.Locks(a) {
-		release, err := store.ProjectLock(a.String("root"), store.LockTimeout())
+		release, err := store.ProjectLock(project, store.LockTimeout())
 		if err != nil {
 			return fail(stdout, stderr, slicerError(err, command), jsonOut)
 		}
 		defer release()
+		// Python's _begin_write: under the lock, refuse a merge again, then
+		// heal a stale render before the handler runs.
+		if changes {
+			if err := vcs.RequireNoMerge(project); err != nil {
+				return fail(stdout, stderr, slicerError(err, command), jsonOut)
+			}
+			healReport(stderr, project)
+		} else if h.HealsOnLock && !vcs.MergeInProgress(project) {
+			healReport(stderr, project)
+		}
 	}
 
 	ctx := &Context{Args: a, Stdin: d.Stdin, Stdout: stdout, Stderr: stderr}
@@ -411,4 +456,50 @@ func writeEnvelope(w io.Writer, e *serr.SlicerError) {
 	if b, err := output.ErrorJSON(e); err == nil {
 		w.Write(b)
 	}
+}
+
+// healReport regenerates the render files that are stale (missing, differing
+// or orphaned) before a locked write and tells w which ones, as Python's
+// _heal_render. The render directory is the one of the project store.Load
+// discovers from root, which may be a subdirectory. A project whose state
+// cannot be loaded, or with no render directory, is left alone: the write
+// itself reports a load failure, and a project with no render directory has
+// not opted in. A plan that fails with a state, config or corrupt error (a
+// missing template is a state error) is left alone too, as Python catches
+// StateError and ConfigError and returns; any other failure (a render error,
+// or a compare or write failure) leaves the render unchanged and says so on w.
+func healReport(w io.Writer, root string) {
+	st, err := store.Load(root)
+	if err != nil {
+		return
+	}
+	renderDir := st.RenderDir()
+	info, err := os.Stat(renderDir)
+	if err != nil || !info.IsDir() {
+		return
+	}
+	expected, err := render.Plan(st)
+	if err != nil {
+		var se *serr.SlicerError
+		if errors.As(err, &se) && (se.Code == "state" || se.Code == "config" || se.Code == "corrupt") {
+			return
+		}
+		fmt.Fprintf(w, "slicer: could not regenerate the stale render: %v; run `slicer render`\n", err)
+		return
+	}
+	diff, err := render.Compare(expected, renderDir)
+	if err != nil {
+		fmt.Fprintf(w, "slicer: could not regenerate the stale render: %v; run `slicer render`\n", err)
+		return
+	}
+	if !diff.Stale() {
+		return
+	}
+	touched, err := render.WriteAtomic(expected, renderDir, diff)
+	if err != nil {
+		fmt.Fprintf(w, "slicer: could not regenerate the stale render: %v; run `slicer render`\n", err)
+		return
+	}
+	slices.Sort(touched)
+	fmt.Fprintf(w, "slicer: regenerated stale render files before this write: %s\n", strings.Join(touched, ", "))
 }

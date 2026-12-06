@@ -31,13 +31,17 @@ import (
 // and renders itself.
 func init() {
 	for name, run := range map[string]func(*Context) (int, error){
-		"import": runImport, "add": runAdd, "promote": runPromote, "set": runSet, "move": runMove, "sort": runSort,
+		"add": runAdd, "promote": runPromote, "set": runSet, "move": runMove, "sort": runSort,
 		"edit": runEdit, "decide": runDecide, "ready": runReady, "note": runNote,
 		"start": runStart, "release": runRelease, "handoff": runHandoff, "reject": runReject,
 		"park": runPark, "unpark": runUnpark, "done": runDone,
 	} {
-		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true}
+		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true, ChangesState: alwaysChanges}
 	}
+	// Python's _changes_state leaves out import --dry-run and --skeleton: they
+	// still take the lock, but no merge refusal or heal runs.
+	handlers["import"] = Handler{Run: runImport, Locks: alwaysLocks, Mutating: true,
+		ChangesState: func(a *Args) bool { return !a.Bool("dry_run") && !a.Bool("skeleton") }}
 	handlers["land"] = Handler{Run: runLand, Locks: alwaysLocks}
 	handlers["refs"] = Handler{Run: runRefs, Locks: func(a *Args) bool { return a.Bool("fix") }}
 }

@@ -2,8 +2,11 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -377,5 +380,352 @@ func TestAdd_Refusals(t *testing.T) {
 	}
 	if readFile(t, filepath.Join(root, store.DirName, store.IndexName)) != index {
 		t.Error("a refused add changed index.json")
+	}
+}
+
+// mergeProject is trackProject inside a git repository with a merge to
+// finish: .git/MERGE_HEAD holds a commit id, as git leaves it.
+func mergeProject(t *testing.T) string {
+	t.Helper()
+	root := trackProject(t)
+	gitT(t, root, "init", "-q")
+	writeFile(t, filepath.Join(root, ".git", "MERGE_HEAD"), "0123456789abcdef0123456789abcdef01234567\n")
+	return root
+}
+
+// TestMutating_DuringMerge_Refused: with MERGE_HEAD present, a write that
+// changes state fails with code merge_in_progress and leaves index.json
+// byte-identical.
+func TestMutating_DuringMerge_Refused(t *testing.T) {
+	root := mergeProject(t)
+	indexPath := filepath.Join(root, store.DirName, store.IndexName)
+	index := readFile(t, indexPath)
+	for _, args := range [][]string{
+		{"add", "X"},
+		{"set", "S01", "--size", "M"},
+		{"move", "S02", "--to", "1"},
+		{"sort"},
+		{"start", "S01"},
+		{"config", "boundary", "x"},
+		{"init", "--force"},
+	} {
+		code, out, errOut := run(t, append(args, "--json", "--root", root)...)
+		if code != 2 || !strings.Contains(out, `"code": "merge_in_progress"`) {
+			t.Errorf("%v during a merge = %d, %q, %q; want exit 2 and code merge_in_progress", args, code, out, errOut)
+		}
+		if got := readFile(t, indexPath); got != index {
+			t.Errorf("%v changed index.json during a merge", args)
+		}
+	}
+	if code, out, errOut := run(t, "add", "X", "--root", root); code != 2 || out != "" ||
+		!strings.Contains(errOut, "Git merge in progress") {
+		t.Errorf("add during a merge = %d, %q, %q; want exit 2 and the merge message on stderr", code, out, errOut)
+	}
+}
+
+// TestMutating_DuringMerge_NamesRoot: the refusal names the project root:
+// --root as given, or the working directory when --root is not given, as
+// Python's Path(args.root) if args.root else Path.cwd().
+func TestMutating_DuringMerge_NamesRoot(t *testing.T) {
+	root := mergeProject(t)
+	_, _, errOut := run(t, "add", "X", "--root", root)
+	if want := "Git merge in progress in " + root + "; finish or abort it"; !strings.Contains(errOut, want) {
+		t.Errorf("with --root: stderr = %q; want it to contain %q", errOut, want)
+	}
+	t.Chdir(root)
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, errOut = run(t, "add", "X")
+	if want := "Git merge in progress in " + cwd + "; finish or abort it"; !strings.Contains(errOut, want) {
+		t.Errorf("without --root: stderr = %q; want it to contain %q", errOut, want)
+	}
+}
+
+// TestMutating_DuringMerge_ConfigWriteTakesLockFirst: a config write takes
+// the project lock itself in Python and refuses the merge under it, so the
+// lock file exists afterwards; the wrapped writes refuse before the lock and
+// leave none. Both are refused with merge_in_progress.
+func TestMutating_DuringMerge_ConfigWriteTakesLockFirst(t *testing.T) {
+	lock := func(root string) string { return filepath.Join(root, store.DirName, store.LockName) }
+	root := mergeProject(t)
+	if code, out, errOut := run(t, "add", "X", "--json", "--root", root); code != 2 ||
+		!strings.Contains(out, `"code": "merge_in_progress"`) {
+		t.Fatalf("add during a merge = %d, %q, %q", code, out, errOut)
+	}
+	if _, err := os.Stat(lock(root)); err == nil {
+		t.Error("add was refused before the lock, yet .slicer/lock exists")
+	}
+	code, out, errOut := run(t, "config", "boundary", "x", "--json", "--root", root)
+	if code != 2 || !strings.Contains(out, `"code": "merge_in_progress"`) {
+		t.Fatalf("config write during a merge = %d, %q, %q", code, out, errOut)
+	}
+	if _, err := os.Stat(lock(root)); err != nil {
+		t.Errorf("config write was refused without taking the lock first: %v", err)
+	}
+}
+
+// TestBeginWriteScenarios_IndependentOfDirectoryName: the parity harness runs
+// each implementation in its own directory ("a" for Python, "b" for Go), and
+// an unnamed claim owner falls back to the directory name. A scenario that
+// claims without --owner would differ between the two sides whatever the
+// code does, so running the begin-write scenarios in two directories with
+// different names must leave the same state (timestamps aside).
+func TestBeginWriteScenarios_IndependentOfDirectoryName(t *testing.T) {
+	// The owner must come from the scenario, not from the environment.
+	t.Setenv("SLICER_CLAIM_OWNER", "")
+	// ... and not from a git identity either, as in the harness, whose HOME
+	// is the working directory.
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "none"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	stamp := regexp.MustCompile(`"(at|when)": "[0-9T:Z-]+"`)
+	for _, name := range []string{"begin-write", "begin-write-heal"} {
+		data, err := os.ReadFile(filepath.Join("..", "..", "parity", "scenarios", name+".json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var sc struct {
+			Fixture  map[string]string `json:"fixture"`
+			Commands [][]string        `json:"commands"`
+		}
+		if err := json.Unmarshal(data, &sc); err != nil {
+			t.Fatal(err)
+		}
+		var states [2]string
+		for i, dirName := range []string{"a", "b"} {
+			root := filepath.Join(t.TempDir(), dirName)
+			for rel, content := range sc.Fixture {
+				writeFile(t, filepath.Join(root, filepath.FromSlash(rel)), content)
+			}
+			for _, args := range sc.Commands {
+				run(t, append(slices.Clone(args), "--root", root)...)
+			}
+			for _, file := range []string{store.IndexName, store.LogName} {
+				states[i] += file + ":\n" + stamp.ReplaceAllString(readFile(t, filepath.Join(root, store.DirName, file)), `"$1": "<T>"`)
+			}
+		}
+		if states[0] != states[1] {
+			t.Errorf("%s: the state depends on the directory name:\n--- a\n%s\n--- b\n%s", name, states[0], states[1])
+		}
+	}
+}
+
+// TestMutating_DuringMerge_RefusedBeforeLock: Python's main refuses a state
+// change during a merge before it takes the lock, so a project whose lock is
+// held reports the merge, not the lock.
+func TestMutating_DuringMerge_RefusedBeforeLock(t *testing.T) {
+	root := mergeProject(t)
+	t.Setenv(store.LockTimeoutEnv, "0")
+	if !lockingWorks(t, root) {
+		t.Skip("no flock on this platform; locking is a no-op, as in Python")
+	}
+	release, err := store.FileLock(filepath.Join(root, store.DirName, store.LockName), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	code, out, errOut := run(t, "add", "X", "--json", "--root", root)
+	if code != 2 || !strings.Contains(out, `"code": "merge_in_progress"`) {
+		t.Errorf("add during a merge with the lock held = %d, %q, %q; want code merge_in_progress", code, out, errOut)
+	}
+}
+
+// TestMutating_DuringMerge_ReadsAndNextStart: a read, a config read, a dry
+// run that changes no state and next --start (Python's next --start runs no
+// merge refusal) are not refused during a merge.
+// ork:passes-on-base
+func TestMutating_DuringMerge_ReadsAndNextStart(t *testing.T) {
+	root := mergeProject(t)
+	for _, args := range [][]string{
+		{"show", "S01"},
+		{"config", "boundary"},
+		{"import", "--skeleton"},
+		{"next", "--start"},
+	} {
+		if code, out, errOut := run(t, append(args, "--root", root)...); code != 0 {
+			t.Errorf("%v during a merge = %d, %q, %q; want success", args, code, out, errOut)
+		}
+	}
+}
+
+// TestMutating_StaleRender_HealedFirst: with a stale render, a write prints
+// the heal line on stderr, regenerates the render before it runs and leaves
+// it current.
+func TestMutating_StaleRender_HealedFirst(t *testing.T) {
+	root := trackProject(t)
+	if code, out, errOut := run(t, "render", "--root", root); code != 0 {
+		t.Fatalf("render = %d, %q, %q", code, out, errOut)
+	}
+	roadmap := filepath.Join(root, store.DirName, store.RenderDirName, "ROADMAP.md")
+	current := readFile(t, roadmap)
+	writeFile(t, roadmap, "stale\n")
+	code, out, errOut := run(t, "set", "S01", "--size", "M", "--root", root)
+	if code != 0 {
+		t.Fatalf("set = %d, %q, %q", code, out, errOut)
+	}
+	if !strings.Contains(errOut, "regenerated stale render files before this write") ||
+		!strings.Contains(errOut, "ROADMAP.md") {
+		t.Errorf("stderr = %q; want the heal line naming ROADMAP.md", errOut)
+	}
+	// set did not --render, so only the heal can have restored the file; the
+	// size change is not in it yet, so it equals the render of the old state.
+	if got := readFile(t, roadmap); got != current {
+		t.Errorf("render is not current after the heal:\n%s", got)
+	}
+}
+
+// staleRoadmap renders root and makes ROADMAP.md stale; it returns the path
+// and the current content.
+func staleRoadmap(t *testing.T, root string) (path, current string) {
+	t.Helper()
+	if code, out, errOut := run(t, "render", "--root", root); code != 0 {
+		t.Fatalf("render = %d, %q, %q", code, out, errOut)
+	}
+	path = filepath.Join(root, store.DirName, store.RenderDirName, "ROADMAP.md")
+	current = readFile(t, path)
+	writeFile(t, path, "stale\n")
+	return path, current
+}
+
+// TestMutating_StaleRender_HealedFromSubdir: --root may name a subdirectory
+// of the project; the heal finds the render directory of the project that
+// store.Load discovers, as Python's heal_render does.
+func TestMutating_StaleRender_HealedFromSubdir(t *testing.T) {
+	root := trackProject(t)
+	roadmap, current := staleRoadmap(t, root)
+	sub := filepath.Join(root, "sub")
+	if err := os.MkdirAll(sub, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := run(t, "set", "S01", "--size", "M", "--root", sub)
+	if code != 0 {
+		t.Fatalf("set = %d, %q, %q", code, out, errOut)
+	}
+	if !strings.Contains(errOut, "regenerated stale render files before this write: ROADMAP.md") {
+		t.Errorf("stderr = %q; want the heal line naming ROADMAP.md", errOut)
+	}
+	if got := readFile(t, roadmap); got != current {
+		t.Errorf("render is not current after the heal:\n%s", got)
+	}
+}
+
+// TestMutating_StaleRender_PlanFails_Warns: when the render cannot be planned
+// (a template with an unknown placeholder), the write still runs and stderr
+// carries Python's could-not-regenerate warning.
+func TestMutating_StaleRender_PlanFails_Warns(t *testing.T) {
+	root := trackProject(t)
+	roadmap, _ := staleRoadmap(t, root)
+	writeFile(t, filepath.Join(root, store.DirName, store.TemplatesDirName, "roadmap.md"), "{{no_such_placeholder}}\n")
+	code, out, errOut := run(t, "set", "S01", "--size", "M", "--root", root)
+	if code != 0 {
+		t.Fatalf("set = %d, %q, %q; the write must still land", code, out, errOut)
+	}
+	if !strings.HasPrefix(errOut, "slicer: could not regenerate the stale render: ") ||
+		!strings.Contains(errOut, "; run `slicer render`\n") {
+		t.Errorf("stderr = %q; want the could-not-regenerate warning", errOut)
+	}
+	if got := readFile(t, roadmap); got != "stale\n" {
+		t.Errorf("a failed heal changed the render:\n%s", got)
+	}
+}
+
+// TestMutating_StaleRender_MissingTemplate_Silent: a missing template is a
+// state error, which Python's _heal_render swallows: the write lands, stderr
+// stays empty and the render is left as it was.
+func TestMutating_StaleRender_MissingTemplate_Silent(t *testing.T) {
+	root := trackProject(t)
+	roadmap, _ := staleRoadmap(t, root)
+	if err := os.Remove(filepath.Join(root, store.DirName, store.TemplatesDirName, "roadmap.md")); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := run(t, "set", "S01", "--size", "M", "--root", root)
+	if code != 0 || errOut != "" {
+		t.Errorf("set = %d, %q, %q; want success and empty stderr", code, out, errOut)
+	}
+	if got := readFile(t, roadmap); got != "stale\n" {
+		t.Errorf("a failed heal changed the render:\n%s", got)
+	}
+}
+
+// TestMutating_HealScenarioFixture_Heals: the parity fixture
+// begin-write-heal.json is a project a real init would leave (templates and
+// .gitignore included), so its first write heals the stale render, prints the
+// heal line and creates no file Python's project lock would add.
+func TestMutating_HealScenarioFixture_Heals(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "parity", "scenarios", "begin-write-heal.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sc struct {
+		Fixture map[string]string `json:"fixture"`
+	}
+	if err := json.Unmarshal(data, &sc); err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	for rel, content := range sc.Fixture {
+		writeFile(t, filepath.Join(root, filepath.FromSlash(rel)), content)
+	}
+	gitignore := readFile(t, filepath.Join(root, store.DirName, ".gitignore"))
+	code, out, errOut := run(t, "set", "S01", "--size", "M", "--root", root)
+	if code != 0 {
+		t.Fatalf("set = %d, %q, %q", code, out, errOut)
+	}
+	if !strings.Contains(errOut, "slicer: regenerated stale render files before this write: ") {
+		t.Errorf("stderr = %q; want the heal line", errOut)
+	}
+	if got := readFile(t, filepath.Join(root, store.DirName, ".gitignore")); got != gitignore {
+		t.Errorf(".gitignore changed:\n%s", got)
+	}
+}
+
+// TestNextStart_StaleRender_Healed: next --start takes the lock, so it heals
+// a stale render first and prints the heal line, as Python's _heal_render
+// does at its next --start sites.
+func TestNextStart_StaleRender_Healed(t *testing.T) {
+	root := trackProject(t)
+	roadmap, current := staleRoadmap(t, root)
+	code, out, errOut := run(t, "next", "--start", "--root", root)
+	if code != 0 {
+		t.Fatalf("next --start = %d, %q, %q", code, out, errOut)
+	}
+	if !strings.Contains(errOut, "regenerated stale render files before this write: ROADMAP.md") {
+		t.Errorf("stderr = %q; want the heal line naming ROADMAP.md", errOut)
+	}
+	if got := readFile(t, roadmap); got != current {
+		t.Errorf("render is not current after the heal:\n%s", got)
+	}
+}
+
+// TestNextStart_DuringMerge_NoHeal: during a merge next --start is neither
+// refused nor healed: Python's _heal_render returns while a merge is in
+// progress.
+func TestNextStart_DuringMerge_NoHeal(t *testing.T) {
+	root := mergeProject(t)
+	roadmap, _ := staleRoadmap(t, root)
+	code, out, errOut := run(t, "next", "--start", "--root", root)
+	if code != 0 || strings.Contains(errOut, "regenerated") {
+		t.Errorf("next --start during a merge = %d, %q, %q; want success and no heal line", code, out, errOut)
+	}
+	if got := readFile(t, roadmap); got != "stale\n" {
+		t.Errorf("a merge in progress, yet the render was healed:\n%s", got)
+	}
+}
+
+// TestMutating_FreshRender_NoHealLine: a current render, and a project with
+// no render directory, print no heal line.
+// ork:passes-on-base
+func TestMutating_FreshRender_NoHealLine(t *testing.T) {
+	root := trackProject(t)
+	if _, _, errOut := run(t, "set", "S01", "--size", "M", "--root", root); errOut != "" {
+		t.Errorf("no render dir: stderr = %q", errOut)
+	}
+	if code, _, _ := run(t, "render", "--root", root); code != 0 {
+		t.Fatal("render failed")
+	}
+	if _, _, errOut := run(t, "set", "S01", "--size", "S", "--root", root); errOut != "" {
+		t.Errorf("current render: stderr = %q", errOut)
 	}
 }

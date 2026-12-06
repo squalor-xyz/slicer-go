@@ -505,3 +505,11 @@
 {"when": "2026-12-05T23:05:08Z", "item": "S66", "action": "add", "from": "", "to": "open", "note": "claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case)"}
 {"when": "2026-12-05T23:05:08Z", "item": "S66", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T23:06:28Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T04:43:47Z", "item": "S56", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:44:09Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "Python reference (read-only): round 1 /home/jon/.local/state", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:55:42Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "Orchestrator parity run after round 3 fails two scenarios. (", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:58:42Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "Review FAIL: - Diff under review: the S56 worktree branch ag", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:03:18Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "Orchestrator parity run after round 6: only TestParity/begin", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:06:59Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "Orchestrator parity run after round 8: TestParity/begin-writ", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:12:11Z", "item": "S56", "action": "note", "from": "", "to": "", "note": "The begin-write scenario no longer depends on the directory ", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:12:11Z", "item": "S56", "action": "status", "from": "started", "to": "done", "note": "The begin-write scenario no longer depends on the directory name: next --start now passes --owner dee, because an unnamed claim owner falls back to the directory name and the harness runs Python in \"a\" and Go in \"b\"; go vet, go test and slicer check pass. The parity rerun was not done in my sandbox.", "by": "Jon Robbins"}

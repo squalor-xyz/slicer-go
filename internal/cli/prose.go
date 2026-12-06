@@ -31,7 +31,7 @@ func init() {
 	handlers["prose/show"] = Handler{Run: runProseShow}
 	handlers["catalog/list"] = Handler{Run: runCatalogList}
 	handlers["catalog/show"] = Handler{Run: runCatalogShow}
-	handlers["config"] = Handler{Run: runConfig, Locks: configWrites, Mutating: true, OwnFlagChecks: true}
+	handlers["config"] = Handler{Run: runConfig, Locks: configWrites, Mutating: true, ChangesState: configWrites, LockFirst: true, OwnFlagChecks: true}
 	handlers["recommended-workflow"] = Handler{Run: runRecommendedWorkflow}
 	handlers["template/show"] = Handler{Run: runTemplateShow}
 	handlers["ai/show"] = Handler{Run: runAiShow}
@@ -41,7 +41,7 @@ func init() {
 		"catalog/uncite": runCatalogUncite, "template/set": runTemplateSet, "template/reset": runTemplateReset,
 		"ai/set": runAiSet, "ai/reset": runAiReset,
 	} {
-		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true}
+		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true, ChangesState: alwaysChanges}
 	}
 }
 

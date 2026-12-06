@@ -2891,7 +2891,7 @@
       "id": "S56",
       "title": "Refuse writes during a git merge and heal stale renders before every locked write",
       "short_title": "Refuse writes during a git merge and heal stale renders before every locked write",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S19"
@@ -2924,6 +2924,90 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "726e5b9b-1bfd-4d4c-a28b-60234a8504d6",
+          "kind": "note",
+          "text": "**2026-12-06** — Python reference (read-only): round 1 /home/jon/.local/state/ork/t/f1db14fa71ca5044/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/f1db14fa71ca5044/77bdb253f5073eb1/python-ref, round 3 /home/jon/.local/state/ork/t/f1db14fa71ca5044/006f97501d5a8182/python-ref, reviewer /home/jon/.local/state/ork/t/f1db14fa71ca5044/3b735833065ebf2c/python-ref. Files: src/slicer/{cli,cli_common,store,ops,render,vcs,check}.py, merge tests, docs/{commands,how-it-works}.md, ARCHITECTURE.md. The worktree already holds a previous (local-model) attempt in internal/cli: review it, keep what is correct, fix the rest. Do not ask for ../slicer access. The orchestrator runs the parity check.",
+          "created_at": "2026-12-06T04:44:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6471b9b7-af07-402d-bcfe-cc19310d2075",
+          "kind": "note",
+          "text": "**2026-12-06** — Orchestrator parity run after round 3 fails two scenarios. (1) TestParity/begin-write command 1 (add Refused during a merge): Python stderr is 'slicer: Git merge in progress in <ROOT>; finish or abort it before changing slicer state. `slicer render` and `slicer sync` remain available for merge repair.'; Go prints the same text with an EMPTY root ('in ; finish'). Fill in the project root as Python does (cli_common.py). (2) TestParity/begin-write-heal command 1 (set S01 --size M with a stale render): Go warns 'slicer: could not regenerate the stale render: <ROOT>/.slicer/templates/roadmap.md: template missing; run slicer template reset roadmap.md to restore it; run slicer render' where Python heals and prints 'regenerated stale render files before this write: ...'; also 'only in python: .slicer/.gitignore': Python's heal/render path creates .slicer/.gitignore and Go does not. Check how Python resolves a missing template file when rendering (default fallback?) and whether the scenario fixture should include the templates a real init creates; fix whichever is wrong, in code or fixture. Add a unit test for each. The orchestrator reruns the parity check.",
+          "created_at": "2026-12-06T04:55:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "df039586-6189-44ae-ba6d-0fbf9e8867f9",
+          "kind": "",
+          "text": "**2026-12-06** — Review FAIL: - Diff under review: the S56 worktree branch against base dcace201d5be22b678c2060d3fdeebc99966da5cf29c8f063ef46c49cfd8432d. I re-ran `git status --porcelain` and `ork api changed`; the file list is the same as at round start. The round-5 changes are the `os.Getwd` fallback (internal/cli/common.go:301-308), two new tests (internal/cli/track_test.go:427, :567), and templates plus `.gitignore` added to both parity fixtures. - Earlier blocker (1), the empty root in the merge message: resolved. When `--root` is not given, `project` now falls back to the working directory (common.go:303-308), as Pyt...",
+          "created_at": "2026-12-06T04:58:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "481ef216-f49e-42a2-90fc-e46753007973",
+          "kind": "note",
+          "text": "**2026-12-06** — Orchestrator parity run after round 6: only TestParity/begin-write command 8 ([config boundary x]) still differs: 'only in python: .slicer/lock'. Python has created .slicer/lock after that command and Go has not (all other bytes, stdout, stderr and exit code match). So Python takes the project lock for config boundary (a locked write) and Go's handler for it does not, or Go skips the lock when the write is refused/no-op. Find where Python acquires the lock for this command (cli.py _changes_state/mutating set and cli_common.py) and make Go's dispatcher lock the same commands at the same point (lock before the merge check), so the lock file appears identically. Add a unit test that fails without the fix. The orchestrator reruns the parity check.",
+          "created_at": "2026-12-06T05:03:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3f630269-103b-4d90-960a-f19de1b91caf",
+          "kind": "note",
+          "text": "**2026-12-06** — Orchestrator parity run after round 8: TestParity/begin-write now differs only at command 13 ([next --start]) after command 11 ([init --force]) and 12 ([import --skeleton]): the claim owner. Python writes index.json S01 claim.owner 'a' and log.jsonl 'by': 'a'; Go writes 'b' (everything else matches, including the lock file fixed in round 8). Find where the claim owner comes from for next --start in Python (SLICER_CLAIM_OWNER / the harness env / --owner / the owner kept from an earlier start of S01 or from init --force) and why Go resolves a different owner, by comparing with how command 7 ([start S01]) behaves in the same scenario; the harness is parity/harness.go. This may be next --start's behaviour on an item already claimed, or a lost env var in Go's next handler. Fix the Go side to match Python. Add a unit test that fails without the fix. The orchestrator reruns the parity check.",
+          "created_at": "2026-12-06T05:06:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "35c4ff26-1038-4a22-bb05-be8db93e9a06",
+          "kind": "",
+          "text": "**2026-12-06** — The begin-write scenario no longer depends on the directory name: next --start now passes --owner dee, because an unnamed claim owner falls back to the directory name and the harness runs Python in \"a\" and Go in \"b\"; go vet, go test and slicer check pass. The parity rerun was not done in my sandbox.",
+          "created_at": "2026-12-06T05:12:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -2943,7 +3027,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

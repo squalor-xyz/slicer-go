@@ -25,7 +25,15 @@ of Python `cli_parser.py` (every subcommand, nested subcommand, alias and
 flag name), an argparse-compatible parser, `--version`, `--about`, and the
 dispatcher with the project lock for writing handlers and, for handlers
 wrapped as Python's `_mutating`, the `--strict`/`--check` checks and
-`--render --strict` output buffering. Every command answers code `not_implemented` until its handler
+`--render --strict` output buffering. S56 adds Python's `_begin_write` to that
+dispatcher: an invocation whose handler's `ChangesState` (Python's
+`_changes_state`: the writes, and `init`, but not `config` reads or `import
+--dry-run`) is true is refused with `merge_in_progress` during a git merge,
+before the lock and again under it (a `config` write, which takes the lock
+itself in Python, is refused only under it, after the lock file exists). A locked one then regenerates a stale
+render, printing `regenerated stale render files before this write` on stderr.
+`next --start` locks but is not refused; it heals unless a merge is in
+progress. Every command answers code `not_implemented` until its handler
 lands. S12 ports `internal/render` (Python `render.py` and `templates.py`):
 the `{{key}}` expander, the embedded default templates, ROADMAP.md,
 ROADMAP.html and per-slice markdown byte-identical to Python, the generated

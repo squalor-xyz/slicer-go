@@ -22,13 +22,13 @@ func init() {
 	handlers["relay-roles/show"] = Handler{Run: runRolesShow}
 	handlers["relay-roles/recommend"] = Handler{Run: runRolesRecommend}
 	handlers["relay-roles/apply"] = Handler{Run: runRolesApply, Locks: func(a *Args) bool { return !a.Bool("dry_run") },
-		Mutating: true}
+		Mutating: true, ChangesState: func(a *Args) bool { return !a.Bool("dry_run") }}
 	for name, run := range map[string]func(*Context) (int, error){
 		"relay-roles/init": runRolesInit, "relay-roles/add": runRolesAdd, "relay-roles/set": runRolesSet,
 		"relay-roles/remove": runRolesRemove, "relay-roles/move": runRolesMove, "relay-roles/rule-add": runRuleAdd,
 		"relay-roles/rule-edit": runRuleEdit, "relay-roles/rule-remove": runRuleRemove,
 	} {
-		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true}
+		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true, ChangesState: alwaysChanges}
 	}
 }
 

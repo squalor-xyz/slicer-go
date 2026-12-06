@@ -24,7 +24,7 @@ import (
 // (OwnFlagChecks).
 func init() {
 	handlers["next"] = Handler{Run: runNext, Locks: func(a *Args) bool { return a.Bool("start") }, Mutating: true,
-		OwnFlagChecks: true}
+		OwnFlagChecks: true, HealsOnLock: true}
 }
 
 func notImplemented(what string) error {

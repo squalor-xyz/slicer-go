@@ -10,8 +10,9 @@ import (
 )
 
 // `slicer init` takes no project lock, as in Python: there may be no
-// project yet.
-func init() { handlers["init"] = Handler{Run: runInit} }
+// project yet. Python's _changes_state still counts it, so a git merge in
+// progress refuses it; it never heals.
+func init() { handlers["init"] = Handler{Run: runInit, ChangesState: alwaysChanges} }
 
 // runInit makes --root, or the working directory, a project through
 // ops.Init and prints "initialised DIR", "next id ID" when --id was given,
