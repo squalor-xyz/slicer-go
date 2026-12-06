@@ -1,0 +1,34 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{\"changelog_path\": \".slicer/CHANGELOG.md\", \"changelog_entries_dir\": \".slicer/entries\", \"changelog_categories\": [\"Added\", \"Fixed\"]}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 11, \"preamble\": \"\", \"passes\": [], \"items\": [{\"id\": \"S01\", \"title\": \"One\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"S\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}, {\"id\": \"S02\", \"title\": \"Two\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"S\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}], \"epilogue\": \"\", \"goals\": \"\", \"non_goals\": \"\", \"catalog\": {\"next_id\": 1, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": []}}\n",
+    ".slicer/CHANGELOG.md": "# Changelog\n\n## [Unreleased]\n\n- loose bullet\n\n### Other\n\n- under other\n\nSome prose.\n\n###Added\n\n### Added\n\n- \n- fine (S01)\n- second (S02)\n\n## [1.0.0]\n",
+    ".slicer/entries/S01.md": "category: Added\n\nalready\n",
+    ".slicer/entries/S02.md": "no category line\n",
+    ".slicer/entries/S99.md": "category: Fixed\n\nnames no item\n",
+    ".slicer/entries/entry-005.md": "category: Added\n\nimported\n",
+    ".slicer/entries/S01 copy.md": "category: Added\n\nstray\n"
+  },
+  "commands": [
+    ["changelog", "assemble"],
+    ["changelog", "assemble", "--json"],
+    ["changelog", "assemble", "--dry-run"],
+    ["changelog", "import"],
+    ["changelog", "import", "--json"],
+    ["changelog", "import", "--dry-run"],
+    ["changelog", "add", "S02", "--category", "Fixed", "--text", "x"],
+    ["changelog", "add", "S01", "--category", "Fixed", "--text", "x"],
+    ["changelog", "add", "S01", "--category", "Fixed", "--text", "x", "--replace", "--json"],
+    ["config", "changelog_unreleased_heading", "## Nope"],
+    ["changelog", "assemble"],
+    ["changelog", "import", "--json"],
+    ["config", "changelog_path", ".slicer/MISSING.md"],
+    ["changelog", "assemble"],
+    ["changelog", "import"],
+    ["config", "changelog_categories", "[]"],
+    ["changelog", "add", "S01", "--category", "Fixed", "--text", "x"],
+    ["changelog", "add", "S01", "--text", "plain", "--replace"],
+    ["config", "changelog_path", "--unset"],
+    ["changelog", "import", "--json"]
+  ]
+}

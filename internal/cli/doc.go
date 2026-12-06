@@ -79,9 +79,35 @@
 // runs none of the commands. Python's land then runs check on the landed state
 // (S28): silent when it passes, otherwise the report lines and "slicer: land
 // landed, but check failed; run `slicer check` for the report" on stderr and
-// exit 1. Not yet ported: Python's land refuses with code run_active while a
-// relay run that names the item is still active; and Python's handoff and land
-// write the changelog_missing_entries lines to stderr. slicer-go does neither.
+// exit 1. When changelog_path and changelog_require_entry are set, handoff
+// (after its output, once per item) and land (after its output, before the
+// check) write "slicer: ID has no changelog entry FILE; write it with `slicer
+// changelog add ID [--category NAME] --text TEXT`" to stderr for each item whose
+// entry file is missing (ops.ChangelogMissingEntries); a refused command does
+// not, and the stdout and JSON are unchanged. Not yet ported: Python's land
+// refuses with code run_active while a relay run that names the item is still
+// active.
+//
+// changelog.go registers `slicer changelog add|assemble|import` (S35) under the
+// project lock, a dry run included, but unwrapped: they take no --render or
+// --strict, and since the entry files and the changelog lie outside .slicer/
+// they are no state change, so a merge in progress does not refuse them and a
+// stale render is not healed. add takes the item id and --text or --stdin
+// (neither or both is code usage; --stdin reads all of stdin) and --category
+// (one of changelog_categories, and only with categories configured), and
+// prints "wrote PATH", or "replaced PATH" with --replace over an existing
+// entry, or {id, path, category, replaced}. assemble prints "assembled N
+// entry|entries into CHANGELOG and removed their files" or "no entry files;
+// nothing to assemble", and {changelog, dry_run, entries: [{file, category}]};
+// --dry-run prints the changelog text it would write, byte for byte and with no
+// line added (with --json, as a text member after the entries). import prints
+// "wrote|would write FILE (CATEGORY)" per entry and "left|would leave the
+// Unreleased section of CHANGELOG empty", or "nothing to import in CHANGELOG",
+// with the same JSON. The entries list stays under --lean. The text, the
+// layout and the refusals (changelog_off, changelog_missing,
+// changelog_no_heading, changelog_unreleased_not_empty, changelog_entry,
+// changelog_entry_exists, changelog_category, changelog_import) are
+// internal/changelog and ops.Changelog*.
 //
 // track.go also registers remove and retire (S22), wrapped and under the
 // project lock, which a --dry-run takes too without a merge refusal or heal.

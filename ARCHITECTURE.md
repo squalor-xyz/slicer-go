@@ -117,8 +117,7 @@ started, review or parked status. `done --render` is always render-first.
 `land` prints the git commands left to run and never runs them, then runs
 `slicer check` on the landed state (S28), silent when it passes. Not yet
 ported: `land` does not refuse with `run_active` while a relay run names
-the item, and neither `land` nor `handoff` writes Python's
-`changelog_missing_entries` lines to stderr. The parity harness compares a claim's `at`
+the item. The parity harness compares a claim's `at`
 in `index.json` as `<WHEN>`. S24 ports `slicer import` (`internal/outline`,
 `internal/ops/import.go`, `internal/cli/track.go`): the outline parser, which
 is pure and reports unreadable text as code `outline` with its line;
@@ -237,6 +236,26 @@ scenario `stubs` (command name to script text, put first on `PATH`), which the
 `feedback` scenario uses to stand in for `gh`. Commands that append an entry
 stamp it with the clock and so have Go unit tests only; the scenario seeds
 `.slicer/feedback.md` in its fixture.
+S35 ports `slicer changelog add|assemble|import` (`internal/changelog`,
+`internal/ops/changelog.go`, `internal/cli/changelog.go`): one entry file per
+slice under `changelog_entries_dir`, assembled into the changelog's Unreleased
+section at release. The text logic is the pure `internal/changelog` (entry
+bytes, category order with the highest item id first and imported `entry-NNN`
+last, finding and replacing the section by its heading, splitting a section
+back into entries); `ops.ChangelogAdd`, `ChangelogAssemble` and
+`ChangelogImport` read and write the files through `jsonio.WriteAtomic`. Every
+refusal comes before a write: assemble and import collect every problem and
+refuse the whole run, and a failed import removes the entry files it made. The
+commands change no tracking state, so they take the project lock (a dry run
+too) but neither refuse during a merge nor heal the render. With
+`changelog_require_entry` on, `handoff` and `land` write
+`ops.ChangelogMissingEntries` lines to stderr for each item with no entry file
+(S35, the `changelog_missing_entries` lines of Python). The `changelog-files`
+scenario compares the `handoff` lines, and `changelog-land` the `land` lines
+(a `git` stub stands in for the merged branch). `changelog-files` and
+`changelog-refusals` keep the entry files and the changelog under `.slicer/`
+so the harness compares their bytes; `changelog` and `changelog-land` use a
+root `CHANGELOG.md` and the default entries folder, which it does not compare.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -252,7 +271,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/jsonio` | `jsonio.py` | Deterministic, atomic JSON I/O |
 | `internal/ids` | `ids.py` | Identifier rules |
 | `internal/pytext` | Python `str`, `repr`, `shlex.quote`, `fnmatch` and `datetime.fromisoformat` | Python string semantics the port must match (pure) |
-| `internal/changelog` | `changelog.py` (entry parsing) | Changelog entry files: parsing and the imported-name rule (pure) |
+| `internal/changelog` | `changelog.py` | Changelog entry files: parsing, the imported-name rule, the Unreleased layout and its split back into entries (pure) |
 | `internal/unittestscan` | `unittest_scan.py` | The tests a `unittest discover` run would load, found by tokenizing Python files (read-only) |
 | `internal/store` | `store.py` | Discovery and on-disk state layout |
 | `internal/paths` | `paths.py` | Paths named in slice text (pure) |

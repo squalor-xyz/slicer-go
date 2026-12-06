@@ -157,6 +157,25 @@
 // project lock as `relay-roles init --render --strict` does, and keeps a
 // matrix that already exists.
 //
+// changelog.go ports the changelog commands (S35). They write files outside
+// .slicer/ (the entry files and the changelog) through jsonio.WriteAtomic, with
+// no history, no staging and no render; the caller holds the project lock. All
+// are code changelog_off while changelog_path is unset. ChangelogAdd writes one
+// item's entry in the layout check reads (changelog_category for a category the
+// project does not allow, changelog_entry for text check would refuse, io for
+// text that is not valid UTF-8, changelog_entry_exists for a file that exists,
+// unless replace, and always for the same id in another case). ChangelogAssemble writes every entry under the
+// Unreleased heading and deletes the files; it refuses, before writing, a
+// missing changelog (changelog_missing), a missing heading
+// (changelog_no_heading), any entry file that is a problem (changelog_entry,
+// every problem listed) and an Unreleased section that already holds text
+// (changelog_unreleased_not_empty). ChangelogImport turns the section into one
+// entry file per bullet, named for the item id the bullet ends with or
+// entry-NNN, all or nothing (changelog_import, every problem listed), and
+// removes the files it made when a later write fails. A dry run of either
+// writes nothing. ChangelogMissingEntries is the stderr lines handoff and land
+// print for items with no entry file while changelog_require_entry is on.
+//
 // The relay-roles mutations (roles.go) edit a copy of the matrix:
 // PlanRoleAdd, PlanRoleSet, PlanRoleRemove, PlanRoleMove, PlanRuleAdd,
 // PlanRuleEdit and PlanRuleRemove return a RoleChange, which Apply saves

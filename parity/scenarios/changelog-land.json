@@ -1,0 +1,23 @@
+{
+  "fixture": {
+    "CHANGELOG.md": "# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-01-01\n\n### Added\n\n- first (s01)\n"
+  },
+  "stubs": {
+    "git": "#!/bin/sh\ncase \"$*\" in\n  *--is-inside-work-tree*) echo true ;;\n  *MERGE_HEAD*) exit 1 ;;\n  *\"branch --all\"*) echo refs/heads/main; echo refs/heads/feat ;;\n  *--symbolic-full-name*) echo refs/heads/main ;;\n  *--verify*|*merge-base*) echo 0123456789abcdef0123456789abcdef01234567 ;;\n  *) exit 1 ;;\nesac\n"
+  },
+  "commands": [
+    ["init"],
+    ["add", "One", "--section", "Why", "--text", "w", "--importance", "3", "--urgency", "3", "--effort", "1"],
+    ["add", "Two", "--section", "Why", "--text", "w", "--importance", "3", "--urgency", "2", "--effort", "1"],
+    ["add", "Three", "--section", "Why", "--text", "w", "--importance", "2", "--urgency", "2", "--effort", "1"],
+    ["add", "Four", "--section", "Why", "--text", "w", "--importance", "2", "--urgency", "2", "--effort", "1"],
+    ["config", "changelog_path", "CHANGELOG.md"],
+    ["config", "changelog_categories", "[\"Added\", \"Fixed\"]"],
+    ["land", "S01", "--branch", "feat", "--note", "landed", "--owner", "kim"],
+    ["config", "changelog_require_entry", "true"],
+    ["land", "S02", "--branch", "feat", "--note", "landed", "--owner", "kim"],
+    ["changelog", "add", "S03", "--category", "Fixed", "--text", "fix three (S03)"],
+    ["land", "S03", "--branch", "feat", "--note", "landed", "--owner", "kim"],
+    ["land", "S04", "--branch", "feat", "--note", "landed", "--owner", "kim", "--json"]
+  ]
+}

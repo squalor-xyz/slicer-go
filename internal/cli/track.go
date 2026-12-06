@@ -1037,12 +1037,26 @@ func runRelease(ctx *Context) (int, error) {
 	}, func(_ *store.State, it *model.Item) string { return it.ID + " released" })
 }
 
-// runHandoff hands started work to review, as Python cmd_handoff.
+// runHandoff hands started work to review, as Python cmd_handoff, then writes
+// to stderr a line for each item with no changelog entry file when
+// changelog_require_entry is on (ops.ChangelogMissingEntries). A refused
+// handoff does not warn, and under --strict the lines are held with the
+// output.
 func runHandoff(ctx *Context) (int, error) {
 	a := ctx.Args
-	return runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, ids []string) ([]*model.Item, error) {
-		return ops.Handoff(st, ids, a.String("owner"), a.String("note"))
+	var handed *store.State
+	var ids []string
+	code, err := runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, named []string) ([]*model.Item, error) {
+		handed, ids = st, named
+		return ops.Handoff(st, named, a.String("owner"), a.String("note"))
 	}, unclaimedLine)
+	if err != nil {
+		return code, err
+	}
+	for _, line := range ops.ChangelogMissingEntries(handed, ids) {
+		fmt.Fprintln(ctx.Stderr, line)
+	}
+	return code, nil
 }
 
 // runReject sends a review back, as Python cmd_reject.
@@ -1226,6 +1240,9 @@ func runLand(ctx *Context) (int, error) {
 		"git commands left to run:"}, landing.Commands...)
 	if _, err := emit(ctx, payload, strings.Join(lines, "\n")); err != nil {
 		return 0, err
+	}
+	for _, line := range ops.ChangelogMissingEntries(st, []string{id}) {
+		fmt.Fprintln(ctx.Stderr, line)
 	}
 	return postCheck(ctx, "land")
 }

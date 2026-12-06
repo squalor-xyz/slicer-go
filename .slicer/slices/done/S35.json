@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/changelog/`, tests, `parity/scenarios/changelog/`"
+      "body": "- `internal/changelog/`, `internal/ops/changelog.go`, `internal/cli/changelog.go`, tests, `parity/scenarios/changelog.json`, `parity/scenarios/changelog-files.json`, `parity/scenarios/changelog-refusals.json`, `parity/scenarios/changelog-land.json`"
     },
     {
       "heading": "Failing tests",

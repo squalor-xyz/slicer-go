@@ -4,9 +4,14 @@
 // entry text in Markdown with no leading bullet; a project that configures no
 // categories writes the text alone.
 //
-// Only what the check gate reads is ported so far: ParseEntry and
-// IsImportedName. Assembling entries into the changelog and importing an
-// Unreleased section arrive with the changelog commands.
+// ParseEntry and IsImportedName are what the check gate reads. The rest of the
+// package is what the `changelog` commands use (assemble.go): FormatEntry is the
+// bytes of an entry file; Ordered and FormatUnreleased lay the entries out
+// under the Unreleased heading (category order, highest item id first, imported
+// `entry-NNN` last); UnreleasedBody and ReplaceUnreleased find and replace that
+// section by its heading; SplitUnreleased and IDHint split a section back into
+// entries for import. Errors carry code changelog_entry, as Python's
+// ChangelogError.
 package changelog
 
 import (

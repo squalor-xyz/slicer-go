@@ -1,0 +1,32 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{\"changelog_path\": \".slicer/CHANGELOG.md\", \"changelog_entries_dir\": \".slicer/entries\", \"changelog_categories\": [\"Added\", \"Changed\", \"Fixed\"], \"changelog_require_entry\": true}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 11, \"preamble\": \"\", \"passes\": [], \"items\": [{\"id\": \"S01\", \"title\": \"One\", \"short_title\": \"\", \"status\": \"started\", \"has_slice\": true, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"S\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 1}}, {\"id\": \"S02\", \"title\": \"Two\", \"short_title\": \"\", \"status\": \"started\", \"has_slice\": true, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"S\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 1}}, {\"id\": \"S03\", \"title\": \"Three\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": false, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"S\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}, {\"id\": \"S04\", \"title\": \"Four\", \"short_title\": \"\", \"status\": \"started\", \"has_slice\": true, \"depends_on\": [], \"note_records\": [], \"claim\": null, \"fields\": {\"size\": \"S\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 1}}], \"epilogue\": \"\", \"goals\": \"\", \"non_goals\": \"\", \"catalog\": {\"next_id\": 1, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": []}}\n",
+    ".slicer/slices/S01.json": "{\"id\": \"S01\", \"title\": \"One\", \"lead\": [], \"depends_note\": null, \"findings_note\": \"\", \"size\": \"S\", \"flags\": [], \"trees_note\": \"\", \"trees_plural\": false, \"boundary\": \"\", \"sections\": [], \"notes\": []}\n",
+    ".slicer/slices/S02.json": "{\"id\": \"S02\", \"title\": \"Two\", \"lead\": [], \"depends_note\": null, \"findings_note\": \"\", \"size\": \"S\", \"flags\": [], \"trees_note\": \"\", \"trees_plural\": false, \"boundary\": \"\", \"sections\": [], \"notes\": []}\n",
+    ".slicer/slices/S04.json": "{\"id\": \"S04\", \"title\": \"Four\", \"lead\": [], \"depends_note\": null, \"findings_note\": \"\", \"size\": \"S\", \"flags\": [], \"trees_note\": \"\", \"trees_plural\": false, \"boundary\": \"\", \"sections\": [], \"notes\": []}\n",
+    ".slicer/CHANGELOG.md": "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- First added (S01)\n\n- Second added,\n  over two lines (S02)\n- Joined added, no id\n\n### Fixed\n\n- Fixed it (S03)\n- Fixed unnamed too\n\n## [1.0.0] - 2026-01-01\n\n### Added\n\n- first (S01)\n",
+    ".slicer/entries/entry-009.md": "category: Added\n\nimported earlier\n",
+    ".slicer/entries/.hidden.md": "not an entry\n",
+    ".slicer/entries/notes.txt": "not an entry\n"
+  },
+  "commands": [
+    ["changelog", "import", "--dry-run", "--json"],
+    ["changelog", "import", "--dry-run"],
+    ["changelog", "import"],
+    ["changelog", "import"],
+    ["changelog", "assemble", "--dry-run"],
+    ["handoff", "S01", "--owner", "kim"],
+    ["handoff", "S04", "--owner", "kim"],
+    ["changelog", "assemble"],
+    ["handoff", "S02", "--owner", "kim", "--json"],
+    ["changelog", "add", "S03", "--category", "Fixed", "--text", "  spaced  \r\nsecond"],
+    ["changelog", "add", "S03", "--category", "Changed", "--text", "again", "--replace"],
+    ["changelog", "add", "S01", "--category", "Added", "--text", "new one (S01)"],
+    ["changelog", "assemble"],
+    ["changelog", "import"],
+    ["changelog", "import", "--json"],
+    ["changelog", "assemble", "--dry-run", "--json"],
+    ["changelog", "assemble", "--json"]
+  ]
+}
