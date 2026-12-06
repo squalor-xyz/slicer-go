@@ -32,6 +32,9 @@ dispatcher: an invocation whose handler's `ChangesState` (Python's
 before the lock and again under it (a `config` write, which takes the lock
 itself in Python, is refused only under it, after the lock file exists). A locked one then regenerates a stale
 render, printing `regenerated stale render files before this write` on stderr.
+A plan that fails with a `state`, `config`, `corrupt`, `io` or `schema_too_new` error is left
+alone silently, as Python's `_heal_render` swallows every StateError whatever
+its code; a render error or a compare or write failure prints a warning.
 `next --start` locks but is not refused; it heals unless a merge is in
 progress. Every command answers code `not_implemented` until its handler
 lands. S12 ports `internal/render` (Python `render.py` and `templates.py`):

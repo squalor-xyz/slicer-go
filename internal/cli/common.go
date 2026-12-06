@@ -331,7 +331,7 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 	// Python's main refuses a state change during a git merge before it takes
 	// the lock, so a locked project reports the merge, not the lock.
 	if changes && !h.LockFirst {
-		if err := vcs.RequireNoMerge(project); err != nil {
+		if err := requireNoMerge(project); err != nil {
 			return fail(stdout, stderr, slicerError(err, command), jsonOut)
 		}
 	}
@@ -344,7 +344,7 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 		// Python's _begin_write: under the lock, refuse a merge again, then
 		// heal a stale render before the handler runs.
 		if changes {
-			if err := vcs.RequireNoMerge(project); err != nil {
+			if err := requireNoMerge(project); err != nil {
 				return fail(stdout, stderr, slicerError(err, command), jsonOut)
 			}
 			healReport(stderr, project)
@@ -489,14 +489,37 @@ func writeEnvelope(w io.Writer, e *serr.SlicerError) {
 	}
 }
 
+// Seams the tests replace: the merge probe the write path runs before and
+// under the project lock, and the two render steps of healReport that read
+// and write the disk. Nothing else assigns them.
+var (
+	requireNoMerge = vcs.RequireNoMerge
+	compareRender  = render.Compare
+	writeRender    = render.WriteAtomic
+)
+
+// silentHealCode reports whether a render.Plan failure of this code is one
+// Python's _heal_render swallows. Python catches StateError whatever its
+// code (and ConfigError), and render.Plan returns code state (a missing
+// template), config, corrupt, io (a template, prompt or relay-roles file that
+// is not readable text) or schema_too_new (a relay-roles.json written by a
+// newer slicer). Every other code, such as render (a RenderError), is warned.
+func silentHealCode(code string) bool {
+	switch code {
+	case "state", "config", "corrupt", "io", "schema_too_new":
+		return true
+	}
+	return false
+}
+
 // healReport regenerates the render files that are stale (missing, differing
 // or orphaned) before a locked write and tells w which ones, as Python's
 // _heal_render. The render directory is the one of the project store.Load
 // discovers from root, which may be a subdirectory. A project whose state
 // cannot be loaded, or with no render directory, is left alone: the write
 // itself reports a load failure, and a project with no render directory has
-// not opted in. A plan that fails with a state, config or corrupt error (a
-// missing template is a state error) is left alone too, as Python catches
+// not opted in. A plan that fails with a state, config, corrupt, io or
+// schema_too_new error (a missing template is a state error) is left alone too, as Python catches
 // StateError and ConfigError and returns; any other failure (a render error,
 // or a compare or write failure) leaves the render unchanged and says so on w.
 func healReport(w io.Writer, root string) {
@@ -512,13 +535,13 @@ func healReport(w io.Writer, root string) {
 	expected, err := render.Plan(st)
 	if err != nil {
 		var se *serr.SlicerError
-		if errors.As(err, &se) && (se.Code == "state" || se.Code == "config" || se.Code == "corrupt") {
+		if errors.As(err, &se) && silentHealCode(se.Code) {
 			return
 		}
 		fmt.Fprintf(w, "slicer: could not regenerate the stale render: %v; run `slicer render`\n", err)
 		return
 	}
-	diff, err := render.Compare(expected, renderDir)
+	diff, err := compareRender(expected, renderDir)
 	if err != nil {
 		fmt.Fprintf(w, "slicer: could not regenerate the stale render: %v; run `slicer render`\n", err)
 		return
@@ -526,7 +549,7 @@ func healReport(w io.Writer, root string) {
 	if !diff.Stale() {
 		return
 	}
-	touched, err := render.WriteAtomic(expected, renderDir, diff)
+	touched, err := writeRender(expected, renderDir, diff)
 	if err != nil {
 		fmt.Fprintf(w, "slicer: could not regenerate the stale render: %v; run `slicer render`\n", err)
 		return

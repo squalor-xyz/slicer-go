@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -15,6 +16,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/render"
 	"github.com/squalor-xyz/slicer-go/internal/store"
+	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
 // TestAdd_KeyRetry_ReturnsExisting: a second `add --key K` finds the item
@@ -649,6 +651,142 @@ func TestMutating_StaleRender_MissingTemplate_Silent(t *testing.T) {
 	}
 	if got := readFile(t, roadmap); got != "stale\n" {
 		t.Errorf("a failed heal changed the render:\n%s", got)
+	}
+}
+
+// TestHealReport_StateErrorIO_Silent: a template that is not UTF-8 makes the
+// plan step fail with a state error of code io. Python's _heal_render is
+// silent on every StateError whatever its code, so the write lands, stderr
+// stays empty and the render is left as it was.
+func TestHealReport_StateErrorIO_Silent(t *testing.T) {
+	root := trackProject(t)
+	roadmap, _ := staleRoadmap(t, root)
+	writeFile(t, filepath.Join(root, store.DirName, store.TemplatesDirName, "roadmap.md"), "\xff\xfe\n")
+	var w bytes.Buffer
+	healReport(&w, root)
+	if w.Len() != 0 {
+		t.Errorf("healReport wrote %q; want nothing for a state error of code io", w.String())
+	}
+	code, out, errOut := run(t, "set", "S01", "--size", "M", "--root", root)
+	if code != 0 || errOut != "" {
+		t.Errorf("set = %d, %q, %q; want success and empty stderr", code, out, errOut)
+	}
+	if got := readFile(t, roadmap); got != "stale\n" {
+		t.Errorf("a failed heal changed the render:\n%s", got)
+	}
+}
+
+// TestHealReport_SchemaTooNew_Silent: a relay-roles.json written by a newer
+// slicer makes the plan step fail with code schema_too_new, which Python
+// raises as a StateError, so the heal says nothing and leaves the render alone.
+func TestHealReport_SchemaTooNew_Silent(t *testing.T) {
+	root := trackProject(t)
+	roadmap, _ := staleRoadmap(t, root)
+	writeFile(t, filepath.Join(root, store.DirName, store.RolesName), "{\"version\": 999}\n")
+	var w bytes.Buffer
+	healReport(&w, root)
+	if w.Len() != 0 {
+		t.Errorf("healReport wrote %q; want nothing for a state error of code schema_too_new", w.String())
+	}
+	if got := readFile(t, roadmap); got != "stale\n" {
+		t.Errorf("a failed heal changed the render:\n%s", got)
+	}
+}
+
+// TestHealReport_RenderError_Warns: a RenderError (an unknown placeholder in
+// a template) is not a StateError in Python, so it is not swallowed.
+// ork:passes-on-base
+func TestHealReport_RenderError_Warns(t *testing.T) {
+	root := trackProject(t)
+	staleRoadmap(t, root)
+	writeFile(t, filepath.Join(root, store.DirName, store.TemplatesDirName, "roadmap.md"), "{{no_such_placeholder}}\n")
+	var w bytes.Buffer
+	healReport(&w, root)
+	if !strings.HasPrefix(w.String(), "slicer: could not regenerate the stale render: ") {
+		t.Errorf("healReport wrote %q; want the could-not-regenerate warning", w.String())
+	}
+}
+
+// TestHealReport_CompareFails_Warns: a failure to read the render directory
+// is not a StateError, so the heal says so on w and leaves the render alone.
+// ork:passes-on-base
+func TestHealReport_CompareFails_Warns(t *testing.T) {
+	root := trackProject(t)
+	roadmap, _ := staleRoadmap(t, root)
+	compareRender = func(map[string][]byte, string) (*render.Diff, error) {
+		return nil, errors.New("read denied")
+	}
+	t.Cleanup(func() { compareRender = render.Compare })
+	var w bytes.Buffer
+	healReport(&w, root)
+	want := "slicer: could not regenerate the stale render: read denied; run `slicer render`\n"
+	if w.String() != want {
+		t.Errorf("healReport wrote %q; want %q", w.String(), want)
+	}
+	if got := readFile(t, roadmap); got != "stale\n" {
+		t.Errorf("a failed heal changed the render:\n%s", got)
+	}
+}
+
+// TestHealReport_WriteFails_Warns: a write that fails says so on w, and the
+// write the heal was ahead of still runs.
+// ork:passes-on-base
+func TestHealReport_WriteFails_Warns(t *testing.T) {
+	root := trackProject(t)
+	roadmap, _ := staleRoadmap(t, root)
+	writeRender = func(map[string][]byte, string, *render.Diff) ([]string, error) {
+		return nil, errors.New("disk full")
+	}
+	t.Cleanup(func() { writeRender = render.WriteAtomic })
+	code, out, errOut := run(t, "set", "S01", "--size", "M", "--root", root)
+	if code != 0 {
+		t.Fatalf("set = %d, %q, %q; the write must still land", code, out, errOut)
+	}
+	want := "slicer: could not regenerate the stale render: disk full; run `slicer render`\n"
+	if errOut != want {
+		t.Errorf("stderr = %q; want %q", errOut, want)
+	}
+	if got := readFile(t, roadmap); got != "stale\n" {
+		t.Errorf("a failed heal changed the render:\n%s", got)
+	}
+}
+
+// TestMutate_SecondMergeCheckUnderLock_Refuses: a merge that starts between
+// the first merge check and the project lock is refused by the second check
+// under the lock, with the message of the first one, before the handler runs.
+// The second check already exists; the test covers it.
+// ork:passes-on-base
+func TestMutate_SecondMergeCheckUnderLock_Refuses(t *testing.T) {
+	root := mergeProject(t)
+	indexPath := filepath.Join(root, store.DirName, store.IndexName)
+	index := readFile(t, indexPath)
+	// What the refusal says when the merge is there from the start.
+	code, want, _ := run(t, "set", "S01", "--size", "M", "--json", "--root", root)
+	if code != 2 || !strings.Contains(want, `"code": "merge_in_progress"`) {
+		t.Fatalf("set during a merge = %d, %q; want code merge_in_progress", code, want)
+	}
+	// Now the first check sees no merge; only the second, under the lock, does.
+	calls := 0
+	requireNoMerge = func(root string) error {
+		calls++
+		if calls == 1 {
+			return nil
+		}
+		return vcs.RequireNoMerge(root)
+	}
+	t.Cleanup(func() { requireNoMerge = vcs.RequireNoMerge })
+	code, out, errOut := run(t, "set", "S01", "--size", "M", "--json", "--root", root)
+	if calls != 2 {
+		t.Errorf("the merge probe ran %d times; want 2 (before the lock and under it)", calls)
+	}
+	if code != 2 || out != want {
+		t.Errorf("set = %d, %q, %q; want the refusal %q", code, out, errOut, want)
+	}
+	if !strings.HasPrefix(errOut, "slicer: ") || !strings.Contains(errOut, "merge") {
+		t.Errorf("stderr = %q; want the merge refusal", errOut)
+	}
+	if got := readFile(t, indexPath); got != index {
+		t.Errorf("a refused write changed index.json:\n%s", got)
 	}
 }
 
