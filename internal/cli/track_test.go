@@ -682,6 +682,11 @@ func TestMutating_HealScenarioFixture_Heals(t *testing.T) {
 	if !strings.Contains(errOut, "slicer: regenerated stale render files before this write: ") {
 		t.Errorf("stderr = %q; want the heal line", errOut)
 	}
+	// Windows has no flock, so there the project lock is a no-op (as in Python)
+	// and adds no .gitignore line.
+	if runtime.GOOS == "windows" {
+		return
+	}
 	if got := readFile(t, filepath.Join(root, store.DirName, ".gitignore")); got != "lock\n" {
 		t.Errorf(".gitignore = %q; want the lock line Python's project lock adds", got)
 	}
