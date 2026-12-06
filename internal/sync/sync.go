@@ -1,9 +1,7 @@
 package sync
 
 import (
-	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -87,8 +85,10 @@ func targetPath(st *store.State, t config.SyncTarget) string {
 }
 
 // plan reads t's file and returns its plan and the text it should hold. The
-// order of failures is Python's: a path that is not a regular file (missing,
-// or a directory) is a stale plan; then a match count other than t.Count is
+// order of failures is Python's: a stat error Python's Path.is_file ignores
+// (ENOENT, ENOTDIR, EBADF, ELOOP, plus three Windows codes; see
+// isIgnoredStatError) or a non-regular file is a stale plan; any other stat
+// error is code io; then a match count other than t.Count is
 // code config; then the pointers and t.Template are expanded (code render for
 // an unknown placeholder). The text is read with Python's universal newlines
 // (CRLF and a lone CR become LF) and the synced text keeps LF. Each match is
@@ -97,7 +97,7 @@ func plan(st *store.State, t config.SyncTarget) (Plan, string, error) {
 	p := Plan{Target: t.Name, Path: t.Path}
 	path := targetPath(st, t)
 	info, err := os.Stat(path)
-	if errors.Is(err, fs.ErrNotExist) || err == nil && !info.Mode().IsRegular() {
+	if isIgnoredStatError(err) || err == nil && !info.Mode().IsRegular() {
 		p.Stale, p.Detail = true, DetailMissing
 		return p, "", nil
 	}

@@ -23,12 +23,14 @@
 // against the files on disk and writes nothing. Sync plans and writes each
 // target in turn, so a later target on the same file sees an earlier one's
 // write, and a failure leaves the earlier writes in place. For each target, in
-// Python's order: a path that is not a regular file (missing, or a directory)
-// is a stale plan ("file not found") and is never created; a match count
-// other than count is code config; an unknown placeholder in a pointer or the
-// template is code render; a file the template would change is stale ("line
-// is stale"). As Python's read_text and write_text(newline="\n") do, a file is
-// read with universal newlines (CRLF and a lone CR become LF), compared in
-// that form, so a current CRLF file is not stale, and written with LF only.
-// The write is not atomic.
+// Python's order: a stat error Python's Path.is_file ignores (ENOENT, ENOTDIR,
+// EBADF, ELOOP, and on Windows ERROR_NOT_READY 21, ERROR_INVALID_NAME 123 and
+// ERROR_CANT_RESOLVE_FILENAME 1921) or a non-regular file is a stale plan
+// ("file not found") and is never created; any other stat error (EACCES, for
+// one) is code io; a match count other than count is code config; an unknown
+// placeholder in a pointer or the template is code render; a file the template
+// would change is stale ("line is stale"). As Python's
+// read_text and write_text(newline="\n") do, a file is read with universal
+// newlines (CRLF and a lone CR become LF), compared in that form, so a current
+// CRLF file is not stale, and written with LF only. The write is not atomic.
 package sync

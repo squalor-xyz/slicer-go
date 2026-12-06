@@ -3211,14 +3211,57 @@
     },
     {
       "id": "S64",
-      "title": "sync: report every stat error as file not found, as Python is_file does",
-      "short_title": "sync: report every stat error as file not found, as Python is_file does",
-      "status": "open",
+      "title": "sync: report Python is_file ignored stat errors as file not found; others stay io",
+      "short_title": "sync: report Python is_file ignored stat errors as file not found; others stay io",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S26"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a3c7e812-ec2c-4278-962f-e41d1efb96f1",
+          "kind": "note",
+          "text": "**2026-12-05** — Orchestrator, verified against local Python 3.12.3 pathlib source: Path.is_file returns False only when the stat error is in _IGNORED_ERRNOS = (ENOENT, ENOTDIR, EBADF, ELOOP) or, on Windows, winerror in (ERROR_NOT_READY 21, ERROR_INVALID_NAME 123, ERROR_CANT_RESOLVE_FILENAME 1921); every other OSError (EACCES included) is raised. So do NOT treat every stat error as not found: map exactly those errnos (syscall.ENOENT/ENOTDIR/EBADF/ELOOP via errors.Is, and the three Windows codes in a _windows.go file) to 'not a file', and keep code io for the rest. Also update internal/sync/doc.go:25-27 and the plan doc comment at sync.go:89-91 to describe this (add doc.go to the change). Keep TestSync_TargetUnderFile_NotFound (ENOTDIR) and add a test that a non-ignored error still returns io if it can be produced portably; otherwise test the classifier function directly.",
+          "created_at": "2026-12-05T23:06:13Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "35983da4-d418-47f8-bc5d-fa65a99f1bf6",
+          "kind": "note",
+          "text": "**2026-12-06** — Orchestrator ran GOOS=windows go vet ./internal/sync/ on the round-3 tree: it fails with 'undefined: syscall.ERROR_NOT_READY / ERROR_INVALID_NAME / ERROR_CANT_RESOLVE_FILENAME' (sync_windows.go:23-25); the stdlib syscall package does not define them. Fix: (1) remove '//go:build !windows' from sync.go, which drops the whole sync implementation on Windows; keep sync.go for all OSes. (2) Put only the classifier in two files: sync_windows.go (//go:build windows) using syscall.Errno(21) ERROR_NOT_READY, syscall.Errno(123) ERROR_INVALID_NAME, syscall.Errno(1921) ERROR_CANT_RESOLVE_FILENAME plus the four errnos, and sync_other.go (//go:build !windows) with ENOENT, ENOTDIR, EBADF, ELOOP. (3) Add a direct test of the classifier: true for wrapped syscall.ENOENT/ENOTDIR/ELOOP, false for syscall.EACCES (so a stat error outside the set stays code io). (4) doc.go:26 names the Windows codes and says any other stat error is code io. The orchestrator re-runs GOOS=windows and GOOS=darwin go vet before landing.",
+          "created_at": "2026-12-06T03:08:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a8ca5946-ae34-4378-ac40-f4d3fccd3d2a",
+          "kind": "",
+          "text": "**2026-12-06** — sync treats exactly Python's Path.is_file ignored stat errors (ENOENT, ENOTDIR, EBADF, ELOOP; on Windows also winerror 21, 123, 1921) as file not found and keeps code io for every other stat error; sync_other.go is gofmt-clean and the slice title now matches the behaviour; go vet and go test pass on Linux.",
+          "created_at": "2026-12-06T04:41:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -3236,7 +3279,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

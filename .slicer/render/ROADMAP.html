@@ -42,7 +42,7 @@
 - No byte parity for `--help` text or argparse usage-error wording; command names, flags<br>
   and exit codes still match.<br>
 - No third-party dependency outside the TUI without the owner&#x27;s approval.</p></div></section>
-<p class="summary">64 items · — 23 · done 29 · retired 12</p>
+<p class="summary">65 items · — 23 · done 30 · retired 12</p>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 1 — Read path</strong></td></tr>
 <tr class="open"><td>1</td><td>S16</td><td>status stats plan-parallel</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">—</td></tr>
@@ -84,8 +84,8 @@
 <tr class="open"><td>31</td><td>S60</td><td>stats command</td><td>S</td><td>1</td><td></td><td>sliver of S16</td><td class="status">—</td></tr>
 <tr class="open"><td>32</td><td>S61</td><td>plan-parallel command</td><td>S</td><td>1</td><td></td><td>sliver of S16</td><td class="status">—</td></tr>
 <tr class="retired"><td>33</td><td>S63</td><td>adj: have the brief say when the project has no adj repo, so spec-check doesn&#x27;t try `adj check`</td><td></td><td>-</td><td></td><td>ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26</td><td class="status">retired</td></tr>
-<tr class="open"><td>34</td><td>S64</td><td>sync: report every stat error as file not found, as Python is_file does</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>35</td><td>S65</td><td>Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="open"><td>34</td><td>S65</td><td>Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="open"><td>35</td><td>S66</td><td>claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case)</td><td></td><td>-</td><td></td><td>discovered from S56</td><td class="status">—</td></tr>
 </tbody></table>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 0 — Foundation</strong></td></tr>
@@ -122,5 +122,6 @@
 <tr class="done"><td>62</td><td>S45</td><td>jsonio state reads</td><td>S</td><td>1</td><td></td><td>discovered from S05</td><td class="status">done</td></tr>
 <tr class="done"><td>63</td><td>S55</td><td>Move Python-compat string helpers into internal/pytext</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>64</td><td>S62</td><td>Replace prose&#x27;s private repr with pytext.Repr</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>65</td><td>S64</td><td>sync: report Python is_file ignored stat errors as file not found; others stay io</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 </tbody></table>
 </body></html>

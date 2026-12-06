@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-64 items · — 23 · done 29 · retired 12
+65 items · — 23 · done 30 · retired 12
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -69,8 +69,8 @@
 | 31 | [S60](slices/S60.md) | stats command | S | 1 |  | sliver of S16 | — |
 | 32 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  | sliver of S16 | — |
 | 33 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
-| 34 | [S64](slices/S64.md) | sync: report every stat error as file not found, as Python is_file does | S | 1 |  |  | — |
-| 35 | S65 | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 |  |  | — |
+| 34 | S65 | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 |  |  | — |
+| 35 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | discovered from S56 | — |
 
 ---
 
@@ -110,3 +110,4 @@
 | 62 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
 | 63 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
 | 64 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
+| 65 | [S64](slices/S64.md) | sync: report Python is_file ignored stat errors as file not found; others stay io | S | 1 |  |  | done |

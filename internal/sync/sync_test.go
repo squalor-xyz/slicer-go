@@ -362,6 +362,20 @@ func TestSync_DirectoryTarget_FileNotFound(t *testing.T) {
 	}
 }
 
+// A sync target whose parent path is a regular file (ENOTDIR) is reported
+// the same way as a missing file, not as code io.
+func TestSync_TargetUnderFile_NotFound(t *testing.T) {
+	root := project(t, `{"sync": {"targets": [{"name": "t", "path": "F/A.md", "match": "x", "template": "x"}]}}`)
+	writeFile(t, filepath.Join(root, "F"), "x")
+	want := sync.Plan{Target: "t", Path: "F/A.md", Stale: true, Detail: "file not found"}
+	for name, run := range map[string]func(*store.State) ([]sync.Plan, error){"check": sync.Check, "sync": sync.Sync} {
+		plans, err := run(load(t, root))
+		if err != nil || len(plans) != 1 || plans[0] != want {
+			t.Errorf("%s = %+v, %v; want %+v", name, plans, err, want)
+		}
+	}
+}
+
 // Plan.ToDict is {target, path, stale, detail}.
 func TestPlan_ToDict(t *testing.T) {
 	b, err := jsonio.EncodeCompact(sync.Plan{Target: "a", Path: "A.md", Stale: true, Detail: "line is stale"}.ToDict())
