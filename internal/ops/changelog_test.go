@@ -55,15 +55,12 @@ func TestChangelogProblems(t *testing.T) {
 		"landed-changed/.hidden.md":   "garbage\n",
 		"landed-changed/notes.txt":    "garbage\n",
 		"landed-changed/Bad.md":       "\xff\xfe\n",
-		"landed-changed/Case.md":      good,
-		"landed-changed/case.md":      good,
 	})
 	got, err := ChangelogProblems(st)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
-		"landed-changed/Case.md and landed-changed/case.md are two entries for one item (ids that differ only in case); keep one",
 		"landed-changed/Bad.md: names no item; an entry file is named for its item id, or `entry-NNN` when `slicer changelog import` made it",
 		"landed-changed/Bad.md: not valid UTF-8: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
 		"landed-changed/S02.md:1: the first line must be `category: NAME` with NAME one of Added, Fixed",
@@ -124,3 +121,27 @@ func TestMissingGitignoreLines(t *testing.T) {
 }
 
 func ptr(s string) *string { return &s }
+
+// TestChangelogProblems_CaseCollision: two entry files whose ids differ only in
+// case are one problem. A case-insensitive disk (macOS, Windows) cannot hold
+// both files, so the test is skipped there.
+func TestChangelogProblems_CaseCollision(t *testing.T) {
+	good := "category: Added\n\ntext\n"
+	st := changelogProject(t, changelogOn, map[string]string{"landed-changed/Case.md": good})
+	if _, err := os.Stat(filepath.Join(st.Root, "landed-changed", "case.md")); err == nil {
+		t.Skip("the file system is case-insensitive")
+	}
+	if err := os.WriteFile(filepath.Join(st.Root, "landed-changed", "case.md"), []byte(good), 0o666); err != nil {
+		t.Fatal(err)
+	}
+	got, err := ChangelogProblems(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"landed-changed/Case.md and landed-changed/case.md are two entries for one item (ids that differ only in case); keep one",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("problems:\n%q\nwant:\n%q", got, want)
+	}
+}

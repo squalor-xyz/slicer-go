@@ -375,7 +375,11 @@ func under(root, rel string) string {
 }
 
 func isRelativeTo(path, base string) bool {
-	return path == base || strings.HasPrefix(path, strings.TrimSuffix(base, "/")+"/")
+	if path == base {
+		return true
+	}
+	rel, err := filepath.Rel(base, path)
+	return err == nil && !filepath.IsAbs(rel) && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 func isDir(path string) bool {

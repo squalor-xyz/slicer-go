@@ -339,7 +339,7 @@ func TestCheck_LegacyRoles_Advice(t *testing.T) {
 // TestCheck_PromptWarnings: an unknown prompt file and a prompt holding
 // conflict markers are warned about; dotfiles and known prompts are not.
 func TestCheck_PromptWarnings(t *testing.T) {
-	root := t.TempDir()
+	root := resolve(t.TempDir()) // warnings name the resolved path
 	writeIndex(t, root, item("S01", "One"))
 	prompts := filepath.Join(root, store.DirName, store.PromptsDirName)
 	writeFile(t, filepath.Join(prompts, ".DS_Store"), "x")
@@ -348,9 +348,9 @@ func TestCheck_PromptWarnings(t *testing.T) {
 	writeFile(t, filepath.Join(prompts, "typo.md"), "x")
 	got := promptWarnings(load(t, root))
 	want := []string{
-		prompts + "/build-roadmap.md: prompt holds Git conflict markers; inspect with `slicer ai show build-roadmap` " +
+		filepath.Join(prompts, "build-roadmap.md") + ": prompt holds Git conflict markers; inspect with `slicer ai show build-roadmap` " +
 			"and replace with `slicer ai set build-roadmap --file FILE`",
-		prompts + "/typo.md: unknown prompt file; choose build-roadmap, getting-started; " +
+		filepath.Join(prompts, "typo.md") + ": unknown prompt file; choose build-roadmap, getting-started; " +
 			"use `slicer ai show NAME` and `slicer ai set NAME --file FILE`",
 	}
 	if !slices.Equal(got, want) {

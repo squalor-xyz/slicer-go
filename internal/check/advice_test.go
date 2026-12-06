@@ -202,7 +202,7 @@ func TestGitignoreWarnings(t *testing.T) {
 // the offline ones, and orders the warnings as Python does: the .gitignore
 // advice before the prompt warnings, the relay pin last.
 func TestCheck_Run_AdviceOrder(t *testing.T) {
-	root := t.TempDir()
+	root := resolve(t.TempDir()) // warnings name the resolved path
 	dangling := item("S01", "One")
 	dangling.DependsOn = []string{"S99"}
 	dangling.HasSlice = true
