@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -461,7 +462,9 @@ func TestMutating_DuringMerge_ConfigWriteTakesLockFirst(t *testing.T) {
 	if code != 2 || !strings.Contains(out, `"code": "merge_in_progress"`) {
 		t.Fatalf("config write during a merge = %d, %q, %q", code, out, errOut)
 	}
-	if _, err := os.Stat(lock(root)); err != nil {
+	// Windows has no flock, so there the project lock is a no-op (as in Python)
+	// and leaves no lock file.
+	if _, err := os.Stat(lock(root)); err != nil && runtime.GOOS != "windows" {
 		t.Errorf("config write was refused without taking the lock first: %v", err)
 	}
 }

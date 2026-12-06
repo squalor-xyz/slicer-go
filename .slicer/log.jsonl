@@ -534,3 +534,4 @@
 {"when": "2026-12-06T06:06:26Z", "item": "S28", "action": "note", "from": "", "to": "", "note": "Review FAIL: S28 fails the gate on one thing: the `runPromot", "by": "Jon Robbins"}
 {"when": "2026-12-06T06:08:55Z", "item": "S28", "action": "note", "from": "", "to": "", "note": "corrected the `runPromote` comment in `internal/cli/track.go", "by": "Jon Robbins"}
 {"when": "2026-12-06T06:08:55Z", "item": "S28", "action": "status", "from": "started", "to": "done", "note": "corrected the `runPromote` comment in `internal/cli/track.go` to name `check.VagueAcceptance`, the function the code calls; full suite (501 tests), vet and gofmt are clean.", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:14:30Z", "item": "S28", "action": "edit", "from": "", "to": "", "note": "Implement"}
