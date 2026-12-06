@@ -4,8 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -67,6 +69,15 @@ func fakeSlicer(args []string) int {
 			}
 		case "env":
 			fmt.Printf("%s=%s\n", value, os.Getenv(value))
+		case "run":
+			// run:NAME runs NAME found on PATH and passes its output through.
+			cmd := exec.Command(value)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+			if err := cmd.Run(); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				return 94
+			}
 		case "--version":
 			// no-op; allows a command to carry --version among its args
 		default:
@@ -299,6 +310,88 @@ func TestHarness_Run_FixedEnvironment(t *testing.T) {
 	want := "SLICER_NO_CODE_WARNING=1\nPARITY_LEAK=\nPYTHONDONTWRITEBYTECODE=1\nTZ=UTC\nHOME=<ROOT>\n"
 	if got := runFake(t, s)[0].Stdout; got != want {
 		t.Fatalf("stdout = %q; want %q", got, want)
+	}
+}
+
+// TestHarness_Stubs_OnPathAndOutsideSlicer: each stub is written as an
+// executable file into a directory inside the working directory but outside
+// .slicer/, and that directory comes first on PATH.
+func TestHarness_Stubs_OnPathAndOutsideSlicer(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("stubs are shell scripts")
+	}
+	s := Scenario{
+		Stubs:    map[string]string{"gh-stub": "#!/bin/sh\necho stub says hi\n"},
+		Commands: [][]string{{"run:gh-stub"}, {"env:PATH"}},
+	}
+	outs := runFake(t, s)
+	if want := "stub says hi\n"; outs[0].Stdout != want {
+		t.Fatalf("stdout = %q; want %q", outs[0].Stdout, want)
+	}
+	path := strings.TrimPrefix(strings.TrimSpace(outs[1].Stdout), "PATH=")
+	dir, _, ok := strings.Cut(path, string(os.PathListSeparator))
+	if !ok || !strings.HasPrefix(dir, "<ROOT>/") {
+		t.Fatalf("PATH = %q; want a directory inside the working directory first", path)
+	}
+	if strings.HasPrefix(dir, "<ROOT>/.slicer") {
+		t.Fatalf("stub directory %q is inside .slicer/", dir)
+	}
+	for _, out := range outs {
+		if len(out.Files) != 0 {
+			t.Fatalf("files = %v; want none: the stubs stay out of .slicer/", out.Files)
+		}
+	}
+}
+
+func TestHarness_Stubs_ModeExecutable(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("file modes")
+	}
+	root := filepath.Join(t.TempDir(), "root")
+	s := Scenario{Stubs: map[string]string{"tool": "#!/bin/sh\n"}, Commands: [][]string{{"out:x"}}}
+	if _, err := Run(s, fake(t, "go", "v"), root); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	var found string
+	filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && d.Name() == "tool" {
+			found = p
+		}
+		return nil
+	})
+	if found == "" {
+		t.Fatal("the stub file was not written inside the working directory")
+	}
+	info, err := os.Stat(found)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o755 {
+		t.Fatalf("stub mode = %v; want 0755", info.Mode().Perm())
+	}
+}
+
+func TestHarness_Stubs_LoadScenarioValidatesNames(t *testing.T) {
+	dir := t.TempDir()
+	write := func(content string) string {
+		path := filepath.Join(dir, "s.json")
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	got, err := LoadScenario(write(`{"stubs": {"gh": "#!/bin/sh\n"}, "commands": [["x"]]}`))
+	if err != nil {
+		t.Fatalf("LoadScenario: %v", err)
+	}
+	if want := map[string]string{"gh": "#!/bin/sh\n"}; !reflect.DeepEqual(got.Stubs, want) {
+		t.Fatalf("stubs = %v; want %v", got.Stubs, want)
+	}
+	for _, name := range []string{"", ".", "..", "a/b", `a\\b`} {
+		content := `{"stubs": {"` + name + `": "x"}, "commands": [["x"]]}`
+		if _, err := LoadScenario(write(content)); err == nil {
+			t.Errorf("stub name %q was accepted; want an error", name)
+		}
 	}
 }
 

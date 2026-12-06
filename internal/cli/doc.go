@@ -205,6 +205,31 @@
 // under --dry-run, then "revision X", or "revision X (unchanged)" when
 // nothing changed. It takes the lock unless --dry-run is given.
 //
+// feedback.go registers `feedback`, `feedback-report` and `issues-pull` (S34).
+// feedback and feedback-report are not roadmap writes: they take the project
+// lock themselves and never touch the index, history or render. feedback
+// appends one entry to .slicer/feedback.md (--kind with --text, --file or
+// --stdin, or with --proposal and --evidence for a shared entry), prints the
+// log, or with --out copies its exact bytes to a path that Python's Path
+// normalises first. Every usage refusal comes before the project is looked up
+// and the lock is taken; an empty body is refused by the log under the lock. An
+// entry whose key the log already holds is not written again ("nothing
+// added"). feedback-report needs exactly one of --dry-run and --yes, files the
+// bug and feature entries (or each --kind) not yet filed to the repository
+// (--repo, else issues_repo) and prints "would file to REPO: TITLE" with the
+// body, or "filed URL TITLE". It holds the lock to read and again to record
+// each filed issue in .slicer/feedback-reported.json, never across gh, and
+// records an entry only when it still hashes to what was sent; otherwise it
+// reports it as unmarked on stderr. A gh failure stops the batch with code
+// external, naming the entry and the issues already filed. issues-pull fetches
+// the open issues (--limit 1-100, default 30) with no lock, then, unless
+// --dry-run, takes the lock, refuses a merge, heals a stale render, reloads and
+// files one unscored open row per new issue (key github:REPO#N; a known key is
+// reused in any status); a pull that files nothing writes and renders nothing.
+// Python does not wrap issues-pull, so its handler sets OwnFlagChecks, checks
+// --strict before it fetches, and writes the heal warning to the live stderr
+// (Context.LiveStderr). gh is reached only through internal/github.
+//
 // ai.go registers the ai commands that print agent-facing text (S32).
 // instructions (also bare ai, with --rest), build-roadmap, getting-started,
 // skill, hooks, relay and relay-orchestrator print text assembled by

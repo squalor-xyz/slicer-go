@@ -39,6 +39,10 @@ type Scenario struct {
 	// Fixture maps a slash-separated path relative to the working directory
 	// to the file's content.
 	Fixture map[string]string `json:"fixture"`
+	// Stubs maps a command name to the text of an executable script. Run
+	// writes each one, mode 0o755, into a directory inside the working
+	// directory but outside .slicer/, and puts that directory first on PATH.
+	Stubs map[string]string `json:"stubs"`
 	// Commands holds one argument list per command, without the program.
 	Commands [][]string `json:"commands"`
 }
@@ -94,6 +98,11 @@ func LoadScenario(path string) (Scenario, error) {
 			return Scenario{}, fmt.Errorf("%s: %w", path, err)
 		}
 	}
+	for name := range s.Stubs {
+		if err := checkStubName(name); err != nil {
+			return Scenario{}, fmt.Errorf("%s: %w", path, err)
+		}
+	}
 	return s, nil
 }
 
@@ -103,6 +112,19 @@ func checkFixturePath(rel string) error {
 	}
 	return nil
 }
+
+// checkStubName accepts a bare command name: no separators and not a path
+// element such as "." or "..".
+func checkStubName(name string) error {
+	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\`) {
+		return fmt.Errorf("stub name %q is not a bare command name", name)
+	}
+	return nil
+}
+
+// StubDir is the directory, relative to the working directory, that holds
+// the scenario's stubs. It is outside .slicer/, so snapshots never see it.
+const StubDir = ".parity-stubs"
 
 // LoadScenarios loads every *.json file in dir, sorted by name. A directory
 // with no scenario files is an error.
@@ -199,10 +221,14 @@ func BuildGo(t testing.TB, root string) Impl {
 
 // fixedEnv is the environment every command runs with. Only PATH and, on
 // Windows, SYSTEMROOT come from the parent; nothing else leaks in.
-func fixedEnv(root string, extra []string) []string {
+func fixedEnv(root string, extra []string, stubs bool) []string {
 	tmp := os.TempDir()
+	path := os.Getenv("PATH")
+	if stubs {
+		path = filepath.Join(root, StubDir) + string(os.PathListSeparator) + path
+	}
 	env := []string{
-		"PATH=" + os.Getenv("PATH"),
+		"PATH=" + path,
 		"HOME=" + root,
 		"USERPROFILE=" + root,
 		"TMPDIR=" + tmp,
@@ -234,7 +260,10 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 	if err := writeFixture(root, s.Fixture); err != nil {
 		return nil, err
 	}
-	env := fixedEnv(root, impl.Env)
+	if err := writeStubs(root, s.Stubs); err != nil {
+		return nil, err
+	}
+	env := fixedEnv(root, impl.Env, len(s.Stubs) > 0)
 	roots := rootForms(root)
 	outs := make([]Outcome, 0, len(s.Commands))
 	for _, args := range s.Commands {
@@ -290,6 +319,32 @@ func writeFixture(root string, fixture map[string]string) error {
 			return err
 		}
 		if err := os.WriteFile(path, []byte(fixture[rel]), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// writeStubs writes each stub as an executable (mode 0o755) file in
+// root/StubDir.
+func writeStubs(root string, stubs map[string]string) error {
+	if len(stubs) == 0 {
+		return nil
+	}
+	dir := filepath.Join(root, StubDir)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	for name, text := range stubs {
+		if err := checkStubName(name); err != nil {
+			return err
+		}
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(text), 0o755); err != nil {
+			return err
+		}
+		// WriteFile applies the umask; set the mode itself.
+		if err := os.Chmod(path, 0o755); err != nil {
 			return err
 		}
 	}

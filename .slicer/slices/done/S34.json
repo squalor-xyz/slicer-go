@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/feedback/`, `internal/github/`, tests, `parity/scenarios/feedback/` (with a stub `gh` on PATH)"
+      "body": "- `internal/feedback/`, `internal/github/`, tests, `parity/scenarios/feedback.json` (flat file; its fixture seeds `.slicer/feedback.md`, with a stub `gh` from the scenario `stubs` field on PATH), `parity/harness.go` (the `stubs` field)"
     },
     {
       "heading": "Failing tests",

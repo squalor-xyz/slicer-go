@@ -1,0 +1,48 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 1, \"preamble\": \"\", \"passes\": [], \"items\": [], \"epilogue\": \"\", \"goals\": \"\", \"non_goals\": \"\", \"catalog\": {\"next_id\": 1, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": []}}\n",
+    ".slicer/feedback.md": "<!-- slicer-feedback at=2026-01-02T03:04:05Z kind=bug item=S01 -->\nThe bug text.\nA second line.\n\n<!-- slicer-feedback at=2026-01-02T03:04:06Z kind=friction -->\nA friction.\n\n<!-- slicer-feedback at=2026-01-02T03:04:07Z kind=feature -->\nA feature.\n\n<!-- slicer-feedback at=2026-01-02T03:04:08Z kind=deterministic-check key=tool-feedback-ork-1a2b3c4d tool=ork by=tester project=demo run=r1 -->\nScript the diff check\n\nIt was done by hand twice.\n"
+  },
+  "stubs": {
+    "gh": "#!/bin/sh\ncase \"$2\" in\n  create)\n    n=$(cat \"$HOME/.gh-count\" 2>/dev/null || echo 0)\n    n=$((n + 1))\n    echo \"$n\" > \"$HOME/.gh-count\"\n    echo \"https://github.com/$4/issues/$n\"\n    ;;\n  list)\n    printf '[{\"number\": 2, \"title\": \"Second\", \"url\": \"https://github.com/%s/issues/2\"}, {\"number\": 1, \"title\": \"First\", \"url\": \"https://github.com/%s/issues/1\"}]\\n' \"$4\" \"$4\"\n    ;;\n  *)\n    echo \"unexpected gh call\" >&2\n    exit 9\n    ;;\nesac\n"
+  },
+  "commands": [
+    ["feedback"],
+    ["feedback", "--json"],
+    ["feedback", "--out", "exported.md"],
+    ["feedback", "--out", "exported.md", "--json"],
+    ["feedback", "--force"],
+    ["feedback", "--kind", "bug"],
+    ["feedback", "--out", "exported.md", "--kind", "bug"],
+    ["feedback-report", "--repo", "octo/widgets"],
+    ["feedback-report", "--repo", "octo/widgets", "--dry-run", "--yes"],
+    ["feedback-report", "--yes"],
+    ["feedback-report", "--repo", "nope", "--yes"],
+    ["feedback-report", "--repo", "octo/widgets", "--dry-run", "--kind", "idea"],
+    ["feedback-report", "--repo", "octo/widgets", "--dry-run"],
+    ["feedback-report", "--repo", "octo/widgets", "--dry-run", "--json"],
+    ["feedback-report", "--repo", "octo/widgets", "--dry-run", "--kind", "friction", "--kind", "deterministic-check"],
+    ["feedback-report", "--repo", "octo/widgets", "--dry-run", "--item", "S01", "--json", "--lean"],
+    ["feedback-report", "--repo", "octo/widgets", "--yes", "--item", "S01"],
+    ["feedback-report", "--repo", "octo/widgets", "--yes", "--json"],
+    ["feedback-report", "--repo", "octo/widgets", "--yes"],
+    ["feedback-report", "--repo", "Octo/Widgets", "--dry-run", "--json"],
+    ["feedback-report", "--repo", "other/place", "--yes", "--kind", "friction", "--kind", "deterministic-check"],
+    ["feedback-report", "--repo", "other/place", "--dry-run", "--kind", "bug"],
+    ["issues-pull"],
+    ["issues-pull", "--repo", "octo/widgets", "--limit", "0"],
+    ["issues-pull", "--repo", "octo/widgets", "--limit", "101"],
+    ["issues-pull", "--repo", "octo/widgets", "--strict"],
+    ["issues-pull", "--repo", "bad"],
+    ["issues-pull", "--repo", "octo/widgets", "--dry-run"],
+    ["issues-pull", "--repo", "octo/widgets", "--dry-run", "--json"],
+    ["issues-pull", "--repo", "octo/widgets", "--dry-run", "--json", "--lean"],
+    ["issues-pull", "--repo", "octo/widgets"],
+    ["issues-pull", "--repo", "octo/widgets"],
+    ["issues-pull", "--repo", "octo/widgets", "--dry-run"],
+    ["issues-pull", "--repo", "octo/widgets", "--json"],
+    ["issues-pull", "--repo", "other/place", "--json", "--lean"],
+    ["list"]
+  ]
+}

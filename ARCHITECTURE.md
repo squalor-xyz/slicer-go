@@ -214,6 +214,29 @@ either removal, and items discovered from it block a purge, until `--force`.
 the same facts and writes nothing. Under `--render --strict` the slice file is
 deleted only after the render succeeded. The `remove` parity scenario compares
 them.
+S34 ports the feedback log, `feedback-report` and `issues-pull`
+(`internal/feedback`, `internal/github`, `internal/ops/issues.go`,
+`internal/cli/feedback.go`). `slicer feedback` appends to, prints or exports
+`.slicer/feedback.md`, a gitignored use-log that is never parsed back into
+roadmap state and never rendered; it takes the project lock but touches no
+index, history or render. `feedback-report` files `bug` and `feature` entries
+(or the `--kind`s named) as GitHub issues, `--dry-run` previews and `--yes`
+files. It records each filed entry in the gitignored sidecar
+`.slicer/feedback-reported.json` under the sha256 of its header and body, and
+only when the entry still hashes to what was sent, so a log edited while `gh`
+ran is reported as unmarked and may be filed again. `gh` is reached only through
+`internal/github`, whose allowlist accepts two exact argument forms
+(`issue create --repo R --title T --body-file P` and `issue list --repo R
+--state open --limit N --json number,title,url`) and refuses any other with code
+`state`; a missing `gh` is code `external`. Neither command holds the project
+lock while `gh` runs. `issues-pull` fetches with no lock, then takes the lock,
+refuses a merge, reloads, and files one unscored open row per issue through
+`ops.PullIssues`, keyed `github:REPO#N` so a second pull reuses the row in any
+status; the issue body never reaches the roadmap. The parity harness gives a
+scenario `stubs` (command name to script text, put first on `PATH`), which the
+`feedback` scenario uses to stand in for `gh`. Commands that append an entry
+stamp it with the clock and so have Go unit tests only; the scenario seeds
+`.slicer/feedback.md` in its fixture.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -237,6 +260,8 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/vcs` | `vcs.py` | Allowlisted Git operations |
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
 | `internal/outline` | `outline.py` | The `slicer import` outline parser (pure) |
+| `internal/feedback` | `feedback.py` | The local feedback log, its reported-issues sidecar and the issue title and body |
+| `internal/github` | `github.py` | The only reach of `gh`: two allowlisted argument forms, a missing `gh` as `external` |
 | `internal/refs` | `refs.py` | `file:line` references in slice text: finding, checking and rewriting |
 | `internal/roles` | `roles.py` | The relay role matrix, change sets and the environment-free resolve (pure) |
 | `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |

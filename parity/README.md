@@ -36,6 +36,12 @@ Each `scenarios/NAME.json` file is one scenario. `TestParity/NAME` runs it.
 - `commands` lists the commands in order. Each one is an argument array
   without the program name. Arguments are passed as they are, with no shell.
 
+- `stubs` (optional) maps a bare command name to the text of an executable
+  script. The harness writes each stub, mode 0o755, into `.parity-stubs/` in
+  the working directory, outside `.slicer/` so it is never compared, and puts
+  that directory first on `PATH`. A scenario uses it to stand in for a tool
+  such as `gh`. A name with a path separator, `.` or `..` fails to load.
+
 Unknown fields, trailing data, an empty `commands` list and a bad fixture
 path make the scenario file fail to load. A new scenario needs only a new
 file and no Go code.

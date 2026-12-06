@@ -101,3 +101,27 @@ func TestPytext(t *testing.T) {
 		}
 	}
 }
+
+// SplitLines is str.splitlines(): it splits at the nine boundary characters
+// Python names, "\r\n" is one boundary, "" has no lines and a final boundary
+// ends the last line instead of adding an empty one.
+func TestSplitLines(t *testing.T) {
+	for _, tc := range []struct {
+		in   string
+		want []string
+	}{
+		{"", nil},
+		{"a", []string{"a"}},
+		{"a\n", []string{"a"}},
+		{"a\n\n", []string{"a", ""}},
+		{"a\r\nb\rc\nd", []string{"a", "b", "c", "d"}},
+		{"a\vb\fc\x1cd\x1de\x1ef", []string{"a", "b", "c", "d", "e", "f"}},
+		{"a\xc2\x85b\xe2\x80\xa8c\xe2\x80\xa9d", []string{"a", "b", "c", "d"}},
+		{"a\x1fb\xc2\xa0c", []string{"a\x1fb\xc2\xa0c"}},
+		{"\n", []string{""}},
+	} {
+		if got := SplitLines(tc.in); !slices.Equal(got, tc.want) {
+			t.Errorf("SplitLines(%q) = %q; want %q", tc.in, got, tc.want)
+		}
+	}
+}

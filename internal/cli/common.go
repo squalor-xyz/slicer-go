@@ -117,6 +117,11 @@ type Context struct {
 	Stdin          io.Reader
 	Stdout, Stderr io.Writer
 
+	// LiveStderr is the process's stderr even under --strict, when Stderr is a
+	// buffer dropped if the handler fails. A message Python writes straight to
+	// sys.stderr, such as the render heal's, goes here. nil means Stderr.
+	LiveStderr io.Writer
+
 	// rendered is how many render files the mutation's render wrote, nil
 	// when it did not render; renderErr is a --render failure after the
 	// save.
@@ -193,8 +198,10 @@ func (c *Context) MutateIn(st *store.State, mode ops.Mode, mutate func() error) 
 // exits 1. A handler that is not wrapped reads those flags itself, and so
 // does a wrapped one with OwnFlagChecks: the dispatcher then skips its
 // --strict and --check usage checks so the handler's own checks run in
-// Python's order (next, which Python does not wrap, and config, whose reads
-// refuse those flags with their own message). After a wrapped handler that
+// Python's order (next, which Python does not wrap, config, whose reads
+// refuse those flags with their own message, and issues-pull, which Python
+// wraps only around its write and checks --strict itself before it fetches).
+// After a wrapped handler that
 // rendered succeeds, --check runs the check gate (postCheck): silent when it
 // passes, the report lines and a closing line on stderr and exit 1 when not.
 type Handler struct {
@@ -353,7 +360,7 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 		}
 	}
 
-	ctx := &Context{Args: a, Stdin: d.Stdin, Stdout: stdout, Stderr: stderr}
+	ctx := &Context{Args: a, Stdin: d.Stdin, Stdout: stdout, Stderr: stderr, LiveStderr: stderr}
 	if ctx.Stdin == nil {
 		ctx.Stdin = strings.NewReader("")
 	}

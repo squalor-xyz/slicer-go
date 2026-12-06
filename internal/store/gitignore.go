@@ -38,6 +38,31 @@ func ensureGitignore(root, name string) error {
 	return addLines(filepath.Join(common, "info", "exclude"), "**/"+DirName+"/"+name)
 }
 
+// EnsureGitignore is Python's feedback.ensure_gitignore(root, name): git
+// ignores .slicer/name, by plain file IO with no git writes and no staging.
+// The line goes in .slicer/.gitignore, and an error reading or writing that
+// file is returned. At the top of a linked worktree that file is tracked and
+// shared with the branch, so the line goes to the repository's info/exclude
+// instead. That file is outside the worktree, where a sandbox may refuse
+// writes, so a failure there is ignored: the line is advisory and never
+// blocks the write it guards.
+func EnsureGitignore(root, name string) error {
+	path := filepath.Join(root, DirName, GitignoreName)
+	have, _, err := readGitignoreLines(path)
+	if err != nil {
+		return err
+	}
+	if containsLine(have, name) {
+		return nil
+	}
+	common, linked := vcs.LinkedWorktreeCommonDir(root)
+	if !linked {
+		return addLines(path, name)
+	}
+	_ = addLines(filepath.Join(common, "info", "exclude"), "**/"+DirName+"/"+name)
+	return nil
+}
+
 // addLines appends line to the text file at path, unless a line of the file
 // is already it, after a newline when the file lacks a final one. The file
 // is read with universal newlines, as Python's read_text does, and written

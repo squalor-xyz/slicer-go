@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // IsSpace reports whether Python's str.isspace() is true for r.
@@ -37,6 +38,33 @@ func Casefold(s string) string {
 // Fields is Python's str.split() with no separator, except that it returns
 // nil where Python returns an empty list.
 func Fields(s string) []string { return strings.FieldsFunc(s, IsSpace) }
+
+// lineBoundaries are the characters str.splitlines splits at: \n, \r, \v,
+// \f, \x1c, \x1d, \x1e, U+0085, U+2028 and U+2029.
+const lineBoundaries = "\n\r\v\f\x1c\x1d\x1e\u0085  "
+
+// SplitLines is Python's str.splitlines(): the lines of s without their
+// boundaries. "\r\n" is one boundary, "" has no lines, and a final boundary
+// ends the last line rather than starting an empty one.
+func SplitLines(s string) []string {
+	var lines []string
+	for s != "" {
+		i := strings.IndexAny(s, lineBoundaries)
+		if i < 0 {
+			lines = append(lines, s)
+			break
+		}
+		lines = append(lines, s[:i])
+		width := 1
+		if strings.HasPrefix(s[i:], "\r\n") {
+			width = 2
+		} else if s[i] >= utf8.RuneSelf {
+			_, width = utf8.DecodeRuneInString(s[i:])
+		}
+		s = s[i+width:]
+	}
+	return lines
+}
 
 // Repr is Python's repr() of a str.
 func Repr(s string) string {
