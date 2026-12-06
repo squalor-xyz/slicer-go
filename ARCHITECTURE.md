@@ -201,6 +201,19 @@ environment: an override, then the preferred agent, then matrix order.
 is staged with the index, so a failed `--render --strict` writes nothing.
 `ai relay-roles` is not ported (S32). Casefold moves to `pytext.Casefold`,
 which `roles` and `queries.Casefold` share, since `roles` sits below `queries`.
+S22 ports `remove`, `retire` and `remove --purge` (`internal/ops/remove.go`,
+`internal/queries/removal.go`, `internal/cli/track.go`). A retire keeps the id
+claimed and moves the slice file to the retired folder; in a Git work tree it
+says on stderr to stage the move, since slicer never writes the Git index. A
+purge deletes the item and un-allocates its id only when it was the most recent
+one, nothing was discovered from it, it has no slivers and no commit subject
+names it; otherwise the id stays burned. The JSON payload says which happened
+and why (`id_freed`, `reason`). Dependents, slivers and a done item block
+either removal, and items discovered from it block a purge, until `--force`.
+`--dry-run` previews
+the same facts and writes nothing. Under `--render --strict` the slice file is
+deleted only after the render succeeded. The `remove` parity scenario compares
+them.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 

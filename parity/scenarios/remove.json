@@ -1,0 +1,55 @@
+{
+  "fixture": {},
+  "commands": [
+    ["init"],
+    ["add", "One", "--section", "Why", "--text", "w", "--importance", "3", "--urgency", "3", "--effort", "1"],
+    ["add", "Two", "--section", "Why", "--text", "w", "--depends-on", "S01", "--importance", "3", "--urgency", "2", "--effort", "1"],
+    ["add", "Three", "--section", "Why", "--text", "w", "--importance", "2", "--urgency", "2", "--effort", "1"],
+    ["add", "Sliver", "--parent", "S03", "--importance", "2", "--urgency", "2", "--effort", "1"],
+    ["add", "Five", "--section", "Why", "--text", "w", "--importance", "2", "--urgency", "1", "--effort", "1"],
+    ["add", "Six", "--discovered-from", "S05", "--importance", "1", "--urgency", "1", "--effort", "2"],
+
+    ["remove", "S02"],
+    ["remove", "S02", "--purge", "--reason", "x"],
+    ["retire", "S02"],
+    ["retire", "S02", "--reason", "x", "--purge"],
+    ["remove", "S02", "--reason", "x", "--strict"],
+    ["remove", "S02", "--reason", "x", "--dry-run", "--strict"],
+    ["remove", "S02", "--purge", "--dry-run", "--strict", "--json"],
+
+    ["remove", "S99", "--purge"],
+    ["remove", "S99", "--reason", "x", "--json"],
+    ["retire", "S99", "--reason", "x", "--json"],
+    ["remove", "S99", "--purge", "--dry-run"],
+    ["remove", "S01", "--reason", " "],
+    ["retire", "S01", "--reason", "\n"],
+
+    ["remove", "S01", "--reason", "obsolete"],
+    ["remove", "S01", "--purge"],
+    ["remove", "S03", "--reason", "x"],
+    ["remove", "S05", "--purge"],
+
+    ["remove", "S01", "--purge", "--dry-run"],
+    ["remove", "S01", "--purge", "--dry-run", "--json"],
+    ["remove", "S05", "--purge", "--dry-run"],
+    ["remove", "S06", "--purge", "--dry-run", "--json"],
+    ["remove", "S04", "--purge", "--dry-run"],
+    ["remove", "S03", "--reason", "x", "--dry-run", "--json"],
+    ["retire", "S02", "--reason", "x", "--dry-run"],
+    ["remove", "S06", "--purge", "--dry-run", "--render"],
+
+    ["remove", "S02", "--reason", "  superseded by S03  "],
+    ["retire", "S03", "--reason", "obsolete", "--force", "--json"],
+    ["done", "S05", "--owner", "ann"],
+    ["remove", "S05", "--reason", "late"],
+    ["retire", "S05", "--reason", "late", "--force", "--render"],
+
+    ["remove", "S06", "--purge"],
+    ["add", "Reused", "--print-id"],
+    ["remove", "S04", "--purge", "--json"],
+    ["remove", "S01", "--purge", "--force"],
+    ["remove", "S06", "--purge", "--render", "--strict"],
+    ["render"],
+    ["list", "--all"]
+  ]
+}

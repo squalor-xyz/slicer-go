@@ -83,6 +83,17 @@
 // relay run that names the item is still active; and Python's handoff and land
 // write the changelog_missing_entries lines to stderr. slicer-go does neither.
 //
+// track.go also registers remove and retire (S22), wrapped and under the
+// project lock, which a --dry-run takes too without a merge refusal or heal.
+// remove takes --reason or --purge, retire only --reason; --force overrides
+// the blockers. A retire prints "ID retired · REASON" and "     id stays
+// claimed; still listed as LABEL", or the item JSON with "mode": "retire"
+// last; in a Git work tree, when the slice file moved, one stderr line names
+// the move and "git add -A .slicer/slices", since slicer never writes the Git
+// index. A purge prints "ID deleted · id freed|kept burned: WHY", or {id,
+// mode, id_freed, reason, file_removed}. --dry-run previews with {id, mode,
+// dry_run, blockers, file, id_freed, reason} and writes nothing.
+//
 // track.go also registers the slice-text commands (S20), wrapped and under
 // the project lock: promote prints "promoted ID -> PATH" or the slice JSON;
 // edit (exactly one of --section, --boundary or --lead, with --append for a

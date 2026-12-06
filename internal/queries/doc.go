@@ -14,4 +14,9 @@
 // offset without simulating the skipped items' completion; NextBatch takes up
 // to K items, each dependency before its dependents, optionally with disjoint
 // files. --ready's preference moves ready items ahead inside their group only.
+//
+// removal.go holds the reads behind remove, retire and remove --purge (S22):
+// Blockers, the reasons not to remove an item; ReclaimCheck, whether a purge
+// frees the id (the most recent id, unreferenced, named by no commit subject);
+// and PreviewRemoval, the --dry-run view of both.
 package queries

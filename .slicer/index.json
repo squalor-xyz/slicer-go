@@ -1394,12 +1394,41 @@
       "id": "S22",
       "title": "Remove retire and purge",
       "short_title": "remove retire purge",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S19"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5d76cb69-d9b5-4191-8300-73cb309ae36d",
+          "kind": "note",
+          "text": "**2026-12-06** — Python reference (read-only), run ork-20261206-141944-5bb9ec62: round 1 /home/jon/.local/state/ork/t/4ee312ae72d62a65/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/4ee312ae72d62a65/77bdb253f5073eb1/python-ref, round 3 /home/jon/.local/state/ork/t/4ee312ae72d62a65/006f97501d5a8182/python-ref, round 4 /home/jon/.local/state/ork/t/4ee312ae72d62a65/cd6001597ba49c26/python-ref; reviewer /home/jon/.local/state/ork/t/4ee312ae72d62a65/3b735833065ebf2c/python-ref. Whole src/slicer tree, tests/test_remove*, docs. Do not ask for ../slicer access; use Read/Grep on those paths. Spec-check findings: scenario file is parity/scenarios/remove.json (flat file, not a directory); the command table already lists remove/retire (internal/cli/commands.go:278,280) but no handler exists: port cmd_remove incl. the retire stderr 'moved ... stage them before committing: git add -A' hint and --dry-run payload; purge payload {id, mode:'purge', id_freed, reason, file_removed}; retire payload is the item dict plus mode:'retire'; reason strings come from _reclaim_check ('is referenced by discovered_from', 'is referenced by parent', 'is not a ...'). The orchestrator runs the parity check.",
+          "created_at": "2026-12-06T14:19:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f930166e-e254-429a-99fd-14ac8f4ffbee",
+          "kind": "",
+          "text": "**2026-12-06** — Ported remove, retire and remove --purge (preview, blocker guards, id un-allocation only for the latest unreferenced id with no commit subject naming it); ARCHITECTURE.md now says discovered-from sources block only a purge; go vet and 616 tests pass; the remove parity scenario is unverified against Python.",
+          "created_at": "2026-12-06T14:33:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -1419,7 +1448,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

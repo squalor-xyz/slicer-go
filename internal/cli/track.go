@@ -45,6 +45,12 @@ func init() {
 	// still take the lock, but no merge refusal or heal runs.
 	handlers["import"] = Handler{Run: runImport, Locks: alwaysLocks, Mutating: true,
 		ChangesState: func(a *Args) bool { return !a.Bool("dry_run") && !a.Bool("skeleton") }}
+	// remove and retire lock for a --dry-run too, which changes nothing and so
+	// is no merge refusal or heal.
+	for _, name := range []string{"remove", "retire"} {
+		handlers[name] = Handler{Run: runRemove, Locks: alwaysLocks, Mutating: true,
+			ChangesState: func(a *Args) bool { return !a.Bool("dry_run") }}
+	}
 	handlers["land"] = Handler{Run: runLand, Locks: alwaysLocks}
 	handlers["refs"] = Handler{Run: runRefs, Locks: func(a *Args) bool { return a.Bool("fix") }}
 }
@@ -1068,6 +1074,112 @@ func runDone(ctx *Context) (int, error) {
 	return runLifecycle(ctx, ops.ModeFor(a.Bool("render"), true), func(st *store.State, ids []string) ([]*model.Item, error) {
 		return ops.Done(st, ids, a.String("owner"), a.String("note"))
 	}, movedLine)
+}
+
+// runRemove is `remove` and `retire`, as Python cmd_remove: a --dry-run
+// previews the removal and writes nothing; --purge deletes the item and says
+// whether its id came back; otherwise the item is retired. In a Git work tree
+// a retire that moved the slice file says on stderr to stage the move, since
+// slicer never writes the Git index.
+func runRemove(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	id, purge := a.String("id"), a.Bool("purge")
+	if a.Bool("dry_run") {
+		return emitRemovePreview(ctx, st, id, purge)
+	}
+	if purge {
+		var res *ops.PurgeResult
+		if err := ctx.Mutate(st, func() error {
+			var err error
+			res, err = ops.Purge(st, id, a.Bool("force"))
+			return err
+		}); err != nil {
+			return 0, err
+		}
+		freed := "kept burned"
+		if res.IDFreed {
+			freed = "freed"
+		}
+		payload := jsonio.Object{{Key: "id", Value: jsonio.String(res.ID)}, {Key: "mode", Value: jsonio.String("purge")},
+			{Key: "id_freed", Value: jsonio.Bool(res.IDFreed)}, {Key: "reason", Value: jsonio.String(res.Reason)},
+			{Key: "file_removed", Value: jsonio.Bool(res.FileRemoved)}}
+		return emit(ctx, payload, fmt.Sprintf("%s deleted · id %s: %s", res.ID, freed, res.Reason))
+	}
+	var before string
+	var it *model.Item
+	if err := ctx.Mutate(st, func() error {
+		before = st.FindSliceFile(id)
+		var err error
+		it, err = ops.Retire(st, id, a.String("reason"), a.Bool("force"))
+		return err
+	}); err != nil {
+		return 0, err
+	}
+	after, err := st.SlicePath(id)
+	if err != nil {
+		return 0, err
+	}
+	if before != "" && before != after && vcs.IsRepo(st.Root) {
+		old, moved, folder := relativeTo(st.Root, before), relativeTo(st.Root, after), relativeTo(st.Root, st.SlicesDir())
+		fmt.Fprintf(ctx.Stderr, "slicer: moved %s to %s; git sees a delete and an untracked file until both are "+
+			"staged, so stage them before committing: git add -A %s\n", old, moved, folder)
+	}
+	payload := append(it.ToDict(), jsonio.Member{Key: "mode", Value: jsonio.String("retire")})
+	return emit(ctx, payload, fmt.Sprintf("%s retired · %s\n     id stays claimed; still listed as %s",
+		it.ID, it.Reason, st.Config.StatusLabel(it.Status)))
+}
+
+// relativeTo is path relative to root, with forward slashes.
+func relativeTo(root, path string) string {
+	if rel, err := filepath.Rel(root, path); err == nil {
+		return filepath.ToSlash(rel)
+	}
+	return filepath.ToSlash(path)
+}
+
+// emitRemovePreview prints what a purge or retirement of id would do, as the
+// dry-run branch of Python cmd_remove.
+func emitRemovePreview(ctx *Context, st *store.State, id string, purge bool) (int, error) {
+	p, err := queries.PreviewRemoval(st, id, purge)
+	if err != nil {
+		return 0, err
+	}
+	var file jsonio.Value = jsonio.Null{}
+	if p.HasFile {
+		file = jsonio.String(p.File)
+	}
+	payload := jsonio.Object{{Key: "id", Value: jsonio.String(p.ID)}, {Key: "mode", Value: jsonio.String(p.Mode)},
+		{Key: "dry_run", Value: jsonio.Bool(true)}, {Key: "blockers", Value: pathsValue(p.Blockers)},
+		{Key: "file", Value: file}, {Key: "id_freed", Value: jsonio.Bool(p.IDFreed)},
+		{Key: "reason", Value: jsonio.String(p.Reason)}}
+	verb := "retired"
+	lines := []string{}
+	if purge {
+		verb = "purged"
+	}
+	lines = append(lines, p.ID+" would be "+verb+" (dry run)")
+	if purge {
+		if p.HasFile {
+			lines = append(lines, "     file: "+p.File)
+		} else {
+			lines = append(lines, "     no slice file")
+		}
+		fate := "kept burned"
+		if p.IDFreed {
+			fate = "freed"
+		}
+		lines = append(lines, "     id would be "+fate+": "+p.Reason)
+	} else {
+		lines = append(lines, "     id stays claimed; slice would move to the retired folder")
+	}
+	if len(p.Blockers) > 0 {
+		lines = append(lines, "     blockers: "+strings.Join(p.Blockers, "; ")+" (pass --force)")
+	}
+	return emit(ctx, payload, strings.Join(lines, "\n"))
 }
 
 // runLand marks a merged slice done, renders render-first, and prints the git

@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/ops/remove.go`, `internal/queries/removal.go`, tests, `parity/scenarios/remove/`"
+      "body": "- `internal/ops/remove.go`, `internal/queries/removal.go`, `internal/cli/track.go` (runRemove), tests, `parity/scenarios/remove.json`"
     },
     {
       "heading": "Failing tests",

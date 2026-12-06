@@ -74,6 +74,21 @@
 // the checked-out one (invalid_branch, not_merged), and the commit,
 // worktree-remove and branch-delete commands land prints but never runs.
 //
+// remove.go ports remove, retire and remove --purge (S22). Both refuse, with
+// code state, an item queries.Blockers names (a dependent, a sliver, for a
+// purge an item discovered from it, a done item) unless force is set, and the
+// message ends "Pass --force.". Retire needs a non-blank reason and a declared
+// retired status; it sets the stripped reason and the retired status, moves the
+// slice file to the retired folder and records "retire" with the reason as its
+// note. The id stays claimed. Purge removes the item, and lowers next_id to the
+// id's number only when queries.ReclaimCheck says so: nothing was discovered
+// from it, it has no slivers, it is the most recent id and no commit subject
+// (outside Git, none) names it as a whole word. Any other id stays burned. The
+// index is saved before the slice file is deleted, and under a staged mutation
+// the delete waits for the render. Purge records "purge" with the item's old
+// status and the reason, and returns whether the id was freed and the file
+// removed.
+//
 // slice.go ports the slice-text mutations (S20). Promote creates an item's
 // slice, from the configured sections or from a one-item outline parsed by
 // internal/outline (bad_promote_source, field_in_promote_source); an
