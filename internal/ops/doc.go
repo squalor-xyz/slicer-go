@@ -91,6 +91,18 @@
 // "decision" note and removes every configured hold flag from the item and
 // its slice; an item with no hold flag, and a blank answer, are usage.
 // History notes carry the text's first line, at most 60 characters.
+// VerifyNote sets a note's verified_by and verified_at (note-verify, or with
+// attest note-attest, whose verifier is "human:" plus a required --owner);
+// the verifier passes noteActor, so a "human:" name is usage, and the same
+// verifier again changes nothing (VerifyUnchanged tells a command so before
+// it saves or renders). The history line is by the verifier, so an
+// attestation is by "human:NAME". Trust is never stored:
+// model.NoteRecord.Trust reads it from verified_by. RetractNote sets
+// retracted_by, retracted_at and a one-line reason, and refuses a note
+// already retracted; it checks a blank --owner, the reason and the earlier
+// retraction before the owner's name. SetNote edits a note's text and, when
+// the text changes, clears verified_by and verified_at and records "note"
+// with what was cleared.
 // FixRefs rewrites the moved references internal/refs found in the lead,
 // boundary and sections (never notes, nor a section that repeats an earlier
 // heading) through EditLead, EditBoundary and EditSection, so each records

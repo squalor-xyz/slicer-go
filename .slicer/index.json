@@ -1426,7 +1426,7 @@
       "id": "S23",
       "title": "Note verification attestation and retraction",
       "short_title": "note verify attest retract",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S20"
@@ -1438,6 +1438,20 @@
           "text": "**2026-12-05** — From S14: next --ready --min-trust/--notes-budget returns not_implemented (internal/cli/next.go:66-67). Port note_pack.select and use it in next and show.",
           "created_at": "2026-12-05T03:26:33Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "20b84ed3-d5f6-49e5-bf5d-9cdfe32656ee",
+          "kind": "",
+          "text": "**2026-12-06** — Ported note-verify, note-attest and note-retract with Python's output shapes, Repr messages, Python's retract check order, `human:` attest history, and no render on a no-op verify; 529 tests pass, parity run blocked in sandbox.",
+          "created_at": "2026-12-06T13:52:32Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -1466,7 +1480,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
