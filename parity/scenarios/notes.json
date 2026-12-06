@@ -1,0 +1,18 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{}\n",
+    ".slicer/index.json": "{\"version\": 11, \"id_prefix\": \"S\", \"id_width\": 2, \"next_id\": 11, \"preamble\": \"\", \"passes\": [], \"items\": [{\"id\": \"S01\", \"title\": \"Test item\", \"short_title\": \"\", \"status\": \"open\", \"has_slice\": true, \"depends_on\": [], \"note_records\": [{\"id\": \"n1\", \"kind\": \"note\", \"text\": \"Verified note\", \"created_at\": \"2026-12-05T00:00:00Z\", \"attempt\": 0, \"by\": \"fx\", \"verified_by\": \"test\", \"verified_at\": \"2026-12-05T00:00:01Z\", \"stale_after\": \"\", \"retracted_by\": \"\", \"retracted_at\": \"\", \"retracted_reason\": \"\"}, {\"id\": \"n2\", \"kind\": \"note\", \"text\": \"Retracted note\", \"created_at\": \"2026-12-05T00:00:02Z\", \"attempt\": 0, \"by\": \"fx\", \"verified_by\": \"\", \"verified_at\": \"\", \"stale_after\": \"\", \"retracted_by\": \"fx\", \"retracted_at\": \"2026-12-05T00:00:03Z\", \"retracted_reason\": \"was wrong\"}, {\"id\": \"n3\", \"kind\": \"note\", \"text\": \"Plain note\", \"created_at\": \"2026-12-05T00:00:04Z\", \"attempt\": 0, \"by\": \"fx\", \"verified_by\": \"\", \"verified_at\": \"\", \"stale_after\": \"\", \"retracted_by\": \"\", \"retracted_at\": \"\", \"retracted_reason\": \"\"}], \"claim\": null, \"fields\": {\"size\": \"S\", \"flags\": [], \"trees\": [], \"trees_literal\": false, \"findings\": \"\", \"discovered_from\": \"\", \"parent\": \"\", \"cites\": [], \"key\": \"\", \"pass\": \"\", \"group\": \"\", \"reason\": \"\", \"importance\": 2, \"urgency\": 2, \"effort\": null, \"attempts\": 0}}], \"epilogue\": \"\", \"goals\": \"\", \"non_goals\": \"\", \"catalog\": {\"next_id\": 1, \"id_prefix\": \"C\", \"id_width\": 2, \"records\": []}}\n",
+    ".slicer/slices/S01.json": "{\"id\": \"S01\", \"title\": \"Test item\", \"lead\": [], \"depends_note\": null, \"findings_note\": \"\", \"size\": \"S\", \"flags\": [], \"trees_note\": \"\", \"trees_plural\": false, \"boundary\": \"\", \"sections\": [], \"notes\": []}\n"
+  },
+  "commands": [
+    ["note-verify", "S01", "--note-id", "missing", "--owner", "ann"],
+    ["note-verify", "S01", "--note-id", "n1", "--owner", ""],
+    ["note-verify", "S01", "--note-id", "n1", "--owner", "human:bob"],
+    ["note-attest", "S01", "--note-id", "n1"],
+    ["note-attest", "S01", "--note-id", "n1", "--owner", "human:bob"],
+    ["note-retract", "S01", "--note-id", "n3", "--reason", "line1\nline2", "--owner", "ann"],
+    ["note-retract", "S01", "--note-id", "n2", "--reason", "again", "--owner", "ann"],
+    ["note-verify", "S01", "--note-id", "n1", "--owner", "test"],
+    ["note-verify", "S01", "--note-id", "n1", "--owner", "test", "--json"]
+  ]
+}

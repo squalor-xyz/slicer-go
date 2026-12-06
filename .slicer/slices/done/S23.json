@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/ops/notes.go`, tests, `parity/scenarios/notes/`"
+      "body": "- `internal/ops/notes.go`, `internal/ops/notes_test.go`, `internal/ops/doc.go`\n- `internal/cli/track.go`, `internal/cli/notes_test.go` (note-verify, note-attest and note-retract handlers)\n- `parity/scenarios/notes.json`"
     },
     {
       "heading": "Failing tests",

@@ -26,7 +26,8 @@ import (
 
 // The filing, editing and lifecycle commands of Python cli_track.py: import,
 // add, promote, set, move, sort, edit, decide, ready, note, start, release,
-// handoff, reject, park, unpark and done are wrapped as Python's _mutating;
+// handoff, reject, park, unpark, done, note-verify, note-attest and
+// note-retract are wrapped as Python's _mutating;
 // land prints its own render count before the git commands. Each always runs
 // under the project lock. refs (Python cli_report.py) reads unless --fix,
 // and renders itself.
@@ -36,6 +37,7 @@ func init() {
 		"edit": runEdit, "decide": runDecide, "ready": runReady, "note": runNote,
 		"start": runStart, "release": runRelease, "handoff": runHandoff, "reject": runReject,
 		"park": runPark, "unpark": runUnpark, "done": runDone,
+		"note-verify": runNoteVerify, "note-attest": runNoteAttest, "note-retract": runNoteRetract,
 	} {
 		handlers[name] = Handler{Run: run, Locks: alwaysLocks, Mutating: true, ChangesState: alwaysChanges}
 	}
@@ -751,6 +753,67 @@ func runNote(ctx *Context) (int, error) {
 	}
 	payload := jsonio.Object{{Key: "id", Value: jsonio.String(id)}, {Key: "added", Value: jsonio.Bool(true)}}
 	return emit(ctx, payload, hinted(a, "added note to "+id))
+}
+
+// runNoteVerify is note-verify and note-attest: it sets who vouches for one
+// note. A note already verified by the same verifier is left as it is.
+func runNoteVerify(ctx *Context) (int, error) { return noteVerify(ctx, false) }
+
+// runNoteAttest is note-attest: note-verify by a named human, whose
+// verifier is "human:" plus the name.
+func runNoteAttest(ctx *Context) (int, error) { return noteVerify(ctx, true) }
+
+func noteVerify(ctx *Context, attest bool) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	id, noteID := a.String("id"), a.String("note_id")
+	owner := optional(a, "owner")
+	// A repeated verifier saves and renders nothing, as Python's _no_change,
+	// so it is decided before the mutation.
+	rec, unchanged, err := ops.VerifyUnchanged(st, id, noteID, owner, attest)
+	if err != nil {
+		return 0, catalogHint(st, []string{id}, err)
+	}
+	if !unchanged {
+		if err := ctx.Mutate(st, func() error {
+			var err error
+			rec, _, err = ops.VerifyNote(st, id, noteID, owner, attest)
+			return err
+		}); err != nil {
+			return 0, catalogHint(st, []string{id}, err)
+		}
+	}
+	payload := jsonio.Object{{Key: "id", Value: jsonio.String(id)}, {Key: "note_record", Value: rec.ToDict()},
+		{Key: "trust", Value: jsonio.String(rec.Trust())}}
+	text := id + " note " + rec.ID + ": " + rec.Trust()
+	if unchanged {
+		text += " (unchanged)"
+	}
+	return emit(ctx, payload, text)
+}
+
+// runNoteRetract is note-retract: it marks one note wrong, with a one-line
+// reason.
+func runNoteRetract(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	id, noteID := a.String("id"), a.String("note_id")
+	var rec *model.NoteRecord
+	if err := ctx.Mutate(st, func() error {
+		var err error
+		rec, err = ops.RetractNote(st, id, noteID, a.String("reason"), optional(a, "owner"))
+		return err
+	}); err != nil {
+		return 0, catalogHint(st, []string{id}, err)
+	}
+	payload := jsonio.Object{{Key: "id", Value: jsonio.String(id)}, {Key: "note_record", Value: rec.ToDict()}}
+	return emit(ctx, payload, id+" note "+rec.ID+": retracted by "+rec.RetractedBy)
 }
 
 // refLine is one reference as the refs text lists it: the item, where and
