@@ -1,0 +1,39 @@
+{
+  "id": "S67",
+  "title": "Port the .slicer/.gitignore lock line that Python's project_lock writes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S56 review (run ork-20261206-044317-7562bd4a): Python's project_lock adds the lock entry to .slicer/.gitignore the first time it takes the lock; Go does not (internal/store/doc.go:54-55 lists it as not ported). S56's parity fixtures now carry that .gitignore, so TestParity no longer shows the gap, but a fresh repo diverges."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/store/` (lock acquisition), `internal/store/doc.go`, tests\n- `parity/scenarios/`: a scenario that takes the lock in a fixture with no .slicer/.gitignore (remove the .gitignore the begin-write and begin-write-heal fixtures carry, or add a new scenario)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestProjectLock_AddsGitignoreEntry`: taking the project lock in a project without .slicer/.gitignore creates it with the same lock line and bytes as Python store.py project_lock; taking it again leaves the file byte-identical"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Port the .gitignore write from Python store.project_lock (src/slicer/store.py) into the Go lock path: same file, same line, same idempotence, no write when the entry is already present.\n- Update internal/store/doc.go:54-55."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/store/` passes\n- `go vet ./...` and `go test ./...` pass\n- orchestrator: `SLICER_PY_SRC=... go test ./parity/` passes with a scenario whose fixture has no .slicer/.gitignore"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

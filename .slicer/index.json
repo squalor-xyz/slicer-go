@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 67,
+  "next_id": 69,
   "preamble": "",
   "passes": [],
   "items": [
@@ -3436,6 +3436,66 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S67",
+      "title": "Port the .slicer/.gitignore lock line that Python's project_lock writes",
+      "short_title": "Port the .slicer/.gitignore lock line that Python's project_lock writes",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S56"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S68",
+      "title": "Cover healReport failure branches and match Python's silent StateError heal",
+      "short_title": "Cover healReport failure branches and match Python's silent StateError heal",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S56"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     }

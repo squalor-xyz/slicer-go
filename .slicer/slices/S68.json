@@ -1,0 +1,39 @@
+{
+  "id": "S68",
+  "title": "Cover healReport failure branches and match Python's silent StateError heal",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S56 review findings: (1) internal/cli/common.go:319-321 (the second merge refusal under the lock) and :473-485 (healReport Compare/WriteAtomic failure branches) are reached by no test; testing them needs a race between the two merge checks or injected I/O errors. (2) Python's _heal_render is silent on every StateError whatever its code, including code io (store.py:78); Go warns for any code other than state, config or corrupt (common.go:480). Trace whether any render.Plan path returns such a code and align."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/common.go`, `internal/cli/common_test.go` (or the existing track_test.go)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestHealReport_StateErrorIO_Silent`: a StateError of code io from the plan step prints no warning, as Python\n- `TestMutate_SecondMergeCheckUnderLock_Refuses`: a merge that starts between the first check and the lock is refused with the same message"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Make healReport silent for every StateError-class failure, not only state, config and corrupt.\n- Add the two tests, using a small injectable seam (a function variable) for the merge probe and for the file write."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/cli/` passes\n- `go vet ./...` and `go test ./...` pass"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
