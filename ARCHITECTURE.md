@@ -115,9 +115,9 @@ claims it locally. `start` keeps an existing claim, `handoff` accepts review
 work, and `start`, `handoff` and `park` refuse when the project declares no
 started, review or parked status. `done --render` is always render-first.
 `land` prints the git commands left to run and never runs them, then runs
-`slicer check` on the landed state (S28), silent when it passes. Not yet
-ported: `land` does not refuse with `run_active` while a relay run names
-the item. The parity harness compares a claim's `at`
+`slicer check` on the landed state (S28), silent when it passes. `land`
+refuses with `run_active` while a relay run that has neither ended nor gone
+stale names the item (S33). The parity harness compares a claim's `at`
 in `index.json` as `<WHEN>`. S24 ports `slicer import` (`internal/outline`,
 `internal/ops/import.go`, `internal/cli/track.go`): the outline parser, which
 is pure and reports unreadable text as code `outline` with its line;
@@ -256,6 +256,29 @@ scenario compares the `handoff` lines, and `changelog-land` the `land` lines
 `changelog-refusals` keep the entry files and the changelog under `.slicer/`
 so the harness compares their bytes; `changelog` and `changelog-land` use a
 root `CHANGELOG.md` and the default entries folder, which it does not compare.
+S33 ports the relay-run ledger and `slicer relay-run begin|step|ask|answer|end|list|stats`
+(`internal/relayrun`, `internal/cli/relayrun.go`). The ledger is an
+append-only JSONL file of `begin`, `step` and `end` events, wire version 1.
+It lives in the git common directory (`<common>/slicer/relay-runs.jsonl`,
+under its own lock file `relay-runs.lock`, taken with the same `flock` as the
+Python writers) when the project root is a worktree root, so every worktree
+of a checkout writes the one ledger; otherwise it is `.slicer/relay-runs.jsonl`.
+When the shared ledger or its lock cannot be written (a sandbox that makes the
+main checkout's `.git` read-only), the event goes to the checkout's own
+`.slicer/relay-runs.jsonl` under the project lock, with step and question ids
+prefixed by a hash of the checkout path so two fallbacks cannot collide; `end`
+copies the run's local events into the shared ledger. Readers fold the shared
+ledger and the ledger of every worktree into runs, steps and questions: events
+sort by time with a run's `begin` first, a byte-identical duplicate (compared
+by its keys in sorted order) is dropped, a torn last line is ignored, and a
+ledger from a newer schema is refused with `schema_too_new`. Whether a run is
+active, stale (30 minutes with no event) or ended is derived from a clock
+passed in, never stored; a step waiting on the owner keeps its run active. The
+package is the only code that reads or writes the ledger, and `internal/ops`
+imports none of it: `land` calls `relayrun.ListRuns` in `internal/cli` between
+`ops.CheckLanding` and `ops.Done`. Every event stamps the clock, so the
+`relay-run` parity scenario seeds a ledger of old stamps and runs only read
+commands, and the commands that write have Go unit tests.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -283,6 +306,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/github` | `github.py` | The only reach of `gh`: two allowlisted argument forms, a missing `gh` as `external` |
 | `internal/refs` | `refs.py` | `file:line` references in slice text: finding, checking and rewriting |
 | `internal/roles` | `roles.py` | The relay role matrix, change sets and the environment-free resolve (pure) |
+| `internal/relayrun` | `relayrun.py` | The relay-run ledger across worktrees: append under a lock with a local fallback, fold, derived state, owner questions, stats |
 | `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
 | `internal/prose` | `prose.py`, `workflow.py`, the overridable prompt texts of `ai.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection, catalog kinds, the recommended workflow and the built-in prompts (pure) |

@@ -2151,7 +2151,7 @@
       "id": "S33",
       "title": "Relay-run ledger across worktrees",
       "short_title": "relay-run ledger",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S29",
@@ -2164,6 +2164,34 @@
           "text": "**2026-12-05** — From S21 gate (later): port land's run_active refusal (land.py:72-80) between ops.CheckLanding and ops.Done in runLand (internal/cli/track.go:521-528), keeping relay-run imports out of internal/ops. Until then slicer-go's land marks an item done while a relay run on it is still active.",
           "created_at": "2026-12-05T14:04:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "78b6bc52-b878-4448-a3ed-b530662b573f",
+          "kind": "note",
+          "text": "**2026-12-06** — Python reference (read-only), run ork-20261206-155109-584a2285: round 1 /home/jon/.local/state/ork/t/defad5d58b00d867/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/defad5d58b00d867/77bdb253f5073eb1/python-ref, round 3 /home/jon/.local/state/ork/t/defad5d58b00d867/006f97501d5a8182/python-ref, round 4 /home/jon/.local/state/ork/t/defad5d58b00d867/cd6001597ba49c26/python-ref; reviewer /home/jon/.local/state/ork/t/defad5d58b00d867/3b735833065ebf2c/python-ref. Whole src/slicer tree (ops.py relay-run ledger, land.py, cli_relay.py), tests, docs. Do not ask for ../slicer access; use Read/Grep on those paths. Owner decisions (delegated, spec-check answers): (1) parity scenario seeds .slicer/relay-runs.jsonl in the fixture with old stamps and runs read commands only (relay-run list, list --active, answer --get, stats); writes get Go unit tests only, no harness change, as the feedback scenario does. (2) Follow the recorded note: port refuse_active_run (land.py:72-80) into runLand between ops.CheckLanding and ops.Done, keep relay-run imports out of internal/ops, add a failing test for code run_active and a parity step, remove the 'not yet ported' sentence in ARCHITECTURE.md:119. Scenarios are flat parity/scenarios/NAME.json. Windows/macOS CI: tests compare resolved temp paths, use filepath.Join and JSON-escape paths. The orchestrator runs the parity check.",
+          "created_at": "2026-12-06T15:51:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "65ae1e96-5d7b-4aa7-98a0-582779c4909e",
+          "kind": "",
+          "text": "**2026-12-06** — relay-run ledger and relay-run commands ported with land refusing run_active; architect findings applied (each copy-first condition now has its own test, isPySpace replaced by pytext, three unused exports removed); go vet, gofmt, go test (799 passed) and slicer check pass; the Python parity scenario was not run here",
+          "created_at": "2026-12-06T19:55:35Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -2192,7 +2220,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

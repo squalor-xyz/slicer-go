@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/squalor-xyz/slicer-go/internal/check"
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
@@ -20,6 +21,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/queries"
 	"github.com/squalor-xyz/slicer-go/internal/refs"
+	"github.com/squalor-xyz/slicer-go/internal/relayrun"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
@@ -1196,6 +1198,24 @@ func emitRemovePreview(ctx *Context, st *store.State, id string, purge bool) (in
 	return emit(ctx, payload, strings.Join(lines, "\n"))
 }
 
+// refuseActiveRun is Python's refuse_active_run: land does not close an item
+// while a relay run that has not ended, and has not gone stale, names it. The
+// check reads the ledgers of every worktree and runs before anything is written.
+func refuseActiveRun(root, item string) error {
+	runs, err := relayrun.ListRuns(root, time.Time{}, true, true)
+	if err != nil {
+		return err
+	}
+	for _, run := range runs {
+		if slices.Contains(run.Items, item) {
+			return &serr.SlicerError{Code: "run_active", Message: fmt.Sprintf(
+				"relay run %s is still active on %s; end it with `slicer relay-run end %s --outcome ...`, then run land again",
+				run.ID, item, run.ID)}
+		}
+	}
+	return nil
+}
+
 // runLand marks a merged slice done, renders render-first, and prints the git
 // commands left to run without running them, as Python cmd_land. The actor
 // is resolved first, before the git checks, as Python's cmd_land does.
@@ -1213,6 +1233,9 @@ func runLand(ctx *Context) (int, error) {
 	id := a.String("id")
 	landing, err := ops.CheckLanding(st, id, a.String("branch"))
 	if err != nil {
+		return 0, err
+	}
+	if err := refuseActiveRun(st.Root, id); err != nil {
 		return 0, err
 	}
 	var items []*model.Item

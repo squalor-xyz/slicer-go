@@ -1,0 +1,32 @@
+{
+  "fixture": {
+    ".slicer/relay-runs.jsonl": "{\"v\": 1, \"event\": \"begin\", \"run\": \"run-old\", \"at\": \"2020-01-02T03:04:05Z\", \"items\": [\"S01\"], \"worktree\": \"wt-old\"}\n{\"v\": 1, \"event\": \"step\", \"run\": \"run-old\", \"at\": \"2020-01-02T03:05:00Z\", \"step\": \"1\", \"phase\": \"start\", \"role\": \"implementer\", \"agent\": \"Claude Code\", \"vendor\": \"Anthropic\", \"model\": \"sonnet\", \"reasoning\": \"high\", \"task\": \"write\", \"parent\": \"\"}\n{\"v\": 1, \"event\": \"begin\", \"run\": \"run-wait\", \"at\": \"2020-01-02T04:00:00Z\", \"items\": [\"S02\", \"S03\"], \"worktree\": \"wt-wait\"}\n{\"v\": 1, \"event\": \"step\", \"run\": \"run-wait\", \"at\": \"2020-01-02T04:01:00Z\", \"step\": \"1\", \"phase\": \"start\", \"role\": \"orchestrator\", \"agent\": \"Claude Code\", \"vendor\": \"\", \"model\": \"opus\", \"reasoning\": \"\", \"task\": \"\", \"parent\": \"\"}\n{\"v\": 1, \"event\": \"step\", \"run\": \"run-wait\", \"at\": \"2020-01-02T04:02:00Z\", \"step\": \"1\", \"phase\": \"start\", \"role\": \"\", \"agent\": \"\", \"vendor\": \"\", \"model\": \"\", \"reasoning\": \"\", \"task\": \"\", \"parent\": \"\", \"waiting_on\": \"owner\", \"question\": {\"id\": \"q1\", \"title\": \"Which?\", \"options\": [{\"label\": \"a\", \"summary\": \"first\"}, {\"label\": \"b\", \"summary\": \"second\"}], \"recommend\": \"a\", \"blocker\": true, \"key\": \"\", \"reasoning\": \"\"}}\n{\"v\": 1, \"event\": \"begin\", \"run\": \"run-done\", \"at\": \"2020-01-02T05:00:00Z\", \"items\": [\"S04\"], \"worktree\": \"wt-done\"}\n{\"v\": 1, \"event\": \"step\", \"run\": \"run-done\", \"at\": \"2020-01-02T05:01:00Z\", \"step\": \"1\", \"phase\": \"start\", \"role\": \"implementer\", \"agent\": \"Codex CLI\", \"vendor\": \"OpenAI\", \"model\": \"gpt\", \"reasoning\": \"\", \"task\": \"\", \"parent\": \"\"}\n{\"v\": 1, \"event\": \"step\", \"run\": \"run-done\", \"at\": \"2020-01-02T05:09:00Z\", \"step\": \"1\", \"phase\": \"done\", \"role\": \"\", \"agent\": \"\", \"vendor\": \"\", \"model\": \"\", \"reasoning\": \"\", \"task\": \"\", \"parent\": \"\"}\n{\"v\": 1, \"event\": \"end\", \"run\": \"run-done\", \"at\": \"2020-01-02T05:10:00Z\", \"outcome\": \"pass\"}\n"
+  },
+  "stubs": {
+    "git": "#!/bin/sh\ncase \"$*\" in\n  *--is-inside-work-tree*) echo true ;;\n  *MERGE_HEAD*) exit 1 ;;\n  *\"branch --all\"*) echo refs/heads/main; echo refs/heads/feat ;;\n  *--symbolic-full-name*) echo refs/heads/main ;;\n  *--verify*|*merge-base*) echo 0123456789abcdef0123456789abcdef01234567 ;;\n  *) exit 1 ;;\nesac\n"
+  },
+  "commands": [
+    ["init"],
+    ["add", "One", "--section", "Why", "--text", "w", "--importance", "3", "--urgency", "3", "--effort", "1"],
+    ["add", "Two", "--section", "Why", "--text", "w", "--importance", "3", "--urgency", "2", "--effort", "1"],
+    ["add", "Three", "--section", "Why", "--text", "w", "--importance", "2", "--urgency", "2", "--effort", "1"],
+    ["add", "Four", "--section", "Why", "--text", "w", "--importance", "2", "--urgency", "2", "--effort", "1"],
+    ["relay-run", "list", "run-old"],
+    ["relay-run", "list", "run-done"],
+    ["relay-run", "list", "run-done", "--json"],
+    ["relay-run", "list", "run-wait", "--json", "--lean"],
+    ["relay-run", "list", "--active", "--json"],
+    ["relay-run", "list", "run-none"],
+    ["relay-run", "answer", "run-wait", "q1", "--get"],
+    ["relay-run", "answer", "run-wait", "q9", "--get"],
+    ["relay-run", "answer", "run-done", "q1", "--get"],
+    ["relay-run", "answer", "run-wait", "q1", "--get", "--by", "x"],
+    ["relay-run", "stats"],
+    ["relay-run", "stats", "--json"],
+    ["relay-run", "stats", "--since", "2020-01-02T04:30:00Z"],
+    ["relay-run", "stats", "--since", "yesterday"],
+    ["land", "S02", "--branch", "feat", "--note", "landed", "--owner", "kim"],
+    ["land", "S02", "--branch", "feat", "--note", "landed", "--owner", "kim", "--json"],
+    ["land", "S01", "--branch", "feat", "--note", "landed", "--owner", "kim"]
+  ]
+}
