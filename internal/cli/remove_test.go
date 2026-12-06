@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -149,7 +150,13 @@ func TestRemove_DryRun_Purge(t *testing.T) {
 	root := lifecycleProject(t, removeItems()...)
 	dir := filepath.Join(root, store.DirName)
 	index := readFile(t, filepath.Join(dir, store.IndexName))
-	file := slicePath(root, "", "S09")
+	// The command prints the resolved path (macOS /var is /private/var; Windows
+	// expands 8.3 names), so the expectation resolves the root too.
+	real, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := slicePath(real, "", "S09")
 
 	code, out, errOut := run(t, "remove", "S09", "--purge", "--dry-run", "--root", root)
 	want := "S09 would be purged (dry run)\n     file: " + file + "\n     id would be freed: " + reclaimed + "\n"
@@ -158,7 +165,7 @@ func TestRemove_DryRun_Purge(t *testing.T) {
 	}
 	code, out, _ = run(t, "remove", "S08", "--purge", "--dry-run", "--json", "--root", root)
 	want = "{\n  \"id\": \"S08\",\n  \"mode\": \"purge\",\n  \"dry_run\": true,\n  \"blockers\": [],\n  \"file\": " +
-		`"` + slicePath(root, "", "S08") + `"` + ",\n  \"id_freed\": false,\n  \"reason\": \"S08 is not the most recent id\"\n}\n"
+		quoted(slicePath(real, "", "S08")) + ",\n  \"id_freed\": false,\n  \"reason\": \"S08 is not the most recent id\"\n}\n"
 	if code != 0 || out != want {
 		t.Fatalf("dry run --json = %d, %q; want %q", code, out, want)
 	}
@@ -257,4 +264,14 @@ func TestRemove_UnknownItem_NoSuchItem(t *testing.T) {
 			t.Errorf("%v = %d, %q", args, code, out)
 		}
 	}
+}
+
+// quoted is s as a JSON string, as the command prints it (a Windows path holds
+// backslashes).
+func quoted(s string) string {
+	data, err := json.Marshal(s)
+	if err != nil {
+		panic(err)
+	}
+	return string(data)
 }
