@@ -336,6 +336,19 @@ run created, when the write or the render fails; a refused tree then prints
 nothing. The `migrate` parity scenario compares it, and a test that needs no
 Python holds the scenario's copy of the legacy fixture equal to
 `internal/legacy/testdata/`.
+S37 ports `slicer tui` and its alias `ui` (`internal/tui`, from `tui.py` and
+`tui_style.py`): the queue and detail panes, the details, dependencies and
+history views, search, filters, sort and the status-preset views, reordering,
+the lifecycle keys, editing through `$EDITOR`, help and colour. It reads
+through `internal/store` and `internal/queries` and changes the roadmap only
+through `internal/ops`; `r` writes the render as `slicer render` does. The
+command takes no project lock. Each write takes it without waiting, reads the
+state again under it, refuses during a git merge and heals a stale render
+first, where Python writes unlocked from the state it holds. `d` uses
+`ops.Done`, which records the actor. The model is a Bubble Tea model, and its
+tests drive `Update` and `View` directly. The wizard, relay roles, relay
+requests, relay board, catalog and marks arrive with S38, so their keys are
+absent.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -375,19 +388,19 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/verify` | `verify.py` | Integrity verification |
 | `internal/check` | `check.py` | Composition of render, sync and verify, and the advisory warnings |
 | `internal/cli` | `cli.py` and `cli_*.py` | CLI entry, parsing and handlers |
+| `internal/tui` | `tui.py`, `tui_style.py` | The interactive terminal view; the only package that imports third-party code |
 
 `cmd/slicer/main.go` is the executable entry point. `parity` is test support
 only: it runs JSON scenarios through the Python slicer and slicer-go and
 compares their output and `.slicer/` trees (see `parity/README.md`). Additional
-Python modules
-listed in Shape, including the TUI, are outside this
-scaffold.
+Python modules listed in Shape are outside this scaffold.
 
 As behavior is ported, JSON in the checkout remains canonical and generated
 Markdown remains a projection that is never read back. Roadmap mutations go
 through ops and store to jsonio; queries remain read-only. Check compares render
 and sync output and composes verification without repairing state. The core uses
-only the Go standard library.
+only the Go standard library; `internal/tui` alone imports Bubble Tea, Bubbles
+and Lip Gloss.
 
 Output uses the jsonio encoder throughout: ordinary JSON and error envelopes
 have two-space indentation; lean payloads use compact separators. All JSON

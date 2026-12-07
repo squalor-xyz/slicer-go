@@ -2453,7 +2453,7 @@
       "id": "S37",
       "title": "Interactive TUI browse reorder and edit",
       "short_title": "TUI core",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S21"
@@ -2465,6 +2465,48 @@
           "text": "**2026-12-04** — TUI library: Bubble Tea + Bubbles + Lip Gloss (charm.land/bubbletea/v2, charm.land/bubbles/v2, charm.land/lipgloss/v2; each MIT per its LICENSE file). Jon chose it in an interactive question, ork session 1783f04d, 2026-12-04: \"Bubble Tea + Bubbles + Lip Gloss\". Allowed for the TUI (internal/tui) only; the core stays standard library only.",
           "created_at": "2026-12-04T14:05:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "30ab71d1-e554-4d79-a027-4bd92faa8337",
+          "kind": "note",
+          "text": "**2026-12-07** — Python reference is staged read-only at /home/jon/.local/state/ork/t/175218d8228c06ae/1e47cdaaaf5efcd7/python-ref (src/slicer/tui.py, tui_style.py, docs/tui.md, tests, ARCHITECTURE.md); do not read ../slicer. Spec check: TestTui_Reorder_WritesThroughOps means that after the reorder key is driven in a temporary project the saved index has the new order and log.jsonl has the move entry ops.Move records (internal/ops/items.go:962). Test the Bubble Tea model by driving Update and View directly; add no teatest helper (the decision note allows three libraries only). Files also need internal/cli (handlers for both tui and ui), go.mod, go.sum, AGENTS.md (note the TUI-only dependency exception) and ARCHITECTURE.md (line 383). docs/tui.md means the staged copy. Not in this slice: wizard, relay roles/requests/board and catalog screens (S38); HUMAN CHECK must not cover them. Reads and writes go through internal/queries and internal/ops, never the TUI code. The orchestrator runs the SLICER_PY_SRC parity check.",
+          "created_at": "2026-12-07T08:08:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "4e9e6340-9e98-42d9-80d3-dc3488354553",
+          "kind": "",
+          "text": "**2026-12-07** — Human checks at approval (S37):\n- later: slicer tui in a terminal shows the same views and keys as the Python TUI on the same repo",
+          "created_at": "2026-12-07T12:03:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "817c8b2b-ff0e-4ad4-8737-a7cecb4aefa7",
+          "kind": "",
+          "text": "**2026-12-07** — `slicer tui` and `ui` are ported to `internal/tui` on Bubble Tea, with browsing, reordering and editing through `ops`; vet, tests and `slicer check` pass, and the check in a real terminal has not been run.",
+          "created_at": "2026-12-07T12:03:13Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -2493,7 +2535,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

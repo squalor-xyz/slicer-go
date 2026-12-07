@@ -5,7 +5,8 @@ the Python slicer; see ARCHITECTURE.md for the package map.
 
 ## Commands
 
-Use Go 1.26 or later, with no external Go dependencies:
+Use Go 1.26 or later. Only the TUI (`internal/tui`) has external Go
+dependencies: Bubble Tea, Bubbles and Lip Gloss, with the modules they require.
 
 ```sh
 go build ./...
@@ -38,6 +39,9 @@ corresponding features arrive:
 - Output is deterministic: checks compare bytes, JSON keys and formatting have
   fixed order, and renders contain no timestamps.
 - The core uses only the Go standard library. Add no third-party dependencies.
+  The one exception is the TUI: `internal/tui` alone may import
+  `charm.land/bubbletea/v2`, `charm.land/bubbles/v2` and
+  `charm.land/lipgloss/v2` (owner decision 2026-12-04).
 - Project-specific paths, statuses and headings belong in configuration, never
   hardcoded in the core.
 - Roadmap mutations go through `internal/ops`, never CLI or UI handlers.

@@ -9,7 +9,8 @@ line: every Python command and flag parses, and `--version` and `--about`
 work. A command without a ported handler fails with code `not_implemented`.
 Roadmap operations arrive in later slices.
 
-Requires Go 1.26 or later. The core has no external dependencies.
+Requires Go 1.26 or later. The core has no external dependencies; the terminal
+UI (`slicer tui` or `slicer ui`) uses Bubble Tea, Bubbles and Lip Gloss.
 
 ```sh
 go build ./...
