@@ -24,7 +24,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- Port cmd_status and sibling_work into queries.SiblingWork.\n- Fold next.go's inWorkElsewhere/elsewhereCounts and displayTitle into queries.SiblingWork and model.Item.DisplayTitle so list, find, deps, next and status share one reader (see S16 notes)."
+      "body": "- Port cmd_status and sibling_work into queries.SiblingWork.\n- Fold next.go's inWorkElsewhere/elsewhereCounts and displayTitle into queries.SiblingWork and model.Item.DisplayTitle so list, find, deps, next and status share one reader (see S16 notes).\n\nOwner decisions (2026-12-07):\nDoes S59 also wire `next --show`, as the S16 notes say? -> follow the spec: S59 ports status and folds the sibling-work and title helpers; `next --show` stays not_implemented and needs a later slice."
     },
     {
       "heading": "Check",
