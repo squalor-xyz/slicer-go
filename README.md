@@ -24,3 +24,8 @@ CI runs vet and tests on Linux, macOS and Windows.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the package map and
 [AGENTS.md](AGENTS.md) for contribution rules and the parity command.
+
+## License
+
+Apache-2.0; see [LICENSE](LICENSE). The terminal UI links the third-party Go modules listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), which also carries their license texts.
