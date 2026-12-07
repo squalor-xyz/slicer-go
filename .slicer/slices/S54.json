@@ -1,38 +1,40 @@
 {
   "id": "S54",
   "title": "next-id and id-prefix commands",
-  "lead": [],
+  "lead": [
+    "Add Go handlers for `next-id` and `id-prefix` on the S11 command table. Both use the S09 `internal/ids` library, and `id-prefix` mutates through `internal/ops`."
+  ],
   "depends_note": null,
   "findings_note": "",
   "size": "S",
   "flags": [],
   "trees_note": "core",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** the ß casefold divergence in `ids.CheckPrefixChange` (its own slice); sibling-floor parity (scenarios run outside git).",
   "sections": [
     {
       "heading": "Why",
-      "body": "S09 ported ids.py as a library only (owner decision). The `next-id` and `id-prefix` CLI commands from Python (cli_parser.py, ids.py) still need handlers on the S11 table, and `id-prefix` mutates through ops (S18)."
+      "body": "- S09 ported `ids.py` as a library only. Both commands are in the table (`internal/cli/commands.go:132-133`) but have no handler, so the dispatcher answers `not_implemented` (`internal/cli/common.go:323-327`). `ARCHITECTURE.md:51` says they are not ported.\n- S39 needs them for a zero-diff parity sign-off."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/ops/` (new `SetIDPrefix`), `internal/cli/track.go`, `internal/cli/doc.go`, `ARCHITECTURE.md`, tests, `parity/scenarios/id-prefix.json`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestNextID_Fresh_PrintsBareID`, `TestNextID_JSON_IDOnly`\n- `TestIDPrefix_NoArgument_PrintsPrefix`\n- `TestIDPrefix_CaseChange_UpdatesIndexConfigAndLog`\n- `TestIDPrefix_SamePrefix_NoOpLogsNothing`\n- `TestIDPrefix_DryRun_WritesNothing`\n- `TestIDPrefix_Refusals_UsageWritesNothing` (`\"\"`, `T`, `s/`; matches Python `test_ids.py:416`)\n- `TestSetIDPrefix_ConfigLagsIndex_RerunRepairs`"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- `next-id` (Python `cli_track.py:235-239`): flags `--root/--json/--lean`. Output is `ids.FormatNext(index, ops.IDFloor(st))` (`ids.go:93`, `ops/items.go:306`): text is the bare id, JSON is `{\"id\": ...}`. Errors from FormatNext: `bad_id`, `corrupt`, `case_collision`. No lock and no `ChangesState`.\n- `id-prefix [prefix] [--dry-run] [--render] [--strict]` (Python `cli_track.py:242-264`; no `--check`):\n  - No argument: text is the prefix, JSON is `{\"prefix\"}`.\n  - With a prefix: JSON is `{from, to, changed, next_id}`, plus `dry_run: true` under `--dry-run`. `next_id` is `FormatID(new, index.NextID, width)` with no sibling floor.\n  - Text: `id prefix is already X; next id N`, or `id prefix changed|would change OLD -> NEW; next id N`.\n  - Under `--dry-run`, `changed` is `(old, cfg prefix) != (new, new)`.\n- Handler: `Locks: alwaysLocks, Mutating: true`. `ChangesState` is false with no prefix or under `--dry-run` (Python `cli.py:176-183,257`).\n- `ops.SetIDPrefix` ports `ops.py:898-914`: run `ids.CheckPrefixChange` first; no-op when index and config already hold the new prefix; otherwise `SaveIndex`, then patch `id.prefix` into the raw config keeping other keys (Python `store.py:636-642`; `ConfigRaw`/`SaveConfigRaw` at `store/texts.go:119,137`), then `Record(st,\"*\",\"id_prefix\",old,new,\"\",\"\")`, all inside `RenderGated`.\n- Have the parity scenario cover `id-prefix --render` with no argument; whether Python renders there was not verified."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./internal/cli/ ./internal/ops/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/id-prefix` passes\n- `go vet ./...` passes"
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
     }
   ],
   "notes": []

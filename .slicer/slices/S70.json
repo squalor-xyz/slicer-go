@@ -1,0 +1,41 @@
+{
+  "id": "S70",
+  "title": "Compare ids and prefixes with Python casefold, not Go EqualFold",
+  "lead": [
+    "Use `pytext.Casefold` wherever Python compares ids or prefixes with `casefold()`, so case-insensitive matches agree with Python on characters such as \"ß\"."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "core",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** the `next-id` and `id-prefix` commands (S54).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "- Python `casefold` maps \"ß\" to \"ss\"; Go `strings.EqualFold(\"ß\", \"SS\")` is false (verified 2026-12-07).\n- So `id-prefix ß` against prefix `SS` gives `usage` in Go (`internal/ids/ids.go:223`) but `bad_id` in Python (`tests/test_ids.py:426-432`, `test_IdPrefix_CasefoldMatchThatIsNotAUsableId_IsBadId`).\n- Found while speccing S54; S39 needs zero diffs."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ids/ids.go`, `internal/ids/ids_test.go`; `internal/unittestscan/scan.go` only if Python casefolds there"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCheckPrefixChange_SharpS_BadID`: index prefix `SS`, width 2, new prefix `ß` gives code `bad_id`\n- A case for each other `EqualFold` site that Python compares with `casefold()`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Replace `strings.EqualFold` with `pytext.Casefold(a) == pytext.Casefold(b)` at each site whose Python counterpart uses `casefold()`: `internal/ids/ids.go:81`, `:124`, `:223`.\n- Check `internal/unittestscan/scan.go:318` against the Python scanner and change it only if Python casefolds there (a `.py` suffix test may use `lower()` or an exact match).\n- Port each matching Python test from `tests/test_ids.py`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/ids/ ./internal/unittestscan/` passes\n- `go vet ./...` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}
