@@ -122,6 +122,37 @@ func TestPaths_FilesAndOverlap(t *testing.T) {
 	}
 }
 
+// A sibling's row counts when claimed or in work; its review or done counts
+// only when this checkout's copy has another status and is not done.
+//
+// ork:passes-on-base
+func TestSiblingCounts(t *testing.T) {
+	cfg := config.New()
+	row := func(status, owner string) *model.Item {
+		return &model.Item{ID: "S01", Status: status, ClaimOwner: owner}
+	}
+	for _, tc := range []struct {
+		name    string
+		sibling *model.Item
+		local   *model.Item
+		want    bool
+	}{
+		{"claimed", row("open", "kim"), row("open", ""), true},
+		{"in work", row("started", ""), nil, true},
+		{"done here too", row("done", ""), row("done", ""), false},
+		{"done there", row("done", ""), row("open", ""), true},
+		{"review there", row("review", ""), row("open", ""), true},
+		{"review here too", row("review", ""), row("review", ""), false},
+		{"done here, review there", row("review", ""), row("done", ""), false},
+		{"open there", row("open", ""), row("started", ""), false},
+		{"unknown here", row("done", ""), nil, false},
+	} {
+		if got := siblingCounts(cfg, tc.sibling, tc.local, cfg.DoneStatus); got != tc.want {
+			t.Errorf("%s: counts = %v; want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
 // The claim cell names the owner, `*` for unclaimed work in progress, the
 // first sibling worktree (+N more), else `-`; a sibling's review shows on
 // an open row as the review status.
