@@ -3348,12 +3348,41 @@
       "id": "S60",
       "title": "stats command",
       "short_title": "stats command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S14"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "492cf5bd-9b22-4db7-9721-3a9578095a51",
+          "kind": "note",
+          "text": "**2026-12-07** — Python reference (read-only), run ork-20261207-031857-88a455dc: round 1 /home/jon/.local/state/ork/t/bf058107b5d24b48/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/bf058107b5d24b48/77bdb253f5073eb1/python-ref, round 3 /home/jon/.local/state/ork/t/bf058107b5d24b48/006f97501d5a8182/python-ref, round 4 /home/jon/.local/state/ork/t/bf058107b5d24b48/cd6001597ba49c26/python-ref; reviewer /home/jon/.local/state/ork/t/bf058107b5d24b48/3b735833065ebf2c/python-ref. Whole src/slicer tree (cli_report.py, cli_queue.py, queries.py, store.py), tests, docs. Do not ask for ../slicer access; use Read/Grep on those paths. Spec-check findings: stats/plan-parallel -r is refused as not_implemented, as list does (internal/cli/queue.go:261; recursive reads belong to S36); plan-parallel --width defaults to 4 (S14 note): apply the default in the handler, as log --limit does (internal/cli/queue.go:909-912). Scenarios are flat parity/scenarios/NAME.json. Windows/macOS CI: tests compare resolved temp paths, use filepath.Join and JSON-escape paths. The orchestrator runs the parity check.",
+          "created_at": "2026-12-07T03:19:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d961e83c-f7ac-401a-9eac-9c7135386362",
+          "kind": "",
+          "text": "**2026-12-07** — `slicer stats` is ported to slicer-go with Python's text and JSON (`stats -r` is not_implemented); the Go suite and vet pass, and the stats parity scenario has not yet run against Python.",
+          "created_at": "2026-12-07T04:55:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -3371,7 +3400,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

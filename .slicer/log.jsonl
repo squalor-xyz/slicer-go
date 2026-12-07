@@ -585,3 +585,7 @@
 {"when": "2026-12-07T03:12:43Z", "item": "S61", "action": "set", "from": "", "to": "", "note": "parent S16→-"}
 {"when": "2026-12-07T03:17:03Z", "item": "S59", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-07T03:18:46Z", "item": "config.files_section", "action": "config", "from": "", "to": "Files", "note": ""}
+{"when": "2026-12-07T03:19:07Z", "item": "S60", "action": "note", "from": "", "to": "", "note": "Python reference (read-only), run ork-20261207-031857-88a455", "by": "Jon Robbins"}
+{"when": "2026-12-07T03:19:09Z", "item": "S60", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T04:55:40Z", "item": "S60", "action": "note", "from": "", "to": "", "note": "`slicer stats` is ported to slicer-go with Python's text and", "by": "Jon Robbins"}
+{"when": "2026-12-07T04:55:40Z", "item": "S60", "action": "status", "from": "started", "to": "done", "note": "`slicer stats` is ported to slicer-go with Python's text and JSON (`stats -r` is not_implemented); the Go suite and vet pass, and the stats parity scenario has not yet run against Python.", "by": "Jon Robbins"}

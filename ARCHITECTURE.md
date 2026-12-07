@@ -279,6 +279,13 @@ imports none of it: `land` calls `relayrun.ListRuns` in `internal/cli` between
 `ops.CheckLanding` and `ops.Done`. Every event stamps the clock, so the
 `relay-run` parity scenario seeds a ledger of old stamps and runs only read
 commands, and the commands that write have Go unit tests.
+S60 ports `slicer stats` (`internal/cli/stats.go`) with Python's text and JSON:
+completion (only `done_status` is done, retired items stay in the total, and
+the percent rounds half to even), counts by status, size, tree and release
+target (`by_pass` is the old name of `by_release_target`) with the most
+frequent first, and each tree's statuses in the order its items first show
+them. The `stats` parity scenario compares them. `stats -r` is code
+`not_implemented` until its port lands.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
