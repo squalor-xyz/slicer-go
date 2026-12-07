@@ -48,7 +48,11 @@ does. S09 adds id allocation to
 `internal/ids` as a library: `Allocate` and `FormatNext` read the `next_id`
 high-water mark, refuse a reused id, a case-only clash and a lowered
 `next_id`, and `CheckPrefixChange` allows only a case change of the prefix.
-The `next-id` and `id-prefix` commands are not ported yet. S17 adds the
+S54 ports the `next-id` and `id-prefix` commands over it: `next-id` reads the
+id the next `add` would take, sibling worktrees' counters included, and
+`id-prefix` prints the prefix or changes its case through `ops.SetIDPrefix`,
+which writes the index, the `id.prefix` key of `config.json` and one history
+line. S17 adds the
 pure `internal/prose` package and the read commands it serves, whose output
 the `prose` and `prose-edge` parity scenarios compare with Python byte for
 byte: `goals` (prose without its trailing newlines, with its goal and

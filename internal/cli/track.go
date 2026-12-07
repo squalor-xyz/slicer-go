@@ -14,6 +14,7 @@ import (
 
 	"github.com/squalor-xyz/slicer-go/internal/check"
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	idlib "github.com/squalor-xyz/slicer-go/internal/ids"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/ops"
@@ -55,6 +56,10 @@ func init() {
 	}
 	handlers["land"] = Handler{Run: runLand, Locks: alwaysLocks}
 	handlers["refs"] = Handler{Run: runRefs, Locks: func(a *Args) bool { return a.Bool("fix") }}
+	handlers["next-id"] = Handler{Run: runNextID}
+	// id-prefix locks even to read, but only a real change is a state change.
+	handlers["id-prefix"] = Handler{Run: runIDPrefix, Locks: alwaysLocks, Mutating: true,
+		ChangesState: func(a *Args) bool { return a.Has("prefix") && !a.Bool("dry_run") }}
 }
 
 func alwaysLocks(*Args) bool { return true }
@@ -420,6 +425,65 @@ func runSort(ctx *Context) (int, error) {
 		text = fmt.Sprintf("sorted by %s: %d item(s) moved", by, moved)
 	}
 	payload := jsonio.Object{{Key: "by", Value: jsonio.String(by)}, {Key: "moved", Value: jsonio.Int(moved)}}
+	return emit(ctx, payload, text)
+}
+
+// runNextID prints the id the next add would take, as Python cmd_next_id.
+func runNextID(ctx *Context) (int, error) {
+	st, err := store.Load(ctx.Args.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	id, err := idlib.FormatNext(st.Index, ops.IDFloor(st))
+	if err != nil {
+		return 0, err
+	}
+	return emit(ctx, jsonio.Object{{Key: "id", Value: jsonio.String(id)}}, id)
+}
+
+// runIDPrefix prints the id prefix, or changes its case, as Python
+// cmd_id_prefix. --render renders in every form but a --dry-run.
+func runIDPrefix(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	if !a.Has("prefix") {
+		if err := ctx.Mutate(st, func() error { return nil }); err != nil {
+			return 0, err
+		}
+		prefix := st.Index.IDPrefix
+		return emit(ctx, jsonio.Object{{Key: "prefix", Value: jsonio.String(prefix)}}, prefix)
+	}
+	prefix, dryRun := a.String("prefix"), a.Bool("dry_run")
+	var old string
+	var changed bool
+	if dryRun {
+		if err := idlib.CheckPrefixChange(st.Index, prefix); err != nil {
+			return 0, err
+		}
+		old = st.Index.IDPrefix
+		changed = old != prefix || st.Config.IDPrefix != prefix
+	} else if err := ctx.Mutate(st, func() error {
+		var err error
+		old, changed, err = ops.SetIDPrefix(st, prefix)
+		return err
+	}); err != nil {
+		return 0, err
+	}
+	nextID := idlib.FormatID(prefix, st.Index.NextID, st.Index.IDWidth)
+	payload := jsonio.Object{{Key: "from", Value: jsonio.String(old)}, {Key: "to", Value: jsonio.String(prefix)},
+		{Key: "changed", Value: jsonio.Bool(changed)}, {Key: "next_id", Value: jsonio.String(nextID)}}
+	verb := "changed"
+	if dryRun {
+		payload = append(payload, jsonio.Member{Key: "dry_run", Value: jsonio.Bool(true)})
+		verb = "would change"
+	}
+	text := fmt.Sprintf("id prefix %s %s -> %s; next id %s", verb, old, prefix, nextID)
+	if !changed {
+		text = fmt.Sprintf("id prefix is already %s; next id %s", prefix, nextID)
+	}
 	return emit(ctx, payload, text)
 }
 

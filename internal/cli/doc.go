@@ -142,6 +142,20 @@
 // references (ops.FixRefs), and --render and --strict apply only with --fix
 // and render only when something was fixed.
 //
+// track.go also registers next-id and id-prefix (S54). next-id takes no lock
+// and prints the id the next add would take, or {id}: this checkout's
+// counter, raised to clear sibling worktrees' (ops.IDFloor), with codes
+// bad_id, corrupt and case_collision when there is none to hand out.
+// id-prefix is wrapped and runs under the project lock in every form, but is a
+// state change only with a prefix and no --dry-run, so only then does a merge
+// in progress refuse it and a stale render heal. With no argument it prints
+// the prefix or {prefix}. With one, which may differ from the current prefix
+// in case only (else code usage), it runs ops.SetIDPrefix and prints "id
+// prefix changed OLD -> NEW; next id ID", "id prefix is already NEW; next id
+// ID", or {from, to, changed, next_id}; --dry-run writes nothing, says "would
+// change" and adds dry_run. That next id is this checkout's counter alone.
+// --render renders even with no argument or nothing to change.
+//
 // setup.go registers `slicer init` (S18), without the project lock: it runs
 // ops.Init on --root or the working directory and prints "initialised DIR",
 // "next id ID" when --id was given, a relay-roles hint while no
