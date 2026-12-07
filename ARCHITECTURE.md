@@ -279,6 +279,16 @@ imports none of it: `land` calls `relayrun.ListRuns` in `internal/cli` between
 `ops.CheckLanding` and `ops.Done`. Every event stamps the clock, so the
 `relay-run` parity scenario seeds a ledger of old stamps and runs only read
 commands, and the commands that write have Go unit tests.
+S61 ports `plan-parallel` (`internal/queries/parallel.go`,
+`internal/cli/parallel.go`): next's pool, blocked items included, split into
+sets of up to `--width` items (default 4). An item joins the first set where
+its dependencies are in earlier sets or in flight and its `files_section`
+paths, less `overlap_ignore`, overlap no item of the set; each row says why it
+is not in an earlier one. Started items are listed in flight and hold their
+paths out of the first set. The JSON key for the sets is `waves`, but they are
+not the owner's planned waves, which only show in `wave_conflicts`. It writes
+nothing, exits 2 when there is no set and needs `files_section` (code
+`usage`). The `plan-parallel` parity scenario compares it.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 

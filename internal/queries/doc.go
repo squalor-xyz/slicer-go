@@ -15,6 +15,9 @@
 // to K items, each dependency before its dependents, optionally with disjoint
 // files. --ready's preference moves ready items ahead inside their group only.
 //
+// parallel.go holds plan-parallel: that same pool split into sets of items
+// that can run side by side, by dependencies and files.
+//
 // removal.go holds the reads behind remove, retire and remove --purge (S22):
 // Blockers, the reasons not to remove an item; ReclaimCheck, whether a purge
 // frees the id (the most recent id, unreferenced, named by no commit subject);

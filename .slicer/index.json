@@ -3378,12 +3378,41 @@
       "id": "S61",
       "title": "plan-parallel command",
       "short_title": "plan-parallel command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S14"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d2b5d3c2-aef0-4042-a420-56a560c194bd",
+          "kind": "note",
+          "text": "**2026-12-07** — Python reference (read-only), run ork-20261207-031858-534a919f: round 1 /home/jon/.local/state/ork/t/2b1be5faafa899ff/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/2b1be5faafa899ff/77bdb253f5073eb1/python-ref, round 3 /home/jon/.local/state/ork/t/2b1be5faafa899ff/006f97501d5a8182/python-ref, round 4 /home/jon/.local/state/ork/t/2b1be5faafa899ff/cd6001597ba49c26/python-ref; reviewer /home/jon/.local/state/ork/t/2b1be5faafa899ff/3b735833065ebf2c/python-ref. Whole src/slicer tree (cli_report.py, cli_queue.py, queries.py, store.py), tests, docs. Do not ask for ../slicer access; use Read/Grep on those paths. Spec-check findings: stats/plan-parallel -r is refused as not_implemented, as list does (internal/cli/queue.go:261; recursive reads belong to S36); plan-parallel --width defaults to 4 (S14 note): apply the default in the handler, as log --limit does (internal/cli/queue.go:909-912). Scenarios are flat parity/scenarios/NAME.json. Windows/macOS CI: tests compare resolved temp paths, use filepath.Join and JSON-escape paths. The orchestrator runs the parity check.",
+          "created_at": "2026-12-07T03:19:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3d39b85b-1130-434d-87bc-a58af64ac651",
+          "kind": "",
+          "text": "**2026-12-07** — Ported `slicer plan-parallel` (queries and CLI, with tests, parity scenario and docs); wave conflicts follow Python (dependency planned in a later wave), not file overlap as the failing-test text reads; full Go suite and vet pass, parity not yet run.",
+          "created_at": "2026-12-07T05:05:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -3401,7 +3430,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
