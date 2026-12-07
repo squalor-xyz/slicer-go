@@ -1,0 +1,41 @@
+{
+  "id": "S65",
+  "title": "Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)",
+  "lead": [
+    "Port Python `note_pack.select` and use it for `next --ready` and `show` with `--min-trust` and `--notes-budget`, including `stale_after` expiry, which only applies while packing."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "queries",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** `next --show`, `--start-to`, `-r`.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "- Go refuses packing as `not_implemented` at `internal/cli/next.go:73-74` and `internal/cli/queue.go:623-624`.\n- Python behaviour: `slicer/docs/commands.md:170-199`, `note_pack.py`, tests in `tests/test_note_pack.py:28-268`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/queries/notepack.go` (new), `internal/cli/next.go`, `internal/cli/queue.go`, `internal/cli/doc.go`, `ARCHITECTURE.md`, tests, `parity/scenarios/note-pack.json`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSelect_RankTrustThenCreated_StoredOrderTies`\n- `TestSelect_ReasonPrecedence_RetractedKindExpiredTrustBudget`\n- `TestSelect_Budget_CountsRunesAndSeparators_SkipsOversize`\n- `TestSelect_LegacySliceNotes_StableIDsShareBudget`\n- `TestSelect_MalformedStaleAfter_Corrupt`\n- `TestShow_MinTrust_EmitsNotePackManifest`\n- `TestNextReady_Batch_IndependentBudgetsOneClock`\n- `TestNextStart_BadExpiry_ClaimsNothing`"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Port `note_pack.py:41-91` as is: candidates are item records, then `slice-legacy-N` entries (unverified, no kind). A note is `expired` when `stale_after <= now`; a malformed `stale_after` is `corrupt`. Stable sort by trust index, then known creation date, then that date descending. Budget cost is the rune count of `Display()` (`model.go:164`) plus 1 per selected note after the first.\n- Read times with `pytext.FromISOFormat` (`internal/pytext/iso.go:24`) and trust with `NoteRecord.Trust` (`model.go:154`).\n- Manifest keys in order: `selected_ids`, `omitted[{id,reason}]`, `characters`, `budget` (null when unlimited), `min_trust`.\n- Capture one UTC time per invocation (Python `cli_queue.py:187-192`).\n- Extend `noteProjection` (`next.go:433`) as `_note_projection` does (`cli_queue.py:166-184`) and add `note_pack` to every projection (`cli_queue.py:200-215`, `:977-1001`). `output.Lean` already keeps `note_pack` (`output.go:116`).\n- Text output appends the selected notes, then `Note pack  ` and the Python `json.dumps` form (`, ` and `: ` separators, non-ASCII kept).\n- Validate packs inside `rejectUnknownSections` (`next.go:556`) so a bad pack fails before `--start` claims anything."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/queries/ ./internal/cli/` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/note-pack` passes (give notes a stale-after time far in the past or future so the result does not depend on the clock)\n- `go vet ./...` passes"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}

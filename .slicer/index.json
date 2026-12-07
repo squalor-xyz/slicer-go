@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 70,
+  "next_id": 71,
   "preamble": "",
   "passes": [],
   "items": [
@@ -2590,7 +2590,8 @@
         "S22",
         "S23",
         "S54",
-        "S69"
+        "S69",
+        "S70"
       ],
       "note_records": [
         {
@@ -3844,7 +3845,7 @@
       "title": "Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)",
       "short_title": "Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S23"
       ],
@@ -3868,7 +3869,9 @@
       "fields": {
         "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "queries"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -4058,6 +4061,38 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S70",
+      "title": "Compare ids and prefixes with Python casefold, not Go EqualFold",
+      "short_title": "ids casefold parity",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S09"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "core"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }
