@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -1058,6 +1059,9 @@ func TestTui_Write_KeepsAConcurrentChange(t *testing.T) {
 }
 
 func TestTui_Write_RefusedWhileLocked(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no flock, so the project lock never refuses a writer")
+	}
 	root := newProject(t, "First")
 	m := open(t, root)
 	release, err := store.ProjectLock(root, 1)
