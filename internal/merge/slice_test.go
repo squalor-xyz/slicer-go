@@ -4,8 +4,11 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 )
 
 // slice is a slice file with the given sections and notes.
@@ -160,7 +163,11 @@ func TestMerge_UnreadableFiles(t *testing.T) {
 			t.Fatal(err)
 		}
 		err := driver.run(b, o, th)
-		if want := "[Errno 2] No such file or directory: '" + th + "'"; err == nil || err.Error() != want {
+		want := "[Errno 2] No such file or directory: " + pytext.Repr(th)
+		if runtime.GOOS == "windows" {
+			want = "[WinError 2] The system cannot find the file specified: " + pytext.Repr(th)
+		}
+		if err == nil || err.Error() != want {
 			t.Errorf("%s: error = %v; want %q", driver.name, err, want)
 		}
 		b, o, th = three(t, base, "\xff", good)

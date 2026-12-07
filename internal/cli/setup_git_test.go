@@ -7,11 +7,13 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
@@ -97,7 +99,11 @@ func TestMergeSliceCommand_ExitCodes(t *testing.T) {
 	writeFile(t, filepath.Join(dir, "ours"), doc("a"))
 	missing := filepath.Join(dir, "theirs")
 	code, _, errOut = run(t, "merge-slice", filepath.Join(dir, "base"), filepath.Join(dir, "ours"), missing)
-	if want := "slicer: [Errno 2] No such file or directory: '" + missing + "'\n"; code != 3 || errOut != want {
+	want := "slicer: [Errno 2] No such file or directory: " + pytext.Repr(missing) + "\n"
+	if runtime.GOOS == "windows" {
+		want = "slicer: [WinError 2] The system cannot find the file specified: " + pytext.Repr(missing) + "\n"
+	}
+	if code != 3 || errOut != want {
 		t.Errorf("missing input = %d, %q; want 3, %q", code, errOut, want)
 	}
 }
@@ -167,6 +173,9 @@ func TestSetupGit_Hook_Behaviour(t *testing.T) {
 		t.Errorf("payload = %+v", doc)
 	}
 
+	if runtime.GOOS == "windows" {
+		t.Skip("the stub slicer is a shell script that Windows cannot exec by its shebang")
+	}
 	sh, err := exec.LookPath("sh")
 	if err != nil {
 		t.Skip("sh is not on PATH")
@@ -225,7 +234,11 @@ func TestSetupGit_Attributes_Refreshes(t *testing.T) {
 	want := pythonInitTree(t)[".gitattributes"]
 
 	code, out, errOut := run(t, "setup-git", "--attributes", "--root", filepath.Join(root, "sub"))
-	report := "wrote " + attributes + "\nadded feedback.md, feedback-reported.json, relay-runs.jsonl to " + ignore + "\n"
+	added := "feedback.md, feedback-reported.json, relay-runs.jsonl"
+	if !lockingWorks(t, root) {
+		added += ", lock" // no project lock ran first to add its line
+	}
+	report := "wrote " + attributes + "\nadded " + added + " to " + ignore + "\n"
 	if code != 0 || out != commands || errOut != report {
 		t.Fatalf("setup-git --attributes = %d, %q, %q; want %q", code, out, errOut, report)
 	}

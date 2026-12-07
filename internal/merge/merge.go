@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"runtime"
 	"strings"
 	"syscall"
 	"unicode"
@@ -38,15 +39,23 @@ func readText(path string) (string, error) {
 		if !errors.As(err, &errno) {
 			return "", err
 		}
-		reason := errno.Error()
-		first, size := utf8.DecodeRuneInString(reason)
-		return "", &serr.SlicerError{Code: "io", Message: fmt.Sprintf("[Errno %d] %c%s: %s",
-			int(errno), unicode.ToUpper(first), reason[size:], pytext.Repr(path))}
+		return "", &serr.SlicerError{Code: "io", Message: osErrorText(errno, path)}
 	}
 	if !utf8.Valid(data) {
 		return "", &NotTextError{Path: path}
 	}
 	return jsonio.UniversalNewlines(string(data)), nil
+}
+
+// osErrorText is the text of Python's OSError for errno on path. Windows
+// Python raises WinError with the system message minus its final period.
+func osErrorText(errno syscall.Errno, path string) string {
+	reason := errno.Error()
+	if runtime.GOOS == "windows" {
+		return fmt.Sprintf("[WinError %d] %s: %s", int(errno), strings.TrimSuffix(reason, "."), pytext.Repr(path))
+	}
+	first, size := utf8.DecodeRuneInString(reason)
+	return fmt.Sprintf("[Errno %d] %c%s: %s", int(errno), unicode.ToUpper(first), reason[size:], pytext.Repr(path))
 }
 
 func writeJSON(path string, v jsonio.Value) error {
