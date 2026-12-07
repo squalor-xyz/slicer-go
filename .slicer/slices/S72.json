@@ -1,0 +1,39 @@
+{
+  "id": "S72",
+  "title": "Resolve the existing prefix of a missing path, as Python's `Path.resolve` does",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261207-122142-ab243104 for S36 (discovered from S36):\n\nResolve the existing prefix of a missing path, as Python's `Path.resolve` does\n`store.resolve` (`internal/store/store.go:77-88`, older than this slice) returns the unresolved absolute path when the target is missing. My probe ran `snapshot --json --root link/missing`, where `link` is a symlink. The entry's `root` and message held `.../link/missing`; by Python's documented `resolve()` they would hold `.../real/missing`. I did not run Python. This could go as a note on S39.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

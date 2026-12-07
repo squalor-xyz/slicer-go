@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 72,
+  "next_id": 73,
   "preamble": "",
   "passes": [],
   "items": [
@@ -4151,6 +4151,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S72",
+      "title": "Resolve the existing prefix of a missing path, as Python's `Path.resolve` does",
+      "short_title": "Resolve the existing prefix of a missing path, as Python's `Path.resolve` does",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S36",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261207-122142-ab243104-later-1",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
