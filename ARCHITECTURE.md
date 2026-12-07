@@ -345,9 +345,7 @@ command takes no project lock. Each write takes it without waiting, reads the
 state again under it, refuses during a git merge and heals a stale render
 first, where Python writes unlocked from the state it holds. `d` uses
 `ops.Done`, which records the actor. The model is a Bubble Tea model, and its
-tests drive `Update` and `View` directly. The wizard, relay roles, relay
-requests, relay board, catalog and marks arrive with S38, so their keys are
-absent.
+tests drive `Update` and `View` directly.
 S36 ports `-r` on `list`, `check`, `status`, `stats` and `next`
 (`internal/cli/recursive.go`) and `slicer snapshot` (`internal/snapshot`,
 `internal/cli/snapshot.go`). `store.DiscoverAll` finds every project at or
@@ -361,6 +359,17 @@ read again. The parts are the command handlers' own JSON, collected over one
 loaded state. Neither takes the project lock. Of the commands, only `snapshot`
 prints the code-location warning so far. A fingerprint's file number is 0 on
 platforms without a Unix `stat`. The `snapshot` parity scenario compares both.
+S38 completes the TUI (`tui_wizard.py` and the rest of `tui.py`): the guided
+wizard (`w`, and offered when the roadmap opens with no items), session-only
+queue marks (`m`), relay roles (`R`), relay requests (`Q`), the relay board
+(`b`) and the catalog (`C`). The wizard keeps its answers apart from the project
+until the final save, which appends the items through `ops.ApplyOutline`, each
+promoted to a slice, and renders under the same lock. That save also passes the
+sibling worktrees' id floor (`ops.IDFloor`), which Python's wizard does not.
+Relay roles and requests read the role matrix and write nothing. The board reads
+the relay run ledger with `relayrun.ListRuns`, redraws on a 250 ms timer that
+runs only while it is open and re-reads every two seconds. `Space` in the
+catalog cites or uncites a record through `ops`.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -401,7 +410,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/verify` | `verify.py` | Integrity verification |
 | `internal/check` | `check.py` | Composition of render, sync and verify, and the advisory warnings |
 | `internal/cli` | `cli.py` and `cli_*.py` | CLI entry, parsing and handlers |
-| `internal/tui` | `tui.py`, `tui_style.py` | The interactive terminal view; the only package that imports third-party code |
+| `internal/tui` | `tui.py`, `tui_style.py`, `tui_wizard.py` | The interactive terminal view; the only package that imports third-party code |
 
 `cmd/slicer/main.go` is the executable entry point. `parity` is test support
 only: it runs JSON scenarios through the Python slicer and slicer-go and

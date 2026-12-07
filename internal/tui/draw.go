@@ -135,25 +135,50 @@ func (m *Model) draw(c *canvas) {
 		c.put(1, 0, "Session preserved; q quits from the normal view.", role("normal"), wholeLine)
 		return
 	}
+	// The wizard and its offer take the whole screen, with no status line.
+	switch m.mode {
+	case offerView:
+		m.drawOffer(c)
+		return
+	case wizardView:
+		m.drawWizard(c)
+		return
+	}
 	hints, statusY, visible := m.layout()
 	switch m.mode {
 	case filterMode, sortMode, helpMode:
 		m.drawChoices(c, visible)
+	case rolesView, requestView:
+		m.drawOverlay(c, visible)
+	case catalogView:
+		m.drawCatalog(c, visible)
+	case boardView:
+		m.drawBoard(c, visible)
 	default:
 		m.drawPanes(c, visible)
 	}
-	c.put(statusY, 0, m.status(), role("dim"), wholeLine)
+	// Under an open question, a message takes the status line's place.
+	if m.asking != nil && m.message != "" {
+		c.put(statusY, 0, m.feedback(), role(m.severity), wholeLine)
+	} else {
+		c.put(statusY, 0, m.status(), role("dim"), wholeLine)
+	}
 	labels := map[mode]string{
 		searchMode: "Search", jumpMode: "Jump to ID", moveMode: "Move to position",
 		noteMode: map[string]string{"handoff": "Handoff note, optional", "retract": "Retract reason, required",
 			"reject": "Reject verdict, required"}[m.noteAction],
 	}
-	if label, asking := labels[m.mode]; asking {
+	switch label, asking := labels[m.mode]; {
+	case m.asking != nil:
+		c.put(statusY+1, 0, m.asking.line(), selectable("", true, true), wholeLine)
+	case asking:
 		// A long input keeps its end, where the cursor is.
 		prompt := []rune(label + " (Enter accepts, Esc cancels): " + m.text)
 		prompt = prompt[max(0, len(prompt)-max(1, m.width-1)):]
 		c.put(statusY+1, 0, string(prompt), selectable("", true, true), wholeLine)
-	} else {
+	case m.mode == boardView && m.boardError != "":
+		c.put(statusY+1, 0, "Error: relay ledger: "+m.boardError, role("error"), wholeLine)
+	default:
 		c.put(statusY+1, 0, m.feedback(), role(m.severity), wholeLine)
 	}
 	for n, hint := range hints {

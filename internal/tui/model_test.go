@@ -422,8 +422,14 @@ func TestTui_Help_ListsTheKeysAndScrolls(t *testing.T) {
 		"x            Send a review back to open; a note is required",
 		"l            Release the item's claim and keep its status",
 		"v            Cycle the unfinished, in-work, and review queues",
+		"w            Create roadmap items with the guided wizard",
+		"b            Relay board: live slice-relay runs; j/k or arrows scroll, b, q or Esc closes",
+		"m            Toggle a session-only mark on the queue item",
+		"Q            Compose a relay request for marked items or the selected slice",
+		"C            Catalog: j/k choose a record, Space cites or uncites; C, q or Esc closes",
+		"R            Relay role matrix; Enter recommends roles for the selected slice",
 		"q / Esc      Quit")
-	wantNoScreen(t, m, "Tab panes", "Relay board", "wizard", "Catalog")
+	wantNoScreen(t, m, "Tab panes")
 	press(m, "d", "?")
 	wantNoScreen(t, m, "Help:")
 	if item(t, m.root, "S04").Status != "started" {
@@ -452,8 +458,8 @@ func TestTui_Shortcuts_PackWholeHints(t *testing.T) {
 		if rows != tc.rows {
 			t.Errorf("width %d: %d shortcut rows, want %d:\n%s", tc.width, rows, tc.rows, screen(m))
 		}
-		wantScreen(t, m, "h handoff", "v view", "i detail", "j/k move")
-		wantNoScreen(t, m, "x reject", "l release", "b board")
+		wantScreen(t, m, "h handoff", "v view", "b board", "i detail", "j/k move")
+		wantNoScreen(t, m, "x reject", "l release")
 	}
 }
 

@@ -100,6 +100,7 @@ const (
 	noteEntry
 	newNoteEntry
 	newItemEntry
+	wizardEntry // a section of the wizard's draft; never written by apply
 )
 
 // entry is one thing the editor can open: a field, a block of a slice, a note

@@ -4,12 +4,14 @@
 package tui
 
 import (
+	"maps"
 	"math"
 	"os"
 	"os/exec"
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	tea "charm.land/bubbletea/v2"
@@ -17,6 +19,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/queries"
+	"github.com/squalor-xyz/slicer-go/internal/relayrun"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
@@ -32,6 +35,12 @@ const (
 	filterMode
 	sortMode
 	helpMode
+	offerView  // the offer to start the wizard on an empty roadmap
+	wizardView // the wizard
+	rolesView  // the relay role matrix and its recommendation
+	requestView
+	catalogView
+	boardView // the relay board
 )
 
 // The detail pane shows one of these for an item; `i` cycles them in order.
@@ -49,6 +58,8 @@ type Model struct {
 	root     string
 	exec     func(*exec.Cmd, tea.ExecCallback) tea.Cmd
 	siblings func(*store.State) (map[string][]queries.Sibling, []queries.SiblingOnly)
+	now      func() time.Time
+	after    func(time.Duration, tea.Msg) tea.Cmd // sends the message later
 
 	st            *store.State
 	width, height int
@@ -85,6 +96,22 @@ type Model struct {
 	draft         filters
 	choiceAt      int
 	helpAt        int
+	wizard        *wizard // the unfinished draft, nil when the wizard is closed
+
+	marks     map[string]bool // the queue items a relay request takes
+	overlay   []string        // the text of the open relay view
+	overlayAt int
+	asking    *rolesPrompt // the open yes/no question, nil when none is
+	targets   []string     // the slices of the open relay request
+	catalogAt int
+
+	// The relay board: the runs as of the last load, the frames since it
+	// opened, the frame of that load, the first line shown, which opening this
+	// is, and why the last load failed ("" when it did not).
+	runs                    []*relayrun.Run
+	boardFrame, boardLoaded int
+	boardAt, boardOpening   int
+	boardError              string
 
 	// Whether the render is stale, as of the last check. The check is a full
 	// plan and compare, so it runs on open and after each action that can
@@ -102,19 +129,24 @@ func New(root string) (*Model, error) {
 		root:     st.Root,
 		exec:     tea.ExecProcess,
 		siblings: queries.SiblingWork,
-		st:       st,
+		now:      relayrun.Now,
+		after: func(d time.Duration, msg tea.Msg) tea.Cmd {
+			return tea.Tick(d, func(time.Time) tea.Msg { return msg })
+		},
+		st: st,
 		// Bubble Tea itself downsamples to what the terminal can show.
 		palette:   newPalette(os.Getenv("NO_COLOR") != ""),
 		filters:   initialFilters(st),
 		sortField: "ranked",
 		sortDesc:  true,
 		driftDue:  true,
+		marks:     map[string]bool{},
 	}
 	m.refresh()
 	return m, nil
 }
 
-// Init starts no command: the view changes only on input.
+// Init starts no command: only the relay board changes without input.
 func (m *Model) Init() tea.Cmd { return nil }
 
 func (m *Model) kind() rowKind { return m.selected.kind }
@@ -151,7 +183,8 @@ func (m *Model) refresh() {
 			items = append(items, it)
 		}
 	}
-	listing := itemRows(m.st, sortItems(m.st, items, m.sortField, m.sortDesc, m.elsewhere), m.elsewhere, m.paneWidth())
+	maps.DeleteFunc(m.marks, func(id string, _ bool) bool { return m.st.Index.Get(id) == nil })
+	listing := itemRows(m.st, sortItems(m.st, items, m.sortField, m.sortDesc, m.elsewhere), m.elsewhere, m.marks, m.paneWidth())
 	indent := numberWidth(len(listing)) + 2
 	listing = append(listing, proseRows(m.st, indent)...)
 	// Like `list`, the sibling-only block ignores the filters and comes last.
@@ -192,7 +225,13 @@ func (m *Model) selectRow(id rowID) {
 	m.selected = id
 }
 
-func (m *Model) notify(res result) { m.message, m.severity = res.message, res.severity }
+// notify shows res; an empty message clears the line.
+func (m *Model) notify(res result) {
+	if res.message == "" {
+		res.severity = ""
+	}
+	m.message, m.severity = res.message, res.severity
+}
 
 func (m *Model) say(message string) { m.notify(info(message)) }
 
@@ -261,10 +300,15 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.press(msg)
 	case tea.PasteMsg:
 		m.paste(msg.Content)
+	case boardTickMsg:
+		return m, m.nextFrame(msg)
 	case editedMsg:
-		if msg.err != nil {
+		switch {
+		case msg.request.kind == wizardEntry:
+			m.wizardEdited(msg)
+		case msg.err != nil:
 			m.accept(failed(msg.err))
-		} else {
+		default:
 			m.accept(m.apply(msg.request, msg.body))
 		}
 		m.refresh()
@@ -285,6 +329,18 @@ func (m *Model) typed(text string) {
 // paste fills the open prompt. Outside a prompt the text is never read: every
 // prompt starts its own.
 func (m *Model) paste(text string) {
+	if m.mode == wizardView {
+		// As for a key, a draft that is off screen takes no input.
+		if m.width < minWidth || m.height < minHeight {
+			return
+		}
+		m.wizard.input(text)
+		return
+	}
+	if m.asking != nil {
+		m.asking.input(text)
+		return
+	}
 	m.typed(text)
 	if m.mode == searchMode {
 		m.filters.query = m.text
@@ -329,6 +385,18 @@ func (m *Model) press(msg tea.KeyPressMsg) tea.Cmd {
 		m.sortKey(k)
 	case helpMode:
 		m.helpKey(k)
+	case offerView:
+		m.offerKey(k)
+	case wizardView:
+		return m.wizardKey(msg)
+	case rolesView:
+		m.rolesKey(msg)
+	case requestView:
+		m.requestKey(msg)
+	case catalogView:
+		m.catalogKey(k)
+	case boardView:
+		m.boardKey(k)
 	default:
 		return m.normalKey(msg)
 	}
@@ -558,6 +626,19 @@ func (m *Model) normalKey(msg tea.KeyPressMsg) tea.Cmd {
 		return tea.Quit
 	case "help":
 		m.mode, m.helpAt = helpMode, 0
+	case "wizard":
+		m.openWizard()
+	case "mark":
+		m.toggleMark()
+	case "request":
+		m.openRequest()
+	case "roles":
+		m.openRoles()
+	case "board":
+		return m.openBoard()
+	case "catalog":
+		m.mode, m.catalogAt = catalogView, 0
+		m.say("")
 	case "search", "jump":
 		m.mode, m.text = jumpMode, ""
 		if action == "search" {

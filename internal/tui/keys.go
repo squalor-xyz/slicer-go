@@ -26,6 +26,11 @@ var bindings = []binding{
 	bind("search", "/", "Search item IDs and titles; Enter accepts, Esc cancels", "/"),
 	bind("filter", "f", "Filter items; Space toggles, Enter applies, Esc cancels", "f"),
 	bind("view", "v", "Cycle the unfinished, in-work, and review queues", "v"),
+	bind("board", "b", "Relay board: live slice-relay runs; j/k or arrows scroll, b, q or Esc closes", "b"),
+	bind("mark", "m", "Toggle a session-only mark on the queue item", "m"),
+	bind("request", "Q", "Compose a relay request for marked items or the selected slice", "Q"),
+	bind("catalog", "C", "Catalog: j/k choose a record, Space cites or uncites; C, q or Esc closes", "C"),
+	bind("roles", "R", "Relay role matrix; Enter recommends roles for the selected slice", "R"),
 	bind("sort", "o", "Sort the view; j/k choose a field, Space flips direction, Enter applies", "o"),
 	bind("clear", "c", "Clear search and all filters (show done and retired too)", "c"),
 	bind("jump", "g", "Jump to ID; reveal hidden items by clearing restrictions", "g"),
@@ -33,6 +38,7 @@ var bindings = []binding{
 	bind("detail", "i", "Cycle the detail pane: details, dependencies, history (read-only; Tab then j/k or arrows scroll)", "i"),
 	bind("edit", "e", "Edit selected detail field/section/note or prose (empty retracts a note)", "e"),
 	bind("add", "a", "Add an item", "a"),
+	bind("wizard", "w", "Create roadmap items with the guided wizard", "w"),
 	bind("reorder_down", "J", "Reorder down (clear restrictions first)", "J"),
 	bind("reorder_up", "K", "Reorder up (clear restrictions first)", "K"),
 	bind("reorder_top", "T", "Move to top (clear restrictions first)", "T"),
@@ -79,7 +85,7 @@ var shortcuts = []struct {
 	{[]string{"search"}, "search"}, {[]string{"filter"}, "filters"}, {[]string{"sort"}, "sort"},
 	{[]string{"clear"}, "show all"}, {[]string{"jump"}, "jump"}, {[]string{"down", "up"}, "move"},
 	{[]string{"help"}, "help"}, {[]string{"quit"}, "quit"}, {[]string{"view"}, "view"},
-	{[]string{"detail"}, "detail"},
+	{[]string{"board"}, "board"}, {[]string{"detail"}, "detail"},
 }
 
 func keyLabel(action string) string {

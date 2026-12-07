@@ -324,9 +324,9 @@ func queueClaim(cell string) string {
 func numberWidth(count int) int { return max(3, len(strconv.Itoa(count))) }
 
 // itemRows are the queue rows of items in that order. The number is the
-// position in the view, and the cells after the status are config
-// tui.columns.
-func itemRows(st *store.State, items []*model.Item, elsewhere map[string][]queries.Sibling, paneWidth int) []row {
+// position in the view, which a marked item shows as [x], and the cells after
+// the status are config tui.columns.
+func itemRows(st *store.State, items []*model.Item, elsewhere map[string][]queries.Sibling, marks map[string]bool, paneWidth int) []row {
 	cfg := st.Config
 	displayed := func(it *model.Item) string { return queries.DisplayedStatus(cfg, it, elsewhere[it.ID]) }
 	var shown []string
@@ -354,7 +354,11 @@ func itemRows(st *store.State, items []*model.Item, elsewhere map[string][]queri
 			marker = "!"
 		}
 		status := displayed(it)
-		text := padLeft(strconv.Itoa(n+1), numbers) + marker + " " + padRight(it.ID, 5) + " " +
+		number := strconv.Itoa(n + 1)
+		if marks[it.ID] {
+			number = "[x]"
+		}
+		text := padLeft(number, numbers) + marker + " " + padRight(it.ID, 5) + " " +
 			padRight(cfg.StatusLabel(status), statusWidth) + " "
 		r := row{rowID: rowID{itemRow, it.ID}, status: status, blocked: blocked}
 		for _, name := range shown {
