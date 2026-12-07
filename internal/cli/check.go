@@ -25,9 +25,6 @@ var commandSpan = regexp.MustCompile("`([^`\n]+)`")
 // closing line, and exit 1 when the check failed. --json prints the report.
 func runCheck(ctx *Context) (int, error) {
 	a := ctx.Args
-	if a.Bool("recursive") {
-		return 0, notImplemented("`slicer check -r`")
-	}
 	st, err := store.Load(a.String("root"))
 	if err != nil {
 		return 0, err

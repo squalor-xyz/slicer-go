@@ -2421,12 +2421,41 @@
       "id": "S36",
       "title": "Snapshot and recursive multi-project reads",
       "short_title": "snapshot and -r",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S16"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5e1a9220-10c5-43ab-9c6e-7ee05cb6e942",
+          "kind": "note",
+          "text": "**2026-12-07** — Python reference is staged read-only at /home/jon/.local/state/ork/t/d246e708ead21942/1e47cdaaaf5efcd7/python-ref (src/slicer incl. store.discover_all, tests, docs, ARCHITECTURE.md); do not read ../slicer. Spec check: Files also needs internal/cli (snapshot command and -r on list, check, status, stats, next) and a Go port of store.discover_all (e.g. internal/store). Replace the not_implemented returns for -r (check.go:28, next.go:36, queue.go:260, stats.go:27, status.go:28 in internal/cli) and update the tests expecting them (check_test.go:121, next_test.go:77 and :110, stats_test.go:190, status_test.go:183). TestSnapshot_TwoProjects_Ordered: two projects come back in argument order for repeated --root, and in sorted relative-path order under -r. Include the -r reads in a parity/scenarios/snapshot*.json scenario. Call vcs.CodeLocationWarning once per root in argument order for snapshot (not per part or per project found by -r); the harness sets SLICER_NO_CODE_WARNING=1, so cover it with a Go test. The orchestrator runs the SLICER_PY_SRC parity check.",
+          "created_at": "2026-12-07T12:21:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "63a12479-8307-4c5d-bd1f-f633d3e8cf12",
+          "kind": "",
+          "text": "**2026-12-07** — S36 implemented (`slicer snapshot`, and `-r` on list, check, status, stats, next) with all three review findings fixed; full suite, vet, gofmt and `slicer check` (with warnings) pass; the SLICER_PY_SRC parity check was not run here and is the orchestrator's.",
+          "created_at": "2026-12-07T13:28:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -2446,7 +2475,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

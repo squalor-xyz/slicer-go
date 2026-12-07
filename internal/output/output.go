@@ -51,6 +51,14 @@ func Emit(payload jsonio.Value, text string, options Options) ([]byte, error) {
 		}
 		return []byte(text + "\n"), nil
 	}
+	if options.Lean {
+		return jsonio.EncodeCompact(Shape(payload, options))
+	}
+	return jsonio.Encode(Shape(payload, options))
+}
+
+// Shape is the value Emit encodes under JSON.
+func Shape(payload jsonio.Value, options Options) jsonio.Value {
 	shaped := payload
 	if options.Lean {
 		shaped = Lean(payload)
@@ -72,10 +80,7 @@ func Emit(payload jsonio.Value, text string, options Options) ([]byte, error) {
 		}
 		shaped = result
 	}
-	if options.Lean {
-		return jsonio.EncodeCompact(shaped)
-	}
-	return jsonio.Encode(shaped)
+	return shaped
 }
 
 func contains(keys []string, key string) bool {

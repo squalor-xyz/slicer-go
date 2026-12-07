@@ -74,7 +74,6 @@ func TestNext_Unported_NotImplemented(t *testing.T) {
 		{[]string{"--status", "later", "--start", "--start-to", "started", "--render"}, "`slicer next --start-to`"},
 		{[]string{"--ready", "--min-trust", "unverified"}, "note packs (--min-trust, --notes-budget)"},
 		{[]string{"--show"}, "`slicer next --show`"},
-		{[]string{"-r"}, "`slicer next -r`"},
 	} {
 		code, stdout, stderr := runSlicer(append([]string{"next", "--root", root}, tc.args...)...)
 		want := "slicer: slicer-go does not implement " + tc.what + " yet\n"
@@ -107,7 +106,6 @@ func TestNext_OwnFlagChecks_BeforeStrict(t *testing.T) {
 	}{
 		{[]string{"--strict", "--notes-kind", "x"}, "slicer: --notes-kind on next requires --ready\n"},
 		{[]string{"--strict", "--owner", "x"}, "slicer: --owner on next requires --start\n"},
-		{[]string{"-r", "--strict"}, "slicer: slicer-go does not implement `slicer next -r` yet\n"},
 		{[]string{"--start", "--strict"}, "slicer: --strict has no effect without --render\n"},
 	} {
 		code, stdout, stderr := runSlicer(append([]string{"next", "--root", root}, tc.args...)...)
@@ -115,6 +113,9 @@ func TestNext_OwnFlagChecks_BeforeStrict(t *testing.T) {
 			t.Errorf("next %v: exit %d, stdout %q, stderr %q; want 2 and %q", tc.args, code, stdout, stderr, tc.want)
 		}
 	}
+	// Under -r the same check answers for each project.
+	expectRun(t, 2, "== . ==\nerror: --strict has no effect without --render\n", "",
+		"next", "--root", root, "-r", "--strict")
 }
 
 // next, find and deps see the work a sibling git worktree holds: next skips

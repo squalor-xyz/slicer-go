@@ -186,11 +186,3 @@ func TestStats_Empty(t *testing.T) {
 		}
 	}
 }
-
-func TestStats_RecursiveNotImplemented(t *testing.T) {
-	code, out, errOut := run(t, "stats", "-r", "--json", "--root", statsProject(t))
-	if code != 2 || !strings.Contains(out, `"code": "not_implemented"`) ||
-		!strings.Contains(errOut, "`slicer stats -r`") {
-		t.Errorf("stats -r = %d, %q, %q", code, out, errOut)
-	}
-}

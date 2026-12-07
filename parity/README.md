@@ -70,7 +70,13 @@ Before comparison, stdout and stderr are normalised:
 - in stdout only, a version token after `slicer ` (`slicer 1.4.2`,
   `slicer 0.0.0-dev`) becomes `slicer <VERSION>`, but only for commands
   whose args include `--version`. The `version` scenario therefore checks
-  the output's shape and exit code, not the version number.
+  the output's shape and exit code, not the version number;
+- in stdout only, for commands whose first argument is `snapshot`, the
+  `"slicer"` value becomes `<VERSION>` and each 12-digit hexadecimal
+  `"fingerprint"` becomes `<FINGERPRINT>`, because a fingerprint hashes the
+  version with file times and file numbers. A `null` fingerprint and every
+  `revision` are compared as printed. A fixture cannot name its own absolute
+  path, so no scenario holds a project with `--since`; the Go tests cover that.
 
 File contents are compared without normalisation, except that in
 `.slicer/log.jsonl` each `"when": "YYYY-MM-DDTHH:MM:SSZ"` becomes

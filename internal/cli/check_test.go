@@ -117,14 +117,6 @@ func TestCheck_SliceFlagProblem(t *testing.T) {
 	}
 }
 
-// TestCheck_Recursive_NotImplemented: -r is not ported.
-func TestCheck_Recursive_NotImplemented(t *testing.T) {
-	root := trackProject(t)
-	if code, out, _ := run(t, "check", "-r", "--json", "--root", root); code != 2 || errorCode(t, out) != "not_implemented" {
-		t.Errorf("check -r = %d, %q; want not_implemented", code, out)
-	}
-}
-
 // failingProject has an open item that depends on an id nothing has, which
 // verify reports as a problem, so check fails.
 func failingProject(t *testing.T) string {

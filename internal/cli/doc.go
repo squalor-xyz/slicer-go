@@ -191,7 +191,7 @@
 // warnings" or "check failed: COUNTS; STEPS"), or the report as JSON. --diff
 // puts each stale file's unified diff (internal/render Unified, cut at 30
 // lines) under its line; the roadmap-only merge leftover gets its own line. It
-// exits 1 when the check failed. -r is code not_implemented.
+// exits 1 when the check failed.
 //
 // next.go registers `slicer next` (S14), without the project lock unless
 // --start is given: Python's
@@ -207,15 +207,38 @@
 // starts the pick, or every item of a batch, for --owner with ops.Start
 // before printing it, and renders as a wrapped command for --render and
 // --strict. Python's next is not wrapped, so its handler sets OwnFlagChecks
-// and runNext's own --strict check runs in Python's order. --start-to, --show, note packs (--min-trust, --notes-budget) and
-// -r are code not_implemented after the usage checks.
+// and runNext's own --strict check runs in Python's order. --start-to, --show
+// and note packs (--min-trust, --notes-budget) are code not_implemented after
+// the usage checks.
 //
 // status.go registers `slicer status` (S59), without the project lock: the
 // Next line (or "nothing unmarked"), the Progress line (item count, rounded
 // percent done and the status tally), the Blocked block, next's skips and the
 // open items only a sibling worktree has; JSON is {next, census, blocked},
-// the skips and only_in_sibling. It exits 0 even with nothing to pick. -r is
-// code not_implemented.
+// the skips and only_in_sibling. It exits 0 even with nothing to pick.
+//
+// recursive.go runs list, check, status, stats and next under -r (S36) once in
+// every project at or below --root, or the working directory, never above it
+// (store.DiscoverAll), with the same handler as without -r. Text output heads
+// each project with "== PATH ==", the path relative to the start and "."
+// for the start itself; --json prints {"projects": [{path, exit, result}]},
+// with error {code, message} instead of result for a project that failed. A
+// directory that cannot be searched is an io entry. The exit is the worst
+// one. It takes no lock and is not refused during a merge. next -r with
+// --start, --render, --owner or --start-to is code usage; no project at all is
+// code no_project.
+//
+// snapshot.go registers `slicer snapshot` (S36), without the project lock: the
+// dashboard view of internal/snapshot for each --root in argument order, or
+// the working directory, and under -r for every project at or below each. It
+// requires --json (code usage) and prints {snapshot, slicer, contract,
+// projects}; --parts picks the parts (default items,goals,runs,status,health;
+// also deps) and --since FILE or - names an earlier reply, whose unchanged
+// parts are answered without a value. A project that fails is an entry with
+// error {code, message, command} and the exit is the worst one. A bad --parts
+// or --since value is one stderr line and exit 2, with no error envelope. The
+// code-location warning (vcs.CodeLocationWarning) goes to stderr once for each
+// --root; no other command prints it yet.
 //
 // prose.go registers the prose, catalog, template, prompt and config
 // commands. The reads (goals, prose list/show, catalog list/show, template

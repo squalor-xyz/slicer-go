@@ -130,6 +130,36 @@ type Context struct {
 
 	// last holds the lines WriteLast kept for the end of the output.
 	last []string
+
+	// collect, when set, takes a read's result instead of Stdout, for -r and
+	// snapshot: the shaped JSON value, or the text.
+	collect func(jsonio.Value)
+	// loaded, when set, is the project's state, already loaded by snapshot.
+	loaded *store.State
+}
+
+// load returns the state of the project --root names, or the one the caller
+// already loaded.
+func (c *Context) load() (*store.State, error) {
+	if c.loaded != nil {
+		return c.loaded, nil
+	}
+	return store.Load(c.Args.String("root"))
+}
+
+// dumpJSON writes payload as it is, compact under --lean and indented
+// otherwise, as Python's _dump_json.
+func dumpJSON(ctx *Context, payload jsonio.Value) error {
+	encode := jsonio.Encode
+	if ctx.Args.Bool("lean") {
+		encode = jsonio.EncodeCompact
+	}
+	b, err := encode(payload)
+	if err != nil {
+		return err
+	}
+	_, err = ctx.Stdout.Write(b)
+	return err
 }
 
 // WriteLast prints a line that must end the text output, after any render
@@ -326,6 +356,15 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 			Message: fmt.Sprintf("slicer-go does not implement `slicer %s` yet", strings.Join(a.Path, " ")),
 			Command: &command}, jsonOut)
 	}
+	// -r reads every project below the start: no merge refusal, lock or flag
+	// check of one project applies. snapshot reads -r itself.
+	if a.Bool("recursive") && path != "snapshot" {
+		code, err := runRecursive(&Context{Args: a, Stdin: d.Stdin, Stdout: stdout, Stderr: stderr, LiveStderr: stderr}, h.Run)
+		if err != nil {
+			return fail(stdout, stderr, slicerError(err, command), jsonOut)
+		}
+		return code
+	}
 	// Python's root is Path(args.root) when --root is given, else the working
 	// directory; the merge refusal names it.
 	project := a.String("root")
@@ -497,13 +536,14 @@ func writeEnvelope(w io.Writer, e *serr.SlicerError) {
 }
 
 // Seams the tests replace: the merge probe the write path runs before and
-// under the project lock, and the two render steps of healReport that read
-// and write the disk. migrate's strict render writes through writeRender too.
-// Nothing else assigns them.
+// under the project lock, the two render steps of healReport that read and
+// write the disk, and the code-location check snapshot runs. migrate's strict
+// render writes through writeRender too. Nothing else assigns them.
 var (
-	requireNoMerge = vcs.RequireNoMerge
-	compareRender  = render.Compare
-	writeRender    = render.WriteAtomic
+	requireNoMerge      = vcs.RequireNoMerge
+	compareRender       = render.Compare
+	writeRender         = render.WriteAtomic
+	codeLocationWarning = vcs.CodeLocationWarning
 )
 
 // silentHealCode reports whether a render.Plan failure of this code is one
