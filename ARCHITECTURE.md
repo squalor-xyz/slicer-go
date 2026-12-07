@@ -94,7 +94,12 @@ catalog lookup, records of a kind, release-target keys, score, quadrant,
 effort order and the log line). `internal/render` exports `RenderSlice`,
 `HeaderLines` and `Citations` for `show`. `list -r` and show's note packs
 (`--min-trust`, `--notes-budget`) are code `not_implemented` until their ports
-land. S19 ports `add`, `set`, `move` and `sort` (`internal/ops/items.go`,
+land. S59 ports `status` (`internal/cli/status.go`): the next pickup, progress,
+blocked and skipped items and sibling-only work, with the item census in
+Python's text and JSON, which the `status` parity scenario compares; `status
+-r` is code `not_implemented`. `list`, `find`, `deps`, `next` and `status`
+share one sibling-worktree reader (`queries.SiblingWork`) and one display title
+(`model.Item.DisplayTitle`). S19 ports `add`, `set`, `move` and `sort` (`internal/ops/items.go`,
 `internal/cli/track.go`): every field flag, filing-key retries, `add
 --section`, batch and stdin `set`, flag adjustments, release target, wave,
 parent and discovery provenance with Python's validation codes and history

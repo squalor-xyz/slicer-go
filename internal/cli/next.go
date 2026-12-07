@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -15,7 +14,6 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/queries"
 	"github.com/squalor-xyz/slicer-go/internal/store"
-	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
 // `slicer next` reads without the project lock. Its one write, --start,
@@ -95,8 +93,9 @@ func selectNext(ctx *Context) (int, error) {
 			return 0, err
 		}
 	}
+	elsewhere, _ := queries.SiblingWork(st)
 	o := queries.Options{
-		Elsewhere: inWorkElsewhere(st), Review: review, Queue: queue, Owner: a.String("owner"),
+		Elsewhere: elsewhere, Review: review, Queue: queue, Owner: a.String("owner"),
 		Flags: a.Strings("flag"), NoFlags: a.Strings("no_flag"), PreferReady: a.Bool("ready"),
 	}
 	if a.Has("tree") {
@@ -366,15 +365,6 @@ func specGapWords(id string, missing, placeholders []string) (string, string) {
 	return strings.Join(parts, " and "), strings.Join(edits, " and ")
 }
 
-// displayTitle is the short title when it is a non-empty string, else the
-// title.
-func displayTitle(it *model.Item) string {
-	if short, ok := it.ShortTitle.(jsonio.String); ok && short != "" {
-		return string(short)
-	}
-	return it.Title
-}
-
 func readyValue(v any) jsonio.Value {
 	switch x := v.(type) {
 	case bool:
@@ -400,7 +390,7 @@ func scoreLines(cfg *config.Config, it *model.Item, eff int) []string {
 		inherited = "^"
 	}
 	return []string{
-		it.ID + "  " + displayTitle(it),
+		it.ID + "  " + it.DisplayTitle(),
 		fmt.Sprintf("     score %d%s · %s", eff, inherited, cfg.StatusLabel(it.Status)),
 	}
 }
@@ -580,52 +570,4 @@ func rejectUnknownSections(a *Args, st *store.State, items []*model.Item) error 
 		}
 	}
 	return nil
-}
-
-// inWorkElsewhere is Python store.in_work_elsewhere: for each item, the
-// sibling worktrees' rows this checkout should see, ordered by worktree
-// path. Claimed and in-work rows always count; review and done count only
-// when this checkout's copy has another status and is not done. It reads
-// nothing when the root is not the top of a git worktree, and skips a
-// sibling whose index or config does not load.
-func inWorkElsewhere(st *store.State) map[string][]queries.Sibling {
-	found := map[string][]queries.Sibling{}
-	if !vcs.AtWorktreeRoot(st.Root) {
-		return found
-	}
-	local := map[string]*model.Item{}
-	for n := range st.Index.Items {
-		local[st.Index.Items[n].ID] = &st.Index.Items[n]
-	}
-	for _, sibling := range vcs.SiblingWorktrees(st.Root) {
-		ix, err := store.ReadIndex(sibling)
-		if err != nil {
-			continue
-		}
-		cfg, err := config.Load(filepath.Join(sibling, store.DirName, store.ConfigName))
-		if err != nil {
-			continue
-		}
-		for n := range ix.Items {
-			it := &ix.Items[n]
-			if !elsewhereCounts(cfg, it, local[it.ID], st.Config.DoneStatus) {
-				continue
-			}
-			found[it.ID] = append(found[it.ID], queries.Sibling{Worktree: filepath.Base(sibling), Owner: it.ClaimOwner, Status: it.Status})
-		}
-	}
-	return found
-}
-
-func elsewhereCounts(cfg *config.Config, it, local *model.Item, localDone string) bool {
-	if it.ClaimOwner != "" || cfg.InWork()[it.Status] {
-		return true
-	}
-	if local == nil || local.Status == localDone || local.Status == it.Status {
-		return false
-	}
-	if it.Status == cfg.DoneStatus {
-		return true
-	}
-	return cfg.ReviewStatus != "" && it.Status == cfg.ReviewStatus
 }

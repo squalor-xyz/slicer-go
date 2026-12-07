@@ -3318,12 +3318,41 @@
       "id": "S59",
       "title": "status command",
       "short_title": "status command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S14"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8437ba98-16f2-4a24-ad88-5055cab21329",
+          "kind": "note",
+          "text": "**2026-12-07** — Python reference (read-only), run ork-20261207-031713-c04a7bc3: round 1 /home/jon/.local/state/ork/t/9d9b5528e34ab1d3/1e47cdaaaf5efcd7/python-ref, round 2 /home/jon/.local/state/ork/t/9d9b5528e34ab1d3/77bdb253f5073eb1/python-ref, round 3 /home/jon/.local/state/ork/t/9d9b5528e34ab1d3/006f97501d5a8182/python-ref, round 4 /home/jon/.local/state/ork/t/9d9b5528e34ab1d3/cd6001597ba49c26/python-ref; reviewer /home/jon/.local/state/ork/t/9d9b5528e34ab1d3/3b735833065ebf2c/python-ref. Whole src/slicer tree (cli_queue.py, cli_report.py, store.py, queries.py), tests, docs. Do not ask for ../slicer access; use Read/Grep on those paths. Owner decision (delegated, recommended): S59 ports status and folds the sibling-work and title helpers; next --show stays not_implemented (later slice). status -r is refused as not_implemented, as list does (internal/cli/queue.go:261); recursive reads belong to S36. Scenarios are flat parity/scenarios/NAME.json. Windows/macOS CI: tests compare resolved temp paths, use filepath.Join and JSON-escape paths. The orchestrator runs the parity check.",
+          "created_at": "2026-12-07T03:17:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6118d7f7-438f-4764-88b1-b6e784822d0c",
+          "kind": "",
+          "text": "**2026-12-07** — `slicer status` is ported and next, find, deps, list and status share queries.SiblingWork and model.Item.DisplayTitle; full Go suite and vet pass and slicer check passes with warnings, but the Python parity run of the new status scenario has not been run by the implementer.",
+          "created_at": "2026-12-07T03:43:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -3341,7 +3370,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
