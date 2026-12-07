@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 71,
+  "next_id": 72,
   "preamble": "",
   "passes": [],
   "items": [
@@ -4094,6 +4094,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S71",
+      "title": "allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected",
+      "short_title": "allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S36",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-allowed-go-run-form-bd8603aa",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

@@ -670,3 +670,5 @@
 {"when": "2026-12-07T12:54:32Z", "item": "S70", "action": "edit", "from": "", "to": "", "note": "boundary"}
 {"when": "2026-12-07T12:54:33Z", "item": "S39", "action": "set", "from": "", "to": "", "note": "depends_on S28,S30,S31,S32,S33,S34,S35,S36,S38,S22,S23,S54,S69→S28,S30,S31,S32,S33,S34,S35,S36,S38,S22,S23,S54,S69,S70"}
 {"when": "2026-12-07T12:54:33Z", "item": "S65", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T13:19:56Z", "item": "S71", "action": "add", "from": "", "to": "open", "note": "allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected"}
+{"when": "2026-12-07T13:19:56Z", "item": "S71", "action": "promote", "from": "", "to": "", "note": ""}
