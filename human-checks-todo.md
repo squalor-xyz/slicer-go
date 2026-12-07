@@ -15,3 +15,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S03 (run ork-20261204-163837-3f032154, 2026-12-04)
 
 - [ ] the code list matches every code raised in `/home/jon/code/squalor-xyz/slicer/src/slicer/`
+
+## S37 (run ork-20261207-080757-0ce30c76, 2026-12-07)
+
+- [ ] slicer tui in a terminal shows the same views and keys as the Python TUI on the same repo
