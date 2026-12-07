@@ -676,3 +676,7 @@
 {"when": "2026-12-07T12:54:33Z", "item": "S65", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-07T13:19:56Z", "item": "S71", "action": "add", "from": "", "to": "open", "note": "allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected"}
 {"when": "2026-12-07T13:19:56Z", "item": "S71", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T13:28:57Z", "item": "S72", "action": "add", "from": "", "to": "open", "note": "Resolve the existing prefix of a missing path, as Python's `Path.resolve` does"}
+{"when": "2026-12-07T13:28:57Z", "item": "S72", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T13:28:57Z", "item": "S72", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-07T13:30:47Z", "item": "S38", "action": "note", "from": "", "to": "", "note": "Python reference: do not read ../slicer. It is staged read-o", "by": "Jon Robbins"}
