@@ -3483,6 +3483,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0d428be6-a682-421c-9fca-7cf833847128",
+          "kind": "",
+          "text": "**2026-12-07** — Ported `slicer plan-parallel` (queries and CLI, with tests, parity scenario and docs); wave conflicts follow Python (dependency planned in a later wave), not file overlap as the failing-test text reads; after merging main the full Go suite and vet pass, parity not run by the implementer.",
+          "created_at": "2026-12-07T05:08:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,

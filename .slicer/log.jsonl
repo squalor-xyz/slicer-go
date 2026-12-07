@@ -598,3 +598,4 @@
 {"when": "2026-12-07T04:55:40Z", "item": "S60", "action": "note", "from": "", "to": "", "note": "`slicer stats` is ported to slicer-go with Python's text and", "by": "Jon Robbins"}
 {"when": "2026-12-07T04:55:40Z", "item": "S60", "action": "status", "from": "started", "to": "done", "note": "`slicer stats` is ported to slicer-go with Python's text and JSON (`stats -r` is not_implemented); the Go suite and vet pass, and the stats parity scenario has not yet run against Python.", "by": "Jon Robbins"}
 {"when": "2026-12-07T05:01:44Z", "item": "S60", "action": "note", "from": "", "to": "", "note": "`slicer stats` is ported with Python's text and JSON and now", "by": "Jon Robbins"}
+{"when": "2026-12-07T05:08:40Z", "item": "S61", "action": "note", "from": "", "to": "", "note": "Ported `slicer plan-parallel` (queries and CLI, with tests, ", "by": "Jon Robbins"}

@@ -28,7 +28,8 @@ func runPlanParallel(ctx *Context) (int, error) {
 	if !ok {
 		width = 4
 	}
-	o := queries.Options{Elsewhere: inWorkElsewhere(st), Flags: a.Strings("flag"), NoFlags: a.Strings("no_flag")}
+	elsewhere, _ := queries.SiblingWork(st)
+	o := queries.Options{Elsewhere: elsewhere, Flags: a.Strings("flag"), NoFlags: a.Strings("no_flag")}
 	if a.Has("tree") {
 		tree := a.String("tree")
 		o.Tree = &tree
@@ -60,7 +61,7 @@ func runPlanParallel(ctx *Context) (int, error) {
 		idWidth, titleWidth := 0, 0
 		for _, r := range rows {
 			idWidth = max(idWidth, utf8.RuneCountInString(r.Item.ID))
-			titleWidth = max(titleWidth, utf8.RuneCountInString(displayTitle(r.Item)))
+			titleWidth = max(titleWidth, utf8.RuneCountInString(r.Item.DisplayTitle()))
 		}
 		if len(rows) > 0 {
 			lines = append(lines, heading)
@@ -71,7 +72,7 @@ func runPlanParallel(ctx *Context) (int, error) {
 				row = append(row, jsonio.Member{Key: "reason", Value: jsonio.String(r.Reason)})
 			}
 			out = append(out, row)
-			line := "  " + ljust(r.Item.ID, idWidth) + "  " + ljust(displayTitle(r.Item), titleWidth) + "  " + r.Reason
+			line := "  " + ljust(r.Item.ID, idWidth) + "  " + ljust(r.Item.DisplayTitle(), titleWidth) + "  " + r.Reason
 			lines = append(lines, strings.TrimRightFunc(line, pytext.IsSpace))
 		}
 		return out
