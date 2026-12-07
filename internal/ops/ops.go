@@ -1,13 +1,13 @@
 package ops
 
 import (
+	"bytes"
 	_ "embed"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -177,13 +177,14 @@ func resolve(path string) (string, error) {
 // .gitattributes (replacing any), and an index: a new one when none exists,
 // or the existing one with the new scheme and starting id when a starting id
 // is given or the scheme changed, keeping the schema version it was read
-// with; otherwise the index is left as it is. It
-// appends to .gitignore the gitignoreLines it lacks, and makes the done
-// folder. With RelayRoles it then writes the example relay-roles matrix as
-// Python's init --relay-roles does: under the project lock, rendered first
-// (render/ gets the roadmap and RELAY-ROLES.md) with its relay-roles init
-// history line, unless a relay-roles.json already exists, which is kept.
-// Otherwise history is never touched.
+// with; otherwise the index is left as it is. It adds to .gitignore the
+// gitignoreLines it lacks (store.AddGitignoreLines; a file that is not UTF-8
+// fails there, after the writes above), and makes the done folder. With
+// RelayRoles it then writes the example relay-roles matrix as Python's init
+// --relay-roles does: under the project lock, rendered first (render/ gets
+// the roadmap and RELAY-ROLES.md) with its relay-roles init history line,
+// unless a relay-roles.json already exists, which is kept. Otherwise history
+// is never touched.
 func Init(root string, opts InitOptions) (*InitResult, error) {
 	// An empty root resolves to the working directory.
 	root, err := resolve(root)
@@ -274,7 +275,7 @@ func Init(root string, opts InitOptions) (*InitResult, error) {
 	if err := jsonio.WriteAtomic(filepath.Join(dir, ".gitattributes"), gitattributes); err != nil {
 		return nil, err
 	}
-	if err := mergeGitignore(filepath.Join(dir, ".gitignore")); err != nil {
+	if _, err := store.AddGitignoreLines(root, gitignoreLines...); err != nil {
 		return nil, err
 	}
 	if err := os.MkdirAll(filepath.Join(dir, store.SlicesDirName, cfg.DoneDir), 0o777); err != nil {
@@ -291,6 +292,50 @@ func Init(root string, opts InitOptions) (*InitResult, error) {
 		}
 	}
 	return result, nil
+}
+
+// AttributesResult is what RefreshAttributes wrote.
+type AttributesResult struct {
+	Attributes string   // the path of .slicer/.gitattributes
+	Changed    bool     // whether its content changed
+	Gitignore  string   // the path of .slicer/.gitignore
+	Added      []string // the lines it lacked
+}
+
+// RefreshAttributes is setup-git --attributes: it brings the .gitattributes
+// and .gitignore of the project discovered from root to what init writes, under
+// the project lock, so a project made by an older slicer names every merge
+// driver. It reads no other state. requireNoMerge is asked about the project
+// once the lock is held, and its error stops the write.
+func RefreshAttributes(root string, requireNoMerge func(string) error) (*AttributesResult, error) {
+	project, err := store.Discover(root)
+	if err != nil {
+		return nil, err
+	}
+	release, err := store.ProjectLock(project, store.LockTimeout())
+	if err != nil {
+		return nil, err
+	}
+	defer release()
+	if err := requireNoMerge(project); err != nil {
+		return nil, err
+	}
+	dir := filepath.Join(project, store.DirName)
+	res := &AttributesResult{Attributes: filepath.Join(dir, ".gitattributes"), Gitignore: filepath.Join(dir, store.GitignoreName)}
+	old, err := os.ReadFile(res.Attributes)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	if res.Changed = err != nil || !bytes.Equal(old, gitattributes); res.Changed {
+		if err := jsonio.WriteAtomic(res.Attributes, gitattributes); err != nil {
+			return nil, err
+		}
+	}
+	res.Added, err = store.AddGitignoreLines(project, gitignoreLines...)
+	if err != nil {
+		return nil, err
+	}
+	return res, nil
 }
 
 // initRelayRoles is init --relay-roles: the example matrix relay-roles init
@@ -342,25 +387,4 @@ func splitLines(text string) []string {
 		text = text[i+width:]
 	}
 	return lines
-}
-
-// mergeGitignore appends to path the gitignoreLines its lines lack, each on
-// its own line, after its existing lines joined with "\n". A file that
-// already has every line is left as it is.
-func mergeGitignore(path string) error {
-	data, err := os.ReadFile(path)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return err
-	}
-	lines := splitLines(string(data))
-	merged := slices.Clone(lines)
-	for _, want := range gitignoreLines {
-		if !slices.Contains(lines, want) {
-			merged = append(merged, want)
-		}
-	}
-	if len(merged) == len(lines) {
-		return nil
-	}
-	return jsonio.WriteAtomic(path, []byte(strings.Join(merged, "\n")+"\n"))
 }

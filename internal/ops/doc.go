@@ -148,14 +148,21 @@
 //
 // Init writes the files Python `slicer init` writes, byte for byte:
 // config.json, index.json, the default templates, .gitattributes and the
-// .gitignore lines, plus the empty slices/done/ folder. It runs every check
+// .gitignore lines (added with store.AddGitignoreLines), plus the empty
+// slices/done/ folder. It runs every check
 // first (already_exists without --force, a corrupt index, the id scheme,
 // a starting id of the scheme, an index with items) and writes nothing when
-// one fails. An existing index is kept unless --id or a new scheme changes
+// one fails; a .gitignore that is not UTF-8 is not one of them and fails when
+// it is reached. An existing index is kept unless --id or a new scheme changes
 // it, and a rewritten one keeps its schema version; history is never
 // touched. With --relay-roles it then writes the example matrix under the
 // project lock as `relay-roles init --render --strict` does, and keeps a
 // matrix that already exists.
+//
+// RefreshAttributes is `setup-git --attributes`: under the project lock, and
+// after the caller's merge check passes, it rewrites .slicer/.gitattributes
+// when it differs from what init writes and adds the .gitignore lines init
+// writes that are missing. It records no history.
 //
 // changelog.go ports the changelog commands (S35). They write files outside
 // .slicer/ (the entry files and the changelog) through jsonio.WriteAtomic, with

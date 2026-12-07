@@ -59,5 +59,8 @@
 // instead. A file that already lists the line is not touched, and an error
 // reading or writing it is ignored.
 //
+// AddGitignoreLines adds the names .slicer/.gitignore lacks to that file, also
+// at the top of a linked worktree, and returns them; its errors are returned.
+//
 // Not ported yet: discover_all, the relay role matrix and sibling worktrees.
 package store

@@ -33,9 +33,11 @@ func ensureGitignore(root, name string) error {
 	}
 	common, linked := vcs.LinkedWorktreeCommonDir(root)
 	if !linked {
-		return addLines(path, name)
+		_, err = addLines(path, name)
+		return err
 	}
-	return addLines(filepath.Join(common, "info", "exclude"), "**/"+DirName+"/"+name)
+	_, err = addLines(filepath.Join(common, "info", "exclude"), "**/"+DirName+"/"+name)
+	return err
 }
 
 // EnsureGitignore is Python's feedback.ensure_gitignore(root, name): git
@@ -57,31 +59,46 @@ func EnsureGitignore(root, name string) error {
 	}
 	common, linked := vcs.LinkedWorktreeCommonDir(root)
 	if !linked {
-		return addLines(path, name)
+		_, err = addLines(path, name)
+		return err
 	}
-	_ = addLines(filepath.Join(common, "info", "exclude"), "**/"+DirName+"/"+name)
+	_, _ = addLines(filepath.Join(common, "info", "exclude"), "**/"+DirName+"/"+name)
 	return nil
 }
 
-// addLines appends line to the text file at path, unless a line of the file
-// is already it, after a newline when the file lacks a final one. The file
-// is read with universal newlines, as Python's read_text does, and written
-// whole and atomically; a missing parent directory is created.
-func addLines(path, line string) error {
+// AddGitignoreLines is Python's feedback.add_gitignore_lines: .slicer/.gitignore
+// lists every name. It returns the ones it had to add, in the given order. It
+// always writes that file, also at the top of a linked worktree.
+func AddGitignoreLines(root string, names ...string) ([]string, error) {
+	return addLines(filepath.Join(root, DirName, GitignoreName), names...)
+}
+
+// addLines appends to the text file at path those of lines that are not
+// already lines of it, after a newline when the file lacks a final one, and
+// returns them. The file is read with universal newlines, as Python's
+// read_text does, and written whole and atomically; a missing parent directory
+// is created. A file that has every line is not written.
+func addLines(path string, lines ...string) ([]string, error) {
 	have, text, err := readGitignoreLines(path)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if containsLine(have, line) {
-		return nil
+	var added []string
+	for _, line := range lines {
+		if !containsLine(have, line) {
+			added = append(added, line)
+		}
+	}
+	if len(added) == 0 {
+		return nil, nil
 	}
 	if text != "" && !strings.HasSuffix(text, "\n") {
 		text += "\n"
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
-		return err
+		return nil, err
 	}
-	return jsonio.WriteAtomic(path, []byte(text+line+"\n"))
+	return added, jsonio.WriteAtomic(path, []byte(text+strings.Join(added, "\n")+"\n"))
 }
 
 // readGitignoreLines reads the file at path as Python's Path.read_text does

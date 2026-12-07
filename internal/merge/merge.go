@@ -1,0 +1,63 @@
+// Package merge is the Go port of Python mergeindex.py, mergeslice.py and
+// mergeroles.py: the Git merge drivers for the branch-local state files
+// index.json, slices/*.json and relay-roles.json. A driver takes the base,
+// ours and theirs versions Git hands it and writes its result into ours. The
+// drivers give the same merges as Python's, so a repository may be merged by
+// either.
+//
+// A driver reads no configuration and takes no project lock: Git runs it on
+// temporary files while a merge is in progress.
+package merge
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"strings"
+	"syscall"
+	"unicode"
+	"unicode/utf8"
+
+	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
+)
+
+// NotTextError reports an input that is not UTF-8. Python dies on one with a
+// traceback and status 1, leaving ours as it was.
+type NotTextError struct{ Path string }
+
+func (e *NotTextError) Error() string { return e.Path + ": not valid UTF-8" }
+
+// readText is Python's path.read_text(encoding="utf-8"). A file that cannot be
+// read is code io with the text of Python's OSError.
+func readText(path string) (string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		var errno syscall.Errno
+		if !errors.As(err, &errno) {
+			return "", err
+		}
+		reason := errno.Error()
+		first, size := utf8.DecodeRuneInString(reason)
+		return "", &serr.SlicerError{Code: "io", Message: fmt.Sprintf("[Errno %d] %c%s: %s",
+			int(errno), unicode.ToUpper(first), reason[size:], pytext.Repr(path))}
+	}
+	if !utf8.Valid(data) {
+		return "", &NotTextError{Path: path}
+	}
+	return jsonio.UniversalNewlines(string(data)), nil
+}
+
+func writeJSON(path string, v jsonio.Value) error {
+	data, err := jsonio.Encode(v)
+	if err != nil {
+		return err
+	}
+	return jsonio.WriteAtomic(path, data)
+}
+
+// conflictList words the conflicting paths of a refused merge.
+func conflictList(paths []string) string {
+	return "conflict at " + strings.Join(paths, ", conflict at ")
+}

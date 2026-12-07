@@ -599,3 +599,9 @@
 {"when": "2026-12-07T04:55:40Z", "item": "S60", "action": "status", "from": "started", "to": "done", "note": "`slicer stats` is ported to slicer-go with Python's text and JSON (`stats -r` is not_implemented); the Go suite and vet pass, and the stats parity scenario has not yet run against Python.", "by": "Jon Robbins"}
 {"when": "2026-12-07T05:01:44Z", "item": "S60", "action": "note", "from": "", "to": "", "note": "`slicer stats` is ported with Python's text and JSON and now", "by": "Jon Robbins"}
 {"when": "2026-12-07T05:08:40Z", "item": "S61", "action": "note", "from": "", "to": "", "note": "Ported `slicer plan-parallel` (queries and CLI, with tests, ", "by": "Jon Robbins"}
+{"when": "2026-12-07T05:12:59Z", "item": "S30", "action": "note", "from": "", "to": "", "note": "Python reference is staged read-only at /home/jon/.local/sta", "by": "Jon Robbins"}
+{"when": "2026-12-07T05:13:13Z", "item": "S30", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T06:36:09Z", "item": "S30", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T06:37:56Z", "item": "S30", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T06:51:51Z", "item": "S30", "action": "note", "from": "", "to": "", "note": "Ported the merge-index, merge-slice and merge-relay-roles dr", "by": "Jon Robbins"}
+{"when": "2026-12-07T06:51:51Z", "item": "S30", "action": "status", "from": "started", "to": "done", "note": "Ported the merge-index, merge-slice and merge-relay-roles drivers and setup-git; unit tests pass, and the SLICER_PY_SRC parity check is left to the orchestrator.", "by": "Jon Robbins"}

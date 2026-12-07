@@ -1,0 +1,17 @@
+{
+  "fixture": {
+    ".slicer/config.json": "{}\n",
+    ".slicer/.gitattributes": "old\n",
+    ".slicer/.gitignore": "mine"
+  },
+  "commands": [
+    ["setup-git"],
+    ["setup-git", "--json"],
+    ["setup-git", "--hook"],
+    ["setup-git", "--hook", "--json", "--lean"],
+    ["setup-git", "--hook", "--attributes"],
+    ["setup-git", "--attributes"],
+    ["setup-git", "--attributes"],
+    ["setup-git", "--attributes", "--json"]
+  ]
+}

@@ -399,7 +399,7 @@ func catalogFindings(index *model.Index) []Finding {
 			add(same[0], "catalog ids %s differ only in case", strings.Join(same, " and "))
 		}
 	}
-	for _, cycle := range successorCycles(catalog.Records) {
+	for _, cycle := range SuccessorCycles(catalog.Records) {
 		add(cycle[0], "successor cycle: %s", strings.Join(cycle, " -> "))
 	}
 	recordIDs := make([]string, len(catalog.Records))
@@ -413,9 +413,9 @@ func catalogFindings(index *model.Index) []Finding {
 	return out
 }
 
-// successorCycles returns the stored successor loops, as Python's
+// SuccessorCycles returns the stored successor loops, as Python's
 // model.successor_cycles: each cycle repeats its first id at the end.
-func successorCycles(records []model.CatalogRecord) [][]string {
+func SuccessorCycles(records []model.CatalogRecord) [][]string {
 	var order []string
 	byID := map[string]string{}
 	for _, rec := range records {

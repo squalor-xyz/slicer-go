@@ -1,0 +1,22 @@
+{
+  "fixture": {
+    ".slicer/schemas/base": "{\"version\":1,\"rows\":[{\"id\":\"r1\",\"role\":\"gate\",\"when\":{\"size\":[],\"effort\":[],\"importance\":[],\"urgency\":[],\"well_specified\":null,\"split\":null},\"agent\":\"a\",\"vendor\":\"v\",\"model\":\"m\",\"reasoning\":\"low\",\"note\":\"\"}],\"rules\":[],\"next_row\":2,\"next_rule\":1}",
+    ".slicer/schemas/ours": "{\"version\":2,\"rows\":[{\"id\":\"r1\",\"role\":\"gate\",\"when\":{\"size\":[\"L\"],\"effort\":[],\"importance\":[],\"urgency\":[],\"well_specified\":null,\"split\":null},\"agent\":\"a\",\"vendor\":\"v\",\"model\":\"m\",\"reasoning\":\"low\",\"note\":\"\"}],\"rules\":[],\"next_row\":2,\"next_rule\":1}",
+    ".slicer/schemas/theirs": "{\"version\":3,\"rows\":[{\"id\":\"r1\",\"role\":\"gate\",\"when\":{\"size\":[],\"effort\":[],\"importance\":[],\"urgency\":[],\"well_specified\":null,\"split\":null,\"sliver\":null},\"agent\":\"a\",\"vendor\":\"v\",\"model\":\"m2\",\"reasoning\":\"low\",\"note\":\"\"}],\"rules\":[],\"next_row\":2,\"next_rule\":1}",
+    ".slicer/reissue/base": "",
+    ".slicer/reissue/ours": "{\"version\":3,\"rows\":[],\"rules\":[{\"id\":\"u1\",\"text\":\"o\"},{\"id\":\"u2\",\"text\":\"same\"}],\"next_row\":1,\"next_rule\":3}",
+    ".slicer/reissue/theirs": "{\"version\":3,\"rows\":[],\"rules\":[{\"id\":\"u1\",\"text\":\"t\"},{\"id\":\"u2\",\"text\":\"same\"}],\"next_row\":1,\"next_rule\":3}",
+    ".slicer/conflict/base": "{\"version\":3,\"rows\":[],\"rules\":[{\"id\":\"u1\",\"text\":\"a\"}],\"next_row\":1,\"next_rule\":2}",
+    ".slicer/conflict/ours": "{\"version\":3,\"rows\":[],\"rules\":[{\"id\":\"u1\",\"text\":\"o\"}],\"next_row\":1,\"next_rule\":2}",
+    ".slicer/conflict/theirs": "{\"version\":3,\"rows\":[],\"rules\":[{\"id\":\"u1\",\"text\":\"t\"}],\"next_row\":1,\"next_rule\":2}",
+    ".slicer/newer/base": "",
+    ".slicer/newer/ours": "{\"version\":3,\"rows\":[],\"rules\":[],\"next_row\":1,\"next_rule\":1}",
+    ".slicer/newer/theirs": "{\"version\":99,\"rows\":[],\"rules\":[],\"next_row\":1,\"next_rule\":1}"
+  },
+  "commands": [
+    ["merge-relay-roles", ".slicer/schemas/base", ".slicer/schemas/ours", ".slicer/schemas/theirs"],
+    ["merge-relay-roles", ".slicer/reissue/base", ".slicer/reissue/ours", ".slicer/reissue/theirs"],
+    ["merge-relay-roles", ".slicer/conflict/base", ".slicer/conflict/ours", ".slicer/conflict/theirs"],
+    ["merge-relay-roles", ".slicer/newer/base", ".slicer/newer/ours", ".slicer/newer/theirs"]
+  ]
+}

@@ -301,6 +301,24 @@ target (`by_pass` is the old name of `by_release_target`) with the most
 frequent first, and each tree's statuses in the order its items first show
 them. The `stats` parity scenario compares them. `stats -r` is code
 `not_implemented` until its port lands.
+S30 ports the git merge drivers `merge-index`, `merge-slice` and
+`merge-relay-roles` (`internal/merge`) and `setup-git`
+(`internal/cli/setup.go`). A driver takes git's base, ours and theirs files and
+writes its result into ours. It reads no project state or configuration, takes
+no project lock and is not refused during a merge. `merge-index` merges items,
+catalog records and note records by id, keeps a readiness attestation whole and
+takes the largest `next_id`; it exits 1 with conflict markers in ours when both
+sides changed one value (for example `items/ID/readiness`), when the merge
+would break something no input already had, or when an input is not a readable
+index (then it is a `git merge-file` of the texts, never reported clean).
+`merge-slice` merges sections by heading and notes by text, and
+`merge-relay-roles` reads every input as the current matrix schema, merges rows
+and rules by id and gives a fresh id to one both sides issued; these two refuse
+a conflict with code `merge_conflict` and leave ours unchanged. `setup-git`
+prints the per-clone `git config` commands, `--hook` the post-merge hook, and
+`--attributes` rewrites `.slicer/.gitattributes` and adds the missing
+`.gitignore` lines under the project lock, refused during a merge. The
+`merge-*` parity scenarios compare them.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -329,6 +347,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/refs` | `refs.py` | `file:line` references in slice text: finding, checking and rewriting |
 | `internal/roles` | `roles.py` | The relay role matrix, change sets and the environment-free resolve (pure) |
 | `internal/relayrun` | `relayrun.py` | The relay-run ledger across worktrees: append under a lock with a local fallback, fold, derived state, owner questions, stats |
+| `internal/merge` | `mergeindex.py`, `mergeslice.py`, `mergeroles.py` | The git merge drivers for `index.json`, slice files and `relay-roles.json`: they write only git's ours file |
 | `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
 | `internal/prose` | `prose.py`, `workflow.py`, the overridable prompt texts of `ai.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection, catalog kinds, the recommended workflow and the built-in prompts (pure) |

@@ -1,0 +1,29 @@
+{
+  "fixture": {
+    ".slicer/clean/base": "{\"id\":\"S01\",\"title\":\"t\",\"sections\":[{\"heading\":\"Why\",\"body\":\"a\"},{\"heading\":\"Files\",\"body\":\"f\"}],\"notes\":[\"n\"]}",
+    ".slicer/clean/ours": "{\"id\":\"S01\",\"title\":\"t\",\"sections\":[{\"heading\":\"Why\",\"body\":\"b\"},{\"heading\":\"Files\",\"body\":\"f\"}],\"notes\":[\"n\",\"o\"]}",
+    ".slicer/clean/theirs": "{\"id\":\"S01\",\"title\":\"T\",\"sections\":[{\"heading\":\"Why\",\"body\":\"a\"},{\"heading\":\"Files\",\"body\":\"g\"}],\"notes\":[\"n\",\"x\"]}",
+    ".slicer/conflict/base": "{\"id\":\"S01\",\"title\":\"t\",\"sections\":[{\"heading\":\"A\",\"body\":\"1\"},{\"heading\":\"A\",\"body\":\"2\"}]}",
+    ".slicer/conflict/ours": "{\"id\":\"S01\",\"title\":\"o\",\"sections\":[{\"heading\":\"A\",\"body\":\"1\"},{\"heading\":\"A\",\"body\":\"o\"}]}",
+    ".slicer/conflict/theirs": "{\"id\":\"S01\",\"title\":\"x\",\"sections\":[{\"heading\":\"A\",\"body\":\"1\"},{\"heading\":\"A\",\"body\":\"x\"}]}",
+    ".slicer/added/base": "",
+    ".slicer/added/ours": "{\"id\":\"S01\",\"title\":\"o\"}",
+    ".slicer/added/theirs": "{\"id\":\"S01\",\"title\":\"o\",\"lead\":[\"x\"]}",
+    ".slicer/bad/base": "{\"id\":\"S01\",\"title\":\"t\"}",
+    ".slicer/bad/ours": "{\"id\":\"S01\",\"title\":\"t\"}",
+    ".slicer/bad/theirs": "[]",
+    ".slicer/untitled/base": "",
+    ".slicer/untitled/ours": "{\"id\":\"S01\",\"title\":\"\"}",
+    ".slicer/untitled/theirs": "{\"id\":\"S01\",\"title\":\"x\"}",
+    ".slicer/noid/theirs": "{\"id\":\"\",\"title\":\"t\"}"
+  },
+  "commands": [
+    ["merge-slice", ".slicer/clean/base", ".slicer/clean/ours", ".slicer/clean/theirs"],
+    ["merge-slice", ".slicer/conflict/base", ".slicer/conflict/ours", ".slicer/conflict/theirs"],
+    ["merge-slice", ".slicer/added/base", ".slicer/added/ours", ".slicer/added/theirs"],
+    ["merge-slice", ".slicer/bad/base", ".slicer/bad/ours", ".slicer/bad/theirs"],
+    ["merge-slice", ".slicer/bad/base", ".slicer/bad/ours", ".slicer/bad/missing"],
+    ["merge-slice", ".slicer/untitled/base", ".slicer/untitled/ours", ".slicer/untitled/theirs"],
+    ["merge-slice", ".slicer/bad/base", ".slicer/bad/ours", ".slicer/noid/theirs"]
+  ]
+}

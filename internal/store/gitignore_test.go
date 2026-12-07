@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/squalor-xyz/slicer-go/internal/vcs"
@@ -76,6 +77,20 @@ func TestEnsureGitignore_LinkedWorktree_NamesTheLineItWasAskedFor(t *testing.T) 
 	exclude := filepath.Join(main, ".git", "info", "exclude")
 	if got := readText(t, exclude); !containsLine(splitLines(got), "**/.slicer/feedback-reported.json") {
 		t.Fatalf("info/exclude = %q; want the sidecar line", got)
+	}
+}
+
+// TestAddGitignoreLines_LinkedWorktree_WritesTheTrackedFile: setup-git
+// --attributes brings .slicer/.gitignore itself up to date, in a linked
+// worktree too, and reports only the names the file lacked.
+func TestAddGitignoreLines_LinkedWorktree_WritesTheTrackedFile(t *testing.T) {
+	_, linked := linkedWorktree(t)
+	added, err := AddGitignoreLines(linked, "feedback.md", "relay-runs.jsonl")
+	if err != nil || !slices.Equal(added, []string{"relay-runs.jsonl"}) {
+		t.Fatalf("AddGitignoreLines = %q, %v; want the one line the file lacked", added, err)
+	}
+	if got, want := readText(t, gitignoreOf(linked)), "feedback.md\nrelay-runs.jsonl\n"; got != want {
+		t.Fatalf(".gitignore = %q; want %q", got, want)
 	}
 }
 

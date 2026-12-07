@@ -114,7 +114,7 @@ func formatRange(start, stop int) string {
 
 // groupedOpcodes is SequenceMatcher.get_grouped_opcodes.
 func groupedOpcodes(a, b []string, n int) [][]opcode {
-	codes := opcodes(a, b)
+	codes := opcodes(a, b, true)
 	if len(codes) == 0 {
 		codes = []opcode{{"equal", 0, 1, 0, 1}}
 	}
@@ -144,11 +144,29 @@ func groupedOpcodes(a, b []string, n int) [][]opcode {
 	return groups
 }
 
+// Hunk is one step of difflib.SequenceMatcher's get_opcodes(): a[I1:I2]
+// corresponds to b[J1:J2], and the two are the same when Equal.
+type Hunk struct {
+	Equal          bool
+	I1, I2, J1, J2 int
+}
+
+// Hunks compares two lists of lines as Python's difflib does with autojunk
+// off: no line is dropped for being common. The merge driver for index.json
+// places its conflict markers by them.
+func Hunks(a, b []string) []Hunk {
+	var out []Hunk
+	for _, c := range opcodes(a, b, false) {
+		out = append(out, Hunk{c.tag == "equal", c.i1, c.i2, c.j1, c.j2})
+	}
+	return out
+}
+
 // opcodes is SequenceMatcher.get_opcodes.
-func opcodes(a, b []string) []opcode {
+func opcodes(a, b []string, autojunk bool) []opcode {
 	var out []opcode
 	i, j := 0, 0
-	for _, m := range matchingBlocks(a, b) {
+	for _, m := range matchingBlocks(a, b, autojunk) {
 		tag := ""
 		switch {
 		case i < m.a && j < m.b:
@@ -171,20 +189,20 @@ func opcodes(a, b []string) []opcode {
 
 type match struct{ a, b, size int }
 
-// matcher is difflib.SequenceMatcher(None, a, b) with autojunk on: b2j maps
-// each line of b to its indexes, without the popular lines when b has 200 or
-// more.
+// matcher is difflib.SequenceMatcher(None, a, b): b2j maps each line of b to
+// its indexes. With autojunk, difflib's default, the popular lines are left out
+// when b has 200 or more.
 type matcher struct {
 	a, b []string
 	b2j  map[string][]int
 }
 
-func newMatcher(a, b []string) *matcher {
+func newMatcher(a, b []string, autojunk bool) *matcher {
 	m := &matcher{a: a, b: b, b2j: map[string][]int{}}
 	for i, line := range b {
 		m.b2j[line] = append(m.b2j[line], i)
 	}
-	if n := len(b); n >= 200 {
+	if n := len(b); autojunk && n >= 200 {
 		ntest := n/100 + 1
 		for line, idxs := range m.b2j {
 			if len(idxs) > ntest {
@@ -229,8 +247,8 @@ func (m *matcher) longest(alo, ahi, blo, bhi int) match {
 
 // matchingBlocks is get_matching_blocks: the longest matches left to right,
 // adjacent ones merged, ending with the (len(a), len(b), 0) sentinel.
-func matchingBlocks(a, b []string) []match {
-	m := newMatcher(a, b)
+func matchingBlocks(a, b []string, autojunk bool) []match {
+	m := newMatcher(a, b, autojunk)
 	type span struct{ alo, ahi, blo, bhi int }
 	queue := []span{{0, len(a), 0, len(b)}}
 	var blocks []match

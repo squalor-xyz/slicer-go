@@ -2010,13 +2010,42 @@
       "id": "S30",
       "title": "Git merge drivers and setup-git",
       "short_title": "merge drivers",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S28",
         "S29"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c0bf80ee-2d35-4d98-a7ec-1ec5ebe3fc7c",
+          "kind": "note",
+          "text": "**2026-12-07** — Python reference is staged read-only at /home/jon/.local/state/ork/t/f0d5469fb87e6885/1e47cdaaaf5efcd7/python-ref (src/slicer, tests, docs, ARCHITECTURE.md); do not read ../slicer. Spec check: (1) parity scenarios must be parity/scenarios/merge-*.json, since LoadScenarios reads only that directory level, and confirm with -v that TestParity/merge-* ran; (2) put base/ours/theirs fixtures under .slicer/ so merged bytes are compared; (3) port setup-git with plain, --hook and --attributes from cmd_setup_git in cli_setup.py; add internal/ops and internal/store to Files for --attributes; (4) reuse renderDriverCommands(); give setup-git and the merge drivers no ChangesState; --attributes calls vcs.RequireNoMerge under the project lock; (5) follow test_MergeRelayRoles_VersionOneSideWithCurrentSide_MergesIntoCurrentVersion for the mixed-schema roles test. The orchestrator runs the SLICER_PY_SRC parity check.",
+          "created_at": "2026-12-07T05:12:59Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2893ac99-0edc-4121-a381-db40aaf1377f",
+          "kind": "",
+          "text": "**2026-12-07** — Ported the merge-index, merge-slice and merge-relay-roles drivers and setup-git; unit tests pass, and the SLICER_PY_SRC parity check is left to the orchestrator.",
+          "created_at": "2026-12-07T06:51:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
@@ -2036,7 +2065,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/merge/*.go`, `internal/cli/setup.go`, tests, `parity/scenarios/merge/`"
+      "body": "- `internal/merge/*.go`, `internal/cli/setup.go`, `internal/cli/setup_git_test.go`, `internal/ops/ops.go`, `internal/store/gitignore.go`, `internal/store/gitignore_test.go`, `internal/render/unified.go`, `internal/verify/verify.go`, `parity/scenarios/merge-*.json`, `ARCHITECTURE.md`, `internal/cli/doc.go`, `internal/ops/doc.go`, `internal/store/doc.go`"
     },
     {
       "heading": "Failing tests",
