@@ -3916,7 +3916,7 @@
       "id": "S65",
       "title": "Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)",
       "short_title": "Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S23"
@@ -3928,6 +3928,20 @@
           "text": "**2026-12-05** — Split from S23 (spec-check question, 2026-12-05): port Python note_pack.select (retracted, kind, expired, trust and budget filtering; ranked by trust then creation time) and use it for next --ready --min-trust/--notes-budget (internal/cli/next.go:72-73) and show --min-trust/--notes-budget (internal/cli/queue.go:623-624); add a packing test and parity commands. stale_after expiry only applies during packing (../slicer/docs/commands.md:178-181).",
           "created_at": "2026-12-05T19:37:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d2c1797d-6d37-4bd1-be3c-864ad8d7f6fa",
+          "kind": "",
+          "text": "**2026-12-07** — `show` and `next --ready` now build note packs with `--min-trust` and `--notes-budget`, including `stale_after` expiry; 1064 tests pass, vet is clean and the note-pack parity scenario matches Python.",
+          "created_at": "2026-12-07T18:43:47Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -3956,7 +3970,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/squalor-xyz/slicer-go/internal/config"
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
@@ -25,6 +26,33 @@ func init() {
 		OwnFlagChecks: true, HealsOnLock: true}
 }
 
+// packNow is the clock a note pack judges stale_after against.
+var packNow = func() time.Time { return time.Now().UTC() }
+
+// preparePack checks --notes-budget and returns the note pack the call asked
+// for with --min-trust or --notes-budget, judged at one time, or nil (Python
+// _prepare_note_pack).
+func preparePack(a *Args) (*queries.PackOptions, error) {
+	budget, bounded := a.Int("notes_budget")
+	if bounded && budget < 0 {
+		return nil, usageError("--notes-budget must be a nonnegative integer")
+	}
+	if !bounded && !a.Has("min_trust") {
+		return nil, nil
+	}
+	pack := &queries.PackOptions{Now: packNow(), MinTrust: "unverified"}
+	if a.Has("min_trust") {
+		pack.MinTrust = a.String("min_trust")
+	}
+	if bounded {
+		pack.Budget = &budget
+	}
+	if a.Has("notes_kind") {
+		pack.Kinds = a.Strings("notes_kind")
+	}
+	return pack, nil
+}
+
 func notImplemented(what string) error {
 	return &serr.SlicerError{Code: "not_implemented", Message: "slicer-go does not implement " + what + " yet"}
 }
@@ -33,14 +61,14 @@ func notImplemented(what string) error {
 // a batch, or the null item with what was skipped (exit 2).
 func runNext(ctx *Context) (int, error) {
 	a := ctx.Args
-	if n, ok := a.Int("notes_budget"); ok && n < 0 {
-		return 0, usageError("--notes-budget must be a nonnegative integer")
+	pack, err := preparePack(a)
+	if err != nil {
+		return 0, err
 	}
-	packing := a.Has("min_trust") || a.Has("notes_budget")
 	ready := a.Bool("ready")
 	_, batch := a.Int("batch")
 	switch {
-	case packing && !ready:
+	case pack != nil && !ready:
 		return 0, usageError("--min-trust and --notes-budget on next require --ready")
 	case ready && a.Bool("show"):
 		return 0, usageError("--ready and --show are separate output profiles; pass only one")
@@ -64,17 +92,15 @@ func runNext(ctx *Context) (int, error) {
 		return 0, usageError("--strict has no effect without --render")
 	case a.Has("start_to"):
 		return 0, notImplemented("`slicer next --start-to`")
-	case packing:
-		return 0, notImplemented("note packs (--min-trust, --notes-budget)")
 	case a.Bool("show"):
 		return 0, notImplemented("`slicer next --show`")
 	}
-	return selectNext(ctx)
+	return selectNext(ctx, pack)
 }
 
 // selectNext loads the project and answers the pickup (Python _select_next
 // without the claim).
-func selectNext(ctx *Context) (int, error) {
+func selectNext(ctx *Context, pack *queries.PackOptions) (int, error) {
 	a := ctx.Args
 	st, err := store.Load(a.String("root"))
 	if err != nil {
@@ -108,7 +134,7 @@ func selectNext(ctx *Context) (int, error) {
 	}
 	if k, ok := a.Int("batch"); ok {
 		o.Disjoint = a.Bool("disjoint")
-		return nextBatch(ctx, st, k, o)
+		return nextBatch(ctx, st, k, o, pack)
 	}
 	offset, _ := a.Int("n")
 	res, err := queries.NextItem(st, offset, o)
@@ -141,7 +167,7 @@ func selectNext(ctx *Context) (int, error) {
 		}
 		return serr.Usage, nil
 	}
-	if err := rejectUnknownSections(a, st, []*model.Item{res.Item}); err != nil {
+	if err := rejectUnknownSections(a, pack, st, []*model.Item{res.Item}); err != nil {
 		return 0, err
 	}
 	if err := startPicks(ctx, st, []*model.Item{res.Item}); err != nil {
@@ -150,7 +176,7 @@ func selectNext(ctx *Context) (int, error) {
 	var payload jsonio.Object
 	var lines []string
 	if a.Bool("ready") {
-		if payload, lines, err = readyEntry(a, st, res.Item); err != nil {
+		if payload, lines, err = readyEntry(a, pack, st, res.Item); err != nil {
 			return 0, err
 		}
 		blocked := blockedValue(res.Blocked)
@@ -165,7 +191,7 @@ func selectNext(ctx *Context) (int, error) {
 
 // nextBatch answers `next --batch K` (Python _cmd_next_batch without the
 // claim).
-func nextBatch(ctx *Context, st *store.State, count int, o queries.Options) (int, error) {
+func nextBatch(ctx *Context, st *store.State, count int, o queries.Options, pack *queries.PackOptions) (int, error) {
 	a := ctx.Args
 	res, err := queries.NextBatch(st, count, o)
 	if err != nil {
@@ -194,7 +220,7 @@ func nextBatch(ctx *Context, st *store.State, count int, o queries.Options) (int
 		}
 		return serr.Usage, nil
 	}
-	if err := rejectUnknownSections(a, st, res.Items); err != nil {
+	if err := rejectUnknownSections(a, pack, st, res.Items); err != nil {
 		return 0, err
 	}
 	if err := startPicks(ctx, st, res.Items); err != nil {
@@ -206,7 +232,7 @@ func nextBatch(ctx *Context, st *store.State, count int, o queries.Options) (int
 		var entry jsonio.Object
 		var itemLines []string
 		if a.Bool("ready") {
-			entry, itemLines, err = readyEntry(a, st, it)
+			entry, itemLines, err = readyEntry(a, pack, st, it)
 		} else {
 			entry, itemLines, err = nextFields(st, it, a.Bool("path"))
 		}
@@ -425,17 +451,33 @@ func nextFields(st *store.State, it *model.Item, showPath bool) (jsonio.Object, 
 	return payload, sliceHint(scoreLines(st.Config, it, eff), it, path, showPath), nil
 }
 
-// noteProjection applies --notes-kind to copies of the item and slice, so
-// the loaded state stays untouched.
-func noteProjection(a *Args, it *model.Item, sl *model.Slice) (*model.Item, *model.Slice) {
+// noteProjection applies the note pack, or without one --notes-kind, to
+// copies of the item and slice, so the loaded state stays untouched. The
+// returned selection is nil without a pack.
+func noteProjection(a *Args, pack *queries.PackOptions, it *model.Item, sl *model.Slice) (*model.Item, *model.Slice, *queries.NotePack, error) {
 	item := *it
 	var body *model.Slice
 	if sl != nil {
 		copied := *sl
 		body = &copied
 	}
+	if pack != nil {
+		var sliceNotes []string
+		if body != nil {
+			sliceNotes = body.Notes
+		}
+		selected, err := queries.SelectNotes(it.NoteRecords, sliceNotes, *pack)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		item.NoteRecords = selected.Records
+		if body != nil {
+			body.Notes = selected.SliceNotes
+		}
+		return &item, body, &selected, nil
+	}
 	if !a.Has("notes_kind") {
-		return &item, body
+		return &item, body, nil, nil
 	}
 	kinds := a.Strings("notes_kind")
 	item.NoteRecords = nil
@@ -447,11 +489,24 @@ func noteProjection(a *Args, it *model.Item, sl *model.Slice) (*model.Item, *mod
 	if body != nil && !slices.Contains(kinds, "") {
 		body.Notes = []string{}
 	}
-	return &item, body
+	return &item, body, nil, nil
+}
+
+// packLines are a note pack's text lines (Python _pack_text): the selected
+// notes when notes is set, then the manifest. They are nil without a pack.
+func packLines(packed *queries.NotePack, notes bool) []string {
+	if packed == nil {
+		return nil
+	}
+	var lines []string
+	if notes {
+		lines = append(lines, packed.Texts...)
+	}
+	return append(lines, "Note pack  "+pyJSON(packed.Manifest))
 }
 
 // readyEntry is one {item, slice?} pickup of --ready and its lines.
-func readyEntry(a *Args, st *store.State, it *model.Item) (jsonio.Object, []string, error) {
+func readyEntry(a *Args, pack *queries.PackOptions, st *store.State, it *model.Item) (jsonio.Object, []string, error) {
 	eff := graph.EffectiveScores(st.Index)[it.ID]
 	path := st.FindSliceFile(it.ID)
 	loaded, found, err := st.Slices.Get(it.ID)
@@ -461,7 +516,10 @@ func readyEntry(a *Args, st *store.State, it *model.Item) (jsonio.Object, []stri
 	if !found {
 		loaded = nil
 	}
-	item, sl := noteProjection(a, it, loaded)
+	item, sl, packed, err := noteProjection(a, pack, it, loaded)
+	if err != nil {
+		return nil, nil, err
+	}
 	ready, err := queries.ReadyState(st, item)
 	if err != nil {
 		return nil, nil, err
@@ -474,7 +532,7 @@ func readyEntry(a *Args, st *store.State, it *model.Item) (jsonio.Object, []stri
 	for _, n := range item.NoteRecords {
 		records = append(records, n.ToDict())
 	}
-	payload := jsonio.Object{{Key: "item", Value: jsonio.Object{
+	entry := jsonio.Object{
 		{Key: "id", Value: jsonio.String(item.ID)},
 		{Key: "title", Value: jsonio.String(item.Title)},
 		{Key: "status", Value: jsonio.String(item.Status)},
@@ -484,12 +542,18 @@ func readyEntry(a *Args, st *store.State, it *model.Item) (jsonio.Object, []stri
 		{Key: "attempts", Value: jsonio.Int(item.Attempts)},
 		{Key: "notes", Value: stringArray(item.Notes())},
 		{Key: "note_records", Value: records},
-		{Key: "effective_score", Value: jsonio.Int(eff)},
-		{Key: "path", Value: pathValue(path)},
-	}}}
+	}
+	if packed != nil {
+		entry = append(entry, jsonio.Member{Key: "note_pack", Value: packed.Manifest})
+	}
+	entry = append(entry,
+		jsonio.Member{Key: "effective_score", Value: jsonio.Int(eff)},
+		jsonio.Member{Key: "path", Value: pathValue(path)})
+	payload := jsonio.Object{{Key: "item", Value: entry}}
 	lines := sliceHint(scoreLines(st.Config, item, eff), item, path, a.Bool("path"))
 	if sl == nil {
-		return payload, append(lines, "     (no slice yet; run `slicer promote "+item.ID+"`)"), nil
+		lines = append(lines, "     (no slice yet; run `slicer promote "+item.ID+"`)")
+		return payload, append(lines, packLines(packed, true)...), nil
 	}
 	if names := a.Strings("section"); len(names) > 0 {
 		selected, err := sectionsNamed(sl, names)
@@ -520,7 +584,8 @@ func readyEntry(a *Args, st *store.State, it *model.Item) (jsonio.Object, []stri
 	if heads == "" {
 		heads = "(none)"
 	}
-	return payload, append(lines, "     boundary  "+boundary, "     sections  "+heads), nil
+	lines = append(lines, "     boundary  "+boundary, "     sections  "+heads)
+	return payload, append(lines, packLines(packed, true)...), nil
 }
 
 // sectionsNamed returns the sections for these headings, in slice order. One
@@ -548,11 +613,12 @@ func sectionsNamed(sl *model.Slice, names []string) ([]*model.Section, error) {
 	return selected, nil
 }
 
-// rejectUnknownSections checks --section against each picked item's slice
-// before anything is printed.
-func rejectUnknownSections(a *Args, st *store.State, items []*model.Item) error {
+// rejectUnknownSections checks each picked item's note pack and --section
+// against its slice before anything is claimed or printed.
+func rejectUnknownSections(a *Args, pack *queries.PackOptions, st *store.State, items []*model.Item) error {
 	names := a.Strings("section")
-	if !a.Bool("ready") || len(names) == 0 {
+	sections := a.Bool("ready") && len(names) > 0
+	if pack == nil && !sections {
 		return nil
 	}
 	for _, it := range items {
@@ -560,7 +626,15 @@ func rejectUnknownSections(a *Args, st *store.State, items []*model.Item) error 
 		if err != nil {
 			return err
 		}
-		if ok {
+		if !ok {
+			sl = nil
+		}
+		if pack != nil {
+			if _, _, _, err := noteProjection(a, pack, it, sl); err != nil {
+				return err
+			}
+		}
+		if ok && sections {
 			if _, err := sectionsNamed(sl, names); err != nil {
 				return err
 			}

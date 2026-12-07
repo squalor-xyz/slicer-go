@@ -72,7 +72,6 @@ func TestNext_Unported_NotImplemented(t *testing.T) {
 	}{
 		{[]string{"--status", "later", "--start", "--start-to", "started"}, "`slicer next --start-to`"},
 		{[]string{"--status", "later", "--start", "--start-to", "started", "--render"}, "`slicer next --start-to`"},
-		{[]string{"--ready", "--min-trust", "unverified"}, "note packs (--min-trust, --notes-budget)"},
 		{[]string{"--show"}, "`slicer next --show`"},
 	} {
 		code, stdout, stderr := runSlicer(append([]string{"next", "--root", root}, tc.args...)...)

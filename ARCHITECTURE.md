@@ -78,8 +78,8 @@ as Python for `-n`, `--tree`, `--size`, `--flag`, `--no-flag`,
 `--max-attempts`, `--status`, `--ready`, `--section`, `--notes-kind`,
 `--path`, `--batch` and `--disjoint`, which the `next`, `next-empty` and
 `next-blocked` parity scenarios compare; nothing eligible exits 2 with the
-null item and what is blocked. `--start-to`, `--show` and note packs are
-code `not_implemented` until their ports land. S14 also adds
+null item and what is blocked. `--start-to` and `--show` are code
+`not_implemented` until their ports land. S14 also adds
 `internal/pytext`, the Python string builtins (str.isspace, str.strip,
 str.split, repr and shlex.quote) that `queries` and `next` use. S15 ports
 the read commands `list`, `find`, `show` (with `--section` and `--context`),
@@ -92,8 +92,13 @@ spec gaps, slivers and the sibling-worktree read; `internal/model` gains the
 lookups render, graph and the read commands share (display title, item and
 catalog lookup, records of a kind, release-target keys, score, quadrant,
 effort order and the log line). `internal/render` exports `RenderSlice`,
-`HeaderLines` and `Citations` for `show`. Show's note packs (`--min-trust`,
-`--notes-budget`) are code `not_implemented` until their port lands. S59 ports
+`HeaderLines` and `Citations` for `show`. S65 ports note packs
+(`internal/queries/notepack.go`, Python `note_pack.py`): `--min-trust` and
+`--notes-budget` on `show` and `next --ready` pick an item's records and legacy
+slice notes by trust, then newest first, within a character budget, leave out
+retracted, wrong-kind, expired (`stale_after`, which only applies while
+packing) and under-trusted ones, and add the `note_pack` manifest, which the
+`note-pack` parity scenario compares. S59 ports
 `status` (`internal/cli/status.go`): the next pickup, progress, blocked and
 skipped items and sibling-only work, with the item census in Python's text and
 JSON, which the `status` parity scenario compares. `list`, `find`, `deps`,

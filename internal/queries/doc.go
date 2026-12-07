@@ -22,4 +22,9 @@
 // Blockers, the reasons not to remove an item; ReclaimCheck, whether a purge
 // frees the id (the most recent id, unreferenced, named by no commit subject);
 // and PreviewRemoval, the --dry-run view of both.
+//
+// notepack.go holds SelectNotes (Python note_pack.select): an item's records
+// and its slice's legacy notes, less the retracted, wrong-kind, expired and
+// under-trusted ones, taken by trust, then newest first, within a character
+// budget, with the manifest of what was selected and why the rest was left out.
 package queries
