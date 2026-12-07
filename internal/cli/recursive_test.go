@@ -154,7 +154,7 @@ func TestRecursive_NoProject(t *testing.T) {
 		for _, root := range []string{below, filepath.Join(top, "missing"), file} {
 			message := "no .slicer/ found in " + root +
 				" or any directory below it; run `slicer init` in a project root, or drop -r"
-			expectRun(t, 2, "{\n  \"error\": {\n    \"code\": \"no_project\",\n    \"message\": \""+message+
+			expectRun(t, 2, "{\n  \"error\": {\n    \"code\": \"no_project\",\n    \"message\": \""+strings.ReplaceAll(message, `\`, `\\`)+
 				"\",\n    \"command\": \""+command+"\"\n  }\n}\n", "slicer: "+message+"\n",
 				command, "-r", "--root", root, "--json")
 		}
