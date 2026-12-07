@@ -221,9 +221,21 @@
 // starts the pick, or every item of a batch, for --owner with ops.Start
 // before printing it, and renders as a wrapped command for --render and
 // --strict. Python's next is not wrapped, so its handler sets OwnFlagChecks
-// and runNext's own --strict check runs in Python's order. --start-to, --show
-// and note packs (--min-trust, --notes-budget) are code not_implemented after
-// the usage checks.
+// and runNext's own --strict check runs in Python's order. --start-to and
+// --show are code not_implemented after the usage checks.
+//
+// Note packs (S65): --min-trust or --notes-budget, on next with --ready or on
+// show, picks each item's notes with queries.SelectNotes (Python
+// note_pack.select), --notes-kind narrowing it, and judges stale_after at one
+// time per call; each item of a batch gets its own budget. The item's and
+// slice's notes become the selected ones and a note_pack manifest joins the
+// JSON. In text, each item's part ends with a "Note pack  " line holding the
+// manifest, after the selected notes where the view does not already print
+// them (show without --section does); next prints its blocked and skip lines
+// after the last item. next checks every pick's pack before --start claims
+// anything. A negative --notes-budget is code usage and a stale_after that is
+// not a timestamp with a zone is code corrupt. Without either flag nothing
+// expires.
 //
 // status.go registers `slicer status` (S59), without the project lock: the
 // Next line (or "nothing unmarked"), the Progress line (item count, rounded

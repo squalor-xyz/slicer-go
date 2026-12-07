@@ -598,27 +598,30 @@ func requireItem(ix *model.Index, id string) (*model.Item, error) {
 }
 
 // noteFields are the projected notes the section views add under
-// --notes-kind, with the slice's own notes.
-func noteFields(payload jsonio.Object, it *model.Item, sl *model.Slice) jsonio.Object {
+// --notes-kind or a note pack: the item's notes, the pack's manifest and the
+// slice's own notes.
+func noteFields(payload jsonio.Object, it *model.Item, sl *model.Slice, packed *queries.NotePack) jsonio.Object {
 	records := jsonio.Array{}
 	for _, n := range it.NoteRecords {
 		records = append(records, n.ToDict())
 	}
-	return append(payload, jsonio.Member{Key: "notes", Value: stringArray(it.Notes())},
-		jsonio.Member{Key: "note_records", Value: records},
-		jsonio.Member{Key: "slice_notes", Value: stringArray(sl.Notes)})
+	payload = append(payload, jsonio.Member{Key: "notes", Value: stringArray(it.Notes())},
+		jsonio.Member{Key: "note_records", Value: records})
+	if packed != nil {
+		payload = append(payload, jsonio.Member{Key: "note_pack", Value: packed.Manifest})
+	}
+	return append(payload, jsonio.Member{Key: "slice_notes", Value: stringArray(sl.Notes)})
 }
 
 // runShow is Python cmd_show: named sections (with --context, the item's
 // title, dependencies and boundary), or the rendered slice with its slivers,
-// spec gaps and readiness.
+// spec gaps and readiness. A note pack (--min-trust, --notes-budget) selects
+// the notes shown and adds its manifest.
 func runShow(ctx *Context) (int, error) {
 	a := ctx.Args
-	if n, ok := a.Int("notes_budget"); ok && n < 0 {
-		return 0, usageError("--notes-budget must be a nonnegative integer")
-	}
-	if a.Has("min_trust") || a.Has("notes_budget") {
-		return 0, notImplemented("note packs (--min-trust, --notes-budget)")
+	pack, err := preparePack(a)
+	if err != nil {
+		return 0, err
 	}
 	st, err := store.Load(a.String("root"))
 	if err != nil {
@@ -636,19 +639,22 @@ func runShow(ctx *Context) (int, error) {
 	if !found {
 		loaded = nil
 	}
-	it, sl := noteProjection(a, stored, loaded)
+	it, sl, packed, err := noteProjection(a, pack, stored, loaded)
+	if err != nil {
+		return 0, err
+	}
 	if names := a.Strings("section"); len(names) > 0 {
-		return showSections(ctx, it, sl, names)
+		return showSections(ctx, it, sl, packed, names)
 	}
 	if a.Bool("context") {
 		return 0, usageError("--context requires at least one --section; pass --section NAME, for example " +
 			"--section Implement. `slicer sections` lists the names")
 	}
-	return showItem(ctx, st, it, sl)
+	return showItem(ctx, st, it, sl, packed)
 }
 
 // showSections prints the --section views.
-func showSections(ctx *Context, it *model.Item, sl *model.Slice, names []string) (int, error) {
+func showSections(ctx *Context, it *model.Item, sl *model.Slice, packed *queries.NotePack, names []string) (int, error) {
 	a := ctx.Args
 	if sl == nil {
 		return 0, &serr.SlicerError{Code: "no_slice",
@@ -672,8 +678,8 @@ func showSections(ctx *Context, it *model.Item, sl *model.Slice, names []string)
 		sections = append(sections, s.ToDict())
 	}
 	withNotes := func(payload jsonio.Object) jsonio.Object {
-		if a.Has("notes_kind") {
-			return noteFields(payload, it, sl)
+		if a.Has("notes_kind") || packed != nil {
+			return noteFields(payload, it, sl, packed)
 		}
 		return payload
 	}
@@ -696,19 +702,20 @@ func showSections(ctx *Context, it *model.Item, sl *model.Slice, names []string)
 		for _, s := range selected {
 			lines = append(lines, "", "## "+s.Heading, s.Body)
 		}
-		return emit(ctx, payload, strings.Join(lines, "\n"))
+		return emit(ctx, payload, strings.Join(append(lines, packLines(packed, true)...), "\n"))
 	case len(names) == 1:
 		s := selected[0]
 		payload := withNotes(jsonio.Object{{Key: "id", Value: jsonio.String(it.ID)},
 			{Key: "section", Value: jsonio.String(s.Heading)}, {Key: "body", Value: jsonio.String(s.Body)}})
-		return emit(ctx, payload, s.Body)
+		return emit(ctx, payload, strings.Join(append([]string{s.Body}, packLines(packed, true)...), "\n"))
 	}
 	var blocks []string
 	for _, s := range selected {
 		blocks = append(blocks, "## "+s.Heading+"\n"+s.Body)
 	}
 	payload := withNotes(jsonio.Object{{Key: "id", Value: jsonio.String(it.ID)}, {Key: "sections", Value: sections}})
-	return emit(ctx, payload, strings.Join(blocks, "\n\n"))
+	text := strings.Join(blocks, "\n\n")
+	return emit(ctx, payload, strings.Join(append([]string{text}, packLines(packed, true)...), "\n"))
 }
 
 // readyLine is the line show adds saying why an item with a slice or a
@@ -731,7 +738,7 @@ func readyLine(reason string, it *model.Item) []string {
 
 // showItem prints the whole item: its rendered slice, or its header and the
 // promote hint when it has none.
-func showItem(ctx *Context, st *store.State, it *model.Item, sl *model.Slice) (int, error) {
+func showItem(ctx *Context, st *store.State, it *model.Item, sl *model.Slice, packed *queries.NotePack) (int, error) {
 	ix := st.Index
 	citations := render.Citations(ix, it)
 	header := render.HeaderLines(ix, it)
@@ -791,7 +798,11 @@ func showItem(ctx *Context, st *store.State, it *model.Item, sl *model.Slice) (i
 	if err != nil {
 		return 0, err
 	}
-	payload := append(it.ToDict(), jsonio.Member{Key: "ready", Value: readyValue(ready)},
+	payload := it.ToDict()
+	if packed != nil {
+		payload = append(payload, jsonio.Member{Key: "note_pack", Value: packed.Manifest})
+	}
+	payload = append(payload, jsonio.Member{Key: "ready", Value: readyValue(ready)},
 		jsonio.Member{Key: "ready_reason", Value: jsonio.String(reason)})
 	payload = append(payload, gap...)
 	if sl != nil {
@@ -800,7 +811,8 @@ func showItem(ctx *Context, st *store.State, it *model.Item, sl *model.Slice) (i
 	payload = append(payload, jsonio.Member{Key: "paths", Value: stringArray(paths)},
 		jsonio.Member{Key: "citations", Value: citations}, jsonio.Member{Key: "slivers", Value: slivers})
 	lines = append(append(lines, sliverLines...), readyLine(reason, it)...)
-	return emit(ctx, payload, strings.Join(lines, "\n"))
+	// The notes are in the text above already; only the manifest is added.
+	return emit(ctx, payload, strings.Join(append(lines, packLines(packed, false)...), "\n"))
 }
 
 // runSections prints the configured section names, marking the required
