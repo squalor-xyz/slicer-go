@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/squalor-xyz/slicer-go/internal/config"
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/store"
@@ -118,33 +117,27 @@ func TestNext_OwnFlagChecks_BeforeStrict(t *testing.T) {
 	}
 }
 
-// A sibling's row counts when claimed or in work; its review or done counts
-// only when this checkout's copy has another status and is not done.
-func TestNext_ElsewhereCounts(t *testing.T) {
-	cfg := config.New()
-	row := func(status, owner string) *model.Item {
-		return &model.Item{ID: "S01", Status: status, ClaimOwner: owner}
-	}
-	for _, tc := range []struct {
-		name    string
-		sibling *model.Item
-		local   *model.Item
-		want    bool
-	}{
-		{"claimed", row("open", "kim"), row("open", ""), true},
-		{"in work", row("started", ""), nil, true},
-		{"done here too", row("done", ""), row("done", ""), false},
-		{"done there", row("done", ""), row("open", ""), true},
-		{"review there", row("review", ""), row("open", ""), true},
-		{"review here too", row("review", ""), row("review", ""), false},
-		{"done here, review there", row("review", ""), row("done", ""), false},
-		{"open there", row("open", ""), row("started", ""), false},
-		{"unknown here", row("done", ""), nil, false},
-	} {
-		if got := elsewhereCounts(cfg, tc.sibling, tc.local, cfg.DoneStatus); got != tc.want {
-			t.Errorf("%s: counts = %v; want %v", tc.name, got, tc.want)
-		}
-	}
+// next, find and deps see the work a sibling git worktree holds: next skips
+// it and says where, and the queue rows name the worktree.
+//
+// ork:passes-on-base
+func TestSiblingWork_NextFindDeps(t *testing.T) {
+	root := siblingProject(t)
+	expectRun(t, 2, "skipped S01 (in work in wt:wt-a, wt:wt-b)\nskipped S02 (in work in wt:wt-b)\n", "",
+		"next", "--root", root)
+	expectRun(t, 0, "  1  S02   review  wt:wt-b      -      22    -         Two\n      matched in title: Two\n", "",
+		"find", "two", "--root", root)
+	expectRun(t, 0, "  1  S01   —       wt:wt-a+1      -      22    -         One\n"+
+		"  2  S02   review  wt:wt-b        -      22    -         Two\n", "", "deps", "--root", root)
+}
+
+// next titles a pickup with the short title when the item has one.
+//
+// ork:passes-on-base
+func TestNext_Text_ShortTitle(t *testing.T) {
+	root := nextProject(t, model.Item{ID: "S01", Title: "The long title", ShortTitle: jsonio.String("Short"),
+		Status: "open", Importance: 2, Urgency: 2})
+	expectRun(t, 0, "S01  Short\n     score 22 · —\n", "", "next", "--root", root)
 }
 
 // --ready prints the pickup, its slice outline (the boundary's whitespace

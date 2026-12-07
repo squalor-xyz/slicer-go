@@ -189,7 +189,7 @@
 // the review queue or a custom status), --ready's bounded pickup with
 // --section and --notes-kind, --path, and --batch K with --disjoint. Output
 // carries the held, capped, unknown_files, unspecified, in_work_elsewhere
-// (read from sibling git worktrees, as Python's store.in_work_elsewhere) and
+// (read from sibling git worktrees by queries.SiblingWork) and
 // claimed_elsewhere skips. Nothing eligible prints {"item": null, "blocked":
 // [...]} (or {"items": [], ...}) with the blocked lines, "nothing unmarked",
 // "nothing in review" or "nothing in STATUS", and exits 2. --start (S21)
@@ -198,6 +198,13 @@
 // --strict. Python's next is not wrapped, so its handler sets OwnFlagChecks
 // and runNext's own --strict check runs in Python's order. --start-to, --show, note packs (--min-trust, --notes-budget) and
 // -r are code not_implemented after the usage checks.
+//
+// status.go registers `slicer status` (S59), without the project lock: the
+// Next line (or "nothing unmarked"), the Progress line (item count, rounded
+// percent done and the status tally), the Blocked block, next's skips and the
+// open items only a sibling worktree has; JSON is {next, census, blocked},
+// the skips and only_in_sibling. It exits 0 even with nothing to pick. -r is
+// code not_implemented.
 //
 // prose.go registers the prose, catalog, template, prompt and config
 // commands. The reads (goals, prose list/show, catalog list/show, template

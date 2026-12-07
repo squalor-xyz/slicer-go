@@ -470,7 +470,7 @@ func emitFind(ctx *Context, st *store.State, hits []queries.FindHit) (int, error
 	if a.Bool("json") {
 		return emit(ctx, payload, "")
 	}
-	elsewhere := inWorkElsewhere(st)
+	elsewhere, _ := queries.SiblingWork(st)
 	var lines []string
 	for n, row := range itemRows(st, items, elsewhere, tableWidths(st, items, elsewhere)) {
 		lines = append(lines, row+"\n      matched in "+hits[n].Field+": "+hits[n].Snippet)
@@ -548,7 +548,7 @@ func runDeps(ctx *Context) (int, error) {
 	if a.Bool("json") {
 		return emit(ctx, payload, "")
 	}
-	elsewhere := inWorkElsewhere(st)
+	elsewhere, _ := queries.SiblingWork(st)
 	text := strings.Join(itemRows(st, unblocked, elsewhere, tableWidths(st, unblocked, elsewhere)), "\n")
 	if text == "" {
 		text = "nothing unblocked"

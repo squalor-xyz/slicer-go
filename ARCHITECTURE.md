@@ -94,7 +94,12 @@ catalog lookup, records of a kind, release-target keys, score, quadrant,
 effort order and the log line). `internal/render` exports `RenderSlice`,
 `HeaderLines` and `Citations` for `show`. `list -r` and show's note packs
 (`--min-trust`, `--notes-budget`) are code `not_implemented` until their ports
-land. S19 ports `add`, `set`, `move` and `sort` (`internal/ops/items.go`,
+land. S59 ports `status` (`internal/cli/status.go`): the next pickup, progress,
+blocked and skipped items and sibling-only work, with the item census in
+Python's text and JSON, which the `status` parity scenario compares; `status
+-r` is code `not_implemented`. `list`, `find`, `deps`, `next` and `status`
+share one sibling-worktree reader (`queries.SiblingWork`) and one display title
+(`model.Item.DisplayTitle`). S19 ports `add`, `set`, `move` and `sort` (`internal/ops/items.go`,
 `internal/cli/track.go`): every field flag, filing-key retries, `add
 --section`, batch and stdin `set`, flag adjustments, release target, wave,
 parent and discovery provenance with Python's validation codes and history
@@ -289,6 +294,13 @@ paths out of the first set. The JSON key for the sets is `waves`, but they are
 not the owner's planned waves, which only show in `wave_conflicts`. It writes
 nothing, exits 2 when there is no set and needs `files_section` (code
 `usage`). The `plan-parallel` parity scenario compares it.
+S60 ports `slicer stats` (`internal/cli/stats.go`) with Python's text and JSON:
+completion (only `done_status` is done, retired items stay in the total, and
+the percent rounds half to even), counts by status, size, tree and release
+target (`by_pass` is the old name of `by_release_target`) with the most
+frequent first, and each tree's statuses in the order its items first show
+them. The `stats` parity scenario compares them. `stats -r` is code
+`not_implemented` until its port lands.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
