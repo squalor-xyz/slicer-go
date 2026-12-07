@@ -2072,12 +2072,41 @@
       "id": "S31",
       "title": "Migrate legacy markdown slice trees",
       "short_title": "migrate",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S24"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c6aadcb0-e509-42ae-bc5b-b729338d73d0",
+          "kind": "note",
+          "text": "**2026-12-07** — Python reference is staged read-only at /home/jon/.local/state/ork/t/b9a659acb9dee158/1e47cdaaaf5efcd7/python-ref (src/slicer, tests incl. tests/fixtures/legacy, docs, ARCHITECTURE.md); do not read ../slicer. Spec check: Files also needs internal/cli (migrate handler; flags already declared in commands.go), internal/ops (state write), parity/scenarios/migrate.json (must be created with the legacy fixture embedded; confirm with -v that TestParity/migrate ran and did not skip) and the ARCHITECTURE.md note. read_tree from legacy.py stays outside the pure internal/legacy; migrator.write goes through internal/ops. Failing tests: TestLegacy_FixtureTree_RoundTrips parses then emits every fixture file and returns the same bytes; TestMigrate_Unreproducible_Refused: a tree with one non-round-tripping file fails with code legacy_format and writes nothing under .slicer/. Run full go test ./... as well. The orchestrator runs the SLICER_PY_SRC parity check.",
+          "created_at": "2026-12-07T07:04:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "34f6fee3-77b2-4df0-acaf-cc8b1e7364c1",
+          "kind": "",
+          "text": "**2026-12-07** — `slicer migrate` is ported (pure `internal/legacy`, `internal/migrator`, `--render --strict` restore) with both review findings fixed; `go vet`, `gofmt -l`, the full suite (915 passed) and `slicer check` are clean, while the Python parity run `TestParity/migrate` has not been run by me and is left to the orchestrator.",
+          "created_at": "2026-12-07T07:55:32Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
@@ -2097,7 +2126,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

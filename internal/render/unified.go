@@ -66,6 +66,12 @@ type opcode struct {
 	i1, i2, j1, j2 int
 }
 
+// UnifiedLines is difflib.unified_diff of two lists of lines with n lines of
+// context, an empty lineterm and no dates.
+func UnifiedLines(a, b []string, fromFile, toFile string, n int) []string {
+	return unifiedDiff(a, b, fromFile, toFile, n)
+}
+
 // unifiedDiff is difflib.unified_diff with an empty lineterm and no dates.
 func unifiedDiff(a, b []string, fromFile, toFile string, n int) []string {
 	var out []string

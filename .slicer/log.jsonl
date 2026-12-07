@@ -605,3 +605,7 @@
 {"when": "2026-12-07T06:37:56Z", "item": "S30", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-07T06:51:51Z", "item": "S30", "action": "note", "from": "", "to": "", "note": "Ported the merge-index, merge-slice and merge-relay-roles dr", "by": "Jon Robbins"}
 {"when": "2026-12-07T06:51:51Z", "item": "S30", "action": "status", "from": "started", "to": "done", "note": "Ported the merge-index, merge-slice and merge-relay-roles drivers and setup-git; unit tests pass, and the SLICER_PY_SRC parity check is left to the orchestrator.", "by": "Jon Robbins"}
+{"when": "2026-12-07T07:04:21Z", "item": "S31", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T07:04:24Z", "item": "S31", "action": "note", "from": "", "to": "", "note": "Python reference is staged read-only at /home/jon/.local/sta", "by": "Jon Robbins"}
+{"when": "2026-12-07T07:55:32Z", "item": "S31", "action": "note", "from": "", "to": "", "note": "`slicer migrate` is ported (pure `internal/legacy`, `interna", "by": "Jon Robbins"}
+{"when": "2026-12-07T07:55:32Z", "item": "S31", "action": "status", "from": "started", "to": "done", "note": "`slicer migrate` is ported (pure `internal/legacy`, `internal/migrator`, `--render --strict` restore) with both review findings fixed; `go vet`, `gofmt -l`, the full suite (915 passed) and `slicer check` are clean, while the Python parity run `TestParity/migrate` has not been run by me and is left to the orchestrator.", "by": "Jon Robbins"}

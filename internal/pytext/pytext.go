@@ -18,6 +18,11 @@ import (
 // IsSpace reports whether Python's str.isspace() is true for r.
 func IsSpace(r rune) bool { return unicode.IsSpace(r) || (r >= 0x1c && r <= 0x1f) }
 
+// SpaceClass is the contents of a regexp character class holding what
+// Python's re matches with \s (the IsSpace characters); Go's \s is ASCII.
+// Use it as `[` + SpaceClass + `]`, or `[^` + SpaceClass + `]` for \S.
+const SpaceClass = `\t-\r\x1c-\x20\x{85}\x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}`
+
 // Strip is Python's str.strip() with no argument.
 func Strip(s string) string { return strings.TrimFunc(s, IsSpace) }
 

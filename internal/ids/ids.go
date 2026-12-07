@@ -144,6 +144,18 @@ func ParseID(itemID, prefix string) (int, bool) {
 	return n, true
 }
 
+// HighWater is one above the largest number among the ids of prefix, or 1,
+// as Python's ids.high_water.
+func HighWater(list []string, prefix string) int {
+	water := 1
+	for _, id := range list {
+		if n, ok := ParseID(id, prefix); ok && n+1 > water {
+			water = n + 1
+		}
+	}
+	return water
+}
+
 // StartingNumber, Python's starting_number, returns the number of the
 // starting id `slicer init --id` gives. The id must be usable (RequireValid)
 // and be exactly what FormatID writes for its number under prefix and width,

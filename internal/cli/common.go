@@ -498,7 +498,8 @@ func writeEnvelope(w io.Writer, e *serr.SlicerError) {
 
 // Seams the tests replace: the merge probe the write path runs before and
 // under the project lock, and the two render steps of healReport that read
-// and write the disk. Nothing else assigns them.
+// and write the disk. migrate's strict render writes through writeRender too.
+// Nothing else assigns them.
 var (
 	requireNoMerge = vcs.RequireNoMerge
 	compareRender  = render.Compare

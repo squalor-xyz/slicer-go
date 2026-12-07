@@ -319,6 +319,23 @@ prints the per-clone `git config` commands, `--hook` the post-merge hook, and
 `--attributes` rewrites `.slicer/.gitattributes` and adds the missing
 `.gitignore` lines under the project lock, refused during a merge. The
 `merge-*` parity scenarios compare them.
+S31 ports `slicer migrate` (`internal/legacy`, `internal/migrator`,
+`internal/cli/migrate.go`), which converts a legacy markdown slice tree
+(`--from`, default `docs/slices`) into the tracking directory of `--root`
+itself, never of a project above it. It holds that directory's lock when it
+already has a config, for a `--dry-run` too. `internal/legacy` parses an index
+and a slice file and emits them again, and does no I/O; the emitters are not a
+command. `internal/migrator` reads the tree and refuses it with code
+`legacy_format`, showing the start of a diff, unless every file it parses emits
+the same bytes. It collects every other problem and `migrate` then exits 1
+having written nothing. `ops.Migrate` writes config, index, default templates
+and slices, and records no history. A roadmap that has items is refused with
+`already_exists` unless `--force` or `--dry-run`. Under `--render --strict`
+`ops.Restoring` snapshots `.slicer/` and puts it back, or removes the one the
+run created, when the write or the render fails; a refused tree then prints
+nothing. The `migrate` parity scenario compares it, and a test that needs no
+Python holds the scenario's copy of the legacy fixture equal to
+`internal/legacy/testdata/`.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -348,7 +365,9 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/roles` | `roles.py` | The relay role matrix, change sets and the environment-free resolve (pure) |
 | `internal/relayrun` | `relayrun.py` | The relay-run ledger across worktrees: append under a lock with a local fallback, fold, derived state, owner questions, stats |
 | `internal/merge` | `mergeindex.py`, `mergeslice.py`, `mergeroles.py` | The git merge drivers for `index.json`, slice files and `relay-roles.json`: they write only git's ours file |
-| `internal/ops` | `ops.py`, `land.py` (git checks) | Single roadmap mutation path |
+| `internal/legacy` | `legacy.py` | The legacy markdown slice tree: parser, emitters and round-trip check (pure) |
+| `internal/migrator` | `migrator.py`, `legacy.read_tree` | Reads a legacy tree and builds the roadmap and report from it (read-only) |
+| `internal/ops` | `ops.py`, `land.py` (git checks), `migrator.write`, `cli_common._migrate_strict` (restore) | Single roadmap mutation path |
 | `internal/render` | `render.py`, `templates.py` | Generated views, default templates and byte comparison |
 | `internal/prose` | `prose.py`, `workflow.py`, the overridable prompt texts of `ai.py`, the prose and catalog reads of `cli_prose.py` | Prose blocks, previews, catalog selection, catalog kinds, the recommended workflow and the built-in prompts (pure) |
 | `internal/ai` | `ai.py`, `cli_ai.py` | The agent-facing text: `ai instructions`, `--rest`, `build-roadmap`, `getting-started`, `relay`, `relay-orchestrator` and `skill`; the PreToolUse guard and the hooks snippet and merge (read-only: the guard checks for files and resolves symlinks, and reads no state). The Python text constants are generated into `internal/ai/prompts/` by `internal/ai/generate.py` |
@@ -361,7 +380,7 @@ Python paths below are relative to its `src/slicer/` directory.
 only: it runs JSON scenarios through the Python slicer and slicer-go and
 compares their output and `.slicer/` trees (see `parity/README.md`). Additional
 Python modules
-listed in Shape, including migration and the TUI, are outside this
+listed in Shape, including the TUI, are outside this
 scaffold.
 
 As behavior is ported, JSON in the checkout remains canonical and generated

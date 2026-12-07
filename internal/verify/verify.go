@@ -136,7 +136,7 @@ func Offline(st *store.State) (*Report, error) {
 	for n, it := range index.Items {
 		itemIDs[n] = it.ID
 	}
-	if water := highWater(itemIDs, index.IDPrefix); index.NextID < water {
+	if water := ids.HighWater(itemIDs, index.IDPrefix); index.NextID < water {
 		r.add("error", "", "next_id is %d, at or below an id already in use (it should be at least %d); "+
 			"the next `add` would reuse an id. Set next_id to %d in index.json.", index.NextID, water, water)
 	}
@@ -406,7 +406,7 @@ func catalogFindings(index *model.Index) []Finding {
 	for n, rec := range catalog.Records {
 		recordIDs[n] = rec.ID
 	}
-	if water := highWater(recordIDs, catalog.IDPrefix); catalog.NextID < water {
+	if water := ids.HighWater(recordIDs, catalog.IDPrefix); catalog.NextID < water {
 		add("", "catalog next_id is %d, at or below an id already in use (it should be at least %d); "+
 			"the next catalog add would reuse an id", catalog.NextID, water)
 	}
@@ -445,18 +445,6 @@ func SuccessorCycles(records []model.CatalogRecord) [][]string {
 		}
 	}
 	return found
-}
-
-// highWater is one above the largest number among the ids of prefix, or 1,
-// as Python's ids.high_water.
-func highWater(list []string, prefix string) int {
-	water := 1
-	for _, id := range list {
-		if n, ok := ids.ParseID(id, prefix); ok && n+1 > water {
-			water = n + 1
-		}
-	}
-	return water
 }
 
 // stem is Python's Path.stem: the file name without its final suffix.
