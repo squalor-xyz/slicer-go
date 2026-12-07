@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"testing"
 
@@ -311,6 +312,9 @@ func TestWizard_SmallTerminal_IgnoresKeys(t *testing.T) {
 // without waiting and applies to the state on disk, not the one the wizard
 // opened with. A refusal keeps the draft and writes nothing.
 func TestWizard_FinalSave_LocksAndReloads(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no flock, so the project lock never refuses a writer")
+	}
 	root := newProject(t, "Existing")
 	m := open(t, root)
 	// A search that would hide the new item: the save shows it all the same.

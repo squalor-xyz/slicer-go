@@ -539,7 +539,9 @@ func TestBoard_CorruptLedger_KeepsTheLastFrame(t *testing.T) {
 		}
 	}
 	write(sound + "garbage\n")
-	wantScreen(t, b.Model, "● S01", "Error: relay ledger: "+ledger+":3: not valid JSON")
+	// The error names the ledger under the resolved root (/private/var on
+	// macOS, long names on Windows).
+	wantScreen(t, b.Model, "● S01", "Error: relay ledger: "+relayrun.LedgerPath(b.st.Root)+":3: not valid JSON")
 	write(sound)
 	wantNoScreen(t, b.Model, "relay ledger")
 	wantScreen(t, b.Model, "● S01")
