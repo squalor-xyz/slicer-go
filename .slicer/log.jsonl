@@ -615,3 +615,20 @@
 {"when": "2026-12-07T12:03:13Z", "item": "S37", "action": "note", "from": "", "to": "", "note": "`slicer tui` and `ui` are ported to `internal/tui` on Bubble", "by": "Jon Robbins"}
 {"when": "2026-12-07T12:03:13Z", "item": "S37", "action": "status", "from": "started", "to": "done", "note": "`slicer tui` and `ui` are ported to `internal/tui` on Bubble Tea, with browsing, reordering and editing through `ops`; vet, tests and `slicer check` pass, and the check in a real terminal has not been run.", "by": "Jon Robbins"}
 {"when": "2026-12-07T12:20:17Z", "item": "S16", "action": "status", "from": "open", "to": "done", "note": "Landed through the slivers S59 status, S60 stats and S61 plan-parallel; CI green on 3 OSes at d181dee and c2ef7cc. The sibling-work fold and next --show notes carried from S15 stay open as later findings.", "by": "Jon Robbins"}
+{"when": "2026-12-07T12:51:14Z", "item": "S69", "action": "add", "from": "", "to": "open", "note": "Normalise claim timestamps everywhere the parity harness compares"}
+{"when": "2026-12-07T12:51:26Z", "item": "S69", "action": "set", "from": "", "to": "", "note": "short_title Normalise claim timestamps everywhere the parity harness compares→parity claim-at flake; trees -→parity; depends_on -→S02; group -→Phase 0 — Foundation; importance 2→3; urgency 2→3; effort -→1"}
+{"when": "2026-12-07T12:51:35Z", "item": "S69", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:51:35Z", "item": "S69", "action": "edit", "from": "", "to": "", "note": "lead"}
+{"when": "2026-12-07T12:51:35Z", "item": "S69", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:51:35Z", "item": "S69", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:51:35Z", "item": "S69", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:51:35Z", "item": "S69", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:51:35Z", "item": "S69", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:51:36Z", "item": "S69", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-07T12:51:36Z", "item": "S69", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-07T12:51:46Z", "item": "S66", "action": "retire", "from": "open", "to": "retired", "note": "Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work."}
+{"when": "2026-12-07T12:51:47Z", "item": "S39", "action": "set", "from": "", "to": "", "note": "depends_on S28,S30,S31,S32,S33,S34,S35,S36,S38,S22,S23→S28,S30,S31,S32,S33,S34,S35,S36,S38,S22,S23,S54,S69"}
+{"when": "2026-12-07T12:51:47Z", "item": "S39", "action": "note", "from": "", "to": "", "note": "Owner 2026-12-07: S39 also covers S37's open human check. Ru", "by": "Jon Robbins"}
+{"when": "2026-12-07T12:51:47Z", "item": "S40", "action": "note", "from": "", "to": "", "note": "Owner 2026-12-07: the release version matches the Python sli", "by": "Jon Robbins"}
+{"when": "2026-12-07T12:51:55Z", "item": "S40", "action": "note", "from": "", "to": "", "note": "Owner 2026-12-07: the release version matches the Python sli", "by": "Jon Robbins"}
+{"when": "2026-12-07T12:51:59Z", "item": "S40", "action": "note-retract", "from": "", "to": "", "note": "6373ac3c-9f0a-4a1c-b1b5-0571f880646f", "by": "Jon Robbins"}

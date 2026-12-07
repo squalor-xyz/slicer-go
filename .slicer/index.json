@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 69,
+  "next_id": 70,
   "preamble": "",
   "passes": [],
   "items": [
@@ -2588,7 +2588,9 @@
         "S36",
         "S38",
         "S22",
-        "S23"
+        "S23",
+        "S54",
+        "S69"
       ],
       "note_records": [
         {
@@ -2610,6 +2612,20 @@
           "kind": "note",
           "text": "**2026-12-04** — From S45 review: a non-string short_title (e.g. 5) makes Python graph.mermaid fail (display_title returns 5, then .replace raises AttributeError); Go graph.go falls back to the title. Decide in sign-off whether this divergence is acceptable.",
           "created_at": "2026-12-04T23:04:35Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a841e965-241c-4a2a-82f2-3e02fee87f7d",
+          "kind": "note",
+          "text": "**2026-12-07** — Owner 2026-12-07: S39 also covers S37's open human check. Run slicer tui (and ui) in a real terminal on the same repo as the Python TUI and confirm the same views and keys, including the S38 screens. S54 and S69 were added as dependencies: next-id and id-prefix are needed for zero diffs, and the claim-timestamp flake must be fixed before the drift job becomes required.",
+          "created_at": "2026-12-07T12:51:47Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -2651,7 +2667,36 @@
       "depends_on": [
         "S39"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6373ac3c-9f0a-4a1c-b1b5-0571f880646f",
+          "kind": "note",
+          "text": "**2026-12-07** — Owner 2026-12-07: the release version matches the Python slicer version that S39 proves parity against (1.22.1 at the time of this note; read the actual version from Python main when S39 lands). Stamp that version into the binary. The owner tags releases; the agent pushes no tags.",
+          "created_at": "2026-12-07T12:51:47Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "Jon Robbins",
+          "retracted_at": "2026-12-07T12:51:59Z",
+          "retracted_reason": "Wrong version: Python main is 1.24.0"
+        },
+        {
+          "id": "2bc2b2fc-e921-47b3-8a9c-0840601d1b8c",
+          "kind": "note",
+          "text": "**2026-12-07** — Owner 2026-12-07: the release version matches the Python slicer version that S39 proves parity against (Python main is 1.24.0 as of this note; read slicer/__init__.py __version__ on Python main when S39 lands). Stamp that version into the binary. The owner tags releases; the agent pushes no tags.",
+          "created_at": "2026-12-07T12:51:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -3843,7 +3888,7 @@
       "id": "S66",
       "title": "claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case)",
       "short_title": "claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case)",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -3860,7 +3905,7 @@
         "key": "tool-feedback-claude-code-b64b8def",
         "pass": "",
         "group": "",
-        "reason": "",
+        "reason": "Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -3983,6 +4028,38 @@
         "urgency": 1,
         "effort": 2,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S69",
+      "title": "Normalise claim timestamps everywhere the parity harness compares",
+      "short_title": "parity claim-at flake",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S02"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "parity"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "Phase 0 — Foundation",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
       }
     }
   ],

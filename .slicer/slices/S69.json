@@ -1,0 +1,41 @@
+{
+  "id": "S69",
+  "title": "Normalise claim timestamps everywhere the parity harness compares",
+  "lead": [
+    "Make the parity harness replace a claim's \"at\" time in every place it compares, so the full run is deterministic before S39 makes the drift job required."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "parity",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** other parity diffs; the drift job's CI wiring (S39).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The full parity run fails intermittently on a one-second difference in a claim's \"at\" time (seen on S60, S30 and S31 at landing; each passed on rerun). parity/harness.go:378-381 normalises the claim \"at\" only in .slicer/index.json. A claim printed in a command's JSON output, or held in another .slicer file, is compared raw, so a run that crosses a second boundary between the Python and Go invocations diffs."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/harness.go`, `parity/harness_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestHarness_ClaimTimestamps_NormalisedInStdout`: a claim \"at\" in stdout JSON compares equal across differing seconds\n- `TestHarness_ClaimTimestamps_NormalisedInSliceFiles`: the same for every .slicer JSON file the tree comparison reads"
+    },
+    {
+      "heading": "Implement",
+      "body": "- Apply normaliseClaimAt to stdout and to every .slicer JSON file the tree comparison reads, not only index.json. Keep the pattern anchored to the \"at\" key so a note's created_at is still compared.\n- Check whether readiness \"at\" (Python ops.py:2158) can also differ by a second and cover it if so."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./parity/ -run TestHarness` passes\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test -count=3 ./parity/` passes three times in a row"
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}
