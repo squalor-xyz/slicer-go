@@ -25,57 +25,56 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-67 items · — 9 · done 46 · retired 12
+67 items · — 8 · done 47 · retired 12
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| Phase 1 — Read path | | | | | | | |
-| 1 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | — |
 | Phase 5 — Agent surface | | | | | | | |
-| 2 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | — |
+| 1 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | — |
 | Phase 6 — TUI | | | | | | | |
-| 3 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | — |
+| 2 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | — |
 | Phase 7 — Release | | | | | | | |
-| 4 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
-| 5 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
-| 6 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
-| 7 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
-| 8 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
-| 9 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | — |
-| 10 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S10 | retired |
-| 11 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | ork tool feedback, not port work; moved to ork S1327 (owner, 2026-12-05) · discovered from S10 | retired |
-| 12 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S45 | retired |
-| 13 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | ork tool feedback, not port work; moved to ork S1269 (owner, 2026-12-05) · discovered from S08 | retired |
-| 14 | [S51](slices/S51.md) | adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this) |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S13 | retired |
-| 15 | [S53](slices/S53.md) | adj: say in the spec-check brief when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S17 | retired |
-| 16 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | — |
-| 17 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21 | retired |
-| 18 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
-| 19 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
-| 20 | S65 | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 |  |  | — |
-| 21 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | discovered from S56 | — |
+| 3 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | — |
+| 4 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | — |
+| 5 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
+| 6 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
+| 7 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
+| 8 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | — |
+| 9 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S10 | retired |
+| 10 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | ork tool feedback, not port work; moved to ork S1327 (owner, 2026-12-05) · discovered from S10 | retired |
+| 11 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S45 | retired |
+| 12 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | ork tool feedback, not port work; moved to ork S1269 (owner, 2026-12-05) · discovered from S08 | retired |
+| 13 | [S51](slices/S51.md) | adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this) |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S13 | retired |
+| 14 | [S53](slices/S53.md) | adj: say in the spec-check brief when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S17 | retired |
+| 15 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | — |
+| 16 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21 | retired |
+| 17 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
+| 18 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
+| 19 | S65 | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 |  |  | — |
+| 20 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | discovered from S56 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 22 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 23 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 24 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 25 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 26 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 27 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 28 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
-| 29 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
-| 30 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
-| 31 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 32 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
+| 21 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 22 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 23 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 24 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 25 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 26 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 27 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
+| 28 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
+| 29 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
+| 30 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
+| 31 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
 | Phase 1 — Read path | | | | | | | |
-| 33 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
-| 34 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
-| 35 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
-| 36 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
+| 32 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
+| 33 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
+| 34 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
+| 35 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
+| 36 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | done |
 | 37 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
 | Phase 2 — Mutations | | | | | | | |
 | 38 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |

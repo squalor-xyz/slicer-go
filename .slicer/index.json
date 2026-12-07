@@ -985,7 +985,7 @@
       "id": "S16",
       "title": "Status stats and plan-parallel",
       "short_title": "status stats plan-parallel",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S14"
