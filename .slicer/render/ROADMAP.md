@@ -55,9 +55,9 @@
 | 19 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | — |
 | 20 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21 | retired |
 | 21 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
-| 22 | [S59](slices/S59.md) | status command | S | 1 |  | sliver of S16 | — |
-| 23 | [S60](slices/S60.md) | stats command | S | 1 |  | sliver of S16 | — |
-| 24 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  | sliver of S16 | — |
+| 22 | [S59](slices/S59.md) | status command | S | 1 |  |  | — |
+| 23 | [S60](slices/S60.md) | stats command | S | 1 |  |  | — |
+| 24 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  |  | — |
 | 25 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
 | 26 | S65 | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 |  |  | — |
 | 27 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | discovered from S56 | — |
