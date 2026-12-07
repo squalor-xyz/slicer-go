@@ -437,11 +437,39 @@ func TestHarness_ClaimTimestamps_Normalised(t *testing.T) {
 	for _, other := range []string{
 		`write:.slicer/index.json={"claim": {"owner": "{v}", "at": "2026-12-01T01:02:03Z"}}`,
 		`write:.slicer/index.json={"created_at": "2026-12-0{v}T01:02:03Z"}`,
-		`write:.slicer/other.json={"at": "2026-12-0{v}T01:02:03Z"}`,
 	} {
 		if report := compare(t, Scenario{Commands: [][]string{{other}}}, "1", "2"); report == "" {
 			t.Errorf("%s: a difference outside the claim timestamp was not reported", other)
 		}
+	}
+}
+
+// TestHarness_ClaimTimestamps_NormalisedInStdout: a claim's "at" in stdout
+// JSON is normalised, so two runs with different seconds produce matching
+// stdout output.
+func TestHarness_ClaimTimestamps_NormalisedInStdout(t *testing.T) {
+	s := Scenario{Commands: [][]string{{`out:{"claim":{"owner":"ann","at":"2026-12-0{v}T01:02:03Z"}}`}}}
+	if report := compare(t, s, "1", "2"); report != "" {
+		t.Fatalf("report = %q; want empty (claim at normalised in stdout)", report)
+	}
+	// A different owner is still a difference.
+	owner := Scenario{Commands: [][]string{{`out:{"claim":{"owner":"{v}","at":"2026-12-05T01:02:03Z"}}`}}}
+	if report := compare(t, owner, "1", "2"); report == "" {
+		t.Fatal("a different claim owner was not reported")
+	}
+}
+
+// TestHarness_ClaimTimestamps_NormalisedInSliceFiles: the "at" of a claim in
+// every .slicer JSON file is normalised, so differing seconds do not diff.
+func TestHarness_ClaimTimestamps_NormalisedInSliceFiles(t *testing.T) {
+	s := Scenario{Commands: [][]string{{`write:.slicer/other.json={"claim":{"owner":"ann","at":"2026-12-0{v}T01:02:03Z"}}`}}}
+	if report := compare(t, s, "1", "2"); report != "" {
+		t.Fatalf("report = %q; want empty (claim at normalised in all .slicer files)", report)
+	}
+	// A different claim owner is still a difference.
+	owner := Scenario{Commands: [][]string{{`write:.slicer/other.json={"claim":{"owner":"{v}","at":"2026-12-05T01:02:03Z"}}`}}}
+	if report := compare(t, owner, "1", "2"); report == "" {
+		t.Fatal("a different claim owner was not reported")
 	}
 }
 

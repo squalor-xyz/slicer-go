@@ -4034,12 +4034,55 @@
       "id": "S69",
       "title": "Normalise claim timestamps everywhere the parity harness compares",
       "short_title": "parity claim-at flake",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S02"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "952049cd-eb14-463e-a031-64e505a8007d",
+          "kind": "note",
+          "text": "**2026-12-07** — Spec check: (1) the existing TestHarness_ClaimTimestamps_Normalised (parity/harness_test.go:440) expects an \"at\" difference in .slicer/other.json to be reported; change that case to the new rule and keep the created_at and claim-owner cases. (2) atField (parity/harness.go:401) needs a space after \"at\":, but Python --lean JSON is compact (\"at\":\"...\"), so the pattern must match both spacings. (3) Update parity/README.md:75-81, which says only index.json is normalised. No Python source is needed for this slice. The orchestrator runs the SLICER_PY_SRC parity check.",
+          "created_at": "2026-12-07T12:52:57Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5a57a92c-daab-4c88-8b28-6243bdad80ff",
+          "kind": "",
+          "text": "**2026-12-07** — Review FAIL: The harness change works and its tests prove it. The gate fails on documentation only: the README now contradicts the code. - Diff under review: the worktree against de1124652cc637355a9592eaace24259b2dbac3255f1d3c7a44e471c5c7e8080, with `git status` and `git diff` run again this round. Product files are `parity/harness.go`, `parity/harness_test.go` and `parity/README.md`. - Earlier blockers resolved: the brief lists no earlier reviewer findings. Both tests the slice names exist (`parity/harness_test.go:450`, `parity/harness_test.go:464`). With `harness.go` reverted to the base, each fails on t...",
+          "created_at": "2026-12-07T17:02:43Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "78e86822-fa34-481b-903f-7ef5636f9d86",
+          "kind": "",
+          "text": "**2026-12-07** — Documentation fix applied (README.md stdout rule + file-contents rewrite, harness.go stale comment corrected), both tests green, both mutations red, full suite passes, diff contains only named product files.",
+          "created_at": "2026-12-07T17:35:40Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",

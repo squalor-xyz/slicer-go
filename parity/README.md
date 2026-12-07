@@ -70,15 +70,18 @@ Before comparison, stdout and stderr are normalised:
 - in stdout only, a version token after `slicer ` (`slicer 1.4.2`,
   `slicer 0.0.0-dev`) becomes `slicer <VERSION>`, but only for commands
   whose args include `--version`. The `version` scenario therefore checks
-  the output's shape and exit code, not the version number.
+  the output's shape and exit code, not the version number;
+- in stdout only, a claim's `"at"` timestamp (`"at": "YYYY-MM-DDTHH:MM:SSZ"` or
+  the compact form `"at":"YYYY-MM-DDTHH:MM:SSZ"`) becomes `"at": "<WHEN>"`,
+  matching both with and without a space after the colon.
 
 File contents are compared without normalisation, except that in
 `.slicer/log.jsonl` each `"when": "YYYY-MM-DDTHH:MM:SSZ"` becomes
 `"when": "<WHEN>"`, because each implementation stamps history lines with the
-time it ran, and in `.slicer/index.json` each `"at": "YYYY-MM-DDTHH:MM:SSZ"`
-(the time a claim was taken) becomes `"at": "<WHEN>"`. A note's `created_at`
-and the timestamps commands print are not normalised, so a scenario avoids
-JSON output of a claimed item and `log`'s text.
+time it ran, and in every `.slicer` JSON file each `"at": "YYYY-MM-DDTHH:MM:SSZ"`
+(the time a claim or readiness was taken) becomes `"at": "<WHEN>"`. A note's
+`created_at` and timestamps printed by commands, such as `log`'s text, are still
+compared.
 
 A failure reports only the first command that differs, as
 `command N of M: [args]`. The report lists the exit codes when they differ,

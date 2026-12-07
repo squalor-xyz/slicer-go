@@ -290,6 +290,7 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 		if slices.Contains(args, "--version") {
 			stdoutText = normaliseVersion(stdoutText)
 		}
+		stdoutText = normaliseClaimAt(stdoutText)
 		outs = append(outs, Outcome{
 			Args:     args,
 			ExitCode: code,
@@ -377,7 +378,7 @@ func snapshot(root string) (map[string]string, error) {
 		switch filepath.ToSlash(rel) {
 		case ".slicer/log.jsonl":
 			text = normaliseWhen(text)
-		case ".slicer/index.json":
+		default:
 			text = normaliseClaimAt(text)
 		}
 		files[filepath.ToSlash(rel)] = text
@@ -396,9 +397,10 @@ func normaliseWhen(text string) string {
 	return whenField.ReplaceAllLiteralString(text, `"when": "`+WhenPlaceholder+`"`)
 }
 
-// atField is the time a claim was taken in .slicer/index.json: each
+// atField matches the "at" key in claim and readiness timestamps: each
 // implementation stamps the time it ran. A note's "created_at" does not match.
-var atField = regexp.MustCompile(`"at": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"`)
+// The optional space after the colon matches compact --lean JSON.
+var atField = regexp.MustCompile(`"at": ?"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"`)
 
 func normaliseClaimAt(text string) string {
 	return atField.ReplaceAllLiteralString(text, `"at": "`+WhenPlaceholder+`"`)
