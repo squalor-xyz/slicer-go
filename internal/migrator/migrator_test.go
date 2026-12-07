@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -226,8 +227,8 @@ func TestMigrate_Fixture_State(t *testing.T) {
 		t.Errorf("scheme %d %q %d %d", index.NextID, index.IDPrefix, index.IDWidth, index.Version)
 	}
 
-	preamble := "Current pass is **4**: [`20260420-pass4-architect-review.md`](../../20260420-pass4-architect-review.md)\n" +
-		"(atlas, then ledger). Passes 1–3 below are history. Parked beacon capture stays parked."
+	preamble := osLinks("Current pass is **4**: [`20260420-pass4-architect-review.md`](../../20260420-pass4-architect-review.md)\n" +
+		"(atlas, then ledger). Passes 1–3 below are history. Parked beacon capture stays parked.")
 	if index.Preamble != preamble {
 		t.Errorf("preamble %q", index.Preamble)
 	}
@@ -240,14 +241,14 @@ func TestMigrate_Fixture_State(t *testing.T) {
 	}
 	first := index.Passes[0]
 	if first.Heading != "# Slice index — review pass 1 (2026-01-05)" ||
-		!strings.HasPrefix(first.Intro, "Findings: [`20260105-architect-review.md`](../../20260105-architect-review.md).\n"+
-			"Standing rules: [`../review-protocol.md`](../../docs/review-protocol.md).") ||
+		!strings.HasPrefix(first.Intro, osLinks("Findings: [`20260105-architect-review.md`](../../20260105-architect-review.md).\n"+
+			"Standing rules: [`../review-protocol.md`](../../docs/review-protocol.md).")) ||
 		!strings.HasSuffix(first.Intro, "Confirm before you start. If it does not match, stop and ask.") ||
 		first.Outro != "Pass 1 rows are all **done**.\n\n---" {
 		t.Errorf("first pass %+v", first)
 	}
-	if last := index.Passes[3].Outro; last != "Not slices: goldens `[OWNER]`; lasso; host CI feed. "+
-		"Toolbox design: [`../toolbox.md`](../../docs/toolbox.md)." {
+	if last := index.Passes[3].Outro; last != osLinks("Not slices: goldens `[OWNER]`; lasso; host CI feed. "+
+		"Toolbox design: [`../toolbox.md`](../../docs/toolbox.md).") {
 		t.Errorf("last outro %q", last)
 	}
 	if !strings.HasPrefix(index.Epilogue, "## If you only get through three\n") ||
@@ -278,7 +279,7 @@ func TestMigrate_Fixture_State(t *testing.T) {
 		s02.Boundary != "**Not in this slice:** the sampling path." {
 		t.Errorf("S02 slice %+v", s02)
 	}
-	if why := s02.Section("Why"); why == nil || !strings.Contains(why.Body, "[the pass-2 review](../../../20260209-architect-review.md)") {
+	if why := s02.Section("Why"); why == nil || !strings.Contains(why.Body, osLinks("[the pass-2 review](../../../20260209-architect-review.md)")) {
 		t.Errorf("S02 Why %+v", why)
 	}
 	if implement := s02.Section("Implement"); implement == nil || implement.Body != "Build the hosts, then call S01's entry point." {
@@ -299,10 +300,10 @@ func TestMigrate_LeadAndNotes_LinksRebased(t *testing.T) {
 	if len(slices) != 1 {
 		t.Fatalf("%d slices", len(slices))
 	}
-	if got, want := slices[0].Lead, []string{"[lead](../../../docs/slices/a.md)"}; !reflect.DeepEqual(got, want) {
+	if got, want := slices[0].Lead, []string{osLinks("[lead](../../../docs/slices/a.md)")}; !reflect.DeepEqual(got, want) {
 		t.Errorf("lead %q", got)
 	}
-	if got, want := slices[0].Notes, []string{"[note](../../../docs/slices/b.md)"}; !reflect.DeepEqual(got, want) {
+	if got, want := slices[0].Notes, []string{osLinks("[note](../../../docs/slices/b.md)")}; !reflect.DeepEqual(got, want) {
 		t.Errorf("notes %q", got)
 	}
 }
@@ -468,8 +469,8 @@ func TestMigrate_RewriteLinks(t *testing.T) {
 		{"](a`.md)` x", "](a`.md)` x"},
 		{"](/a](y.md)", "](/a](../../../docs/slices/y.md)"},
 	} {
-		if got := migrator.RewriteLinks(tc.in, from, to); got != tc.want {
-			t.Errorf("RewriteLinks(%q) = %q, want %q", tc.in, got, tc.want)
+		if want := osLinks(tc.want); migrator.RewriteLinks(tc.in, from, to) != want {
+			t.Errorf("RewriteLinks(%q) = %q, want %q", tc.in, migrator.RewriteLinks(tc.in, from, to), want)
 		}
 	}
 	if got := migrator.RewriteLinks("[a](./x/../y.md)", from, from); got != "[a](./x/../y.md)" {
@@ -491,4 +492,12 @@ func TestMigrate_RewriteLinks_FollowsSymlinks(t *testing.T) {
 	if want := "[a](../real/y.md)"; got != filepath.FromSlash(want) && got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
+}
+
+// osLinks turns the relative link targets in text into what Python's
+// os.path.relpath gives on this platform: the platform separator.
+func osLinks(text string) string {
+	return regexp.MustCompile(`\]\((\.\.[^)\s"]*)`).ReplaceAllStringFunc(text, func(m string) string {
+		return "](" + filepath.FromSlash(m[2:])
+	})
 }
