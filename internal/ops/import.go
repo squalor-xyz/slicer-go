@@ -56,11 +56,16 @@ type OutlineReport struct {
 }
 
 // OutlineOptions are import's --force, the outline's preamble (nil for
-// none) and the id floor sibling worktrees set.
+// none) and the id floor sibling worktrees set. The TUI wizard sets the other
+// two: PromoteAll gives every new entry a slice, even one with no lead or
+// section, and ReplacePreamble says Preamble was composed from the stored one,
+// so differing from it is no problem.
 type OutlineOptions struct {
-	Force    bool
-	Preamble *string
-	IDFloor  int
+	Force           bool
+	Preamble        *string
+	IDFloor         int
+	PromoteAll      bool
+	ReplacePreamble bool
 }
 
 func tally(counts []OutlineCount, key string) []OutlineCount {
@@ -225,7 +230,7 @@ func ReportOutline(st *store.State, specs []*outline.ItemSpec, o OutlineOptions)
 	r.Created = len(newSpecs)
 	r.Reused = len(specs) - r.Created
 	for _, spec := range newSpecs {
-		if spec.HasSlice() {
+		if o.PromoteAll || spec.HasSlice() {
 			r.Promoted++
 		}
 	}
@@ -328,7 +333,7 @@ func ReportOutline(st *store.State, specs []*outline.ItemSpec, o OutlineOptions)
 		r.Warnings = append(r.Warnings, fmt.Sprintf("%d item(s) unscored (importance 2, urgency 2, no effort), "+
 			"so they rank on nothing; add importance:, urgency: and effort: keys: %s", len(unscored), strings.Join(unscored, ", ")))
 	}
-	if r.Created > 0 && o.Preamble != nil && ix.Preamble != "" && ix.Preamble != *o.Preamble && !o.Force {
+	if r.Created > 0 && o.Preamble != nil && ix.Preamble != "" && ix.Preamble != *o.Preamble && !o.Force && !o.ReplacePreamble {
 		problems = append(problems, "preamble differs from the one already stored; pass --force to replace it")
 	}
 	r.Preamble = o.Preamble
@@ -438,7 +443,7 @@ func ApplyOutline(st *store.State, specs []*outline.ItemSpec, o OutlineOptions) 
 		// outline says where its own entries belong.
 		it := model.Item{
 			ID: newID, Key: spec.Key, Title: spec.Title, ShortTitle: jsonio.String(shortTitle),
-			Status: statusOr(spec.Status, cfg), HasSlice: spec.HasSlice(), Size: jsonio.String(spec.Size),
+			Status: statusOr(spec.Status, cfg), HasSlice: o.PromoteAll || spec.HasSlice(), Size: jsonio.String(spec.Size),
 			Trees: append([]string{}, spec.Trees...), Findings: jsonio.String(spec.Findings),
 			DiscoveredFrom: spec.DiscoveredFrom, Parent: report.parents[spec], PassKey: spec.PassKey,
 			Wave: copyInt(spec.Wave), Group: spec.Group, DependsOn: depends, Importance: spec.Importance,

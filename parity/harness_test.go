@@ -78,8 +78,8 @@ func fakeSlicer(args []string) int {
 				fmt.Fprintln(os.Stderr, err)
 				return 94
 			}
-		case "--version":
-			// no-op; allows a command to carry --version among its args
+		case "--version", "snapshot":
+			// no-op; allows a command to carry these among its args
 		default:
 			fmt.Fprintf(os.Stderr, "fake: unknown op %q\n", arg)
 			return 96
@@ -493,6 +493,40 @@ func TestHarness_VersionToken_OnlyForVersionCommand(t *testing.T) {
 	s := Scenario{Commands: [][]string{{"out:slicer {v}"}}}
 	if report := compare(t, s, "3", "4"); report == "" {
 		t.Fatal("expected non-empty report for differing version numbers without --version")
+	}
+}
+
+// TestHarness_SnapshotStamps_Normalised: a snapshot names the slicer version
+// that built it, and each part fingerprint hashes that version with file times
+// and file numbers, so both are compared as placeholders. A null fingerprint,
+// every other key and another command's output still count.
+func TestHarness_SnapshotStamps_Normalised(t *testing.T) {
+	indented := `out:{"slicer": "1.{v}.0", "fingerprint": "00000000000{v}"}`
+	compact := `out:{"slicer":"1.{v}.0","fingerprint":"00000000000{v}"}`
+	s := Scenario{Commands: [][]string{{"snapshot", indented, compact}}}
+	if report := compare(t, s, "1", "2"); report != "" {
+		t.Fatalf("report = %q; want empty", report)
+	}
+	want := `{"slicer": "<VERSION>", "fingerprint": "<FINGERPRINT>"}` + "\n" +
+		`{"slicer":"<VERSION>","fingerprint":"<FINGERPRINT>"}` + "\n"
+	literal := Scenario{Commands: [][]string{{"snapshot",
+		`out:{"slicer": "1.4.2", "fingerprint": "0123456789ab"}`, `out:{"slicer":"1.4.2","fingerprint":"0123456789ab"}`}}}
+	if got := runFake(t, literal)[0].Stdout; got != want {
+		t.Fatalf("stdout = %q; want %q", got, want)
+	}
+	for _, c := range []struct {
+		command []string
+		a, b    string
+	}{
+		{[]string{"snapshot", `out:{"fingerprint": {v}}`}, `null`, `"000000000001"`},
+		{[]string{"snapshot", `out:{"revision": "00000000000{v}"}`}, "1", "2"},
+		{[]string{"snapshot", `out:{"contract": {v}}`}, "1", "2"},
+		{[]string{`out:{"slicer": "{v}"}`}, "1", "2"},
+		{[]string{`out:{"fingerprint": "00000000000{v}"}`}, "1", "2"},
+	} {
+		if report := compare(t, Scenario{Commands: [][]string{c.command}}, c.a, c.b); report == "" {
+			t.Errorf("%q: a difference that counts was not reported", c.command)
+		}
 	}
 }
 

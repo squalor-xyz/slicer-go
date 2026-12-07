@@ -257,13 +257,10 @@ func anyShared(a, b []string) bool {
 // --sort), with the blocked legend, the hidden count and sibling-only rows.
 func runList(ctx *Context) (int, error) {
 	a := ctx.Args
-	if a.Bool("recursive") {
-		return 0, notImplemented("`slicer list -r`")
-	}
 	if a.Bool("envelope") && !a.Bool("json") {
 		return 0, usageError("--envelope requires --json; use list --json --envelope")
 	}
-	st, err := store.Load(a.String("root"))
+	st, err := ctx.load()
 	if err != nil {
 		return 0, err
 	}
@@ -487,7 +484,7 @@ func emitFind(ctx *Context, st *store.State, hits []queries.FindHit) (int, error
 // graph, one item's dependencies, or the unblocked open items by score.
 func runDeps(ctx *Context) (int, error) {
 	a := ctx.Args
-	st, err := store.Load(a.String("root"))
+	st, err := ctx.load()
 	if err != nil {
 		return 0, err
 	}

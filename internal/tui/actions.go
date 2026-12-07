@@ -159,6 +159,11 @@ func (m *Model) render() result {
 		return failed(err)
 	}
 	m.st = st
+	return writeRender(st)
+}
+
+// writeRender writes the render of st; the caller holds the project lock.
+func writeRender(st *store.State) result {
 	expected, err := render.Plan(st)
 	if err != nil {
 		return failed(err)

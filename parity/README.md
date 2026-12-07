@@ -73,7 +73,13 @@ Before comparison, stdout and stderr are normalised:
   the output's shape and exit code, not the version number;
 - in stdout only, a claim's `"at"` timestamp (`"at": "YYYY-MM-DDTHH:MM:SSZ"` or
   the compact form `"at":"YYYY-MM-DDTHH:MM:SSZ"`) becomes `"at": "<WHEN>"`,
-  matching both with and without a space after the colon.
+  matching both with and without a space after the colon;
+- in stdout only, for commands whose first argument is `snapshot`, the
+  `"slicer"` value becomes `<VERSION>` and each 12-digit hexadecimal
+  `"fingerprint"` becomes `<FINGERPRINT>`, because a fingerprint hashes the
+  version with file times and file numbers. A `null` fingerprint and every
+  `revision` are compared as printed. A fixture cannot name its own absolute
+  path, so no scenario holds a project with `--since`; the Go tests cover that.
 
 File contents are compared without normalisation, except that in
 `.slicer/log.jsonl` each `"when": "YYYY-MM-DDTHH:MM:SSZ"` becomes

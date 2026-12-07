@@ -1,14 +1,16 @@
 {
   "id": "S46",
   "title": "Agree how the drift check treats argparse command aliases",
-  "lead": [],
+  "lead": [
+    "Write down and test the rule already in force: an argparse alias is its own command path on both sides of the drift check, so a dropped or extra alias shows up as `missing command` or `extra command`."
+  ],
   "depends_note": null,
   "findings_note": "",
   "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** wiring versions and error codes into the Go surface.",
   "sections": [
     {
       "heading": "Why",
@@ -16,23 +18,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `parity/drift/drift_test.go`, `parity/README.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestExtract_Alias_OwnPath`: add `sub.add_parser(\"tui\", aliases=[\"ui\"])` with `--root` to `fixtureCLI` (`drift_test.go:144`) and assert `tui` and `ui` carry the same flags.\n- `TestDrift_DroppedAlias_ReportedMissing`: Python has `ui` and Go does not, so the result is `missing command: ui`.\n- Both may pass on the first run because the behaviour already exists; they pin it."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- Rule (decided 2026-12-07, the recommended option): keep aliases as their own paths, with no code change. `walk_parser` adds every `action.choices` key (`parity/drift/extract.py:33-35`) and Go `cli.Surface` walks `s.Name` plus `s.Aliases` (`internal/cli/parser.go:1039`, doc at `:1024-1026`).\n- The only alias in Python is `tui`/`ui` (`cli_parser.py:1210`); `cli_parser.py:153` is the `add()` helper that forwards `aliases=`.\n- Add one sentence to `parity/README.md` (near lines 111-112) stating the rule."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./parity/drift/` passes\n- `go run ./parity/drift --py-src /home/jon/code/squalor-xyz/slicer/src` prints no `missing command:` or `extra command:` line"
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "Commit on the slice's worktree branch. Merging waits for the owner."
     }
   ],
   "notes": []

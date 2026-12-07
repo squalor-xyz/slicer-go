@@ -195,6 +195,48 @@ func TestApplyOutline_IndexWriteFails_RemovesCreatedSlices(t *testing.T) {
 	}
 }
 
+// TestApplyOutline_PromoteAllAndReplacePreamble: the TUI wizard's options, as
+// Python's promote_all and replace_preamble. An entry with no lead or section
+// still gets a slice, and a preamble that replaces the stored one is no
+// problem, while the duplicate title check stays on.
+func TestApplyOutline_PromoteAllAndReplacePreamble(t *testing.T) {
+	root := itemsProject(t, []model.Item{item("S01", "Existing")}, nil)
+	st := load(t, root)
+	st.Index.Preamble = "Stored prose"
+	if err := st.SaveIndex(); err != nil {
+		t.Fatal(err)
+	}
+	preamble := "# Plan\n\nStored prose"
+	o := OutlineOptions{Preamble: &preamble, PromoteAll: true, ReplacePreamble: true}
+
+	report, err := applyOutline(t, root, "## Existing\n", o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"'Existing' already exists as S01; pass --force to add it anyway"}
+	if !reflect.DeepEqual(report.Problems, want) {
+		t.Errorf("problems = %q, want %q", report.Problems, want)
+	}
+
+	report, err = applyOutline(t, root, "## Bare\n", o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(report.Problems) != 0 || report.Promoted != 1 {
+		t.Errorf("problems %q, promoted %d; want none, 1", report.Problems, report.Promoted)
+	}
+	st = load(t, root)
+	if st.Index.Preamble != preamble {
+		t.Errorf("preamble = %q", st.Index.Preamble)
+	}
+	if it := st.Index.Get("S10"); it == nil || !it.HasSlice {
+		t.Fatalf("S10 = %+v; want a saved item with a slice", it)
+	}
+	if _, ok, err := st.Slices.Get("S10"); err != nil || !ok {
+		t.Errorf("slice S10: found %v, %v", ok, err)
+	}
+}
+
 // TestApplyOutline_BuildsItemsAndSlices: every key lands on the item; the
 // slice has the configured sections in config order with off-schema ones
 // after, its boundary lifted from the lead; a done entry's slice is filed in

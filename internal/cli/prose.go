@@ -53,10 +53,19 @@ func configWrites(a *Args) bool {
 
 // emit writes payload under --json (lean with --lean), else text with the
 // newline print adds; empty text writes nothing. Lean output keeps the
-// top-level keepEmpty fields even when empty.
+// top-level keepEmpty fields even when empty. A collecting context gets the
+// shaped payload, or the text, instead.
 func emit(ctx *Context, payload jsonio.Value, text string, keepEmpty ...string) (int, error) {
-	b, err := output.Emit(payload, text, output.Options{JSON: ctx.Args.Bool("json"), Lean: ctx.Args.Bool("lean"),
-		KeepEmpty: keepEmpty})
+	options := output.Options{JSON: ctx.Args.Bool("json"), Lean: ctx.Args.Bool("lean"), KeepEmpty: keepEmpty}
+	if ctx.collect != nil {
+		if options.JSON {
+			ctx.collect(output.Shape(payload, options))
+		} else {
+			ctx.collect(jsonio.String(text))
+		}
+		return 0, nil
+	}
+	b, err := output.Emit(payload, text, options)
 	if err != nil {
 		return 0, err
 	}
@@ -75,7 +84,7 @@ func recordsValue(records []model.CatalogRecord) jsonio.Array {
 // runGoals prints the goals and non-goals prose with the active goal and
 // non_goal records, and the retired ones too under --retired.
 func runGoals(ctx *Context) (int, error) {
-	st, err := store.Load(ctx.Args.String("root"))
+	st, err := ctx.load()
 	if err != nil {
 		return 0, err
 	}

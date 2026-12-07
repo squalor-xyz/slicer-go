@@ -24,11 +24,7 @@ func init() {
 // roadmap is, what is blocked or skipped, and what only a sibling worktree
 // has.
 func runStatus(ctx *Context) (int, error) {
-	a := ctx.Args
-	if a.Bool("recursive") {
-		return 0, notImplemented("`slicer status -r`")
-	}
-	st, err := store.Load(a.String("root"))
+	st, err := ctx.load()
 	if err != nil {
 		return 0, err
 	}

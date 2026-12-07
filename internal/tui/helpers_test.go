@@ -152,6 +152,7 @@ var named = map[string]tea.Key{
 	"enter":     {Code: tea.KeyEnter},
 	"esc":       {Code: tea.KeyEscape},
 	"tab":       {Code: tea.KeyTab},
+	"shift+tab": {Code: tea.KeyTab, Mod: tea.ModShift},
 	"up":        {Code: tea.KeyUp},
 	"down":      {Code: tea.KeyDown},
 	"backspace": {Code: tea.KeyBackspace},

@@ -24,9 +24,6 @@ func countsText(counts []ops.OutlineCount) string {
 // runStats is Python cmd_stats: the census `status` shares, with the counts by
 // status, size, tree and release target, and each tree's statuses.
 func runStats(ctx *Context) (int, error) {
-	if ctx.Args.Bool("recursive") {
-		return 0, notImplemented("`slicer stats -r`")
-	}
 	st, err := store.Load(ctx.Args.String("root"))
 	if err != nil {
 		return 0, err

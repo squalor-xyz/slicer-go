@@ -78,7 +78,7 @@ as Python for `-n`, `--tree`, `--size`, `--flag`, `--no-flag`,
 `--max-attempts`, `--status`, `--ready`, `--section`, `--notes-kind`,
 `--path`, `--batch` and `--disjoint`, which the `next`, `next-empty` and
 `next-blocked` parity scenarios compare; nothing eligible exits 2 with the
-null item and what is blocked. `--start-to`, `--show`, note packs and `-r` are
+null item and what is blocked. `--start-to`, `--show` and note packs are
 code `not_implemented` until their ports land. S14 also adds
 `internal/pytext`, the Python string builtins (str.isspace, str.strip,
 str.split, repr and shlex.quote) that `queries` and `next` use. S15 ports
@@ -92,13 +92,13 @@ spec gaps, slivers and the sibling-worktree read; `internal/model` gains the
 lookups render, graph and the read commands share (display title, item and
 catalog lookup, records of a kind, release-target keys, score, quadrant,
 effort order and the log line). `internal/render` exports `RenderSlice`,
-`HeaderLines` and `Citations` for `show`. `list -r` and show's note packs
-(`--min-trust`, `--notes-budget`) are code `not_implemented` until their ports
-land. S59 ports `status` (`internal/cli/status.go`): the next pickup, progress,
-blocked and skipped items and sibling-only work, with the item census in
-Python's text and JSON, which the `status` parity scenario compares; `status
--r` is code `not_implemented`. `list`, `find`, `deps`, `next` and `status`
-share one sibling-worktree reader (`queries.SiblingWork`) and one display title
+`HeaderLines` and `Citations` for `show`. Show's note packs (`--min-trust`,
+`--notes-budget`) are code `not_implemented` until their port lands. S59 ports
+`status` (`internal/cli/status.go`): the next pickup, progress, blocked and
+skipped items and sibling-only work, with the item census in Python's text and
+JSON, which the `status` parity scenario compares. `list`, `find`, `deps`,
+`next` and `status` share one sibling-worktree reader (`queries.SiblingWork`)
+and one display title
 (`model.Item.DisplayTitle`). S19 ports `add`, `set`, `move` and `sort` (`internal/ops/items.go`,
 `internal/cli/track.go`): every field flag, filing-key retries, `add
 --section`, batch and stdin `set`, flag adjustments, release target, wave,
@@ -185,8 +185,8 @@ statically makes the count unknown, so no warning. `check` also reports the
 `slicer ...` examples in live slices whose flags the parser rejects, `--diff`
 adds each stale file's unified diff (`render.Unified`, a port of difflib), and
 the closing line names the steps that clear the failures. `--check` after a
-wrapped mutation and `land` run the same report (`postCheck`). `check -r`
-is not yet ported. The `check` parity scenario compares them.
+wrapped mutation and `land` run the same report (`postCheck`). The `check`
+parity scenario compares them.
 S29 ports the relay role matrix (`internal/roles`, `internal/store/roles.go`,
 `internal/ops/roles.go`, `internal/cli/relay.go`): `.slicer/relay-roles.json`
 at schema 3, where a schema 1 or 2 file loads as it is and the next write
@@ -299,8 +299,7 @@ completion (only `done_status` is done, retired items stay in the total, and
 the percent rounds half to even), counts by status, size, tree and release
 target (`by_pass` is the old name of `by_release_target`) with the most
 frequent first, and each tree's statuses in the order its items first show
-them. The `stats` parity scenario compares them. `stats -r` is code
-`not_implemented` until its port lands.
+them. The `stats` parity scenario compares them.
 S30 ports the git merge drivers `merge-index`, `merge-slice` and
 `merge-relay-roles` (`internal/merge`) and `setup-git`
 (`internal/cli/setup.go`). A driver takes git's base, ours and theirs files and
@@ -346,9 +345,31 @@ command takes no project lock. Each write takes it without waiting, reads the
 state again under it, refuses during a git merge and heals a stale render
 first, where Python writes unlocked from the state it holds. `d` uses
 `ops.Done`, which records the actor. The model is a Bubble Tea model, and its
-tests drive `Update` and `View` directly. The wizard, relay roles, relay
-requests, relay board, catalog and marks arrive with S38, so their keys are
-absent.
+tests drive `Update` and `View` directly.
+S36 ports `-r` on `list`, `check`, `status`, `stats` and `next`
+(`internal/cli/recursive.go`) and `slicer snapshot` (`internal/snapshot`,
+`internal/cli/snapshot.go`). `store.DiscoverAll` finds every project at or
+below a directory, in path order, skipping dot directories, `node_modules` and
+symlinked directories; the same handler then runs in each and its result is
+collected, so a recursive read cannot differ from a single one. A snapshot is a
+set of parts (items, goals, runs, status, health and optionally deps), each
+with a revision (a hash of its value) and, where its files alone decide it, a
+fingerprint of those files, so a `--since` caller's unchanged parts are not
+read again. The parts are the command handlers' own JSON, collected over one
+loaded state. Neither takes the project lock. Of the commands, only `snapshot`
+prints the code-location warning so far. A fingerprint's file number is 0 on
+platforms without a Unix `stat`. The `snapshot` parity scenario compares both.
+S38 completes the TUI (`tui_wizard.py` and the rest of `tui.py`): the guided
+wizard (`w`, and offered when the roadmap opens with no items), session-only
+queue marks (`m`), relay roles (`R`), relay requests (`Q`), the relay board
+(`b`) and the catalog (`C`). The wizard keeps its answers apart from the project
+until the final save, which appends the items through `ops.ApplyOutline`, each
+promoted to a slice, and renders under the same lock. That save also passes the
+sibling worktrees' id floor (`ops.IDFloor`), which Python's wizard does not.
+Relay roles and requests read the role matrix and write nothing. The board reads
+the relay run ledger with `relayrun.ListRuns`, redraws on a 250 ms timer that
+runs only while it is open and re-reads every two seconds. `Space` in the
+catalog cites or uncites a record through `ops`.
 The other internal packages contain
 package documentation; their behavior will be ported in later slices.
 
@@ -371,6 +392,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/graph` | `graph.py` | Dependency edges |
 | `internal/vcs` | `vcs.py` | Allowlisted Git operations |
 | `internal/queries` | `queries.py` | Read-only ranking and readiness |
+| `internal/snapshot` | `snapshot.py` | The dashboard view of one project: revisioned and fingerprinted parts (read-only) |
 | `internal/outline` | `outline.py` | The `slicer import` outline parser (pure) |
 | `internal/feedback` | `feedback.py` | The local feedback log, its reported-issues sidecar and the issue title and body |
 | `internal/github` | `github.py` | The only reach of `gh`: two allowlisted argument forms, a missing `gh` as `external` |
@@ -388,7 +410,7 @@ Python paths below are relative to its `src/slicer/` directory.
 | `internal/verify` | `verify.py` | Integrity verification |
 | `internal/check` | `check.py` | Composition of render, sync and verify, and the advisory warnings |
 | `internal/cli` | `cli.py` and `cli_*.py` | CLI entry, parsing and handlers |
-| `internal/tui` | `tui.py`, `tui_style.py` | The interactive terminal view; the only package that imports third-party code |
+| `internal/tui` | `tui.py`, `tui_style.py`, `tui_wizard.py` | The interactive terminal view; the only package that imports third-party code |
 
 `cmd/slicer/main.go` is the executable entry point. `parity` is test support
 only: it runs JSON scenarios through the Python slicer and slicer-go and

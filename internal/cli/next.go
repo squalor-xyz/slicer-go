@@ -33,9 +33,6 @@ func notImplemented(what string) error {
 // a batch, or the null item with what was skipped (exit 2).
 func runNext(ctx *Context) (int, error) {
 	a := ctx.Args
-	if a.Bool("recursive") {
-		return 0, notImplemented("`slicer next -r`")
-	}
 	if n, ok := a.Int("notes_budget"); ok && n < 0 {
 		return 0, usageError("--notes-budget must be a nonnegative integer")
 	}

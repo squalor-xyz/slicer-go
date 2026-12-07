@@ -44,17 +44,15 @@ func optionalString(a *Args, dest string) *string {
 // emitRun prints a relay-run result. The shape is the contract, so --lean only
 // compacts it.
 func emitRun(ctx *Context, payload jsonio.Value, text string) (int, error) {
+	if ctx.collect != nil {
+		if !ctx.Args.Bool("json") {
+			payload = jsonio.String(text)
+		}
+		ctx.collect(payload)
+		return 0, nil
+	}
 	if ctx.Args.Bool("json") {
-		encode := jsonio.Encode
-		if ctx.Args.Bool("lean") {
-			encode = jsonio.EncodeCompact
-		}
-		b, err := encode(payload)
-		if err != nil {
-			return 0, err
-		}
-		_, err = ctx.Stdout.Write(b)
-		return 0, err
+		return 0, dumpJSON(ctx, payload)
 	}
 	if text != "" {
 		_, err := fmt.Fprintln(ctx.Stdout, text)

@@ -30,8 +30,12 @@ const DefaultPySrc = "../slicer/src"
 const RootPlaceholder = "<ROOT>"
 
 // VersionPlaceholder replaces the version token after "slicer " in stdout
-// for commands whose args include "--version".
+// for commands whose args include "--version", and the "slicer" value of a
+// snapshot reply.
 const VersionPlaceholder = "<VERSION>"
+
+// FingerprintPlaceholder replaces each part fingerprint of a snapshot reply.
+const FingerprintPlaceholder = "<FINGERPRINT>"
 
 // Scenario is one parity scenario file: fixture files written into a fresh
 // working directory, then commands run there in order.
@@ -291,6 +295,9 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 			stdoutText = normaliseVersion(stdoutText)
 		}
 		stdoutText = normaliseClaimAt(stdoutText)
+		if len(args) > 0 && args[0] == "snapshot" {
+			stdoutText = normaliseSnapshot(stdoutText)
+		}
 		outs = append(outs, Outcome{
 			Args:     args,
 			ExitCode: code,
@@ -434,6 +441,18 @@ var versionToken = regexp.MustCompile(`\bslicer [0-9]\S*`)
 
 func normaliseVersion(text string) string {
 	return versionToken.ReplaceAllLiteralString(text, "slicer "+VersionPlaceholder)
+}
+
+// A snapshot reply, indented or compact, names the version that built it, and
+// its fingerprints hash that version with file times and file numbers.
+var (
+	snapshotVersion     = regexp.MustCompile(`("slicer": ?)"[^"]*"`)
+	snapshotFingerprint = regexp.MustCompile(`("fingerprint": ?)"[0-9a-f]{12}"`)
+)
+
+func normaliseSnapshot(text string) string {
+	text = snapshotVersion.ReplaceAllString(text, `${1}"`+VersionPlaceholder+`"`)
+	return snapshotFingerprint.ReplaceAllString(text, `${1}"`+FingerprintPlaceholder+`"`)
 }
 
 // Compare runs s through a in work/a and through b in work/b and returns

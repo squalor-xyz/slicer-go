@@ -179,8 +179,3 @@ func TestStatus_CensusSizeValues(t *testing.T) {
 	expectRun(t, 0, `{"census":{"total":3,"completion":{"done":3,"total":3,"percent":100},"by_status":{"done":3},`+
 		`"by_size":{"5":1,"None":1}}}`+"\n", "", "status", "--root", root, "--json", "--lean")
 }
-
-func TestStatus_Recursive_NotImplemented(t *testing.T) {
-	root := nextProject(t)
-	expectRun(t, 2, "", "slicer: slicer-go does not implement `slicer status -r` yet\n", "status", "--root", root, "-r")
-}
