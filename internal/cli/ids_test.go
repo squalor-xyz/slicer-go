@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -305,6 +306,9 @@ func TestIDPrefix_DuringMerge_OnlyChangeRefused(t *testing.T) {
 
 // Every form of id-prefix takes the project lock.
 func TestIDPrefix_LockHeld_Refused(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no flock, so the project lock never refuses a writer")
+	}
 	root := trackProject(t)
 	release, err := store.ProjectLock(root, store.LockTimeout())
 	if err != nil {
