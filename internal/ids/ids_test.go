@@ -225,3 +225,39 @@ func TestIds_PrefixCase_MatchesPython(t *testing.T) {
 		t.Errorf("FloorFrom(nil, \"S\") = %d, want 0", got)
 	}
 }
+
+// TestCheckPrefixChange_SharpS_BadID covers ids.py check_prefix_change with
+// sharp-s: casefold("ß") == casefold("SS") is true, so the case check passes
+// and the error code is bad_id (because "ß00" is not a valid Go id), not
+// usage.
+func TestCheckPrefixChange_SharpS_BadID(t *testing.T) {
+	err := CheckPrefixChange(index("SS", 1), "ß")
+	wantError(t, "CheckPrefixChange(index('SS', 1), 'ß')", err, "bad_id", "'ß00' is not a usable id: an id must start with a letter or digit and contain only letters, digits, '.', '-' and '_', and never '..'")
+}
+
+// TestFloorFrom_SharpSMatches verifies FloorFrom matches sharp-s ß against
+// prefix SS, matching Python's casefold semantics.
+func TestFloorFrom_SharpSMatches(t *testing.T) {
+	// Before fix: EqualFold("ß", "SS") = false, so SS's next_id is not seen.
+	// After fix: Casefold("ß") == Casefold("SS") = true, floor is 9.
+	siblings := []model.Index{*index("SS", 9), *index("T", 5)}
+	got := FloorFrom(siblings, "ß")
+	if got != 9 {
+		t.Errorf("FloorFrom(siblings, 'ß') = %d, want 9", got)
+	}
+}
+
+// TestRefuseCaseClash_SharpS verifies refuseCaseClash detects a clash when
+// sharp-s casefolds to match an existing id.
+func TestRefuseCaseClash_SharpS(t *testing.T) {
+	ix := index("SS", 2, "SS01")
+	err := refuseCaseClash(ix, "ß01")
+	if err == nil {
+		t.Error("refuseCaseClash: expected case_collision error for sharp-s clash")
+		return
+	}
+	var se *serr.SlicerError
+	if !errors.As(err, &se) || se.Code != "case_collision" {
+		t.Errorf("refuseCaseClash: error = %v, want case_collision", err)
+	}
+}

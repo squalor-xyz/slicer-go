@@ -10,6 +10,7 @@ import (
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
 	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/pytext"
 )
 
 // idPattern is Python's ID_RE, ^[A-Za-z0-9][A-Za-z0-9._-]*$, used with
@@ -78,7 +79,7 @@ func FormatID(prefix string, number, width int) string {
 func FloorFrom(indexes []model.Index, prefix string) int {
 	floor := 0
 	for _, ix := range indexes {
-		if strings.EqualFold(ix.IDPrefix, prefix) && ix.NextID > floor {
+		if pytext.Casefold(ix.IDPrefix) == pytext.Casefold(prefix) && ix.NextID > floor {
 			floor = ix.NextID
 		}
 	}
@@ -121,7 +122,7 @@ func hasID(index *model.Index, id string) bool {
 // on a case-insensitive filesystem.
 func refuseCaseClash(index *model.Index, newID string) error {
 	for i := range index.Items {
-		if clash := index.Items[i].ID; strings.EqualFold(clash, newID) {
+		if clash := index.Items[i].ID; pytext.Casefold(clash) == pytext.Casefold(newID) {
 			return &serr.SlicerError{Code: "case_collision", Message: fmt.Sprintf(
 				"id %s differs from %s only in case; on a case-insensitive filesystem they would be the same file", newID, clash)}
 		}
@@ -220,7 +221,7 @@ func CheckPrefixChange(index *model.Index, newPrefix string) error {
 	if newPrefix == "" {
 		return &serr.SlicerError{Code: "usage", Message: "the id prefix may not be empty"}
 	}
-	if !strings.EqualFold(newPrefix, index.IDPrefix) {
+	if pytext.Casefold(newPrefix) != pytext.Casefold(index.IDPrefix) {
 		return &serr.SlicerError{Code: "usage", Message: fmt.Sprintf(
 			"id prefix %s is not %s in another case; only the case of a prefix can change once ids exist, because ids are never reused",
 			repr(newPrefix), repr(index.IDPrefix))}
