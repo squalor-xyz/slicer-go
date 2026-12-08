@@ -1,0 +1,39 @@
+{
+  "id": "S73",
+  "title": "Rewrite ARCHITECTURE.md by topic and add docs/ pages",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "docs",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "- `ARCHITECTURE.md` is one 450-line run of per-slice prose (\"S14 ports ...\"): no headings between topics, no lists, slice ids as the only structure. The owner called it unreadable (2026-12-08).\n- The repo has no `docs/` folder. README, AGENTS.md, `parity/README.md` and `human-checks-todo.md` are the only other documentation; the Python repo has `docs/commands.md`, `configuration.md`, `how-it-works.md`, `tui.md`, `import.md`, `migrate-format.md`, `landing.md`, `agents.md`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `ARCHITECTURE.md`, `README.md`, `AGENTS.md`, `parity/README.md`, `human-checks-todo.md`; new `docs/*.md`. Documentation only; no Go code changes."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- None: documentation only. The checks below stand in."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Rewrite `ARCHITECTURE.md` by topic, with headings, short paragraphs, lists and tables: purpose and invariants; package map (keep the table); state layout and the single write path (`store`, `ops`, `jsonio`, locking, render heal); read commands and ranking; mutations and lifecycle; check, sync and verify; relay roles and the relay-run ledger; git merge drivers and migrate; TUI; the parity harness; platform notes (no flock on Windows, `F_FULLFSYNC` on macOS).\n- Drop slice ids (S14, S65 ...) from the prose. Keep every behaviour fact the current text states; move per-command detail to `docs/`.\n- Add user-facing `docs/` pages for the Go port, one per topic (commands, configuration, how it works, TUI, import and migrate, agents and relays), checked against the Go behaviour and the matching Python docs. State where Go differs (help wording) and what is not ported.\n- Update README to link them; keep AGENTS.md, `parity/README.md` and `human-checks-todo.md` consistent and well formed.\n- Reading the Python repo is read-only; do not copy its text without checking it against the Go code."
+    },
+    {
+      "heading": "Check",
+      "body": "- `ARCHITECTURE.md` has no paragraph over 8 lines and every topic under a heading (read it).\n- Every package in `internal/` appears in the package map: `ls internal` against the table.\n- Every command in `slicer --help` appears in `docs/commands.md`.\n- `go build ./...` and `go vet ./...` pass; `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice worktree branch. Merging waits for the owner."
+    }
+  ],
+  "notes": []
+}
