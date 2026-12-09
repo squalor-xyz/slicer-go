@@ -152,10 +152,9 @@ func LoadScenarios(dir string) ([]NamedScenario, error) {
 	return scenarios, nil
 }
 
-// FindPython locates the Python slicer: source from SLICER_PY_SRC (default
-// DefaultPySrc, relative paths resolved against root) and python3 on PATH.
-// It returns a non-empty reason when either is missing.
-func FindPython(root string, getenv func(string) string, lookPath func(string) (string, error)) (Impl, string) {
+// PySrc returns the Python source directory: SLICER_PY_SRC, else DefaultPySrc,
+// with a relative path resolved against root.
+func PySrc(root string, getenv func(string) string) string {
 	src := getenv("SLICER_PY_SRC")
 	if src == "" {
 		src = DefaultPySrc
@@ -163,6 +162,14 @@ func FindPython(root string, getenv func(string) string, lookPath func(string) (
 	if !filepath.IsAbs(src) {
 		src = filepath.Join(root, src)
 	}
+	return src
+}
+
+// FindPython locates the Python slicer: source from SLICER_PY_SRC (default
+// DefaultPySrc, relative paths resolved against root) and python3 on PATH.
+// It returns a non-empty reason when either is missing.
+func FindPython(root string, getenv func(string) string, lookPath func(string) (string, error)) (Impl, string) {
+	src := PySrc(root, getenv)
 	if info, err := os.Stat(filepath.Join(src, "slicer")); err != nil || !info.IsDir() {
 		return Impl{}, fmt.Sprintf("Python slicer source not found: %s has no slicer package; set SLICER_PY_SRC to the Python checkout's src directory", src)
 	}
@@ -294,7 +301,7 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 		if slices.Contains(args, "--version") {
 			stdoutText = normaliseVersion(stdoutText)
 		}
-		stdoutText = normaliseClaimAt(stdoutText)
+		stdoutText = normaliseReadyAt(normaliseClaimAt(stdoutText))
 		if len(args) > 0 && args[0] == "snapshot" {
 			stdoutText = normaliseSnapshot(stdoutText)
 		}
@@ -411,6 +418,14 @@ var atField = regexp.MustCompile(`"at": ?"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0
 
 func normaliseClaimAt(text string) string {
 	return atField.ReplaceAllLiteralString(text, `"at": "`+WhenPlaceholder+`"`)
+}
+
+// readyAt matches the readiness line of `show`: "Ready: true (BY, TIME)".
+var readyAt = regexp.MustCompile(`(?m)^(Ready: true \([^\n]*, )[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\)$`)
+
+// normaliseReadyAt replaces the time of a readiness line with <WHEN>.
+func normaliseReadyAt(text string) string {
+	return readyAt.ReplaceAllString(text, "${1}"+WhenPlaceholder+")")
 }
 
 // rootForms lists the spellings of root a process may print, longest first:

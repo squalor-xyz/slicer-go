@@ -459,6 +459,26 @@ func TestHarness_ClaimTimestamps_NormalisedInStdout(t *testing.T) {
 	}
 }
 
+// TestHarness_ReadyTimestamp_NormalisedInStdout: `show` prints when a slice was
+// marked ready as "Ready: true (BY, TIME)"; the time is the wall clock of each
+// run, so it is compared as <WHEN>. The owner and the rest of the line count.
+func TestHarness_ReadyTimestamp_NormalisedInStdout(t *testing.T) {
+	s := Scenario{Commands: [][]string{{`out:Ready: true (ann, 2026-12-0{v}T01:02:03Z)`}}}
+	if report := compare(t, s, "1", "2"); report != "" {
+		t.Fatalf("report = %q; want empty (ready time normalised in stdout)", report)
+	}
+	for _, other := range []string{
+		`out:Ready: true ({v}, 2026-12-05T01:02:03Z)`,
+		`out:Ready: true (ann, 2026-12-0{v}T01:02:03Z) extra`,
+		`out:Date: 2026-12-0{v}T01:02:03Z`,
+		`out:Ready: false (ann, 2026-12-0{v}T01:02:03Z)`,
+	} {
+		if report := compare(t, Scenario{Commands: [][]string{{other}}}, "1", "2"); report == "" {
+			t.Errorf("%s: a difference outside the ready time was not reported", other)
+		}
+	}
+}
+
 // TestHarness_ClaimTimestamps_NormalisedInSliceFiles: the "at" of a claim in
 // every .slicer JSON file is normalised, so differing seconds do not diff.
 func TestHarness_ClaimTimestamps_NormalisedInSliceFiles(t *testing.T) {

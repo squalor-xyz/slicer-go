@@ -46,6 +46,33 @@ Unknown fields, trailing data, an empty `commands` list and a bad fixture
 path make the scenario file fail to load. A new scenario needs only a new
 file and no Go code.
 
+## Sign-off scenarios
+
+`scenarios/e2e/` holds the parity sign-off. `TestParity` does not read this
+directory; two tests do:
+
+- `TestParity_E2E_PythonOwnRoadmap` copies the Python checkout's own
+  `.slicer/` (the one beside `SLICER_PY_SRC`, so it follows Python `main`) and
+  runs every read command in `python-own-roadmap.json` on it, then `show` and
+  `deps` for up to eight of its slice files, spread from the first to the last.
+  Each command is its own subtest. The scenario's fixture stays empty; the test
+  fills it. It skips when the checkout has no `.slicer/`.
+- `TestParity_E2E_Mutation` runs `mutation.json`: one project from `init` to
+  `done`, with edits, readiness, start, handoff, changelog and render. It
+  avoids what the harness cannot compare: a note's random id and `created_at`,
+  the text of `log` with its times, and an actor that defaults to the directory
+  name (pass `--owner`).
+
+The Python version is part of the sign-off. The drift job pins Python 3.12;
+text such as the `jsonio` decode detail comes from CPython and may read
+differently in 3.13 and later.
+
+Accepted divergence (owner, 2026-12-09, decision key
+`parity.short-title-non-string`): a `short_title` that is not a string, for
+example `5`, makes Python's `graph.mermaid` fail with `AttributeError`. slicer-go
+falls back to the title. Python's crash is a bug, not a contract, so the port
+keeps the fallback and no scenario covers it.
+
 ## What is compared
 
 The harness writes the fixture into two fresh directories, one per
@@ -74,6 +101,8 @@ Before comparison, stdout and stderr are normalised:
 - in stdout only, a claim's `"at"` timestamp (`"at": "YYYY-MM-DDTHH:MM:SSZ"` or
   the compact form `"at":"YYYY-MM-DDTHH:MM:SSZ"`) becomes `"at": "<WHEN>"`,
   matching both with and without a space after the colon;
+- in stdout only, the time of a readiness line (`Ready: true (BY, TIME)`, as
+  `show` prints it) becomes `<WHEN>`; the line must match whole;
 - in stdout only, for commands whose first argument is `snapshot`, the
   `"slicer"` value becomes `<VERSION>` and each 12-digit hexadecimal
   `"fingerprint"` becomes `<FINGERPRINT>`, because a fingerprint hashes the
@@ -145,4 +174,6 @@ itself fails (bad flags, `extract.py` failing). Python's stderr, warnings and
 tracebacks included, passes through to stderr and is never parsed as JSON.
 
 CI runs the check in the `drift-check` job against the Python repository's
-`main`, allowed to fail until parity sign-off.
+`main`, on every push and pull request, with Python 3.12. The job also runs
+`go test ./parity/` with `SLICER_PY_SRC` set to that checkout. A difference
+fails the job.

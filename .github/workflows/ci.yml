@@ -33,10 +33,9 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
 
-  # Manual only until parity (S39): it cannot pass while commands are unported.
-  # Run it with: gh workflow run CI
+  # Required since the parity sign-off (S39): slicer-go must match the Python
+  # slicer's main. Python is pinned to the version the sign-off compared against.
   drift-check:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       # The repo uses SHA-256 object ids; actions/checkout initialises a SHA-1
@@ -58,5 +57,10 @@ jobs:
           repository: squalor-xyz/slicer
           ref: main
           path: python-src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: go run ./parity/drift --py-src python-src/src
-        continue-on-error: true
+      - run: go test ./parity/
+        env:
+          SLICER_PY_SRC: python-src/src

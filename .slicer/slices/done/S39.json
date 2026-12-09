@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `parity/scenarios/e2e/`, `.github/workflows/ci.yml`"
+      "body": "- `parity/scenarios/e2e/`, `parity/e2e_test.go`, `parity/ci_test.go`, `parity/harness.go`, `parity/harness_test.go`, `parity/README.md`, `.github/workflows/ci.yml`"
     },
     {
       "heading": "Failing tests",
