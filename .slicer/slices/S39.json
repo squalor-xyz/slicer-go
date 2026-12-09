@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- File every diff found as a roadmap item before closing this one."
+      "body": "- File every diff found as a roadmap item before closing this one.\n\nOwner decisions (2026-12-09):\nS39's Implement does not carry out the notes recorded after the spec. The notes say to pin the Python version, to decide the non-string short_title divergence, and to compare the new docs/ pages with the Python docs. Which wins? -> follow the note: the implementer pins the Python version for the sign-off, records a short_title decision request, and compares the docs pages, in addition to the spec text.."
     },
     {
       "heading": "Check",
