@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `go test ./internal/cli/ -run Docs` exits 0\n- `go test ./...` exits 0\n- Every `docs/*.md` path cited in a refusal message or comment under `internal` exists (`grep -rn \"docs/[a-z-]*\\.md\" internal` shows no missing file)"
+      "body": "- `go test ./internal/cli/ -run Docs` exits 0\n- `go test ./...` exits 0\n- Every docs page cited in a refusal message or comment under internal exists: `grep -rn \"docs/[a-z-]*\" internal` shows no missing file"
     },
     {
       "heading": "Git",

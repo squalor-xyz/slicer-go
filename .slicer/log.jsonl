@@ -837,3 +837,4 @@
 {"when": "2026-12-09T14:00:53Z", "item": "S72", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-09T14:15:15Z", "item": "S72", "action": "note", "from": "", "to": "", "note": "`store.resolve` now resolves the existing prefix of a missin", "by": "Jon Robbins"}
 {"when": "2026-12-09T14:15:16Z", "item": "S72", "action": "status", "from": "started", "to": "done", "note": "`store.resolve` now resolves the existing prefix of a missing path through symlinks and joins the missing remainder back, as Python's `Path.resolve()` does; the parity harness gained an optional `symlinks` map and the new `snapshot-symlink-root` scenario matches Python.", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:50:47Z", "item": "S76", "action": "edit", "from": "", "to": "", "note": "Check"}
