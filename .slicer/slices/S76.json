@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `docs/migrate-format.md` (new), `docs/commands.md`, `internal/relayrun/stats.go` (comments only), `internal/cli/docs_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestDocs_MigrateFormatPage_Exists`\n- `TestDocs_CommandsPage_StatsRulesNamed`"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- Add `docs/migrate-format.md` describing the legacy format `migrate` accepts, written from what `internal/legacy` and `internal/migrator` do and checked against `../slicer/docs/migrate-format.md`. Do not change the refusal message text.\n- Add a \"relay-run stats measurement rules\" section to `docs/commands.md` with the rules the `stats.go` comments cite: when a run is measured, how a fix round is derived, and how older gate verdicts count.\n- Keep the comments in `stats.go` pointing at that section. No behaviour change."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./internal/cli/ -run Docs` exits 0\n- `go test ./...` exits 0\n- Every `docs/*.md` path cited in a refusal message or comment under `internal` exists (`grep -rn \"docs/[a-z-]*\\.md\" internal` shows no missing file)"
     },
     {
       "heading": "Git",
