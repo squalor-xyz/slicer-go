@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 77,
+  "next_id": 78,
   "preamble": "",
   "passes": [],
   "items": [
@@ -2650,20 +2650,7 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [
-        "S28",
-        "S30",
-        "S31",
-        "S32",
-        "S33",
-        "S34",
-        "S35",
-        "S36",
-        "S38",
-        "S22",
-        "S23",
-        "S54",
-        "S69",
-        "S70"
+        "S77"
       ],
       "note_records": [
         {
@@ -4481,6 +4468,36 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S77",
+      "title": "Wire schema versions and error codes into the drift check",
+      "short_title": "Wire schema versions and error codes into the drift check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "parity"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "drift-codes-versions",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
         "attempts": 0
       }
     }

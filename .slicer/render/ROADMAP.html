@@ -42,7 +42,7 @@
 - No byte parity for `--help` text or argparse usage-error wording; command names, flags<br>
   and exit codes still match.<br>
 - No third-party dependency outside the TUI without the owner&#x27;s approval.</p></div></section>
-<p class="summary">75 items · — 5 · done 55 · later 2 · retired 13</p>
+<p class="summary">76 items · — 6 · done 55 · later 2 · retired 13</p>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 7 — Release</strong></td></tr>
 <tr class="open"><td>1</td><td>S39</td><td>Parity sign-off</td><td>M</td><td>2</td><td>parity</td><td></td><td class="status">—</td></tr>
@@ -65,71 +65,72 @@
 <tr class="other"><td>18</td><td>S74</td><td>check: warn when Failing tests name a test whose _test.go file is not in Files</td><td>S</td><td>-</td><td></td><td></td><td class="status">later</td></tr>
 <tr class="other"><td>19</td><td>S75</td><td>check: limit warnings to one item</td><td>S</td><td>-</td><td></td><td></td><td class="status">later</td></tr>
 <tr class="open"><td>20</td><td>S76</td><td>Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository</td><td></td><td>1</td><td></td><td>discovered from S73</td><td class="status">—</td></tr>
+<tr class="open"><td>21</td><td>S77</td><td>Wire schema versions and error codes into the drift check</td><td>M</td><td>2</td><td>parity</td><td></td><td class="status">—</td></tr>
 </tbody></table>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 0 — Foundation</strong></td></tr>
-<tr class="done"><td>21</td><td>S01</td><td>Go module scaffold</td><td>S</td><td>1</td><td>build</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>22</td><td>S02</td><td>Parity harness</td><td>M</td><td>2</td><td>parity</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>23</td><td>S03</td><td>Errors and output envelope</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>24</td><td>S04</td><td>Upstream drift check</td><td>S</td><td>1</td><td>parity</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>25</td><td>S05</td><td>jsonio</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>26</td><td>S06</td><td>Model types</td><td>L</td><td>3</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>27</td><td>S07</td><td>Config</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>28</td><td>S08</td><td>Store and lock</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>29</td><td>S09</td><td>Ids</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>30</td><td>S10</td><td>vcs allowlist</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>31</td><td>S11</td><td>CLI framework</td><td>M</td><td>2</td><td>cli</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>22</td><td>S01</td><td>Go module scaffold</td><td>S</td><td>1</td><td>build</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>23</td><td>S02</td><td>Parity harness</td><td>M</td><td>2</td><td>parity</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>24</td><td>S03</td><td>Errors and output envelope</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>25</td><td>S04</td><td>Upstream drift check</td><td>S</td><td>1</td><td>parity</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>26</td><td>S05</td><td>jsonio</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>27</td><td>S06</td><td>Model types</td><td>L</td><td>3</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>28</td><td>S07</td><td>Config</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>29</td><td>S08</td><td>Store and lock</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>30</td><td>S09</td><td>Ids</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>31</td><td>S10</td><td>vcs allowlist</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>32</td><td>S11</td><td>CLI framework</td><td>M</td><td>2</td><td>cli</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 1 — Read path</strong></td></tr>
-<tr class="done"><td>32</td><td>S12</td><td>Render</td><td>L</td><td>3</td><td>render</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>33</td><td>S13</td><td>Graph</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>34</td><td>S14</td><td>next</td><td>L</td><td>3</td><td>queries</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>35</td><td>S15</td><td>list find show deps log</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>36</td><td>S16</td><td>status stats plan-parallel</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>37</td><td>S17</td><td>goals prose catalog reads</td><td>S</td><td>1</td><td>cli</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>33</td><td>S12</td><td>Render</td><td>L</td><td>3</td><td>render</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>34</td><td>S13</td><td>Graph</td><td>M</td><td>2</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>35</td><td>S14</td><td>next</td><td>L</td><td>3</td><td>queries</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>36</td><td>S15</td><td>list find show deps log</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>37</td><td>S16</td><td>status stats plan-parallel</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>38</td><td>S17</td><td>goals prose catalog reads</td><td>S</td><td>1</td><td>cli</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 2 — Mutations</strong></td></tr>
-<tr class="done"><td>38</td><td>S18</td><td>ops core</td><td>M</td><td>2</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>39</td><td>S19</td><td>add set move sort</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>40</td><td>S20</td><td>edit promote note decide ready refs</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>41</td><td>S21</td><td>Lifecycle commands</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>42</td><td>S22</td><td>remove retire purge</td><td>M</td><td>2</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>43</td><td>S23</td><td>note verify attest retract</td><td>S</td><td>1</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>44</td><td>S24</td><td>import</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>45</td><td>S25</td><td>prose template ai catalog config writes</td><td>M</td><td>2</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>39</td><td>S18</td><td>ops core</td><td>M</td><td>2</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>40</td><td>S19</td><td>add set move sort</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>41</td><td>S20</td><td>edit promote note decide ready refs</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>42</td><td>S21</td><td>Lifecycle commands</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>43</td><td>S22</td><td>remove retire purge</td><td>M</td><td>2</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>44</td><td>S23</td><td>note verify attest retract</td><td>S</td><td>1</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>45</td><td>S24</td><td>import</td><td>L</td><td>3</td><td>ops</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>46</td><td>S25</td><td>prose template ai catalog config writes</td><td>M</td><td>2</td><td>ops</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 3 — The gate</strong></td></tr>
-<tr class="done"><td>46</td><td>S26</td><td>sync</td><td>M</td><td>2</td><td>gate</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>47</td><td>S27</td><td>verify</td><td>M</td><td>2</td><td>gate</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>48</td><td>S28</td><td>check</td><td>M</td><td>2</td><td>gate</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>47</td><td>S26</td><td>sync</td><td>M</td><td>2</td><td>gate</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>48</td><td>S27</td><td>verify</td><td>M</td><td>2</td><td>gate</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>49</td><td>S28</td><td>check</td><td>M</td><td>2</td><td>gate</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 5 — Agent surface</strong></td></tr>
-<tr class="done"><td>49</td><td>S29</td><td>relay-roles</td><td>L</td><td>3</td><td>relay</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>50</td><td>S29</td><td>relay-roles</td><td>L</td><td>3</td><td>relay</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 4 — Git integration</strong></td></tr>
-<tr class="done"><td>50</td><td>S30</td><td>merge drivers</td><td>L</td><td>3</td><td>git</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>51</td><td>S31</td><td>migrate</td><td>L</td><td>3</td><td>migrate</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>51</td><td>S30</td><td>merge drivers</td><td>L</td><td>3</td><td>git</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>52</td><td>S31</td><td>migrate</td><td>L</td><td>3</td><td>migrate</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 5 — Agent surface</strong></td></tr>
-<tr class="done"><td>52</td><td>S32</td><td>ai commands</td><td>M</td><td>2</td><td>ai</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>53</td><td>S33</td><td>relay-run ledger</td><td>L</td><td>3</td><td>relay</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>54</td><td>S34</td><td>feedback and gh</td><td>M</td><td>2</td><td>github</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>55</td><td>S35</td><td>changelog</td><td>M</td><td>2</td><td>changelog</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>56</td><td>S36</td><td>snapshot and -r</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>53</td><td>S32</td><td>ai commands</td><td>M</td><td>2</td><td>ai</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>54</td><td>S33</td><td>relay-run ledger</td><td>L</td><td>3</td><td>relay</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>55</td><td>S34</td><td>feedback and gh</td><td>M</td><td>2</td><td>github</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>56</td><td>S35</td><td>changelog</td><td>M</td><td>2</td><td>changelog</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>57</td><td>S36</td><td>snapshot and -r</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 6 — TUI</strong></td></tr>
-<tr class="done"><td>57</td><td>S37</td><td>TUI core</td><td>L</td><td>3</td><td>tui</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>58</td><td>S38</td><td>TUI wizard and relay views</td><td>L</td><td>3</td><td>tui</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>59</td><td>S44</td><td>Narrow version normalisation</td><td>S</td><td>1</td><td></td><td>discovered from S02</td><td class="status">done</td></tr>
-<tr class="done"><td>60</td><td>S45</td><td>jsonio state reads</td><td>S</td><td>1</td><td></td><td>discovered from S05</td><td class="status">done</td></tr>
-<tr class="done"><td>61</td><td>S46</td><td>Drift check aliases</td><td>S</td><td>1</td><td></td><td>discovered from S04</td><td class="status">done</td></tr>
-<tr class="done"><td>62</td><td>S54</td><td>next-id and id-prefix commands</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>63</td><td>S55</td><td>Move Python-compat string helpers into internal/pytext</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>64</td><td>S56</td><td>Refuse writes during a git merge and heal stale renders before every locked write</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>65</td><td>S59</td><td>status command</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>66</td><td>S60</td><td>stats command</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>67</td><td>S61</td><td>plan-parallel command</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>68</td><td>S62</td><td>Replace prose&#x27;s private repr with pytext.Repr</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>69</td><td>S64</td><td>sync: report Python is_file ignored stat errors as file not found; others stay io</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>70</td><td>S65</td><td>Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>71</td><td>S67</td><td>Port the .slicer/.gitignore lock line that Python&#x27;s project_lock writes</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>72</td><td>S68</td><td>Cover healReport failure branches and match Python&#x27;s silent StateError heal</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>58</td><td>S37</td><td>TUI core</td><td>L</td><td>3</td><td>tui</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>59</td><td>S38</td><td>TUI wizard and relay views</td><td>L</td><td>3</td><td>tui</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>60</td><td>S44</td><td>Narrow version normalisation</td><td>S</td><td>1</td><td></td><td>discovered from S02</td><td class="status">done</td></tr>
+<tr class="done"><td>61</td><td>S45</td><td>jsonio state reads</td><td>S</td><td>1</td><td></td><td>discovered from S05</td><td class="status">done</td></tr>
+<tr class="done"><td>62</td><td>S46</td><td>Drift check aliases</td><td>S</td><td>1</td><td></td><td>discovered from S04</td><td class="status">done</td></tr>
+<tr class="done"><td>63</td><td>S54</td><td>next-id and id-prefix commands</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>64</td><td>S55</td><td>Move Python-compat string helpers into internal/pytext</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>65</td><td>S56</td><td>Refuse writes during a git merge and heal stale renders before every locked write</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>66</td><td>S59</td><td>status command</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>67</td><td>S60</td><td>stats command</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>68</td><td>S61</td><td>plan-parallel command</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>69</td><td>S62</td><td>Replace prose&#x27;s private repr with pytext.Repr</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>70</td><td>S64</td><td>sync: report Python is_file ignored stat errors as file not found; others stay io</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>71</td><td>S65</td><td>Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry)</td><td>M</td><td>2</td><td>queries</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>72</td><td>S67</td><td>Port the .slicer/.gitignore lock line that Python&#x27;s project_lock writes</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>73</td><td>S68</td><td>Cover healReport failure branches and match Python&#x27;s silent StateError heal</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="group"><td></td><td colspan="7"><strong>Phase 0 — Foundation</strong></td></tr>
-<tr class="done"><td>73</td><td>S69</td><td>parity claim-at flake</td><td>S</td><td>1</td><td>parity</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>74</td><td>S70</td><td>ids casefold parity</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>75</td><td>S73</td><td>Rewrite ARCHITECTURE.md by topic and add docs/ pages</td><td>M</td><td>2</td><td>docs</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>74</td><td>S69</td><td>parity claim-at flake</td><td>S</td><td>1</td><td>parity</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>75</td><td>S70</td><td>ids casefold parity</td><td>S</td><td>1</td><td>core</td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>76</td><td>S73</td><td>Rewrite ARCHITECTURE.md by topic and add docs/ pages</td><td>M</td><td>2</td><td>docs</td><td></td><td class="status">done</td></tr>
 </tbody></table>
 </body></html>
