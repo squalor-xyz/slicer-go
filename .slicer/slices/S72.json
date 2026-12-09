@@ -24,7 +24,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- In `resolve`, when `EvalSymlinks` fails because the path is missing, walk up to the nearest existing ancestor, resolve that with `EvalSymlinks`, and join the missing remainder back on, as Python `Path.resolve()` does.\n- Other `EvalSymlinks` errors (not \"does not exist\") keep the current absolute-clean fallback.\n- Confirm against Python with a parity scenario for `snapshot --root link/missing` where `link` is a symlink."
+      "body": "- In `resolve`, when `EvalSymlinks` fails because the path is missing, walk up to the nearest existing ancestor, resolve that with `EvalSymlinks`, and join the missing remainder back on, as Python `Path.resolve()` does.\n- Other `EvalSymlinks` errors (not \"does not exist\") keep the current absolute-clean fallback.\n- Confirm against Python with a parity scenario for `snapshot --root link/missing` where `link` is a symlink.\n\nOwner decisions (2026-12-09):\nHow should the parity scenario for `snapshot --root link/missing` get its symlink? -> extend harness: add an optional `symlinks` map (path → target) to `Scenario` in `parity/harness.go`. Validate it as fixture paths are validated, and create the links before the commands run.."
     },
     {
       "heading": "Check",
