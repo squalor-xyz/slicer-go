@@ -792,3 +792,8 @@
 {"when": "2026-12-09T03:45:31Z", "item": "S75", "action": "add", "from": "", "to": "later", "note": "check: limit warnings to one item"}
 {"when": "2026-12-09T03:45:31Z", "item": "S75", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T03:45:31Z", "item": "S75", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T04:07:58Z", "item": "S39", "action": "note", "from": "", "to": "", "note": "Owner 2026-12-09, real-terminal TUI check: \"tui looks fine\".", "by": "Jon Robbins"}
+{"when": "2026-12-09T04:07:58Z", "item": "S76", "action": "add", "from": "", "to": "open", "note": "Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository"}
+{"when": "2026-12-09T04:07:58Z", "item": "S76", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:07:59Z", "item": "S76", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-09T04:07:59Z", "item": "S39", "action": "note", "from": "", "to": "", "note": "From the S73 gate: the new docs/ pages were not compared wit", "by": "Jon Robbins"}

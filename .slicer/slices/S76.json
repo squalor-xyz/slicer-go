@@ -1,0 +1,39 @@
+{
+  "id": "S76",
+  "title": "Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-034517-cc8bbc32 for S73 (discovered from S73):\n\nMake the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository\nMigrate refusals tell the user to see `docs/migrate-format.md`, which does not exist here (`internal/migrator/migrator.go:143`, `:153`, `:568`, `:578`, `internal/legacy/legacy.go:190`). The message text follows Python, so a short page is probably better than a message change. Comments at `internal/relayrun/stats.go:30` and `:319` also cite measurement rules in `docs/commands.md` that the new page does not have.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
