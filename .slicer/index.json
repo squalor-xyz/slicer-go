@@ -4518,10 +4518,25 @@
       "id": "S76",
       "title": "Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository",
       "short_title": "Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "49cbc115-be62-40d8-97cc-d887edd3f47d",
+          "kind": "",
+          "text": "**2026-12-09** — Added docs/migrate-format.md and a \"relay-run stats measurement rules\" section to docs/commands.md, repointed the two stats.go comments at it, and added two docs tests; the three review findings are fixed and the full suite and vet pass.",
+          "created_at": "2026-12-09T21:19:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -4539,7 +4554,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

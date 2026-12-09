@@ -412,6 +412,34 @@ The ledger records relay runs and their steps; see
 | `slicer relay-run list` | List runs; `--active` lists active ones. |
 | `slicer relay-run stats` | Summarise runs, `--since` a date. |
 
+#### relay-run stats measurement rules
+
+Every rule is derived from the events in the ledger alone, so the same ledger
+always gives the same bytes. `--since` keeps the runs that began at or after the
+date. Runs that have not ended are counted as unended and not measured.
+
+- **When a run is measured.** A run is measured when it has ended and has an
+  implementer step in its lane. The lane is the steps that nothing spawned or
+  that the orchestrator spawned; a step another role spawned is that role's
+  subagent and counts under its parent. A run that ended without an
+  implementer step
+  is counted by outcome and listed per run, but adds nothing to the measured figures.
+- **How a fix round is derived.** The ledger records no round kind, so a fix
+  round is an implementer round that comes after a reviewer or gate round and
+  before a later reviewer or gate round. The first implementer round is never a
+  fix round. An implementer step that reruns a step that failed with a reason
+  (a vendor limit or an error) is the same round, not a new one. A model that
+  takes over a round by a rerun gets the round.
+- **How older gate verdicts count.** A gate step counts as PASS or FAIL by the
+  gate verdict recorded on it. A gate step from before the verdict was recorded
+  has none and is counted by proxy: it counts as failed when its phase is `fail`
+  with no reason, or when a fix round follows it, and as passed otherwise. A gate step
+  that failed with a reason is a rerun and counts as neither. The output says
+  how many gate rounds had a verdict and how many were counted by proxy.
+- **Waits.** Time spent waiting is recorded only since waits were recorded, so
+  an older run has none. Overlapping waits count once, in total and per kind.
+  Only runs with a wait are in the wait median and maximum.
+
 ## Dashboard and terminal view
 
 | Command | What it does |

@@ -27,7 +27,8 @@ const (
 
 type modelKey struct{ role, vendor, model string }
 
-// measurement is one ended run's numbers, by the rules in docs/commands.md.
+// measurement is one ended run's numbers, by the rules in
+// docs/commands.md#relay-run-stats-measurement-rules.
 type measurement struct {
 	implementerRounds, fixRounds       int
 	gateRounds, gateFails, withVerdict int
@@ -316,10 +317,10 @@ type Stats struct {
 //
 // A run is measured when it has ended and has an implementer step in its lane
 // (Run.InLane). Every rule is derived from ledger events alone and stated in
-// docs/commands.md: no round kind is recorded, so a fix round is an implementer
-// round between a review or gate and a later one; a gate verdict is recorded
-// only since s408, so older gates count as failed when a fix round follows them;
-// waits are recorded only since s404.
+// docs/commands.md#relay-run-stats-measurement-rules: no round kind is
+// recorded, so a fix round is an implementer round between a review or gate and
+// a later one; a gate verdict is recorded only since s408, so older gates count
+// as failed when a fix round follows them; waits are recorded only since s404.
 func ComputeStats(runs []*Run, since *time.Time) *Stats {
 	var kept, ended []*Run
 	for _, r := range runs {
