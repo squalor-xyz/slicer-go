@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 79,
+  "next_id": 80,
   "preamble": "",
   "passes": [],
   "items": [
@@ -4612,6 +4612,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S79",
+      "title": "Check that the minimal example in `docs/migrate-format.md` migrates",
+      "short_title": "Check that the minimal example in `docs/migrate-format.md` migrates",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S76",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-155114-51e8db1b-later-1",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

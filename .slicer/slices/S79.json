@@ -1,0 +1,39 @@
+{
+  "id": "S79",
+  "title": "Check that the minimal example in `docs/migrate-format.md` migrates",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-155114-51e8db1b for S76 (discovered from S76):\n\nCheck that the minimal example in `docs/migrate-format.md` migrates\nThe existence test only checks that the page is not empty, so it missed the broken example in (A). A docs test could pull the three code blocks out of the \"A minimal tree that migrates\" section, write them to `t.TempDir()`, and assert that `migrator.Build` reports no problems.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

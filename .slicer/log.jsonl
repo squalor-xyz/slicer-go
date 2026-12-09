@@ -841,3 +841,6 @@
 {"when": "2026-12-09T15:53:29Z", "item": "S78", "action": "add", "from": "", "to": "open", "note": "Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does"}
 {"when": "2026-12-09T15:53:29Z", "item": "S78", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T15:53:29Z", "item": "S78", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-09T16:37:16Z", "item": "S79", "action": "add", "from": "", "to": "open", "note": "Check that the minimal example in `docs/migrate-format.md` migrates"}
+{"when": "2026-12-09T16:37:16Z", "item": "S79", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T16:37:16Z", "item": "S79", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
