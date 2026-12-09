@@ -27,7 +27,9 @@ Not every command takes every option. `--pass` is the deprecated name of
 `--release-target`. An unambiguous prefix of a long option is accepted.
 
 `slicer --version` prints `slicer` and the version. `slicer --about` prints the
-name, the version, a description and where to report problems.
+name, the version, a description and where to report problems. A release build
+carries the release version; a build from source without the release flags
+prints `0.0.0-dev` (see [RELEASING.md](../RELEASING.md)).
 
 ## Output, errors and exit statuses
 

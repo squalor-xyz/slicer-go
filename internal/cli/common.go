@@ -21,8 +21,11 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
-// Version is the slicer-go version that --version and --about print.
-const Version = "0.0.0-dev"
+// Version is the slicer-go version that --version and --about print. A release
+// build replaces it with -ldflags "-X .../internal/cli.Version=X.Y.Z"; an
+// unstamped build keeps the development version. It is a variable because the
+// linker's -X flag cannot set a constant.
+var Version = "0.0.0-dev"
 
 // description and sourceURL are what --about prints, as Python's _DESCRIPTION
 // and __url__ do.

@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `install.sh`, `RELEASING.md`, `README.md`, release workflow"
+      "body": "- `install.sh`, `RELEASING.md`, `README.md`, `.github/workflows/release.yml`, `docs/commands.md`, `internal/cli/common.go` (`Version` var), `cmd/slicer/main_test.go`, `cmd/slicer/install_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestVersion_LdflagsStamp_Printed`"
+      "body": "- `TestVersion_LdflagsStamp_Printed`\n- `TestInstall_FakeRelease_InstallsWorkingBinary`\n- `TestInstall_ChecksumMismatch_InstallsNothing`"
     },
     {
       "heading": "Implement",

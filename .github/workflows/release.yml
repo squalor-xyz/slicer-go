@@ -1,0 +1,99 @@
+name: Release build
+
+# Builds the release artifacts and uploads them to the workflow run. It does not
+# create a GitHub Release or publish anything: the owner does that (RELEASING.md).
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to stamp, without the leading v (for example 1.24.0)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      INPUT_VERSION: ${{ inputs.version }}
+    steps:
+      # The repo uses SHA-256 object ids; actions/checkout initialises a SHA-1
+      # repo and cannot fetch them, so check out by hand.
+      - name: Check out (SHA-256)
+        shell: bash
+        run: |
+          git init --object-format=sha256 -q .
+          git config core.autocrlf false
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 -q origin "$GITHUB_SHA" || git fetch --depth=1 -q origin "$GITHUB_REF"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Resolve the version
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$INPUT_VERSION"
+          fi
+          if ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "version '$version' is not X.Y.Z" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: go vet ./...
+      - run: go test ./...
+
+      # Static binaries: no cgo, no embedded build paths, stamped version.
+      - name: Build
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p dist
+          stage="$(mktemp -d)"
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
+            goos="${target%/*}"
+            goarch="${target#*/}"
+            exe=slicer
+            [ "$goos" = windows ] && exe=slicer.exe
+            rm -rf "$stage/pkg"
+            mkdir "$stage/pkg"
+            CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath \
+              -ldflags "-s -w -X github.com/squalor-xyz/slicer-go/internal/cli.Version=${VERSION}" \
+              -o "$stage/pkg/$exe" ./cmd/slicer
+            cp LICENSE THIRD_PARTY_NOTICES.md "$stage/pkg/"
+            name="slicer_${goos}_${goarch}"
+            if [ "$goos" = windows ]; then
+              (cd "$stage/pkg" && zip -X -q "$GITHUB_WORKSPACE/dist/$name.zip" "$exe" LICENSE THIRD_PARTY_NOTICES.md)
+            else
+              tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
+                -czf "dist/$name.tar.gz" -C "$stage/pkg" "$exe" LICENSE THIRD_PARTY_NOTICES.md
+            fi
+          done
+          (cd dist && sha256sum slicer_* > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: Check the Linux binary reports the version
+        shell: bash
+        run: |
+          set -eu
+          dir="$(mktemp -d)"
+          tar -xzf dist/slicer_linux_amd64.tar.gz -C "$dir"
+          test "$("$dir/slicer" --version)" = "slicer ${VERSION}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slicer-${{ env.VERSION }}
+          path: |
+            dist/slicer_*
+            dist/SHA256SUMS
+          if-no-files-found: error
