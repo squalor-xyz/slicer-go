@@ -1,13 +1,7 @@
 # slicer-go
 
-A Go port of slicer, the repository-local roadmap tool.
-
-S01 provides the Go module, package scaffolding and version command. S02 adds
-the parity harness in `parity/`, which compares slicer-go with the Python
-slicer; see [parity/README.md](parity/README.md). S11 adds the full command
-line: every Python command and flag parses, and `--version` and `--about`
-work. A command without a ported handler fails with code `not_implemented`.
-Roadmap operations arrive in later slices.
+A Go port of slicer, the repository-local roadmap tool. It keeps a roadmap, and
+the written specs behind it, as JSON inside the repository it describes.
 
 Requires Go 1.26 or later. The core has no external dependencies; the terminal
 UI (`slicer tui` or `slicer ui`) uses Bubble Tea, Bubbles and Lip Gloss.
@@ -22,8 +16,26 @@ go test ./...
 
 CI runs vet and tests on Linux, macOS and Windows.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the package map and
-[AGENTS.md](AGENTS.md) for contribution rules and the parity command.
+## Documentation
+
+| Page | Covers |
+| --- | --- |
+| [Commands](docs/commands.md) | Every command, options, exit statuses, differences from the Python slicer |
+| [Configuration](docs/configuration.md) | `config.json` keys and environment variables |
+| [How it works](docs/how-it-works.md) | State, rendering, ranking, lifecycle, check, merging |
+| [Terminal view](docs/tui.md) | The TUI and its keys |
+| [Import and migrate](docs/import.md) | The outline format and legacy slice trees |
+| [Agents and relays](docs/agents.md) | Agent instructions, the role matrix, relay runs |
+
+Some Python commands and options are not ported yet; see
+[the differences](docs/commands.md#differences-from-the-python-slicer).
+
+## Development
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and the package map, and
+[AGENTS.md](AGENTS.md) for contribution rules and the parity command. The parity
+harness compares slicer-go with the Python slicer; see
+[parity/README.md](parity/README.md).
 
 ## License
 

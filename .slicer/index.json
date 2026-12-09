@@ -4316,10 +4316,25 @@
       "id": "S73",
       "title": "Rewrite ARCHITECTURE.md by topic and add docs/ pages",
       "short_title": "Rewrite ARCHITECTURE.md by topic and add docs/ pages",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9b6e25de-587c-4a1d-ba0d-6fa55d172a6a",
+          "kind": "",
+          "text": "**2026-12-09** — The five review findings are fixed in the docs; 1084 tests pass, vet is clean and `slicer check` exits with warnings only on S71 and S72; `go build` was denied.",
+          "created_at": "2026-12-09T04:04:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -4339,7 +4354,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

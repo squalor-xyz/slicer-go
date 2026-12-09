@@ -1,0 +1,148 @@
+# How it works
+
+slicer keeps a roadmap inside the repository it describes. An item is one row
+of the roadmap. A slice is the written spec of an item: a unit of work small
+enough to finish in one go.
+
+## The .slicer directory
+
+| Path | Content |
+| --- | --- |
+| `config.json` | The [configuration](configuration.md). |
+| `index.json` | The items, catalog, prose and queue order. |
+| `slices/` | One JSON file per slice; done and retired ones in subfolders. |
+| `log.jsonl` | The history, one line per change. |
+| `relay-roles.json` | The [role matrix](agents.md#role-matrix), if any. |
+| `templates/`, `prompts/` | Your overrides. |
+| `render/` | Generated pages: `ROADMAP.md`, `ROADMAP.html`, `slices/ID.md`, `RELAY-ROLES.md`. |
+
+The JSON files are the state. `render/` is generated from them and is never read
+back. Change the state with slicer commands, not by editing the files.
+
+The same state always produces the same bytes: JSON keys have a fixed order and
+renders carry no timestamps.
+
+## Rendering
+
+`slicer render` writes `render/`. A command that changes state can do it too:
+
+| Form | Behaviour |
+| --- | --- |
+| no flag | Save the change. Render later. |
+| `--render` | Save, then render. If the render fails, the change stays and the exit status is 1. |
+| `--render --strict` | Render first. Save only if the render succeeds. |
+
+`done --render` and `land` always render first.
+
+Most commands that change state first regenerate a stale render and say so on
+stderr. During a git merge they are refused with `merge_in_progress`. The
+exceptions:
+
+- `land`, `refs --fix` and `ai relay --init-roles` are not refused during a
+  merge and do not regenerate a stale render first.
+- `next --start` is not refused either. It regenerates a stale render only when
+  no merge is in progress.
+
+## Locking
+
+Commands that change state take the lock file `.slicer/lock`, so two of them
+never write at once. A second one waits, then fails with code `locked` after
+`SLICER_LOCK_TIMEOUT` seconds (default 5).
+
+Windows has no such lock: do not run two writers at once there.
+
+## Ranking
+
+`next`, `list` and the TUI share one order:
+
+1. Work in progress, then open items, then blocked and other items, then parked
+   ones.
+2. Within that, the declared release targets in their declared order.
+3. Within a release target, the planned wave.
+4. Then the effective score, highest first.
+5. Ties keep the stored queue order, which `slicer move` and `slicer sort`
+   change.
+
+Items without a release target merge in by score.
+
+An item's score is `importance * 10 + urgency`, each 1 to 3. An item inherits
+the score of what depends on it, so a blocker of urgent work ranks as urgent.
+
+## Dependencies and slivers
+
+An item is blocked until everything it depends on is done. When
+`satisfies_dependencies` is set, it names the statuses that count instead.
+
+A sliver is a child item (`--parent`). A parent is blocked while it has
+unsettled slivers, and `done` refuses it with `slivers_open`.
+
+## Claims and actors
+
+`slicer start` claims an item. The claim records who holds it. The name is the
+first of:
+
+1. `--owner`
+2. `SLICER_CLAIM_OWNER`
+3. `claim_owner` in the configuration
+4. git `user.name`
+5. the name of the worktree or project directory
+
+`next` skips items that another git worktree has in work and this checkout has
+not. With `--status` it also skips items that someone else has claimed.
+
+## Lifecycle
+
+| Command | Effect |
+| --- | --- |
+| `start` | Claims the item and marks it started. Review work becomes reviewing. |
+| `release` | Drops the claim. The status stays. |
+| `handoff` | Moves started work that has a slice to review and drops the claim. |
+| `reject` | Sends review work back to open, or to the status named by `--to`. |
+| `park`, `unpark` | Sets an item aside; returns it to open. |
+| `done`, `land` | Marks the item done. `land` first requires its branch to be merged into `HEAD`. |
+| `retire` | Withdraws the item. The id stays claimed. |
+
+The status names come from the configuration. Each start of fresh work counts
+an attempt, which `next --max-attempts` can cap.
+
+## Check, sync and verify
+
+| Command | Question it answers |
+| --- | --- |
+| `slicer check` | Is everything generated up to date, and is the roadmap sound? |
+| `slicer sync` | Do the derived lines in my documents match the roadmap? |
+| `slicer verify` | Is the state consistent, and does git history agree? |
+
+`check` compares the renders and sync targets and runs the state checks of
+`verify`, but not its git history checks. It never repairs anything. Its
+findings are:
+
+- stale render files, with the cause, and render files nothing produces;
+- stale sync targets;
+- problems, which fail the check, including broken changelog entry files and
+  `slicer` examples in live slices that use flags slicer does not have;
+- warnings, which do not: for example vague acceptance lines, empty required
+  sections, missing paths or tests named in a Check line, or an id that
+  collides with another worktree's.
+
+The last line says what to do about a failure.
+
+## Merging branches
+
+Two branches can both change the roadmap. `slicer setup-git` prints the commands
+that register slicer's merge drivers in a clone; run them once per clone.
+
+| File | Merge |
+| --- | --- |
+| `index.json` | By item, record and note id; the larger id counter wins. |
+| slice files | By section heading and note text. |
+| `relay-roles.json` | By row and rule id; an id both sides issued is reissued. |
+| `render/` | Keeps one side. Render again afterwards. |
+
+When both sides changed the same value, the merge stops with a conflict.
+
+## Platform notes
+
+- Linux, macOS and Windows are supported; CI runs the tests on all three.
+- Windows has no project lock (see [Locking](#locking)).
+- On macOS, a save flushes to the disk itself (`F_FULLFSYNC`).

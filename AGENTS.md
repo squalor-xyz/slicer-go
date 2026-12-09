@@ -1,7 +1,9 @@
 # Working on slicer-go
 
 Read the slice and relevant source before changing code. This repository ports
-the Python slicer; see ARCHITECTURE.md for the package map.
+the Python slicer; see ARCHITECTURE.md for the package map. User-facing
+behaviour is in `docs/`; a test requires `docs/commands.md` to name every
+command.
 
 ## Commands
 

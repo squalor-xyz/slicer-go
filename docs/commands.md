@@ -1,0 +1,423 @@
+# Commands
+
+```text
+slicer [--root DIR] COMMAND [arguments]
+```
+
+Without `--root`, a command looks for `.slicer/config.json` in the working
+directory and then in each directory above it.
+
+Other pages: [configuration](configuration.md), [how it works](how-it-works.md),
+[TUI](tui.md), [import and migrate](import.md),
+[agents and relays](agents.md).
+
+## Common options
+
+| Option | Effect |
+| --- | --- |
+| `--root DIR` | Start the project search at `DIR`. |
+| `--json` | Print JSON instead of text. |
+| `--lean` | With `--json`, print compact JSON without empty fields and redundant item metadata. |
+| `--render` | On a command that changes state, render after saving. |
+| `--strict` | With `--render`, render first and save only if the render succeeds. |
+| `--check` | On a command that changes state, with `--render`: run `slicer check` on the result. |
+| `-r`, `--recursive` | On `list`, `next`, `status`, `stats`, `check` and `snapshot`, run in every project below the start directory. |
+
+Not every command takes every option. `--pass` is the deprecated name of
+`--release-target`. An unambiguous prefix of a long option is accepted.
+
+`slicer --version` prints `slicer` and the version. `slicer --about` prints the
+name, the version, a description and where to report problems.
+
+## Output, errors and exit statuses
+
+| Status | Meaning |
+| --- | --- |
+| 0 | Success. |
+| 1 | A check or merge driver reports problems, an import or migration is refused for them, or a change was saved but its render or check failed. |
+| 2 | Usage or validation error, or nothing to do. |
+| 3 | `corrupt`, `locked`, `io`, `config` or `schema_too_new`. |
+
+An error prints `slicer: MESSAGE` on stderr. With `--json` it also prints
+`{"error": {"code": ..., "message": ..., "command": ...}}` on stdout. Scripts
+should match the `code`: messages may change.
+
+## Differences from the Python slicer
+
+- Help wording is not carried over. `-h` prints the usage line and the bare
+  names of the arguments and options.
+- These commands parse but fail with code `not_implemented`:
+  `slicer template list`, `slicer prose add-pass` and
+  `slicer prose drop-pass`.
+- These options fail the same way: `next --start-to` and `next --show`.
+- Of all the commands, only `slicer snapshot` prints the warning about where
+  slicer's own code runs from.
+- The [TUI](tui.md#writing) takes the project lock for each write.
+
+## Set up a project
+
+| Command | What it does |
+| --- | --- |
+| `slicer init` | Create `.slicer/` in `--root` or the working directory. |
+| `slicer setup-git` | Print the `git config` commands that enable the merge drivers. |
+| `slicer merge-index` | Git merge driver for `.slicer/index.json`. |
+| `slicer merge-slice` | Git merge driver for slice files. |
+| `slicer merge-relay-roles` | Git merge driver for `.slicer/relay-roles.json`. |
+| `slicer import` | Add items from an outline file; see [import](import.md). |
+| `slicer migrate` | Convert a legacy markdown slice tree; see [migrate](import.md#migrate). |
+
+`init` takes `--id-prefix`, `--id-width`, `--id` (the first id), `--relay-roles`
+(write the example role matrix) and `--force`. In a git work tree it also prints
+the merge-driver setup.
+
+`setup-git --hook` prints a post-merge hook. The hook runs `slicer check`,
+re-renders when only the roadmap render is stale, and otherwise says what to do.
+`setup-git --attributes` rewrites `.slicer/.gitattributes` and adds missing
+lines to `.slicer/.gitignore`.
+
+A merge driver takes the base, ours and theirs files and writes the result into
+ours; see [merging](how-it-works.md#merging-branches).
+
+## Read the roadmap
+
+| Command | What it shows |
+| --- | --- |
+| `slicer next` | The next item to work on. |
+| `slicer plan-parallel` | Sets of items that can run at the same time. |
+| `slicer next-id` | The id the next `add` would take. |
+| `slicer list` | The queue, in priority order. |
+| `slicer show` | One item with its slice. |
+| `slicer find` | Items matching a pattern. |
+| `slicer deps` | Dependencies of one item, or the unblocked open items. |
+| `slicer sections` | The configured section names, required ones marked. |
+| `slicer status` | The next pickup, progress, blocked and skipped items. |
+| `slicer stats` | Completion and counts by status, size, tree and release target. |
+| `slicer log` | History, newest first. |
+| `slicer goals` | The goals text with its goal and non-goal records. |
+
+[Ranking](how-it-works.md#ranking) explains the priority order.
+
+### next
+
+- Choose: `-n N` (skip N picks), `--tree`, `--size`, `--flag PATTERN`,
+  `--no-flag PATTERN`, `--max-attempts N`, `--status` (the review queue or a
+  custom status).
+- Batch: `--batch K`, with `--disjoint` for items whose files do not overlap.
+- Content: `--ready` (a bounded pickup with `--section NAME` and
+  `--notes-kind`), `--path`.
+- Note packs: `--min-trust` and `--notes-budget N`, with `--ready`.
+- Claim: `--start` starts the pick for `--owner`; `--render` and `--strict`
+  apply to that start.
+
+The output names what was skipped and why: held, capped, unknown files,
+unspecified, in work in another worktree, and, with `--status`, claimed by
+someone else. When nothing is eligible it exits 2 and lists what is blocked.
+
+### plan-parallel
+
+Splits the pool of `next`, blocked items included, into sets of up to `--width`
+items (default 4). An item joins the first set where its dependencies are in
+earlier sets or already started and its files overlap nothing in the set. It
+takes `--tree`, `--size`, `--flag`, `--no-flag` and `--max-attempts`.
+
+Each row says why the item is not in an earlier set. Started items are listed as
+in flight, and their files stay out of the first set. Paths in `overlap_ignore`
+never count.
+
+It needs `files_section` in the [configuration](configuration.md), and fails
+with code `usage` without it. It writes nothing and exits 2 when there is no
+set. The JSON key `waves` holds these sets; they are not the planned waves,
+which show in `wave_conflicts`.
+
+### stats
+
+Only `done_status` counts as done, retired items stay in the total, and the
+percentage rounds half to even. Counts are listed most frequent first; each
+tree's statuses keep the order in which its items first show them. In JSON,
+`by_pass` is the old name of `by_release_target`.
+
+### list
+
+Done and retired items are hidden unless `--all` or `--status` asks for them.
+
+- Views: `--status` (repeatable), `--in-work`, `--review`, `--all`, `--held`.
+- Filters: `--tree`, `--flag`, `--release-target`, `--wave N`, `--parent ID`,
+  `--discovered-from ID`.
+- Order: `--sort score` or `--sort effort` instead of priority order.
+- `--json --envelope` adds the items that only a sibling worktree has.
+
+A `!` marks a blocked item, and a legend says so. The last lines count the
+hidden items. Items in work in another git worktree are shown too: a `wt:NAME`
+claim names the worktree.
+
+### show, find, deps and log
+
+- `show ID`: `--section NAME` (repeatable) prints those sections only;
+  `--context` adds title, dependencies and boundary to them. `--notes-kind`,
+  `--min-trust` and `--notes-budget` select notes.
+- `find PATTERN`: searches `id`, `title`, `short_title`, `findings` and `body`;
+  `--in` names a comma-separated subset. `--title-exact TITLE` matches a whole
+  title instead.
+- `deps [ID]`: `--format mermaid` prints a diagram; `--overlap ID ID ...`
+  prints the files each pair of items shares.
+- `log`: `--item`, `--action` and `--by` (all repeatable), `--since` and
+  `--until` (ISO 8601 with a time zone), `--limit` (default 20).
+- `goals --retired` includes retired records.
+
+A note pack picks notes by trust, then newest first, within `--notes-budget`
+characters. It leaves out retracted, wrong-kind, expired and under-trusted notes
+and reports the choice as `note_pack`. A note's `--stale-after` date matters
+only to a note pack.
+
+### Recursive reads
+
+With `-r`, text output heads each project with `== PATH ==`. JSON output is
+`{"projects": [{"path", "exit", "result"}]}`, with `error` in place of `result`
+for a project that failed. The exit status is the worst one. `next -r` refuses
+`--start`, `--render`, `--owner` and `--start-to`.
+
+## Add and change items
+
+| Command | What it does |
+| --- | --- |
+| `slicer add` | Add an item. |
+| `slicer set` | Change fields of one or more items. |
+| `slicer move` | Move an item: `--before ID`, `--after ID` or `--to N`. |
+| `slicer sort` | Sort the stored queue: `--by score` or `--by effort`. |
+| `slicer id-prefix` | Print the id prefix, or change its letter case. |
+| `slicer remove` | Retire (`--reason`) or delete (`--purge`) an item. |
+| `slicer retire` | Retire an item with `--reason`. |
+
+`add TITLE` takes the fields `--short-title`, `--size`, `--tree`, `--findings`,
+`--status`, `--release-target`, `--wave`, `--importance`, `--urgency`,
+`--effort`, `--depends-on`, `--parent`, `--discovered-from` and `--id`.
+
+- `--section NAME` with `--text`, `--file` or `--stdin` starts the slice.
+- `--key KEY` makes a retry safe: a second `add` with the same key changes
+  nothing.
+- `--print-id` prints only the id.
+- `--id` is refused with `id_taken_elsewhere` when another git worktree has
+  filed that id, or `case_collision` when only the letter case differs.
+
+`set ID...` takes the same fields plus `--title`, `--group`, `--attempts`,
+`--flag`, `--add-flag`, `--remove-flag`, `--no-flags` and `--no-effort`. The id
+`-` reads ids from stdin.
+
+`id-prefix` changes only the letter case of the prefix. `--dry-run` previews.
+
+A retired item keeps its id. A purge frees the id only when it was the newest
+one, no item was discovered from it, it has no slivers and no commit subject
+names it. Dependents, slivers and a done item block removal, and items
+discovered from it block a purge, until `--force`. `--dry-run` previews.
+
+A purge's JSON says whether the id was freed and why (`id_freed`, `reason`).
+slicer never writes the git index, so in a work tree a retire reminds you on
+stderr to stage the moved slice file.
+
+## Slice text and notes
+
+| Command | What it does |
+| --- | --- |
+| `slicer promote` | Give an item a slice file. |
+| `slicer edit` | Replace a section, the lead or the scope boundary. |
+| `slicer decide` | Record the owner's answer on a held item and clear its hold flags. |
+| `slicer ready` | Record that the spec was checked (`--by NAME`, `--note`). |
+| `slicer refs` | Check the `file:line` references in slice text. |
+| `slicer note` | Add a note to an item. |
+| `slicer note-verify` | Mark a note verified. |
+| `slicer note-attest` | Mark a note verified by a named person. |
+| `slicer note-retract` | Mark a note wrong, with a reason. |
+
+- `promote ID` seeds the configured sections, or reads a one-item
+  [outline](import.md#outline-format) from `--file` or `--stdin`. `--boundary`
+  sets the scope boundary and `--force` promotes again. It prints `warn:` lines
+  for a weak spec.
+- `edit ID` needs exactly one of `--section NAME`, `--lead` or `--boundary`.
+  `--append` adds to a section.
+- `edit`, `decide` and `note` read `--text`, `--file` or `--stdin`, and
+  otherwise open `$EDITOR`.
+- `note` takes `--kind`, `--owner` and `--stale-after`.
+- `note-verify`, `note-attest` and `note-retract` need `--note-id`.
+  `note-attest` needs `--owner`, and `note-retract` needs `--reason`.
+- `refs [ID...]` checks every unfinished item when no id is given. It exits 1
+  while a reference needs attention. `--fix` rewrites references that moved.
+
+## Lifecycle
+
+| Command | What it does |
+| --- | --- |
+| `slicer start` | Claim an item and mark it started. |
+| `slicer release` | Drop the claim. |
+| `slicer handoff` | Move started work to review. |
+| `slicer reject` | Send reviewed work back (`--note` required, `--to` picks the status). |
+| `slicer park` | Set an item aside. |
+| `slicer unpark` | Reopen a parked item. |
+| `slicer done` | Mark an item done. |
+| `slicer land` | Mark a branch's item done and print the git commands left to run. |
+
+All but `land` take one or more ids, or `-` to read ids from stdin. `--owner`
+names who acts; see [claims](how-it-works.md#claims-and-actors).
+
+- `start` warns when another worktree or branch also names the id, and keeps an
+  existing claim.
+- A command that needs a status the project does not declare is refused.
+- `done` is refused with `slivers_open` while a sliver is unfinished.
+- `done --render` always renders before it saves.
+- `land ID --branch NAME --note TEXT` requires the branch to be merged into
+  `HEAD`, and refuses with `run_active` while a relay run on the item is active.
+  It renders before it saves and runs `slicer check` on the result. It prints
+  the git commands left to run and does not run them.
+
+## Render, sync and check
+
+| Command | What it does |
+| --- | --- |
+| `slicer render` | Write `.slicer/render/`. |
+| `slicer sync` | Update the derived lines in the configured documents. |
+| `slicer verify` | Check the integrity of the state and its history in git. |
+| `slicer check` | Report stale renders, stale sync targets, problems and warnings. |
+
+- `sync --check` writes nothing and exits 1 when a target is stale.
+- `verify --landed ID` reports whether the item is done and committed on
+  `--on REF` (default `HEAD`).
+- `check --diff` shows the difference for each stale file. `check` exits 1 when
+  it fails.
+
+See [check, sync and verify](how-it-works.md#check-sync-and-verify).
+
+## Prose, catalog, templates and configuration
+
+| Command | What it does |
+| --- | --- |
+| `slicer prose` | Group: the roadmap's own text. |
+| `slicer prose list` | List the prose blocks. |
+| `slicer prose show` | Print one block. |
+| `slicer prose edit` | Replace one block. |
+| `slicer prose add-pass` | Not ported. |
+| `slicer prose drop-pass` | Not ported. |
+| `slicer catalog` | Group: records of kind `goal`, `non_goal`, `requirement`, `constraint`, `decision` or `assumption`. |
+| `slicer catalog add` | Add a record: `--kind` and a title. |
+| `slicer catalog list` | List records, by `--kind`; `--retired` includes retired ones. |
+| `slicer catalog show` | Print one record and the items that cite it. |
+| `slicer catalog edit` | Change a record's `--title` or `--body`. |
+| `slicer catalog retire` | Retire a record: `--reason`, `--successor`. |
+| `slicer catalog move` | Reorder: `--before ID` or `--after ID`. |
+| `slicer catalog cite` | Make an item cite records. |
+| `slicer catalog uncite` | Remove citations. |
+| `slicer template` | Group: the render templates. |
+| `slicer template list` | Not ported. |
+| `slicer template show` | Print a template; `--default` prints the built-in one. |
+| `slicer template set` | Override a template from `--file` or `--stdin`. |
+| `slicer template reset` | Restore the built-in template. |
+| `slicer config` | Read or change the [configuration](configuration.md). |
+| `slicer recommended-workflow` | Print the recommended project workflow. |
+
+Prose blocks are `preamble`, `goals`, `non_goals`, `epilogue` and
+`pass.KEY.heading`, `pass.KEY.intro` and `pass.KEY.outro`. A write that would
+change nothing says so and writes nothing.
+
+`catalog list` groups records by kind, active before retired, and names the
+items that cite each one. Record ids have their own `C` prefix and counter. A
+`--kind` is matched without regard to letter case.
+
+## Changelog
+
+| Command | What it does |
+| --- | --- |
+| `slicer changelog` | Group: one entry file per item. |
+| `slicer changelog add` | Write an item's entry. |
+| `slicer changelog assemble` | Move the entries into the Unreleased section. |
+| `slicer changelog import` | Split the Unreleased section back into entry files. |
+
+All three need `changelog_path`. `add ID` takes `--text` or `--stdin`,
+`--category` when categories are configured, and `--replace`. `assemble` and
+`import` take `--dry-run`. A run with problems writes nothing.
+
+These commands change no tracking state: they run during a merge and take no
+`--render`.
+
+## Feedback and issues
+
+| Command | What it does |
+| --- | --- |
+| `slicer feedback` | Add to, print or export the local use log. |
+| `slicer feedback-report` | File `bug` and `feature` entries as GitHub issues. |
+| `slicer issues-pull` | Add one item for each open GitHub issue. |
+
+- `feedback --kind KIND` with `--text`, `--file` or `--stdin` adds an entry. A
+  shared entry uses `--proposal` and `--evidence`. `--tool`, `--item`, `--by`,
+  `--project` and `--run` add context. With no entry it prints the log;
+  `--out PATH` copies it.
+- `feedback-report` needs `--dry-run` or `--yes`. It takes `--repo` (default
+  `issues_repo`), `--kind` and `--item`. It records each filed entry and skips
+  it next time.
+- `issues-pull` takes `--repo`, `--limit` (1 to 100, default 30) and
+  `--dry-run`. The issue body is never copied into the roadmap.
+
+Both GitHub commands need the `gh` program.
+
+## Agent text
+
+[Agents and relays](agents.md) describes these.
+
+| Command | What it does |
+| --- | --- |
+| `slicer ai` | The agent quick start; `--rest` prints the reference part. |
+| `slicer ai instructions` | The same as `slicer ai`. |
+| `slicer ai build-roadmap` | The prompt for building a roadmap. |
+| `slicer ai getting-started` | The prompt for getting started. |
+| `slicer ai show` | Print a prompt; `--default` prints the built-in one. |
+| `slicer ai set` | Override a prompt from `--file` or `--stdin`. |
+| `slicer ai reset` | Restore the built-in prompt. |
+| `slicer ai skill` | The agent skill file: `--output PATH`, `--install`, `--force`. |
+| `slicer ai hooks` | The Claude Code hooks: `--install`, `--force`. |
+| `slicer ai guard` | The hook that blocks direct access to tracking files. |
+| `slicer ai relay` | The relay contract; `--init-roles` writes the default matrix. |
+| `slicer ai relay-orchestrator` | The orchestrator's instructions. |
+| `slicer ai relay-brief` | The brief for one slice. |
+| `slicer ai relay-roles` | The same as `slicer relay-roles show`. |
+
+## Relay roles and runs
+
+| Command | What it does |
+| --- | --- |
+| `slicer relay-roles` | Group: the role matrix. |
+| `slicer relay-roles show` | Print the matrix. |
+| `slicer relay-roles recommend` | Recommend a row per role for an item. |
+| `slicer relay-roles init` | Write the example matrix (`--force`, `--replace-legacy`). |
+| `slicer relay-roles add` | Add a row. |
+| `slicer relay-roles set` | Change a row. |
+| `slicer relay-roles remove` | Remove a row. |
+| `slicer relay-roles move` | Reorder: `--before ID` or `--last`. |
+| `slicer relay-roles rule-add` | Add a rule. |
+| `slicer relay-roles rule-edit` | Change a rule. |
+| `slicer relay-roles rule-remove` | Remove a rule. |
+| `slicer relay-roles apply` | Apply a change set: `--file` or `--stdin`, `--dry-run`. |
+
+### Relay-run ledger
+
+The ledger records relay runs and their steps; see
+[Relay runs](agents.md#relay-runs).
+
+| Command | What it does |
+| --- | --- |
+| `slicer relay-run` | Group: the record of relay runs. |
+| `slicer relay-run begin` | Start a run for one or more items. |
+| `slicer relay-run step` | Record a step. |
+| `slicer relay-run ask` | Record a question for the owner. |
+| `slicer relay-run answer` | Answer a question, or read the answer with `--get`. |
+| `slicer relay-run end` | End a run. |
+| `slicer relay-run list` | List runs; `--active` lists active ones. |
+| `slicer relay-run stats` | Summarise runs, `--since` a date. |
+
+## Dashboard and terminal view
+
+| Command | What it does |
+| --- | --- |
+| `slicer snapshot` | One JSON view of one or more projects, for dashboards. |
+| `slicer tui` | The interactive [terminal view](tui.md). |
+| `slicer ui` | The same as `slicer tui`. |
+
+`snapshot` needs `--json`. It takes `--root` more than once, `-r`, `--parts`
+(default `items,goals,runs,status,health`; also `deps`) and `--since FILE` (or
+`-`), an earlier reply whose unchanged parts are answered without a value.
