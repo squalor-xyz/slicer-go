@@ -117,6 +117,26 @@ func TestDrift_BuildGoSurface(t *testing.T) {
 	}
 }
 
+// TestDrift_DroppedAlias_ReportedMissing pins that an alias is compared as a
+// command of its own: Go keeps tui but lacks its alias ui.
+//
+// ork:passes-on-base
+func TestDrift_DroppedAlias_ReportedMissing(t *testing.T) {
+	py := newSurface()
+	py.addCommand("__top__", []string{"--version"})
+	py.addCommand("tui", []string{"--root"})
+	py.addCommand("ui", []string{"--root"})
+
+	goS := stubSurface()
+	goS.addCommand("tui", []string{"--root"})
+
+	got := diff(py, goS)
+	want := []string{"missing command: ui"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("diff = %q; want %q", got, want)
+	}
+}
+
 // TestDrift_SortedOutput tests that diff output is sorted.
 func TestDrift_SortedOutput(t *testing.T) {
 	py := newSurface()
@@ -141,7 +161,8 @@ func TestDrift_SortedOutput(t *testing.T) {
 }
 
 // fixtureCLI is a small stand-in for slicer.cli_parser: a global flag, a
-// command without options and a nested subparser whose dest is not "command".
+// command without options, a nested subparser whose dest is not "command" and
+// a command with an alias.
 const fixtureCLI = `import argparse
 
 
@@ -157,6 +178,8 @@ def build_parser():
     roles_sub = roles.add_subparsers(dest="relay_roles_command")
     rec = roles_sub.add_parser("recommend")
     rec.add_argument("--json", action="store_true")
+    tui = sub.add_parser("tui", aliases=["ui"])
+    tui.add_argument("--root")
     return parser
 `
 
@@ -252,6 +275,20 @@ func TestExtract_NestedSubcommands(t *testing.T) {
 	}
 	if got, ok := s.commands["bare"]; !ok || len(got) != 0 {
 		t.Fatalf("bare = %q (present %v); want present with no flags; commands: %v", got, ok, s.commands)
+	}
+}
+
+// TestExtract_Alias_OwnPath pins that extract.py reports an alias as its own
+// command path, with the flags of the command it names.
+//
+// ork:passes-on-base
+func TestExtract_Alias_OwnPath(t *testing.T) {
+	s := extractFixture(t)
+	want := []string{"--root"}
+	for _, path := range []string{"tui", "ui"} {
+		if got := s.commands[path]; !reflect.DeepEqual(got, want) {
+			t.Errorf("commands[%q] = %q; want %q; commands: %v", path, got, want, s.commands)
+		}
 	}
 }
 

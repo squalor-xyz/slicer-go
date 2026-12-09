@@ -110,7 +110,9 @@ Run it inside the slicer-go module. `parity/drift/extract.py` runs as
 - commands and their option strings, from `slicer.cli_parser.build_parser()`.
   Nested subcommands are followed whatever their `dest`; a nested command's
   path joins the names with `/` (`relay-roles/recommend`). The global flags
-  sit under the path `__top__`;
+  sit under the path `__top__`. An alias is a command path of its own on both
+  sides, so one that only Python has prints `missing command` and one that
+  only slicer-go has prints `extra command`;
 - the schema, config, roles and render-format versions;
 - the error codes: every string literal passed as `code=` under
   `src/slicer`, the `code` attribute of `SlicerError` and of every class
