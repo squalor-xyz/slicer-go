@@ -10,6 +10,12 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/slicer-go/internal/config"
+	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/render"
+	"github.com/squalor-xyz/slicer-go/internal/roles"
 )
 
 // stubSurface is a fixed Go side for the diff tests: only the global
@@ -94,6 +100,7 @@ func TestDrift_NoDrift_Empty(t *testing.T) {
 	for name, val := range goS.versions {
 		py.addVersion(name, val)
 	}
+	py.addCodes(goS.codes)
 
 	matches := diff(py, goS)
 	if len(matches) != 0 {
@@ -114,6 +121,30 @@ func TestDrift_BuildGoSurface(t *testing.T) {
 		if got := goS.commands[path]; !reflect.DeepEqual(got, flags) {
 			t.Errorf("commands[%q] = %q; want %q", path, got, flags)
 		}
+	}
+}
+
+// TestGoSurface_ListsVersionsAndCodes tests that the Go surface carries the
+// four schema versions and the error-code catalog from the packages that own
+// them, not a copy kept in the harness.
+func TestGoSurface_ListsVersionsAndCodes(t *testing.T) {
+	goS := buildGoSurface()
+	wantVersions := map[string]int{
+		"config": config.SchemaVersion,
+		"render": render.RenderFormat,
+		"roles":  roles.Version,
+		"schema": model.SchemaVersion,
+	}
+	if !reflect.DeepEqual(goS.versions, wantVersions) {
+		t.Errorf("versions = %v; want %v", goS.versions, wantVersions)
+	}
+	want := serr.KnownCodes()
+	sort.Strings(want)
+	if len(want) == 0 {
+		t.Fatal("serr.KnownCodes is empty")
+	}
+	if !reflect.DeepEqual(goS.codes, want) {
+		t.Errorf("codes = %v; want %v", goS.codes, want)
 	}
 }
 

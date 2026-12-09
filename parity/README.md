@@ -120,8 +120,13 @@ Run it inside the slicer-go module. `parity/drift/extract.py` runs as
 
 The Go commands and flags come from the `internal/cli` command table
 (`cli.Surface`), with the same `__top__` and `/` path rules; an alias such as
-`ui` is its own path, as in Python. Versions and error codes are not wired
-in yet, so every Python version and code reports as missing.
+`ui` is its own path, as in Python. The Go versions are the constants of the
+packages that own them: `config` is `config.SchemaVersion`, `render` is
+`render.RenderFormat`, `roles` is `roles.Version` and `schema` is
+`model.SchemaVersion`. The Go error codes are the catalog
+`errors.KnownCodes()` returns; a code Python raises that the catalog lacks
+reports as `missing code`. `not_implemented` is not in the catalog: it is
+Go's answer for a command not ported yet and Python has no such code.
 
 The report prints one sorted line per difference:
 

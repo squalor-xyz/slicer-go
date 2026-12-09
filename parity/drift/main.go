@@ -17,6 +17,11 @@ import (
 	"sort"
 
 	"github.com/squalor-xyz/slicer-go/internal/cli"
+	"github.com/squalor-xyz/slicer-go/internal/config"
+	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/model"
+	"github.com/squalor-xyz/slicer-go/internal/render"
+	"github.com/squalor-xyz/slicer-go/internal/roles"
 	"github.com/squalor-xyz/slicer-go/parity"
 )
 
@@ -98,13 +103,22 @@ func runExtract(pySrc string, stderr io.Writer) (surface, error) {
 }
 
 // buildGoSurface builds the Go side of the surface from the current
-// implementation: the commands and flags of the internal/cli command table.
-// Versions and error codes stay empty until their packages are wired in.
+// implementation: the commands and flags of the internal/cli command table,
+// the four schema versions from the packages that own them and the error-code
+// catalog of internal/errors.
+//
+// not_implemented is not in that catalog: it is Go's answer for a command not
+// ported yet, Python has no such code, and it goes away as the commands land.
 func buildGoSurface() surface {
 	s := newSurface()
 	for path, flags := range cli.Surface() {
 		s.addCommand(path, flags)
 	}
+	s.addVersion("config", config.SchemaVersion)
+	s.addVersion("render", render.RenderFormat)
+	s.addVersion("roles", roles.Version)
+	s.addVersion("schema", model.SchemaVersion)
+	s.addCodes(serr.KnownCodes())
 	return s
 }
 

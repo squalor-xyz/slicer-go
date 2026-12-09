@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `parity/drift/main.go`, `parity/drift/drift_test.go`, the packages that own the schema versions and error codes"
+      "body": "- `parity/drift/main.go` (`buildGoSurface`), `parity/drift/drift_test.go`, `parity/README.md`; the owning packages are read only: `internal/config` (`SchemaVersion`), `internal/render` (`RenderFormat`), `internal/roles` (`Version`), `internal/model` (`SchemaVersion`), `internal/errors` (`KnownCodes`)"
     },
     {
       "heading": "Failing tests",
