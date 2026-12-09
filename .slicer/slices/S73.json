@@ -16,11 +16,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `ARCHITECTURE.md`, `README.md`, `AGENTS.md`, `parity/README.md`, `human-checks-todo.md`; new `docs/*.md`. Documentation only; no Go code changes."
+      "body": "- `ARCHITECTURE.md`, `README.md`, `AGENTS.md`, `parity/README.md`, `human-checks-todo.md`; new `docs/commands.md` and the other `docs/*.md` pages; new `internal/cli/docs_test.go`. No other Go code changes."
     },
     {
       "heading": "Failing tests",
-      "body": "- None: documentation only. The checks below stand in."
+      "body": "- `TestDocs_CommandsPage_ListsEveryCommand` (new, `internal/cli/docs_test.go`): every command path in `cli.Surface`, aliases included, appears in `docs/commands.md`."
     },
     {
       "heading": "Implement",
@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- `ARCHITECTURE.md` has no paragraph over 8 lines and every topic under a heading (read it).\n- Every package in `internal/` appears in the package map: `ls internal` against the table.\n- Every command in `slicer --help` appears in `docs/commands.md`.\n- `go build ./...` and `go vet ./...` pass; `slicer check` exits 0."
+      "body": "- `go test ./internal/cli/` passes, including the docs command-list test.\n- `go build ./...` and `go vet ./...` pass.\n- `slicer check` exits 0.\n- By reading: the architecture page has no paragraph over 8 lines, every topic sits under a heading, and every package under internal/ is in the package map."
     },
     {
       "heading": "Git",
