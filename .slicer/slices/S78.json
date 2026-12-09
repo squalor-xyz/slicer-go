@@ -1,0 +1,39 @@
+{
+  "id": "S78",
+  "title": "Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-135236-7dec8fc4 for S72 (discovered from S72):\n\nFollow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does\nTake `base/dangling/x`, where `dangling` points at a missing `target`. `EvalSymlinks` fails at `base/dangling`, and the walk returns `base/dangling/x` (`store.go:100-104`). Python reads the link and returns `base/target/x`. The implementer reported this gap. I did not run Python.\nImportance: 1\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
