@@ -4374,10 +4374,25 @@
       "id": "S72",
       "title": "Resolve the existing prefix of a missing path, as Python's `Path.resolve` does",
       "short_title": "Resolve the existing prefix of a missing path, as Python's `Path.resolve` does",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "18004439-0bd0-4680-84ab-673593b28da3",
+          "kind": "",
+          "text": "**2026-12-09** — `store.resolve` now resolves the existing prefix of a missing path through symlinks and joins the missing remainder back, as Python's `Path.resolve()` does; the parity harness gained an optional `symlinks` map and the new `snapshot-symlink-root` scenario matches Python.",
+          "created_at": "2026-12-09T14:15:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -4395,7 +4410,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

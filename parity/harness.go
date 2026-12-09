@@ -47,6 +47,11 @@ type Scenario struct {
 	// writes each one, mode 0o755, into a directory inside the working
 	// directory but outside .slicer/, and puts that directory first on PATH.
 	Stubs map[string]string `json:"stubs"`
+	// Symlinks maps a slash-separated path relative to the working directory
+	// to the target of a symbolic link made there. A target is relative to the
+	// link's directory and stays inside the working directory. Run makes the
+	// links after the fixture and before the first command.
+	Symlinks map[string]string `json:"symlinks"`
 	// Commands holds one argument list per command, without the program.
 	Commands [][]string `json:"commands"`
 }
@@ -107,7 +112,26 @@ func LoadScenario(path string) (Scenario, error) {
 			return Scenario{}, fmt.Errorf("%s: %w", path, err)
 		}
 	}
+	for rel, target := range s.Symlinks {
+		if err := checkSymlink(rel, target); err != nil {
+			return Scenario{}, fmt.Errorf("%s: %w", path, err)
+		}
+	}
 	return s, nil
+}
+
+// checkSymlink accepts a link path that is a valid fixture path and a
+// relative target that, taken from the link's directory, stays inside the
+// working directory.
+func checkSymlink(rel, target string) error {
+	if err := checkFixturePath(rel); err != nil {
+		return err
+	}
+	if target == "" || strings.Contains(target, `\`) || strings.HasPrefix(target, "/") ||
+		!filepath.IsLocal(filepath.Join(filepath.Dir(filepath.FromSlash(rel)), filepath.FromSlash(target))) {
+		return fmt.Errorf("symlink %q target %q is not a relative slash-separated path inside the working directory", rel, target)
+	}
+	return nil
 }
 
 func checkFixturePath(rel string) error {
@@ -271,6 +295,9 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 	if err := writeFixture(root, s.Fixture); err != nil {
 		return nil, err
 	}
+	if err := writeSymlinks(root, s.Symlinks); err != nil {
+		return nil, err
+	}
 	if err := writeStubs(root, s.Stubs); err != nil {
 		return nil, err
 	}
@@ -334,6 +361,28 @@ func writeFixture(root string, fixture map[string]string) error {
 			return err
 		}
 		if err := os.WriteFile(path, []byte(fixture[rel]), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// writeSymlinks makes each link in root, creating its parent directories.
+func writeSymlinks(root string, links map[string]string) error {
+	rels := make([]string, 0, len(links))
+	for rel, target := range links {
+		if err := checkSymlink(rel, target); err != nil {
+			return err
+		}
+		rels = append(rels, rel)
+	}
+	sort.Strings(rels)
+	for _, rel := range rels {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.Symlink(filepath.FromSlash(links[rel]), path); err != nil {
 			return err
 		}
 	}

@@ -122,6 +122,40 @@ func missing(t *testing.T, s *Slices, id string) {
 	}
 }
 
+// TestStore_Resolve_MissingPathUnderSymlink_ResolvesExistingPrefix: a missing
+// path resolves its existing prefix through symlinks and keeps the missing
+// remainder, as Python's Path.resolve() does.
+func TestStore_Resolve_MissingPathUnderSymlink_ResolvesExistingPrefix(t *testing.T) {
+	base := resolved(t, t.TempDir())
+	if err := os.Mkdir(filepath.Join(base, "real"), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("real", filepath.Join(base, "link")); err != nil {
+		t.Skipf("symlinks are not available: %v", err)
+	}
+	got, err := resolve(filepath.Join(base, "link", "missing", "deeper"))
+	want := filepath.Join(base, "real", "missing", "deeper")
+	if err != nil || got != want {
+		t.Fatalf("resolve = %q, %v; want %q", got, err, want)
+	}
+}
+
+// TestStore_Resolve_MissingPathNoSymlink_StaysAbsoluteClean: a missing path
+// with no symlink stays absolute and clean; so does one whose existing prefix
+// ends at a regular file, where the error is not "does not exist".
+// ork:passes-on-base
+func TestStore_Resolve_MissingPathNoSymlink_StaysAbsoluteClean(t *testing.T) {
+	base := resolved(t, t.TempDir())
+	if got, err := resolve(filepath.Join(base, "a", "..", "missing", "x")); err != nil || got != filepath.Join(base, "missing", "x") {
+		t.Fatalf("resolve = %q, %v; want %q", got, err, filepath.Join(base, "missing", "x"))
+	}
+	writeText(t, filepath.Join(base, "file"), "x")
+	under := filepath.Join(base, "file", "child")
+	if got, err := resolve(under); err != nil || got != under {
+		t.Fatalf("resolve = %q, %v; want %q", got, err, under)
+	}
+}
+
 // TestStore_Discover_WalksUp covers store.py discover: the root is the
 // nearest directory, from the start upward, holding .slicer/config.json; a
 // .slicer/ without config.json is passed over; Load takes the same start, as

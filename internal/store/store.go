@@ -75,16 +75,37 @@ func stem(path string) string {
 }
 
 // resolve makes path absolute and follows symlinks, as Python's
-// Path.resolve() does; a path that does not exist stays absolute and clean.
+// Path.resolve() does. When the path does not exist, the nearest existing
+// ancestor is resolved and the missing remainder is joined back on. Any other
+// failure leaves the path absolute and clean.
 func resolve(path string) (string, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return "", err
 	}
-	if real, err := filepath.EvalSymlinks(abs); err == nil {
+	real, err := filepath.EvalSymlinks(abs)
+	if err == nil {
 		return real, nil
 	}
-	return abs, nil
+	if !errors.Is(err, fs.ErrNotExist) {
+		return abs, nil
+	}
+	rest := ""
+	for here := abs; ; {
+		parent := filepath.Dir(here)
+		if parent == here {
+			return abs, nil
+		}
+		rest = filepath.Join(filepath.Base(here), rest)
+		here = parent
+		real, err := filepath.EvalSymlinks(here)
+		if err == nil {
+			return filepath.Join(real, rest), nil
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return abs, nil
+		}
+	}
 }
 
 // Discover returns the project root: the nearest directory, from start

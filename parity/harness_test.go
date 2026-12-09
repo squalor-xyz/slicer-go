@@ -395,6 +395,53 @@ func TestHarness_Stubs_LoadScenarioValidatesNames(t *testing.T) {
 	}
 }
 
+// TestHarness_Symlinks_CreatedBeforeCommands: each symlink is created in the
+// working directory, after the fixture and before the first command, pointing
+// at its target.
+func TestHarness_Symlinks_CreatedBeforeCommands(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks need privileges")
+	}
+	s := Scenario{
+		Fixture:  map[string]string{"real/f.txt": "through the link\n"},
+		Symlinks: map[string]string{"link": "real", "sub/up": "../real"},
+		Commands: [][]string{{"cat:link/f.txt"}, {"cat:sub/up/f.txt"}},
+	}
+	outs := runFake(t, s)
+	for i, out := range outs {
+		if want := "through the link\n"; out.Stdout != want {
+			t.Errorf("command %d stdout = %q; want %q", i, out.Stdout, want)
+		}
+	}
+}
+
+func TestHarness_Symlinks_LoadScenarioValidates(t *testing.T) {
+	dir := t.TempDir()
+	write := func(content string) string {
+		path := filepath.Join(dir, "s.json")
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	got, err := LoadScenario(write(`{"symlinks": {"a/link": "../real"}, "commands": [["x"]]}`))
+	if err != nil {
+		t.Fatalf("LoadScenario: %v", err)
+	}
+	if want := map[string]string{"a/link": "../real"}; !reflect.DeepEqual(got.Symlinks, want) {
+		t.Fatalf("symlinks = %v; want %v", got.Symlinks, want)
+	}
+	for _, links := range []string{
+		`{"": "t"}`, `{"/abs": "t"}`, `{"../out": "t"}`, `{"a\\b": "t"}`, // bad link path
+		`{"l": ""}`, `{"l": "/abs"}`, `{"l": "../out"}`, `{"a/l": "../../out"}`, `{"l": "a\\b"}`, // bad target
+	} {
+		content := `{"symlinks": ` + links + `, "commands": [["x"]]}`
+		if _, err := LoadScenario(write(content)); err == nil {
+			t.Errorf("symlinks %s was accepted; want an error", links)
+		}
+	}
+}
+
 func TestHarness_TempPaths_Normalised(t *testing.T) {
 	outs := runFake(t, Scenario{Commands: [][]string{{"pwd", "pwderr"}}})
 	if outs[0].Stdout != "<ROOT>\n" || outs[0].Stderr != "<ROOT>\n" {

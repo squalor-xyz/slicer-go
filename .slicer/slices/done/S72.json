@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/store/store.go` (`resolve`), `internal/store/store_test.go`"
+      "body": "- `internal/store/store.go` (`resolve`), `internal/store/store_test.go`\n- `parity/harness.go` (`Scenario`, `LoadScenario`, `Run`), `parity/harness_test.go`, `parity/README.md`, `parity/scenarios/snapshot-symlink-root.json` (owner decision 2026-12-09: optional `symlinks` map)"
     },
     {
       "heading": "Failing tests",

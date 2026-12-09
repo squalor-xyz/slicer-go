@@ -1,0 +1,13 @@
+{
+  "fixture": {
+    "real/README.md": "a directory behind a symlink\n"
+  },
+  "symlinks": {
+    "link": "real"
+  },
+  "commands": [
+    ["snapshot", "--json", "--root", "link/missing"],
+    ["snapshot", "--root", "link/missing"],
+    ["snapshot", "--json", "--root", "link"]
+  ]
+}

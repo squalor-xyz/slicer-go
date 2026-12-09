@@ -42,6 +42,13 @@ Each `scenarios/NAME.json` file is one scenario. `TestParity/NAME` runs it.
   that directory first on `PATH`. A scenario uses it to stand in for a tool
   such as `gh`. A name with a path separator, `.` or `..` fails to load.
 
+- `symlinks` (optional) maps a slash-separated path, relative to the working
+  directory, to the target of a symbolic link made there. The harness makes the
+  links after the fixture and before the first command. The link path is
+  checked like a fixture path. The target is relative to the link's directory
+  and must stay inside the working directory; an empty, absolute or escaping
+  target fails to load.
+
 Unknown fields, trailing data, an empty `commands` list and a bad fixture
 path make the scenario file fail to load. A new scenario needs only a new
 file and no Go code.
