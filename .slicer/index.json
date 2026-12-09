@@ -2650,6 +2650,20 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [
+        "S28",
+        "S30",
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35",
+        "S36",
+        "S38",
+        "S22",
+        "S23",
+        "S54",
+        "S69",
+        "S70",
         "S77"
       ],
       "note_records": [
