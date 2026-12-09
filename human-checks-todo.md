@@ -23,3 +23,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S38 (run ork-20261207-133023-ab0ade65, 2026-12-07)
 
 - [ ] the wizard and relay board behave as the Python slicer TUI manual (/home/jon/code/squalor-xyz/slicer/docs/tui.md) describes
+
+## S40 (run ork-20261209-123102-19bdc2e6, 2026-12-09)
+
+- [ ] the install script installs a working slicer binary into a user-local bin dir
