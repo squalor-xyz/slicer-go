@@ -309,7 +309,7 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 			Args:     args,
 			ExitCode: code,
 			Stdout:   stdoutText,
-			Stderr:   normalisePaths(stderr.String(), roots),
+			Stderr:   normaliseChoices(normalisePaths(stderr.String(), roots)),
 			Files:    files,
 		})
 	}
@@ -450,6 +450,18 @@ func normalisePaths(text string, roots []string) string {
 		text = strings.ReplaceAll(text, root, RootPlaceholder)
 	}
 	return text
+}
+
+// Python 3.12.8 and later list argparse choices without quotes in an
+// "invalid choice" error; earlier 3.12 releases quote them. Go quotes them.
+// Compare the list without quotes, so the pinned Python patch release does not
+// decide the result.
+var choicesList = regexp.MustCompile(`\(choose from [^)]*\)`)
+
+func normaliseChoices(text string) string {
+	return choicesList.ReplaceAllStringFunc(text, func(m string) string {
+		return strings.ReplaceAll(m, "'", "")
+	})
 }
 
 var versionToken = regexp.MustCompile(`\bslicer [0-9]\S*`)

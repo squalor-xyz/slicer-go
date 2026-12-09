@@ -659,3 +659,11 @@ func TestParity(t *testing.T) {
 		})
 	}
 }
+
+func TestNormaliseChoices_QuotedAndBare_Equal(t *testing.T) {
+	quoted := "error: invalid choice: 'x' (choose from 'a', 'b')\n"
+	bare := "error: invalid choice: 'x' (choose from a, b)\n"
+	if normaliseChoices(quoted) != normaliseChoices(bare) {
+		t.Fatalf("quoted %q and bare %q differ", normaliseChoices(quoted), normaliseChoices(bare))
+	}
+}
