@@ -783,3 +783,9 @@
 {"when": "2026-12-09T03:21:19Z", "item": "S73", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-09T03:21:19Z", "item": "S73", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-09T03:21:19Z", "item": "S73", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T03:45:31Z", "item": "S74", "action": "add", "from": "", "to": "later", "note": "check: warn when Failing tests name a test whose _test.go file is not in Files"}
+{"when": "2026-12-09T03:45:31Z", "item": "S74", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T03:45:31Z", "item": "S74", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T03:45:31Z", "item": "S75", "action": "add", "from": "", "to": "later", "note": "check: limit warnings to one item"}
+{"when": "2026-12-09T03:45:31Z", "item": "S75", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T03:45:31Z", "item": "S75", "action": "edit", "from": "", "to": "", "note": "Why"}
