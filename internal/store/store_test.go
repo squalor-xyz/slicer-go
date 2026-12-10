@@ -156,6 +156,96 @@ func TestStore_Resolve_MissingPathNoSymlink_StaysAbsoluteClean(t *testing.T) {
 	}
 }
 
+// TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget: a symlink in the
+// path whose target does not exist is read and followed, as Python's
+// non-strict Path.resolve() does.
+func TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget(t *testing.T) {
+	base := resolved(t, t.TempDir())
+	if err := os.Symlink("target", filepath.Join(base, "dangling")); err != nil {
+		t.Skipf("symlinks are not available: %v", err)
+	}
+	got, err := resolve(filepath.Join(base, "dangling", "x"))
+	want := filepath.Join(base, "target", "x")
+	if err != nil || got != want {
+		t.Fatalf("resolve = %q, %v; want %q", got, err, want)
+	}
+}
+
+// TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget: the final
+// component may itself be the dangling link, an absolute target is used as it
+// is, a relative target is resolved against the link's real directory, and a
+// chain of dangling links is followed to its end.
+func TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget(t *testing.T) {
+	base := resolved(t, t.TempDir())
+	if err := os.Mkdir(filepath.Join(base, "real"), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("real", filepath.Join(base, "viaReal")); err != nil {
+		t.Skipf("symlinks are not available: %v", err)
+	}
+	links := map[string]string{
+		"leaf": "gone",
+		"abs":  filepath.Join(base, "absgone"),
+	}
+	for name, target := range links {
+		if err := os.Symlink(target, filepath.Join(base, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink("second2", filepath.Join(base, "real", "second")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join("..", "chain"), filepath.Join(base, "real", "second2")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("sub", filepath.Join(base, "real", "rel")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(base, "deep", "real2"), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join("deep", "real2"), filepath.Join(base, "alias")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join("..", "upgone"), filepath.Join(base, "deep", "real2", "up")); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ name, path, want string }{
+		{"dotdot target through a symlinked directory", filepath.Join(base, "alias", "up", "x"), filepath.Join(base, "deep", "upgone", "x")},
+		{"final component", filepath.Join(base, "leaf"), filepath.Join(base, "gone")},
+		{"absolute target", filepath.Join(base, "abs", "x"), filepath.Join(base, "absgone", "x")},
+		{"chain", filepath.Join(base, "real", "second", "x"), filepath.Join(base, "chain", "x")},
+		{"relative to real directory", filepath.Join(base, "viaReal", "rel", "x"), filepath.Join(base, "real", "sub", "x")},
+		{"dotdot target", filepath.Join(base, "real", "second2"), filepath.Join(base, "chain")},
+	}
+	for _, c := range cases {
+		if got, err := resolve(c.path); err != nil || got != c.want {
+			t.Errorf("%s: resolve(%q) = %q, %v; want %q", c.name, c.path, got, err, c.want)
+		}
+	}
+}
+
+// TestStore_Resolve_DanglingSymlinkLoop_StaysAbsoluteClean: links that loop
+// leave the path absolute and clean.
+// ork:passes-on-base
+func TestStore_Resolve_DanglingSymlinkLoop_StaysAbsoluteClean(t *testing.T) {
+	base := resolved(t, t.TempDir())
+	if err := os.Symlink("b", filepath.Join(base, "a")); err != nil {
+		t.Skipf("symlinks are not available: %v", err)
+	}
+	if err := os.Symlink("a", filepath.Join(base, "b")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("self/deeper", filepath.Join(base, "self")); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{filepath.Join(base, "a", "x"), filepath.Join(base, "self", "x")} {
+		if got, err := resolve(p); err != nil || got != p {
+			t.Errorf("resolve(%q) = %q, %v; want it unchanged", p, got, err)
+		}
+	}
+}
+
 // TestStore_Discover_WalksUp covers store.py discover: the root is the
 // nearest directory, from the start upward, holding .slicer/config.json; a
 // .slicer/ without config.json is passed over; Load takes the same start, as

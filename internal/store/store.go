@@ -90,21 +90,54 @@ func resolve(path string) (string, error) {
 	if !errors.Is(err, fs.ErrNotExist) {
 		return abs, nil
 	}
+	if missing, ok := resolveMissing(abs, 0); ok {
+		return missing, nil
+	}
+	return abs, nil
+}
+
+// maxLinkHops bounds the dangling symlinks resolveMissing follows; it matches
+// the limit filepath.EvalSymlinks applies.
+const maxLinkHops = 255
+
+// resolveMissing resolves abs, which does not exist: the nearest existing
+// ancestor is resolved and the missing remainder joined back on. A component
+// that is a symlink to a missing target is read and followed, as Python's
+// non-strict Path.resolve() does. It reports false on a link loop, on the hop
+// limit and on any error other than "does not exist".
+func resolveMissing(abs string, hops int) (string, bool) {
 	rest := ""
 	for here := abs; ; {
+		real, err := filepath.EvalSymlinks(here)
+		if err == nil {
+			return filepath.Join(real, rest), true
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return "", false
+		}
+		if info, err := os.Lstat(here); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+			if hops >= maxLinkHops {
+				return "", false
+			}
+			target, err := os.Readlink(here)
+			if err != nil {
+				return "", false
+			}
+			if !filepath.IsAbs(target) {
+				dir, err := filepath.EvalSymlinks(filepath.Dir(here))
+				if err != nil {
+					return "", false
+				}
+				target = filepath.Join(dir, target)
+			}
+			return resolveMissing(filepath.Join(target, rest), hops+1)
+		}
 		parent := filepath.Dir(here)
 		if parent == here {
-			return abs, nil
+			return "", false
 		}
 		rest = filepath.Join(filepath.Base(here), rest)
 		here = parent
-		real, err := filepath.EvalSymlinks(here)
-		if err == nil {
-			return filepath.Join(real, rest), nil
-		}
-		if !errors.Is(err, fs.ErrNotExist) {
-			return abs, nil
-		}
 	}
 }
 

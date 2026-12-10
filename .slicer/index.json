@@ -4606,10 +4606,25 @@
       "id": "S78",
       "title": "Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does",
       "short_title": "Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "89116270-f864-4a8c-b7cc-6b734f1e8196",
+          "kind": "",
+          "text": "**2026-12-10** — `store.resolve` now follows dangling symlinks (in the middle or at the end of a path, relative or absolute target, chains) as Python's non-strict `Path.resolve()` does, with a hop limit and the old absolute-clean fallback on loops and other errors; store tests, full suite and vet are green.",
+          "created_at": "2026-12-10T12:44:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -4627,7 +4642,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
