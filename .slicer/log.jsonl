@@ -867,3 +867,6 @@
 {"when": "2026-12-10T12:47:19Z", "item": "S80", "action": "add", "from": "", "to": "open", "note": "Resolve `..` in a dangling link's target after following symlinks, not lexically"}
 {"when": "2026-12-10T12:47:19Z", "item": "S80", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T12:47:19Z", "item": "S80", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-10T12:47:53Z", "item": "S81", "action": "add", "from": "", "to": "open", "note": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones"}
+{"when": "2026-12-10T12:47:53Z", "item": "S81", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:47:53Z", "item": "S81", "action": "edit", "from": "", "to": "", "note": "Why"}
