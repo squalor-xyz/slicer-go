@@ -1,0 +1,39 @@
+{
+  "id": "S80",
+  "title": "Resolve `..` in a dangling link's target after following symlinks, not lexically",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261210-124152-4b2370cb for S78 (discovered from S78):\n\nResolve `..` in a dangling link's target after following symlinks, not lexically\n  store.go:131 and :133 build the next path with `filepath.Join`, which removes `..` lexically before the earlier components are resolved. My probe (TestProbeDotDotThroughLinkInTarget, overlay in my temp dir) set up `base/sub -> far/inner` and `base/dl -> sub/../y`, with `y` missing. `resolve(\"base/dl/x\")` returned `base/y/x`. By posixpath.realpath semantics, Python's `Path.resolve()` should give `base/far/y/x`, because it resolves `sub` before applying `..`. That Python result is PLAUSIBLE only: running `python3 -I …/probe.py` was denied. The fix is a component-by-component walk of the target instead of a lexical Join. This is rare, and `filepath.Abs` at store.go:82 already cleans the input lexically in the same way, so it is not this slice's fix.\nImportance: 1\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 80,
+  "next_id": 81,
   "preamble": "",
   "passes": [],
   "items": [
@@ -4686,6 +4686,34 @@
         "urgency": 1,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S80",
+      "title": "Resolve `..` in a dangling link's target after following symlinks, not lexically",
+      "short_title": "Resolve `..` in a dangling link's target after following symlinks, not lexically",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S78",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261210-124152-4b2370cb-later-1",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
       }
     }
   ],
