@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-78 items · — 3 · done 60 · later 2 · retired 13
+78 items · — 2 · done 60 · later 2 · retired 14
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
@@ -42,11 +42,11 @@
 | 11 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
 | 12 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
 | 13 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work. · discovered from S56 | retired |
-| 14 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | discovered from S36 | — |
+| 14 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | Moved to ork as S1635 (owner 2026-12-10) · discovered from S36 | retired |
 | 15 | [S74](slices/S74.md) | check: warn when Failing tests name a test whose _test.go file is not in Files | S | - |  |  | later |
 | 16 | [S75](slices/S75.md) | check: limit warnings to one item | S | - |  |  | later |
-| 17 | [S78](slices/S78.md) | Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does |  | 2 |  | discovered from S72 | — |
-| 18 | [S79](slices/S79.md) | Check that the minimal example in `docs/migrate-format.md` migrates |  | 1 |  | discovered from S76 | — |
+| 17 | [S78](slices/S78.md) | Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does | S | 2 |  | discovered from S72 | — |
+| 18 | [S79](slices/S79.md) | Check that the minimal example in `docs/migrate-format.md` migrates | S | 1 |  | discovered from S76 | — |
 
 ---
 

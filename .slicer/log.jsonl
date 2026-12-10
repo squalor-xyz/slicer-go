@@ -847,3 +847,14 @@
 {"when": "2026-12-09T21:14:12Z", "item": "S76", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T21:19:33Z", "item": "S76", "action": "note", "from": "", "to": "", "note": "Added docs/migrate-format.md and a \"relay-run stats measurem", "by": "Jon Robbins"}
 {"when": "2026-12-09T21:19:33Z", "item": "S76", "action": "status", "from": "started", "to": "done", "note": "Added docs/migrate-format.md and a \"relay-run stats measurement rules\" section to docs/commands.md, repointed the two stats.go comments at it, and added two docs tests; the three review findings are fixed and the full suite and vet pass.", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:33:39Z", "item": "S71", "action": "retire", "from": "open", "to": "retired", "note": "Moved to ork as S1635 (owner 2026-12-10)"}
+{"when": "2026-12-10T12:33:51Z", "item": "S78", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:33:51Z", "item": "S78", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-10T12:33:52Z", "item": "S78", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:33:52Z", "item": "S78", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:33:52Z", "item": "S79", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:33:52Z", "item": "S79", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-10T12:33:52Z", "item": "S79", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:33:52Z", "item": "S79", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:33:52Z", "item": "S78", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-10T12:33:52Z", "item": "S79", "action": "set", "from": "", "to": "", "note": "size -→S"}

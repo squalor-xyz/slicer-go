@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/store/store.go` (`resolve`)\n- `internal/store/store_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget`: with `base/dangling -> target` (target missing), `resolve(\"base/dangling/x\")` returns `<real base>/target/x`, matching Python `Path.resolve()` (non-strict). Skip on Windows when symlink creation fails."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- In the missing-path walk of `resolve`, when a path component is a symlink (`os.Lstat` says so) whose target does not exist, read it with `os.Readlink`, resolve a relative target against the link's directory, and continue resolving from that target with the remaining components, as Python's non-strict `Path.resolve()` does.\n- Guard against link loops with a hop limit; on a loop or any non-ErrNotExist error, keep the current absolute-clean fallback.\n- Behaviour for existing paths and for missing paths without symlinks is unchanged; the existing Resolve tests stay green."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./internal/store/ -run Resolve` exits 0\n- `go test ./...` exits 0\n- `GOOS=windows go vet ./...` exits 0"
     },
     {
       "heading": "Git",

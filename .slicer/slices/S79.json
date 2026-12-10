@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/docs_test.go` (or a new `internal/migrator/docs_example_test.go`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestDocs_MigrateFormat_MinimalExampleMigrates`: extracts the fenced code blocks under the `## A minimal tree` heading of `docs/migrate-format.md`, writes them to `t.TempDir()` at the paths the page names, runs `migrator.Build` with the default config, and asserts no error and an empty problem list in the report."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- Add the test above. Parse only the markdown text of the page (no new dependency); the file path for each block comes from the page text that labels it.\n- If the example does not migrate, fix `docs/migrate-format.md` so it does; change no migrator behaviour."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./internal/cli/ -run Docs` exits 0\n- `go test ./...` exits 0"
     },
     {
       "heading": "Git",
