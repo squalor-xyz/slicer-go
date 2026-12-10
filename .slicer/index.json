@@ -4634,10 +4634,25 @@
       "id": "S79",
       "title": "Check that the minimal example in `docs/migrate-format.md` migrates",
       "short_title": "Check that the minimal example in `docs/migrate-format.md` migrates",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b291c8eb-1551-49bf-85ee-f443824373c6",
+          "kind": "",
+          "text": "**2026-12-10** — Added TestDocs_MigrateFormat_MinimalExampleMigrates, which extracts the three labelled blocks under \"## A minimal tree\" in docs/migrate-format.md, writes them to a temp project and asserts migrator.Build returns no error, no problems and 2 items; the example already migrated, so docs/migrate-format.md is unchanged; `slicer check` passes.",
+          "created_at": "2026-12-10T12:39:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -4655,7 +4670,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

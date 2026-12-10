@@ -8,6 +8,9 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/slicer-go/internal/config"
+	"github.com/squalor-xyz/slicer-go/internal/migrator"
 )
 
 func readDoc(t *testing.T, parts ...string) string {
@@ -74,6 +77,86 @@ func TestDocs_MigrateFormatPage_Exists(t *testing.T) {
 		if strings.Contains(text, not) {
 			t.Errorf("docs/migrate-format.md still says %q, which the code does not do", not)
 		}
+	}
+}
+
+// The tree under "## A minimal tree" in docs/migrate-format.md is what a reader
+// copies first. Each file is a code span naming its path, a colon, and a fenced
+// block. The files are written out and migrator.Build, with the default
+// configuration, finds nothing wrong with them.
+//
+// ork:passes-on-base: the example migrated already when this test was added; it
+// guards the page against a later edit that breaks it.
+func TestDocs_MigrateFormat_MinimalExampleMigrates(t *testing.T) {
+	page := readDoc(t, "docs", "migrate-format.md")
+	const heading = "\n## A minimal tree\n"
+	at := strings.Index(page, heading)
+	if at < 0 {
+		t.Fatalf("docs/migrate-format.md has no %q section", strings.TrimSpace(heading))
+	}
+	// The blocks hold "## " headings of their own, so only a heading outside a
+	// fence ends the section.
+	section := page[at+len(heading):]
+
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	label := regexp.MustCompile("^`([^`]+)`:$")
+	var written []string
+	pending, inBlock, lang, body := "", false, "", []string(nil)
+	for _, line := range strings.Split(section, "\n") {
+		if !inBlock && strings.HasPrefix(line, "## ") {
+			break
+		}
+		switch {
+		case !inBlock && strings.HasPrefix(line, "```"):
+			inBlock, lang, body = true, strings.TrimPrefix(line, "```"), nil
+		case inBlock && line == "```":
+			inBlock = false
+			if lang == "sh" {
+				continue
+			}
+			if pending == "" {
+				t.Fatalf("a %q block has no path before it", lang)
+			}
+			path := filepath.Join(root, filepath.FromSlash(pending))
+			if rel, err := filepath.Rel(root, path); err != nil || strings.HasPrefix(rel, "..") {
+				t.Fatalf("the page names %q, which is outside the project", pending)
+			}
+			if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(strings.Join(body, "\n")+"\n"), 0o666); err != nil {
+				t.Fatal(err)
+			}
+			written = append(written, pending)
+			pending = ""
+		case inBlock:
+			body = append(body, line)
+		default:
+			if m := label.FindStringSubmatch(line); m != nil {
+				pending = m[1]
+			}
+		}
+	}
+	if inBlock {
+		t.Fatal("a code block in the minimal tree section is never closed")
+	}
+	if len(written) != 3 {
+		t.Fatalf("the minimal tree section names %d files %v, want 3", len(written), written)
+	}
+
+	render := filepath.Join(root, ".slicer", "render")
+	index, _, report, err := migrator.Build(filepath.Join(root, "roadmap"), config.New(), filepath.Join(render, "slices"), render)
+	if err != nil {
+		t.Fatalf("the minimal tree does not migrate: %v", err)
+	}
+	if len(report.Problems) != 0 {
+		t.Errorf("the minimal tree migrates with problems:\n%s", strings.Join(report.Problems, "\n"))
+	}
+	if len(index.Items) != 2 {
+		t.Errorf("the minimal tree migrates to %d items, want 2", len(index.Items))
 	}
 }
 
