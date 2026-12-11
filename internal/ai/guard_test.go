@@ -242,10 +242,3 @@ func TestGuardReason_NamesTheCliReads(t *testing.T) {
 		}
 	}
 }
-
-func TestGuardDecision_ReturnsGuardReason(t *testing.T) {
-	root := project(t)
-	if got := GuardDecision(payload("Read", filepath.Join(root, ".slicer/index.json")), root); got != GuardReason() {
-		t.Errorf("GuardDecision = %q; want GUARD_REASON %q", got, GuardReason())
-	}
-}

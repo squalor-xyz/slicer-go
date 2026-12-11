@@ -1160,3 +1160,6 @@
 {"when": "2026-12-11T21:46:09Z", "item": "S86", "action": "note", "from": "", "to": "", "note": "Owner decision, Jon 2026-12-11 (orchestrator session, AskUse", "by": "Jon Robbins"}
 {"when": "2026-12-11T21:46:09Z", "item": "S89", "action": "note", "from": "", "to": "", "note": "Owner decision, Jon 2026-12-11 (orchestrator session, AskUse", "by": "Jon Robbins"}
 {"when": "2026-12-11T21:46:09Z", "item": "S82", "action": "note", "from": "", "to": "", "note": "Owner decision, Jon 2026-12-11 (orchestrator session, AskUse", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:47:09Z", "item": "S108", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:48:10Z", "item": "S108", "action": "note", "from": "", "to": "", "note": "Deleted duplicate TestGuardDecision_ReturnsGuardReason from ", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:48:10Z", "item": "S108", "action": "status", "from": "started", "to": "done", "note": "Deleted duplicate TestGuardDecision_ReturnsGuardReason from internal/ai/guard_test.go; TestGuard_TrackingFileRead_Denied still passes; go vet, gofmt, full suite and slicer check are green.", "by": "Jon Robbins"}
