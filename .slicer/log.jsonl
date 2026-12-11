@@ -1156,3 +1156,7 @@
 {"when": "2026-12-11T21:35:24Z", "item": "S88", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T21:35:24Z", "item": "S92", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T21:46:02Z", "item": "S87", "action": "retire", "from": "open", "to": "retired", "note": "Jon 2026-12-11 (orchestrator session, AskUserQuestion): not mechanizable; retire."}
+{"when": "2026-12-11T21:46:09Z", "item": "S83", "action": "note", "from": "", "to": "", "note": "Owner decision, Jon 2026-12-11 (orchestrator session, AskUse", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:46:09Z", "item": "S86", "action": "note", "from": "", "to": "", "note": "Owner decision, Jon 2026-12-11 (orchestrator session, AskUse", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:46:09Z", "item": "S89", "action": "note", "from": "", "to": "", "note": "Owner decision, Jon 2026-12-11 (orchestrator session, AskUse", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:46:09Z", "item": "S82", "action": "note", "from": "", "to": "", "note": "Owner decision, Jon 2026-12-11 (orchestrator session, AskUse", "by": "Jon Robbins"}
