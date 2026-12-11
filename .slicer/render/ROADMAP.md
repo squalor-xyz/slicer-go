@@ -27,48 +27,55 @@
 
 102 items · — 24 · done 62 · later 2 · retired 14
 
+## v1.25
+
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
-| 2 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
-| 3 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
-| 4 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S10 | retired |
-| 5 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | ork tool feedback, not port work; moved to ork S1327 (owner, 2026-12-05) · discovered from S10 | retired |
-| 6 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S45 | retired |
-| 7 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | ork tool feedback, not port work; moved to ork S1269 (owner, 2026-12-05) · discovered from S08 | retired |
-| 8 | [S51](slices/S51.md) | adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this) |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S13 | retired |
-| 9 | [S53](slices/S53.md) | adj: say in the spec-check brief when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S17 | retired |
-| 10 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21 | retired |
-| 11 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
-| 12 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
-| 13 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work. · discovered from S56 | retired |
-| 14 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | Moved to ork as S1635 (owner 2026-12-10) · discovered from S36 | retired |
-| 15 | [S74](slices/S74.md) | check: warn when Failing tests name a test whose _test.go file is not in Files | S | - |  |  | later |
-| 16 | [S75](slices/S75.md) | check: limit warnings to one item | S | - |  |  | later |
-| 17 | [S80](slices/S80.md) | Resolve `..` in a dangling link's target after following symlinks, not lexically |  | 2 |  | discovered from S78 | — |
-| 18 | [S81](slices/S81.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones | M | 2 |  |  | — |
-| 19 | [S82](slices/S82.md) | list --touching PATH: open items whose Files name a path |  | - |  |  | — |
-| 20 | [S83](slices/S83.md) | have the merge of main into a slice branch check that every item marked as having a slice still has its slice file, so a missing scaffold is caught before a land round and needs no model repair |  | - |  |  | — |
-| 21 | [S84](slices/S84.md) | have `slicer show --lean` list the manifest path or the open Q-ids a spec cites, so a checker can read them |  | - |  |  | — |
-| 22 | [S85](slices/S85.md) | check that each adj id a slice cites has a title matching the decision it is cited for |  | - |  |  | — |
-| 23 | [S86](slices/S86.md) | flag a slice whose Not in this slice boundary names scope that an owner note on the same slice merged in |  | - |  |  | — |
-| 24 | [S87](slices/S87.md) | flag a spec Implement step whose stated reason contradicts the code path, e.g. a claim about which ipc code changes CLI output |  | - |  |  | — |
-| 25 | [S88](slices/S88.md) | Flag spec text that quotes a list's last element when the cited file shows a later element |  | - |  |  | — |
-| 26 | [S89](slices/S89.md) | name in the slice spec the tests that hold literal copies of a list the slice changes, or have the spec checker flag them |  | - |  |  | — |
-| 27 | [S90](slices/S90.md) | check's -k test-name warning mishandles a pattern with an inner wildcard |  | - |  |  | — |
-| 28 | [S91](slices/S91.md) | keep a column-0 # line inside a fenced block in a section body instead of reading it as a heading |  | - |  |  | — |
-| 29 | [S92](slices/S92.md) | flag a slice whose owner note decides a renamed test or a wider scope that its Failing tests or Implement text does not yet carry |  | - |  |  | — |
-| 30 | [S93](slices/S93.md) | flag a slice whose Failing tests names a test missing from the Files test file at review time |  | - |  |  | — |
-| 31 | [S94](slices/S94.md) | give relay-roles rule-edit a --file option, as slicer edit has, so a rule text with an apostrophe can be passed without double quotes |  | - |  |  | — |
-| 32 | [S95](slices/S95.md) | let `slicer log --item ID --json` take an oldest-first option, so tests and specs that check action order need not reverse the list |  | - |  |  | — |
-| 33 | [S96](slices/S96.md) | let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded |  | - |  |  | — |
-| 34 | [S97](slices/S97.md) | skip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split |  | - |  |  | — |
-| 35 | [S98](slices/S98.md) | slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404) |  | - |  |  | — |
-| 36 | [S99](slices/S99.md) | have `slicer find` search item notes, or say that it does not |  | - |  |  | — |
-| 37 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it |  | - |  |  | — |
-| 38 | [S101](slices/S101.md) | keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice |  | - |  |  | — |
-| 39 | [S102](slices/S102.md) | write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on |  | - |  |  | — |
-| 40 | [S103](slices/S103.md) | warn at spec time when a Files directory path does not exist in the tree |  | - |  |  | — |
+| 1 | [S74](slices/S74.md) | check: warn when Failing tests name a test whose _test.go file is not in Files | S | - |  |  | later |
+| 2 | [S75](slices/S75.md) | check: limit warnings to one item | S | - |  |  | later |
+| 3 | [S80](slices/S80.md) | Resolve `..` in a dangling link's target after following symlinks, not lexically |  | 2 |  | discovered from S78 | — |
+| 4 | [S81](slices/S81.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones | M | 2 |  |  | — |
+| 5 | [S82](slices/S82.md) | list --touching PATH: open items whose Files name a path |  | - |  |  | — |
+| 6 | [S83](slices/S83.md) | have the merge of main into a slice branch check that every item marked as having a slice still has its slice file, so a missing scaffold is caught before a land round and needs no model repair |  | - |  |  | — |
+| 7 | [S84](slices/S84.md) | have `slicer show --lean` list the manifest path or the open Q-ids a spec cites, so a checker can read them |  | - |  |  | — |
+| 8 | [S85](slices/S85.md) | check that each adj id a slice cites has a title matching the decision it is cited for |  | - |  |  | — |
+| 9 | [S86](slices/S86.md) | flag a slice whose Not in this slice boundary names scope that an owner note on the same slice merged in |  | - |  |  | — |
+| 10 | [S87](slices/S87.md) | flag a spec Implement step whose stated reason contradicts the code path, e.g. a claim about which ipc code changes CLI output |  | - |  |  | — |
+| 11 | [S88](slices/S88.md) | Flag spec text that quotes a list's last element when the cited file shows a later element |  | - |  |  | — |
+| 12 | [S89](slices/S89.md) | name in the slice spec the tests that hold literal copies of a list the slice changes, or have the spec checker flag them |  | - |  |  | — |
+| 13 | [S90](slices/S90.md) | check's -k test-name warning mishandles a pattern with an inner wildcard |  | - |  |  | — |
+| 14 | [S91](slices/S91.md) | keep a column-0 # line inside a fenced block in a section body instead of reading it as a heading |  | - |  |  | — |
+| 15 | [S92](slices/S92.md) | flag a slice whose owner note decides a renamed test or a wider scope that its Failing tests or Implement text does not yet carry |  | - |  |  | — |
+| 16 | [S93](slices/S93.md) | flag a slice whose Failing tests names a test missing from the Files test file at review time |  | - |  |  | — |
+| 17 | [S94](slices/S94.md) | give relay-roles rule-edit a --file option, as slicer edit has, so a rule text with an apostrophe can be passed without double quotes |  | - |  |  | — |
+| 18 | [S95](slices/S95.md) | let `slicer log --item ID --json` take an oldest-first option, so tests and specs that check action order need not reverse the list |  | - |  |  | — |
+| 19 | [S96](slices/S96.md) | let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded |  | - |  |  | — |
+| 20 | [S97](slices/S97.md) | skip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split |  | - |  |  | — |
+| 21 | [S98](slices/S98.md) | slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404) |  | - |  |  | — |
+| 22 | [S99](slices/S99.md) | have `slicer find` search item notes, or say that it does not |  | - |  |  | — |
+| 23 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it |  | - |  |  | — |
+| 24 | [S101](slices/S101.md) | keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice |  | - |  |  | — |
+| 25 | [S102](slices/S102.md) | write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on |  | - |  |  | — |
+| 26 | [S103](slices/S103.md) | warn at spec time when a Files directory path does not exist in the tree |  | - |  |  | — |
+
+---
+
+| # | Slice | Title | Size | Effort | Trees | Findings | Status |
+|---|---|---|---|---|---|---|---|
+| 27 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
+| 28 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
+| 29 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
+| 30 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S10 | retired |
+| 31 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | ork tool feedback, not port work; moved to ork S1327 (owner, 2026-12-05) · discovered from S10 | retired |
+| 32 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S45 | retired |
+| 33 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | ork tool feedback, not port work; moved to ork S1269 (owner, 2026-12-05) · discovered from S08 | retired |
+| 34 | [S51](slices/S51.md) | adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this) |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S13 | retired |
+| 35 | [S53](slices/S53.md) | adj: say in the spec-check brief when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S17 | retired |
+| 36 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21 | retired |
+| 37 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
+| 38 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
+| 39 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work. · discovered from S56 | retired |
+| 40 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | Moved to ork as S1635 (owner 2026-12-10) · discovered from S36 | retired |
 
 ---
 
