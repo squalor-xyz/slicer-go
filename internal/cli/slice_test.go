@@ -312,6 +312,35 @@ func TestEdit_FileAndStdinBodies(t *testing.T) {
 	}
 }
 
+// TestEdit_StdinKeepsQuotingHostileText: a --stdin body with an apostrophe,
+// double quotes, backticks and a $VAR is stored exactly, apart from the
+// trailing-newline trim, so a body that is awkward to quote on a command line
+// can be passed on stdin.
+// ork:passes-on-base
+func TestEdit_StdinKeepsQuotingHostileText(t *testing.T) {
+	root := sliceProject(t)
+	mustRun(t, "promote", "S01", "--root", root)
+	body := "- the static page's pointer\n- \"double quoted\" and `backticked`\n- costs $VAR and ${HOME}"
+	if code, _, errOut := runStdin(t, body+"\n", "edit", "S01", "--section", "Files", "--stdin", "--root", root); code != 0 {
+		t.Fatalf("edit --stdin = %d, %q", code, errOut)
+	}
+	if got := readSlice(t, root, "S01").Section("Files").Body; got != body {
+		t.Errorf("Files from --stdin = %q; want %q", got, body)
+	}
+}
+
+// TestEdit_TextStaysLiteral: --text does no escape handling, so a backslash
+// before an apostrophe is stored unchanged.
+// ork:passes-on-base
+func TestEdit_TextStaysLiteral(t *testing.T) {
+	root := sliceProject(t)
+	mustRun(t, "promote", "S01", "--root", root)
+	mustRun(t, "edit", "S01", "--section", "Why", "--text", `it\'s`, "--root", root)
+	if got := readSlice(t, root, "S01").Section("Why").Body; got != `it\'s` {
+		t.Errorf("Why from --text = %q; want %q", got, `it\'s`)
+	}
+}
+
 // TestNote_KindsOwnerAndExpiry: note appends a dated note by the actor, with
 // its kind and a UTC expiry, and records its first line; blank text, a
 // blank or unknown kind, a reserved actor and a bad expiry are code usage.

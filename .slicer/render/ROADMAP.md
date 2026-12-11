@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-107 items · — 20 · done 68 · later 2 · retired 17
+107 items · — 19 · done 69 · later 2 · retired 17
 
 ## v1.25
 
@@ -49,7 +49,7 @@
 | 16 | [S93](slices/S93.md) | flag a slice whose Failing tests names a test missing from the Files test file at review time |  | - |  |  | done |
 | 17 | [S94](slices/S94.md) | give relay-roles rule-edit a --file option, as slicer edit has, so a rule text with an apostrophe can be passed without double quotes |  | - |  |  | done |
 | 18 | [S95](slices/S95.md) | let `slicer log --item ID --json` take an oldest-first option, so tests and specs that check action order need not reverse the list |  | - |  |  | — |
-| 19 | [S96](slices/S96.md) | let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded |  | - |  |  | — |
+| 19 | [S96](slices/S96.md) | let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded |  | - |  |  | done |
 | 20 | [S97](slices/S97.md) | skip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split |  | - |  |  | — |
 | 21 | [S98](slices/S98.md) | slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404) |  | - |  |  | done |
 | 22 | [S99](slices/S99.md) | have `slicer find` search item notes, or say that it does not |  | - |  |  | — |

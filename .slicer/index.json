@@ -5301,10 +5301,25 @@
       "id": "S96",
       "title": "let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded",
       "short_title": "let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3942d9de-30ad-45d2-ade8-6ff2bf8e2046",
+          "kind": "",
+          "text": "**2026-12-11** — Added regression tests TestEdit_StdinKeepsQuotingHostileText and TestEdit_TextStaysLiteral, and a docs/commands.md sentence telling a reader to pass a body with an apostrophe on --stdin or with --file; no CLI code changed.",
+          "created_at": "2026-12-11T21:20:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -5322,7 +5337,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -237,7 +237,9 @@ stderr to stage the moved slice file.
 - `edit ID` needs exactly one of `--section NAME`, `--lead` or `--boundary`.
   `--append` adds to a section.
 - `edit`, `decide` and `note` read `--text`, `--file` or `--stdin`, and
-  otherwise open `$EDITOR`.
+  otherwise open `$EDITOR`. `--text` is taken literally, so for a body that
+  contains an apostrophe or other shell-hostile characters pass it on `--stdin`
+  (for example from a heredoc) or with `--file`.
 - `note` takes `--kind`, `--owner` and `--stale-after`.
 - `note-verify`, `note-attest` and `note-retract` need `--note-id`.
   `note-attest` needs `--owner`, and `note-retract` needs `--reason`.
