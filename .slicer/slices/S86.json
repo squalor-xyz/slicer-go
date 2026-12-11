@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/check/lines.go`\n- `internal/check/lines_test.go`\n- `internal/check/check.go:161-175`\n- `docs/how-it-works.md:124-131`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestMergedScopeBoundaryWarnings (`internal/check/lines_test.go`): a live slice S1 whose boundary reads \"Questions detail, Waves, Settings\" and whose note says \"merges S2-S4 into this slice\", where S3 is titled \"Waves\", gets one line naming S3 and \"Waves\". It also covers:\n  - a single ID (`S3`) in the note is matched like a range;\n  - a short title in the boundary is matched, case-insensitively;\n  - a retracted note is not judged;\n  - a named item whose title and short title are not in the boundary gives no line;\n  - an ID in the note that is not in the index, and a range whose ends have different prefixes or run backwards, give no line;\n  - the slice itself, named in its own note, is skipped;\n  - a done or retired slice, and a slice with an empty boundary, give no line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Owner decision (Jon, 2026-12-11, option a): advisory only. A non-retracted note on a live slice that names another item, by ID or ID range, whose title or short title appears in that slice's Not in this slice boundary is flagged.\n\n1. In `internal/check/lines.go` add `func MergedScopeBoundaryWarnings(st *store.State) ([]string, error)`. For each item not in `skipStatuses(st)` with a slice whose `Boundary` is non-blank, walk its `NoteRecords`, skipping `Retracted()` ones.\n2. From each note text take item IDs: a range `PREFIXN-PREFIXM` (same prefix, N <= M) expands to every ID from N to M that is in the index, and any other token equal to an index ID counts once. Skip the slice's own ID. Keep first-appearance order, without repeats per note.\n3. For each named item, compare its title and its short title (when set) case-insensitively against the boundary text. On a match, add `ID / Not in this slice: names \"TEXT\", the scope of OTHER, which note NOTEID merged into this slice; update the boundary`. Use the title when both match. Lines come in item order, then note order, then ID order.\n4. Append `func() ([]string, error) { return MergedScopeBoundaryWarnings(st) }` to the warning list in `Run` in `internal/check/check.go`, after `FilesAnchorWarnings`.\n5. In `docs/how-it-works.md` add \"a Not in this slice boundary that names an item a note on the same slice merged in\" to the warnings list.\n6. Write the tests first, then the code. Run gofmt."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: slicer check warns, without failing, when a non-retracted note on a live slice names another item by ID or ID range and that item title or short title appears in the slice boundary; retracted notes, unknown IDs, own ID, empty boundaries and done or retired slices give no warning.\n\n- `go test -run TestMergedScopeBoundaryWarnings ./internal/check`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",

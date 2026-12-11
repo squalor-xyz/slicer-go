@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/vcs/vcs.go`\n- `internal/vcs/vcs_test.go`\n- `internal/check/advice.go:510-517`\n- `internal/check/advice_test.go`\n- `internal/check/check.go:150-175`\n- `docs/how-it-works.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestUntrackedUnder (`internal/vcs/vcs_test.go`): in a temp git repo with `.slicer/slices/A.json` committed and `.slicer/slices/B.json` and `.slicer/slices/done/C.json` untracked, `UntrackedUnder(root, \".slicer/slices\")` returns the B and C paths, relative to root, sorted. Outside a git repo it returns nil.\n- TestUntrackedSliceWarnings (`internal/check/advice_test.go`): in a temp git repo with index.json committed, an item marked as having a slice whose slice file is untracked gets one line naming the item and the path; a tracked slice file, and an untracked file of an item not marked as having a slice, get none; outside a git repo there are no lines."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Root cause (found read-only in the ork history, 2026-12-11): the item was marked as having a slice in a commit that staged `.slicer/index.json` but not the new, untracked slice file. ork commits edf4ebfb3 and ee75c2823 (\"Tracking edits on main before landing S439\") changed index.json (S448 has_slice true) and no file under `.slicer/slices/`; the S448 slice file was added 24 minutes later in 906c872d6. A branch that merged main in between got the flag without the file. The merge drivers are not at fault: no side had the file. The fix is an advisory in `slicer check` that names the untracked slice file before the tracking commit, so the committer stages it too.\n\n1. In `internal/vcs/vcs.go` add `func UntrackedUnder(root, rel string) []string`: run the allowlisted open verb `git status --porcelain=v1 -z --untracked-files=all -- REL` through `output`. Keep entries with the `??` code, return their paths sorted, and nil when root is not a repo or git fails. No allowlist change: `status` is an open verb.\n2. In `internal/check/advice.go` add `untrackedSliceWarnings(st)`. Call `UntrackedUnder` once with the slices directory relative to `st.Root`. For each item marked as having a slice whose slice file path is in that list, add `ID: slice file PATH is untracked by git while the item is marked as having a slice; git add it in the same commit as .slicer/index.json, or a branch that merges this commit gets the item without its slice`. Lines come in item order.\n3. Append it to `report.Warnings` in `Run` in `internal/check/check.go`, after `gitignoreWarnings`. It is a warning, not an error: an uncommitted promote is normal until the commit.\n4. In `docs/how-it-works.md` add the warning to the `slicer check` warnings list.\n5. Write the tests first, then the code. Run gofmt."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: slicer check warns, without failing, for each item marked as having a slice whose slice file git reports as untracked, and names the path to stage with index.json; tracked files and non-repo projects give no warning.\n\n- `go test -run TestUntrackedUnder ./internal/vcs`\n- `go test -run TestUntrackedSliceWarnings ./internal/check`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",
