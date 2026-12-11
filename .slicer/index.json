@@ -5695,7 +5695,7 @@
       "id": "S102",
       "title": "write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on",
       "short_title": "write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -5705,6 +5705,20 @@
           "text": "**2026-12-11** — Owner default taken 2026-12-11: lint only (no prompt line); fixed list of main base names.",
           "created_at": "2026-12-11T22:10:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b6b9ba63-9a48-4b47-86cd-354c143e7064",
+          "kind": "",
+          "text": "**2026-12-11** — `slicer check` now warns when a live slice's Check runs `git diff` against main, master, origin/main or origin/master by name (alone or as `NAME..X`), and not for `main...HEAD`, `git log main..HEAD` or done items; full suite, vet and gofmt are clean.",
+          "created_at": "2026-12-11T23:01:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -5733,7 +5747,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

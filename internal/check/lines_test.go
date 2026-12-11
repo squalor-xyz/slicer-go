@@ -276,6 +276,55 @@ func TestCheckLineCommandsAcceptanceEndsAtBlank(t *testing.T) {
 	}
 }
 
+// TestCheckLineMainBase (S102): a git diff of a Check command against a main
+// branch name (alone or as the left side of a two-dot range) is advisory, in
+// command order; a three-dot range, git log and a done item are not.
+func TestCheckLineMainBase(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- `git diff main -- docs`\n" +
+			"- `git -C DIR diff --stat origin/main..HEAD`\n" +
+			"- `git diff main...HEAD`\n" +
+			"- `git log main..HEAD`"}}},
+		spec{id: "S02", status: "done", sections: [][2]string{{"Check", "`git diff main`"}}},
+	)
+	got, err := CheckLineMainBase(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := func(command, name string) string {
+		return "S01 / Check: `" + command + "` diffs against " + name + " by name, so commits " + name +
+			" gains after the branch point show up; diff against the merge base instead (" + name + "...HEAD)"
+	}
+	want := []string{
+		line("git diff main -- docs", "main"),
+		line("git -C DIR diff --stat origin/main..HEAD", "origin/main"),
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineMainBasePathspec (S102): a main name after -- is a path, not a
+// base; a leading assignment is skipped; a command that is not git diff, or a
+// name that only contains a main name, is not flagged.
+func TestCheckLineMainBasePathspec(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- `git diff HEAD -- main`\n" +
+			"- `GIT_PAGER=cat git diff master..HEAD`\n" +
+			"- `echo git diff main`\n" +
+			"- `git diff mainline..HEAD`"}}},
+	)
+	got, err := CheckLineMainBase(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"S01 / Check: `GIT_PAGER=cat git diff master..HEAD` diffs against master by name, so commits master" +
+		" gains after the branch point show up; diff against the merge base instead (master...HEAD)"}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
 // TestCheckLineTargetsSkipsAcceptance: a missing path in an Acceptance block
 // is prose and raises no line; the same path in a later entry still does.
 func TestCheckLineTargetsSkipsAcceptance(t *testing.T) {
@@ -403,6 +452,23 @@ func TestCheckReportsFilesDirWarning(t *testing.T) {
 		t.Fatal(err)
 	}
 	line := "S01 / Files: internal/gone/ does not exist in the tree; fix the path, or mark the line (new) if the slice creates it"
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+}
+
+// TestCheckReportsMainBaseWarning (S102 step 2): Run lists the line among the
+// warnings.
+func TestCheckReportsMainBaseWarning(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- `git diff main`"}}},
+	)
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := "S01 / Check: `git diff main` diffs against main by name, so commits main gains after the branch point show up; " +
+		"diff against the merge base instead (main...HEAD)"
 	if !slices.Contains(report.Warnings, line) {
 		t.Errorf("warnings %q lack %q", report.Warnings, line)
 	}

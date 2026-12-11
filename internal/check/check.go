@@ -164,6 +164,7 @@ func Run(st *store.State) (*Report, map[string][]byte, *render.Diff, error) {
 		func() ([]string, error) { return CheckLineTargets(st, ids) },
 		func() ([]string, error) { return ChangelogSpecWarnings(st, ids) },
 		func() ([]string, error) { return CheckLineCommands(st, ids) },
+		func() ([]string, error) { return CheckLineMainBase(st, ids) },
 		func() ([]string, error) { return CheckLineCounts(st, ids) },
 		func() ([]string, error) { return UnspecifiedWarnings(st) },
 		func() ([]string, error) { return FilesAnchorWarnings(st) },

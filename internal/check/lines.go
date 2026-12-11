@@ -490,6 +490,85 @@ func CheckLineCommands(st *store.State, itemIDs []string) ([]string, error) {
 	return lines, nil
 }
 
+// mainBaseNames are the names CheckLineMainBase takes for a main branch.
+var mainBaseNames = []string{"main", "master", "origin/main", "origin/master"}
+
+// CheckLineMainBase returns the advisory lines for live slices whose Check
+// holds a git diff against a main branch name (S102). Such a gate compares the
+// branch with the current main, so commits main gains after the branch point
+// show up and the gate fails once main moves on; main...HEAD diffs against the
+// merge base. A command counts when its first word after leading NAME=value
+// words is git, the words after git and any -C DIR pairs start with diff, and a
+// later word before a -- word is a name in mainBaseNames or a name followed by
+// two dots and a word not starting with a dot (so main...HEAD is not flagged).
+// Commands are read as CheckLineCommands reads them. Lines come in item order,
+// then command order, once per command.
+func CheckLineMainBase(st *store.State, itemIDs []string) ([]string, error) {
+	skip := skipStatuses(st)
+	var lines []string
+	for _, id := range itemIDs {
+		item, _, check, err := checkSection(st, id, skip)
+		if err != nil {
+			return nil, err
+		}
+		if item == nil || check == nil {
+			continue
+		}
+		seen := map[string]bool{}
+		for _, command := range checkCommands(check.Body, true) {
+			if seen[command] {
+				continue
+			}
+			commands, err := ShellCommands(command)
+			if err != nil {
+				continue // unbalanced quotes: not a command to read
+			}
+			for _, words := range commands {
+				if name := mainBaseName(words); name != "" {
+					seen[command] = true
+					lines = append(lines, id+" / Check: `"+command+"` diffs against "+name+" by name, so commits "+name+
+						" gains after the branch point show up; diff against the merge base instead ("+name+"...HEAD)")
+					break
+				}
+			}
+		}
+	}
+	return lines, nil
+}
+
+// mainBaseName returns the main branch name a git diff command's words compare
+// against, or "" when the command is not such a diff.
+func mainBaseName(words []string) string {
+	at := 0
+	for at < len(words) && assignment.MatchString(words[at]) {
+		at++
+	}
+	if at == len(words) || words[at] != "git" {
+		return ""
+	}
+	at++
+	for at < len(words) && words[at] == "-C" {
+		at += 2
+	}
+	if at >= len(words) || words[at] != "diff" {
+		return ""
+	}
+	for _, word := range words[at+1:] {
+		if word == "--" {
+			break
+		}
+		for _, name := range mainBaseNames {
+			if word == name {
+				return name
+			}
+			if rest, ok := strings.CutPrefix(word, name+".."); ok && !strings.HasPrefix(rest, ".") {
+				return name
+			}
+		}
+	}
+	return ""
+}
+
 // notACommand reports whether word, the first word of a command, is shaped
 // like a key, flag or file name. A shell builtin or keyword and a word holding
 // a slash are not judged; a word starting with a dash always is. Any other
