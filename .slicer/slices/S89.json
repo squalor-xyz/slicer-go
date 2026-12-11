@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/ai/prompts/INSTRUCTIONS.txt:22`\n- `internal/ai/testdata/python/instructions.txt:22`\n- `internal/ai/testdata/python/instructions-kind.txt:22`\n- `internal/ai/testdata/python/instructions-handoff.txt:22`\n- `internal/ai/testdata/python/instructions-handoff-kind.txt:22`\n- `internal/ai/testdata/python/rest.txt:22`\n- `internal/check/lines.go`\n- `internal/check/lines_test.go`\n- `internal/check/check.go:161-175`\n- `docs/how-it-works.md:124-131`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestAiInstructions_MatchesPython (`internal/ai/texts_test.go`) fails until the five goldens carry the new sentence; update them with INSTRUCTIONS.txt.\n- TestListCopyWarnings (`internal/check/lines_test.go`): a temp project with `files_section` set and package dir `p/` holding `p/list.go` (`var fixtureNames = []string{\"a\", \"b\", \"c\"}`) and `p/list_test.go` (a line holding `\"a\", \"b\", \"c\"`). A live slice whose Implement backticks `fixtureNames` and whose Files names `p/list.go` only gets one line naming `p/list_test.go` and `fixtureNames`. It also covers:\n  - Files already naming `p/list_test.go` gives no line;\n  - a test file in another package dir holding the same literals gives no line;\n  - a test line holding only one of the elements gives no line;\n  - an identifier declared as a non-list (a string const, a func), or not declared at all, gives no line;\n  - a list with fewer than two string elements gives no line;\n  - a done or retired slice gives no line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Owner decision (Jon, 2026-12-11): a spec rule, plus a narrow advisory limited to Go identifiers whose literal list appears in tests of the same package.\n\n1. In `internal/ai/prompts/INSTRUCTIONS.txt`, extend line 22 (\"Break accepted work into bounded slices with dependencies and concrete checks.\") with: \"When a slice changes a list, name in its Files the tests that hold literal copies of it.\" Make the same change at line 22 of the five goldens under `internal/ai/testdata/python/` (Python parity is frozen, so these goldens now track Go).\n2. In `internal/check/lines.go` add `func ListCopyWarnings(st *store.State) ([]string, error)`. Skip when `files_section` is unset. For each item not in `skipStatuses(st)` whose slice has a non-blank Implement section:\n   - Take each backticked span in Implement that is a Go identifier (`isIdentifier`).\n   - For each path from `queries.ItemPaths` that ends in `.go` and not `_test.go` and exists under `st.Root`, parse it with `go/parser` (stdlib) and find a package-level `var` declaration of that identifier whose value is a composite literal of string `BasicLit` elements; keep it only with at least two elements. A parse error skips the file.\n   - In the same directory, read each `*_test.go` not named in the item paths. Flag the file when any one line contains at least two of the quoted elements, each written as a Go string literal (`\"a\"`).\n3. The line reads `ID / Implement: changes LIST (PATH), and TESTFILE holds a literal copy of it; add TESTFILE to Files`. One line per item, identifier and test file. Lines come in item order, then identifier order, then test file name order.\n4. Append `func() ([]string, error) { return ListCopyWarnings(st) }` to the warning list in `Run` in `internal/check/check.go`, after `FailingTestFileWarnings`.\n5. In `docs/how-it-works.md` add \"a Go list named in Implement whose literal copy sits in a same-package test file that Files does not name\" to the warnings list.\n6. Write the tests first, then the code. Run gofmt."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: ai instructions tells planners to name the tests that hold literal copies of a list a slice changes; slicer check warns, without failing, when a live slice Implement names a Go list variable from one of its Files whose elements appear together on one line of a same-package test file that Files does not name.\n\n- `go test -run TestAiInstructions_MatchesPython ./internal/ai`\n- `go test -run TestListCopyWarnings ./internal/check`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",
