@@ -122,7 +122,9 @@ findings are:
 - problems, which fail the check, including broken changelog entry files and
   `slicer` examples in live slices that use flags slicer does not have;
 - warnings, which do not: for example vague acceptance lines, empty required
-  sections, missing paths or tests named in a Check line, a spec that says it
+  sections, missing paths or tests named in a Check line, a directory named in
+  Files that does not exist (unless its line says `(new)` or another Files path
+  lies below it), a spec that says it
   needs no changelog entry while `changelog_require_entry` is on, or an id that
   collides with another worktree's.
 

@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-107 items · — 17 · done 71 · later 2 · retired 17
+107 items · — 16 · done 72 · later 2 · retired 17
 
 ## v1.25
 
@@ -56,7 +56,7 @@
 | 23 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it |  | - |  |  | — |
 | 24 | [S101](slices/S101.md) | keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice |  | - |  |  | — |
 | 25 | [S102](slices/S102.md) | write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on |  | - |  |  | — |
-| 26 | [S103](slices/S103.md) | warn at spec time when a Files directory path does not exist in the tree |  | - |  |  | — |
+| 26 | [S103](slices/S103.md) | warn at spec time when a Files directory path does not exist in the tree |  | - |  |  | done |
 | 27 | [S105](slices/S105.md) | accept a Failing tests body that says no tests are added (for example "None; ...") without the no-backticked-test warning |  | - |  | discovered from S81 | — |
 | 28 | [S106](slices/S106.md) | Audit and file test cuts for cmd/slicer and internal/cli |  | 2 |  | discovered from S81 | — |
 | 29 | [S107](slices/S107.md) | Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify |  | 2 |  | discovered from S81 | — |

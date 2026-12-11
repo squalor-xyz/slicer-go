@@ -1132,3 +1132,7 @@
 {"when": "2026-12-11T21:25:22Z", "item": "S99", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-11T21:29:33Z", "item": "S99", "action": "note", "from": "", "to": "", "note": "`slicer find` now searches item notes (\"notes\" is last in `F", "by": "Jon Robbins"}
 {"when": "2026-12-11T21:29:33Z", "item": "S99", "action": "status", "from": "started", "to": "done", "note": "`slicer find` now searches item notes (\"notes\" is last in `FindFields`, also via `--in notes`, casefolded, slice-less items included); the `find PATTERN` doc entry is rewrapped to match its neighbours; tests, docs and full suite green.", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:30:03Z", "item": "S103", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:31:54Z", "item": "S103", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T21:33:49Z", "item": "S103", "action": "note", "from": "", "to": "", "note": "`slicer check` now warns when a live slice's Files section n", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:33:49Z", "item": "S103", "action": "status", "from": "started", "to": "done", "note": "`slicer check` now warns when a live slice's Files section names a directory path that does not exist in the tree (exempt: a `(new)` line, or another Files path below it); verified by the three new tests and a green full suite, vet and gofmt.", "by": "Jon Robbins"}

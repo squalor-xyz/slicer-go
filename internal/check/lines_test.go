@@ -343,6 +343,71 @@ func TestFilesAnchorWarnings(t *testing.T) {
 	}
 }
 
+// TestFilesDirWarnings: a Files directory path that is not in the tree gets
+// one line; an existing directory gets none.
+func TestFilesDirWarnings(t *testing.T) {
+	st, root := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{{"Files", "- `internal/gone/`\n- `internal/here/`"}}},
+	)
+	if err := os.MkdirAll(filepath.Join(root, "internal", "here"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	got, err := FilesDirWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"S01 / Files: internal/gone/ does not exist in the tree; fix the path, or mark the line (new) if the slice creates it"}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestFilesDirWarningsExempt: a (new) line, a directory with another Files
+// path below it, a file path, a done slice, an empty section and a project
+// with no files_section draw no line; a ./ span is judged in its PathToken form.
+func TestFilesDirWarningsExempt(t *testing.T) {
+	st, root := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{{"Files", "- `a/made/` (new)"}}},
+		spec{id: "S02", sections: [][2]string{{"Files", "- `a/new/`\n- `a/new/x.go`"}}},
+		spec{id: "S03", sections: [][2]string{{"Files", "- `a/b.go`"}}},
+		spec{id: "S04", status: "done", sections: [][2]string{{"Files", "- `a/old/`"}}},
+		spec{id: "S05", sections: [][2]string{{"Files", "  "}}},
+		spec{id: "S06", sections: [][2]string{{"Files", "- `./a/there/`"}}},
+		spec{id: "S07", sections: [][2]string{{"Files", "- `./a/missing/`"}}},
+		spec{id: "S08"},
+	)
+	if err := os.MkdirAll(filepath.Join(root, "a", "there"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	got, err := FilesDirWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"S07 / Files: a/missing/ does not exist in the tree; fix the path, or mark the line (new) if the slice creates it"}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+	plain, _ := specProject(t, "", spec{id: "S01", sections: [][2]string{{"Files", "- `a/gone/`"}}})
+	if got, err := FilesDirWarnings(plain); err != nil || len(got) != 0 {
+		t.Errorf("without files_section: %q, %v; want none", got, err)
+	}
+}
+
+// TestCheckReportsFilesDirWarning: Run lists the line among the warnings.
+func TestCheckReportsFilesDirWarning(t *testing.T) {
+	st, _ := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{{"Files", "- `internal/gone/`"}}},
+	)
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := "S01 / Files: internal/gone/ does not exist in the tree; fix the path, or mark the line (new) if the slice creates it"
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+}
+
 const vcsTestFile = "func TestVcs_NotARepo_NotCached(t *testing.T) {}\nfunc TestVcs_Other(t *testing.T) {}\n" +
 	"func TestVcs_Longer(t *testing.T) {}\n// TestVcs_Mentioned\n"
 

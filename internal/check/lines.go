@@ -633,6 +633,70 @@ func FailingTestFileWarnings(st *store.State) ([]string, error) {
 	return lines, nil
 }
 
+// FilesDirWarnings returns one advisory line per directory path (a files_section
+// span ending in /) that does not exist under the project root. A line that says
+// (new) is exempt, since the slice creates the directory, and so is a directory
+// with another path of the same section below it. Files are not judged, and
+// done and retired slices keep their history as written. Lines come in item
+// order, then line order, each path once per slice.
+func FilesDirWarnings(st *store.State) ([]string, error) {
+	cfg := st.Config
+	if cfg.FilesSection == "" {
+		return nil, nil
+	}
+	skip := skipStatuses(st)
+	root := resolve(st.Root)
+	var topLevel []string
+	haveTop := false
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		var section *model.Section
+		if ok {
+			section = sl.Section(cfg.FilesSection)
+		}
+		if skip[item.Status] || section == nil || pytext.Strip(section.Body) == "" {
+			continue
+		}
+		if !haveTop {
+			if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				return nil, err
+			}
+			haveTop = true
+		}
+		all := paths.Extract(section.Body, topLevel)
+		var seen []string
+		for _, line := range strings.Split(section.Body, "\n") {
+			if strings.Contains(line, "(new)") {
+				continue
+			}
+			for _, p := range paths.Extract(line, topLevel) {
+				if !strings.HasSuffix(p, "/") || slices.Contains(seen, p) || exists(root, p) {
+					continue
+				}
+				below := false
+				for _, other := range all {
+					if other != p && strings.HasPrefix(other, p) {
+						below = true
+						break
+					}
+				}
+				if below {
+					continue
+				}
+				seen = append(seen, p)
+				lines = append(lines, item.ID+" / "+cfg.FilesSection+": "+p+
+					" does not exist in the tree; fix the path, or mark the line (new) if the slice creates it")
+			}
+		}
+	}
+	return lines, nil
+}
+
 // FilesAnchorWarnings returns one advisory line per live slice's files_section
 // span whose anchor drops its path. paths.BadAnchors decides which spans: a
 // comma list of ranges or :LINE:COL names no path, so that path is missing

@@ -5557,10 +5557,25 @@
       "id": "S103",
       "title": "warn at spec time when a Files directory path does not exist in the tree",
       "short_title": "warn at spec time when a Files directory path does not exist in the tree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "612b2b42-cd54-4419-94b5-e2f92a3eeb53",
+          "kind": "",
+          "text": "**2026-12-11** — `slicer check` now warns when a live slice's Files section names a directory path that does not exist in the tree (exempt: a `(new)` line, or another Files path below it); verified by the three new tests and a green full suite, vet and gofmt.",
+          "created_at": "2026-12-11T21:33:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -5578,7 +5593,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
