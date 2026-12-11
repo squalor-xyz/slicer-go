@@ -4767,7 +4767,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "034236e1-b799-419e-89e3-cce2da883d91",
+          "kind": "note",
+          "text": "**2026-12-11** — Orchestrator 2026-12-11: children name their kept covering tests in backticks under Failing tests (slicer flags a body with no backticked test). The audit may take several rounds; file children package by package.",
+          "created_at": "2026-12-11T13:16:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
