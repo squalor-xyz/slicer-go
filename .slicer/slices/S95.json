@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/cli",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/commands.go` (the `cmd(\"log\", reads(...))` flag list)\n- `internal/cli/queue.go` (`runLog`)\n- `internal/cli/queue_test.go` (`TestLog_FiltersAndLimit`)\n- `docs/commands.md` (the `slicer log` row)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestLog_FiltersAndLimit` (`internal/cli/queue_test.go`), extended as in step 3: `log --oldest-first` prints the four entries S01, S02, S03, S04 in that order, and `log --oldest-first --limit 2` prints S03 then S04 (the newest two, oldest first)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Owner default (note 2026-12-11): `--limit N` keeps the newest N, then shows them oldest first; the flag is `--oldest-first`.\n\n1. `internal/cli/commands.go`: in the `cmd(\"log\", reads(...))` list, add `on(\"--oldest-first\")` after `opt(\"--until\")`.\n2. `internal/cli/queue.go`, `runLog`: after `entries = entries[:min(limit, len(entries))]`, add `if a.Bool(\"oldest_first\") { slices.Reverse(entries) }`. The text and `--json` output both follow the new order. Extend the doc comment: \"--oldest-first reverses the kept entries (S95).\"\n3. `internal/cli/queue_test.go`, `TestLog_FiltersAndLimit`: add two `expectRun` calls on the same fixture: `log --root ROOT --oldest-first` prints the `want` lines in reverse order (S01 add, S02 add, S03 start, S04 done); `log --root ROOT --oldest-first --limit 2` prints the S03 line then the S04 line.\n4. `docs/commands.md`, the `slicer log` row: change \"History, newest first.\" to \"History, newest first; `--oldest-first` shows the kept entries oldest first (after `--limit`).\""
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- `slicer log --oldest-first` lists the same entries as `slicer log`, in reverse order.\n- `slicer log --oldest-first --limit 2` lists the newest two entries, the older one first; `--json` gives the same order.\n- `slicer log` without the flag is unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestLog_' ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

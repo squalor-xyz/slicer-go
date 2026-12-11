@@ -5383,9 +5383,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -5686,9 +5688,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/check"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",

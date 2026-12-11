@@ -48,14 +48,14 @@
 | 15 | [S92](slices/S92.md) | flag a slice whose owner note decides a renamed test or a wider scope that its Failing tests or Implement text does not yet carry |  | - |  |  | — |
 | 16 | [S93](slices/S93.md) | flag a slice whose Failing tests names a test missing from the Files test file at review time |  | - |  |  | done |
 | 17 | [S94](slices/S94.md) | give relay-roles rule-edit a --file option, as slicer edit has, so a rule text with an apostrophe can be passed without double quotes |  | - |  |  | done |
-| 18 | [S95](slices/S95.md) | let `slicer log --item ID --json` take an oldest-first option, so tests and specs that check action order need not reverse the list |  | - |  |  | — |
+| 18 | [S95](slices/S95.md) | let `slicer log --item ID --json` take an oldest-first option, so tests and specs that check action order need not reverse the list | S | - | internal/cli |  | — |
 | 19 | [S96](slices/S96.md) | let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded |  | - |  |  | done |
 | 20 | [S97](slices/S97.md) | skip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split |  | - |  |  | done |
 | 21 | [S98](slices/S98.md) | slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404) |  | - |  |  | done |
 | 22 | [S99](slices/S99.md) | have `slicer find` search item notes, or say that it does not |  | - |  |  | done |
 | 23 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it | M | - | internal/check |  | — |
 | 24 | [S101](slices/S101.md) | keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice |  | - |  |  | — |
-| 25 | [S102](slices/S102.md) | write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on |  | - |  |  | — |
+| 25 | [S102](slices/S102.md) | write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on | S | - | internal/check |  | — |
 | 26 | [S103](slices/S103.md) | warn at spec time when a Files directory path does not exist in the tree |  | - |  |  | done |
 | 27 | [S105](slices/S105.md) | accept a Failing tests body that says no tests are added (for example "None; ...") without the no-backticked-test warning | S | - | internal/queries | discovered from S81 | — |
 | 28 | [S106](slices/S106.md) | Audit and file test cuts for cmd/slicer and internal/cli | M | 2 | internal/cli | discovered from S81 | — |

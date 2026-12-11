@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/check",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/check/lines.go` (`CheckLineCommands`; add `CheckLineMainBase` after it)\n- `internal/check/check.go` (the `for _, more := range []func() ([]string, error){` list)\n- `internal/check/lines_test.go` (add `TestCheckLineMainBase` after `TestCheckLineCommandsAcceptanceEndsAtBlank`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCheckLineMainBase` (`internal/check/lines_test.go`): for an open item whose Check holds `git diff main -- docs`, `git -C DIR diff --stat origin/main..HEAD`, `git diff main...HEAD` and `git log main..HEAD`, `CheckLineMainBase` returns exactly two warnings, for the first two commands in that order; a done item with `git diff main` gives none."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Owner default (note 2026-12-11): a lint warning only (no prompt line), with a fixed list of main branch names.\n\n1. `internal/check/lines.go`: add `var mainBaseNames = []string{\"main\", \"master\", \"origin/main\", \"origin/master\"}` and `func CheckLineMainBase(st *store.State, itemIDs []string) ([]string, error)`, shaped like `CheckLineCommands`: same `skipStatuses`, `checkSection`, `checkCommands(check.Body, true)` and `ShellCommands` loop (skip unbalanced quotes). For each command's words, skip leading `NAME=value` assignments; act only when the first word is `git`. Skip `-C` and the word after it; the next word must be `diff`. Then flag the command once when any later word (before a `--` word) is a main name, or a main name followed by `..` and anything not starting with `.` (two dots, so `main...HEAD` is not flagged). Warning text: `ID + \" / Check: `\" + command + \"` diffs against \" + NAME + \" by name, so commits \" + NAME + \" gains after the branch point show up; diff against the merge base instead (\" + NAME + \"...HEAD)\"`. Lines come in item order, then command order, once per command. Add a doc comment naming S102.\n2. `internal/check/check.go`: add `func() ([]string, error) { return CheckLineMainBase(st, ids) },` after the `CheckLineCommands` entry.\n3. `internal/check/lines_test.go`: add `TestCheckLineMainBase` as described in Failing tests, using `specProject` and `spec{...}` like `TestCheckLineCommands`, and comparing the full warning strings with `slices.Equal`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- `slicer check` warns for an open slice whose Check runs `git diff main` or `git diff origin/main..HEAD`, naming the item and the command.\n- It does not warn for `git diff main...HEAD`, `git log main..HEAD`, or a done item.\n\nCommands:\n- `go test -count=1 -run 'TestCheckLine' ./internal/check` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
