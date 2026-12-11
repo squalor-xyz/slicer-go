@@ -5569,9 +5569,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/check"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -5767,9 +5769,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/queries"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S81",
@@ -5795,9 +5799,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S81",
@@ -5823,9 +5829,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/ops"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S81",
