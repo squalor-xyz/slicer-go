@@ -12,19 +12,19 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s543 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original Why:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261204-235744-b8c25c88, project ork, item S1103:\n\nlet slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded\n\nEvidence: had to change \"the static page's pointer\" to \"the static page pointer\" in S1103 Files to keep the single-quoted --text form"
+      "body": "`slicer edit --text` takes its value literally. A body with an apostrophe, such as \"the static page's pointer\", is awkward to quote on a shell command line, and the implementer in the original run reworded the Files text to avoid it (ported from Python slicer s543). `slicer edit` already reads the body from `--stdin` (`internal/cli/commands.go:263`), which avoids shell quoting entirely. The existing test `TestEdit_FileAndStdinBodies` covers only line-ending normalisation. No test shows an apostrophe or other quoting-hostile text surviving `--stdin`, and the docs do not suggest `--stdin` for that case.\n\nOwner decision (answer to the earlier S96 question): stdin only. `--text` stays literal and gains no escape handling. The slice adds a regression test and one docs sentence."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/slice_test.go:298-313`\n- `docs/commands.md:239-240`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestEdit_StdinKeepsQuotingHostileText (new, in `internal/cli/slice_test.go`): `edit S01 --section Files --stdin` is given a multi-line body containing an apostrophe (the static page's pointer), double quotes, backticks and a `$VAR`. The Files section body equals the input exactly, apart from the trailing-newline trim.\n- TestEdit_TextStaysLiteral (new, in `internal/cli/slice_test.go`): `edit S01 --section Why --text` with a backslash-apostrophe value (`it\\'s`) stores the backslash unchanged. This pins the owner decision that `--text` does no escape handling.\n\nThe first test is expected to pass once written, because the behaviour already exists. It is a regression guard. The docs change is verified by the docs check in the closing commands."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/slice_test.go`, next to `TestEdit_FileAndStdinBodies`, add `TestEdit_StdinKeepsQuotingHostileText`. Use `sliceProject`, `mustRun(t, \"promote\", \"S01\", ...)` and `runStdin`. Assert the stored Files body with `readSlice(t, root, \"S01\").Section(\"Files\").Body`.\n2. In the same file, add `TestEdit_TextStaysLiteral`, which asserts the stored Why body keeps the backslash.\n3. In `docs/commands.md`, after the line saying `edit`, `decide` and `note` read `--text`, `--file` or `--stdin`, add one sentence: `--text` is taken literally, so for a body that contains an apostrophe or other shell-hostile characters pass it on `--stdin` (for example from a heredoc) or with `--file`.\n4. Make no change to the CLI code. Run gofmt on the test file."
     },
     {
       "heading": "Check",
