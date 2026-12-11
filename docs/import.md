@@ -52,6 +52,12 @@ depends: Add the parser
 - `key: value` lines come directly under it.
 - `### HEADING` starts a section.
 - HTML comments are removed. Windows line endings (CRLF) are refused.
+- Headings (`#`, `##`, `###`) inside a fenced code block in an item's lead or
+  section (``` or ~~~, opened at column 0) are body text, not headings. A fence
+  closes on a line of only its character, at least as long as the opener; an
+  unclosed fence runs to the end of the file. A fence in the preamble, before
+  the first `##`, is not tracked: a `##` line there still starts an item.
+  Comments are removed first, even inside a fence.
 - An item with a lead or a section gets a slice file.
 - A paragraph that starts with the `boundary` marker, in the lead or a section,
   becomes the slice's scope boundary. One in both is refused.

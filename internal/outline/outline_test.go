@@ -136,6 +136,63 @@ func TestParse_Errors(t *testing.T) {
 	}
 }
 
+// TestParse_FencedHeadingsAreBody: column-0 #, ## and ### lines inside a fence
+// in a section are body text, fence lines included; the item and the section
+// stay whole.
+func TestParse_FencedHeadingsAreBody(t *testing.T) {
+	body := "Run:\n\n```sh\n# note\n## Item\n### Sub\n```"
+	p, err := Parse("## A\n\n### Check\n"+body+"\n", "o.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Items) != 1 || len(p.Items[0].Sections) != 1 {
+		t.Fatalf("items %d, sections %+v; want 1 item with 1 section", len(p.Items), p.Items[0].Sections)
+	}
+	if got := p.Items[0].Sections[0]; got.Heading != "Check" || got.Body != body {
+		t.Errorf("section %q body %q; want Check, %q", got.Heading, got.Body, body)
+	}
+}
+
+// TestParse_FenceStaysOpenUntilClosed: a ~~~ fence is not closed by a backtick
+// line, a shorter line does not close a longer opener, the first valid closer
+// ends it, and a ### line after it opens a section again.
+func TestParse_FenceStaysOpenUntilClosed(t *testing.T) {
+	body := "~~~~\n```\n### one\n~~~\n### two\n~~~~\n"
+	p, err := Parse("## A\n### Check\n"+body+"### After\ntext\n", "o.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Section{{Heading: "Check", Body: "~~~~\n```\n### one\n~~~\n### two\n~~~~"}, {Heading: "After", Body: "text"}}
+	if len(p.Items) != 1 || !reflect.DeepEqual(p.Items[0].Sections, want) {
+		t.Errorf("sections %q; want %q", p.Items[0].Sections, want)
+	}
+}
+
+// TestParse_UnclosedFenceRunsToEnd: an unclosed fence keeps every later
+// heading line as body text, and that is not an error.
+func TestParse_UnclosedFenceRunsToEnd(t *testing.T) {
+	p, err := Parse("## A\n### Check\n```\n# a\n## B\n### C\n", "o.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Section{{Heading: "Check", Body: "```\n# a\n## B\n### C"}}
+	if len(p.Items) != 1 || !reflect.DeepEqual(p.Items[0].Sections, want) {
+		t.Errorf("items %d, sections %q; want 1 item, %q", len(p.Items), p.Items[0].Sections, want)
+	}
+}
+
+// TestParse_FencedHashInLead: a fence in the lead, before any ###, keeps a
+// # line inside it as lead text.
+func TestParse_FencedHashInLead(t *testing.T) {
+	p, err := Parse("## A\nsize: S\n\n```sh\n# note\n```\n", "o.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"```sh\n# note\n```"}; !reflect.DeepEqual(p.Items[0].Lead, want) {
+		t.Errorf("lead %q; want %q", p.Items[0].Lead, want)
+	}
+}
+
 // TestSplitListAndBlocks: the comma split drops blank pieces; blocks splits
 // on blank lines and drops them.
 func TestSplitListAndBlocks(t *testing.T) {

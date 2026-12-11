@@ -5116,10 +5116,25 @@
       "id": "S91",
       "title": "keep a column-0 # line inside a fenced block in a section body instead of reading it as a heading",
       "short_title": "keep a column-0 # line inside a fenced block in a section body instead of reading it as a heading",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "dab49d45-5b05-409a-8ed6-33f40ba80c29",
+          "kind": "",
+          "text": "**2026-12-11** — outline.Parse keeps `#`, `##` and `###` lines inside a column-0 fence in an item's lead or section as body text, and docs/import.md now states that limit; full suite, vet and gofmt are clean.",
+          "created_at": "2026-12-11T19:53:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -5137,7 +5152,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

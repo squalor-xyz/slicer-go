@@ -126,6 +126,22 @@ func keyLine(line string) (key, value string, ok bool) {
 	return line[:n], rest[1:], true
 }
 
+// fenceOpen matches an opening code fence at column 0, as check's fenceOpen.
+var fenceOpen = regexp.MustCompile("^(`{3,}|~{3,})")
+
+// fenceState is the fence after line is appended to the buffer: the opener
+// when line opens one, "" when it closes the open one (a line of only its
+// character, at least as long), else fence unchanged.
+func fenceState(fence, line string) string {
+	if fence == "" {
+		return fenceOpen.FindString(line)
+	}
+	if text := pytext.Strip(line); strings.HasPrefix(text, fence) && strings.Trim(text, fence[:1]) == "" {
+		return ""
+	}
+	return fence
+}
+
 // Parse turns outline markdown into a preamble and specs, or says what is
 // wrong as code outline, naming path and, where there is one, the line.
 func Parse(text, path string) (*Parsed, error) {
@@ -143,23 +159,31 @@ func Parse(text, path string) (*Parsed, error) {
 	phase := "keys"
 	var section *Section
 	var buffer []string
+	// fence is the opener of the fenced block the buffer is inside, or "".
+	fence := ""
 
 	closeSection := func() {
 		if section != nil && current != nil {
 			section.Body = strings.Trim(strings.Join(buffer, "\n"), "\n")
 			current.Sections = append(current.Sections, *section)
 		}
-		section, buffer = nil, nil
+		section, buffer, fence = nil, nil, ""
 	}
 	closeLead := func() {
 		if current != nil && len(buffer) > 0 {
 			current.Lead = append(current.Lead, Blocks(buffer)...)
 		}
-		buffer = nil
+		buffer, fence = nil, ""
 	}
 
 	for i, line := range lines {
 		n := i + 1
+		if fence != "" && current != nil {
+			// Inside a fenced block every line is body text, headings included.
+			buffer = append(buffer, line)
+			fence = fenceState(fence, line)
+			continue
+		}
 		if strings.HasPrefix(line, "## ") && !strings.HasPrefix(line, "### ") {
 			if section != nil {
 				closeSection()
@@ -213,6 +237,7 @@ func Parse(text, path string) (*Parsed, error) {
 				// The key block is over; this is lead prose.
 				phase = "lead"
 				buffer = append(buffer, line)
+				fence = fenceState(fence, line)
 				continue
 			}
 			if !slices.Contains(Keys, key) {
@@ -225,6 +250,7 @@ func Parse(text, path string) (*Parsed, error) {
 			continue
 		}
 		buffer = append(buffer, line)
+		fence = fenceState(fence, line)
 	}
 	if section != nil {
 		closeSection()

@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/outline/outline.go:161-228`\n- `internal/outline/outline_test.go`\n- `internal/ops/slice_test.go`\n- `docs/import.md:51-57`"
+      "body": "- `internal/outline/outline.go:129-238`\n- `internal/outline/outline_test.go`\n- `internal/ops/slice_test.go`\n- `docs/import.md:51-57`"
     },
     {
       "heading": "Failing tests",

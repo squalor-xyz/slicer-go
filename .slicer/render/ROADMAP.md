@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-107 items · — 24 · done 64 · later 2 · retired 17
+107 items · — 23 · done 65 · later 2 · retired 17
 
 ## v1.25
 
@@ -44,7 +44,7 @@
 | 11 | [S88](slices/S88.md) | Flag spec text that quotes a list's last element when the cited file shows a later element |  | - |  |  | — |
 | 12 | [S89](slices/S89.md) | name in the slice spec the tests that hold literal copies of a list the slice changes, or have the spec checker flag them |  | - |  |  | — |
 | 13 | [S90](slices/S90.md) | check's -k test-name warning mishandles a pattern with an inner wildcard |  | - |  |  | done |
-| 14 | [S91](slices/S91.md) | keep a column-0 # line inside a fenced block in a section body instead of reading it as a heading |  | - |  |  | — |
+| 14 | [S91](slices/S91.md) | keep a column-0 # line inside a fenced block in a section body instead of reading it as a heading |  | - |  |  | done |
 | 15 | [S92](slices/S92.md) | flag a slice whose owner note decides a renamed test or a wider scope that its Failing tests or Implement text does not yet carry |  | - |  |  | — |
 | 16 | [S93](slices/S93.md) | flag a slice whose Failing tests names a test missing from the Files test file at review time |  | - |  |  | — |
 | 17 | [S94](slices/S94.md) | give relay-roles rule-edit a --file option, as slicer edit has, so a rule text with an apostrophe can be passed without double quotes |  | - |  |  | — |

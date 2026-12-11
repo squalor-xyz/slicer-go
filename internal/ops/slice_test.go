@@ -63,6 +63,26 @@ func TestEdit_Boundary_NotDuplicatedInSection(t *testing.T) {
 	}
 }
 
+// TestPromoteKeepsFencedHashLine: a column-0 # line inside a fence in a source
+// section is kept, so the stored body is the source body unchanged.
+func TestPromoteKeepsFencedHashLine(t *testing.T) {
+	root := itemsProject(t, []model.Item{item("S01", "Example")}, nil)
+	body := "Run:\n\n```sh\n  ready_reason\n# ready_reason: a note\n\n```"
+	source := "## Example\n\n### Check\n" + body + "\n"
+	if _, err := Promote(load(t, root), "S01", PromoteOptions{Source: &source}); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range reloadSlice(t, root, "S01").Sections {
+		if s.Heading == "Check" {
+			if s.Body != body {
+				t.Errorf("Check body %q; want %q", s.Body, body)
+			}
+			return
+		}
+	}
+	t.Error("no Check section")
+}
+
 // TestDecide_ClearsHoldFlags: with hold_flags ["needs-owner", "design"],
 // decide adds one decision note and keeps only the flags that are not hold
 // flags, on the item and its slice. An item with no hold flag is refused
