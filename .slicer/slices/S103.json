@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./internal/check/ -run 'TestFilesDirWarnings|TestCheckReportsFilesDirWarning'` exits 0\n- `go vet ./...` exits 0\n- `go test ./...` exits 0\n- `test -z \"$(gofmt -l internal cmd parity)\"` exits 0"
     },
     {
       "heading": "Git",

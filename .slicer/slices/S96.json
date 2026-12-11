@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- TestEdit_StdinKeepsQuotingHostileText (new, in `internal/cli/slice_test.go`): `edit S01 --section Files --stdin` is given a multi-line body containing an apostrophe (the static page's pointer), double quotes, backticks and a `$VAR`. The Files section body equals the input exactly, apart from the trailing-newline trim.\n- TestEdit_TextStaysLiteral (new, in `internal/cli/slice_test.go`): `edit S01 --section Why --text` with a backslash-apostrophe value (`it\\'s`) stores the backslash unchanged. This pins the owner decision that `--text` does no escape handling.\n\nThe first test is expected to pass once written, because the behaviour already exists. It is a regression guard. The docs change is verified by the docs check in the closing commands."
+      "body": "- TestEdit_StdinKeepsQuotingHostileText (new, in `internal/cli/slice_test.go`): `edit S01 --section Files --stdin` is given a multi-line body containing an apostrophe (the static page's pointer), double quotes, backticks and a `$VAR`. The Files section body equals the input exactly, apart from the trailing-newline trim.\n- TestEdit_TextStaysLiteral (new, in `internal/cli/slice_test.go`): `edit S01 --section Why --text` with a backslash-apostrophe value (`it\\'s`) stores the backslash unchanged. This pins the owner decision that `--text` does no escape handling.\n\nBoth tests are expected to pass once written, because the behaviour already exists. They are regression guards. The docs change is verified by the docs test in the full suite."
     },
     {
       "heading": "Implement",
-      "body": "1. In `internal/cli/slice_test.go`, next to `TestEdit_FileAndStdinBodies`, add `TestEdit_StdinKeepsQuotingHostileText`. Use `sliceProject`, `mustRun(t, \"promote\", \"S01\", ...)` and `runStdin`. Assert the stored Files body with `readSlice(t, root, \"S01\").Section(\"Files\").Body`.\n2. In the same file, add `TestEdit_TextStaysLiteral`, which asserts the stored Why body keeps the backslash.\n3. In `docs/commands.md`, after the line saying `edit`, `decide` and `note` read `--text`, `--file` or `--stdin`, add one sentence: `--text` is taken literally, so for a body that contains an apostrophe or other shell-hostile characters pass it on `--stdin` (for example from a heredoc) or with `--file`.\n4. Make no change to the CLI code. Run gofmt on the test file."
+      "body": "1. In `internal/cli/slice_test.go`, next to `TestEdit_FileAndStdinBodies`, add `TestEdit_StdinKeepsQuotingHostileText`. Use `sliceProject`, `mustRun(t, \"promote\", \"S01\", ...)` and `runStdin`. Assert the stored Files body with `readSlice(t, root, \"S01\").Section(\"Files\").Body`.\n2. In the same file, add `TestEdit_TextStaysLiteral`, which runs `edit S01 --section Why --text` with `it\\'s` and asserts the stored Why body keeps the backslash.\n3. In `docs/commands.md`, after the line saying `edit`, `decide` and `note` read `--text`, `--file` or `--stdin`, add one sentence: `--text` is taken literally, so for a body that contains an apostrophe or other shell-hostile characters pass it on `--stdin` (for example from a heredoc) or with `--file`.\n4. Make no change to the CLI code. Run gofmt on the test file."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the two new tests pass, and docs/commands.md tells a reader to pass a body with an apostrophe on --stdin or with --file.\n\n- `go -C DIR test -run TestEdit_StdinKeepsQuotingHostileText ./internal/cli`\n- `go -C DIR test -run TestEdit_TextStaysLiteral ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
