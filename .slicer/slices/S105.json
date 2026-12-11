@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/queries",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/queries/next.go` (`PlaceholderSections`)\n- `internal/queries/reads_test.go` (new test `TestPlaceholderSectionsNone`)\n- `internal/check/lines.go` (`VagueAcceptance` comment only)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestPlaceholderSectionsNone` (`internal/queries/reads_test.go`)"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "The Python source (s602) was never specified, so this is new behavior in slicer-go; no parity fixture holds a Failing tests body that starts with None.\n\n1. `internal/queries/next.go`, `PlaceholderSections`: a Failing tests body whose first word is `None` is not a placeholder. Take `pytext.Strip(tests.Body)`, cut its first whitespace-separated word, trim trailing `.`, `;`, `:` and `,` from it, and compare it case-insensitively with `none` (`strings.EqualFold`). If equal, return the empty list. Every other body keeps today's rule (text and no backticked span is a placeholder). Extend the comment: \"A body whose first word is None (any case, with trailing . ; : or ,) says no test is added, and is not a placeholder (S105).\"\n2. `internal/check/lines.go`, `VagueAcceptance`: extend the doc comment's \"Failing tests needs a backticked name\" with \"or to start with None\". No code change: it reads `PlaceholderSections`.\n3. `internal/queries/reads_test.go`: add `TestPlaceholderSectionsNone`, table-driven over `PlaceholderSections(&model.Slice{Sections: []model.Section{{Heading: \"Failing tests\", Body: BODY}}})`. Bodies `None; this slice only deletes tests.`, `none`, `None.` and `  NONE: docs only` give `[]`; bodies `Nonexistent tests`, `no names` and `There are None` give `[\"Failing tests\"]`; ``- `TestX` `` gives `[]`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A live slice whose Failing tests is \"None; this slice only deletes tests.\" gets no \"no backticked test name\" warning from slicer check, and slicer show and slicer next do not count it unspecified for that section.\n- A Failing tests body of plain text that does not start with the word None still gets the warning.\n\nCommands:\n- `go test -count=1 -run 'TestPlaceholderSectionsNone|TestLiveSpecGaps|TestVagueAcceptance' ./internal/queries ./internal/check` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",

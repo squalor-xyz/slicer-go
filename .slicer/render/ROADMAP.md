@@ -53,13 +53,13 @@
 | 20 | [S97](slices/S97.md) | skip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split |  | - |  |  | done |
 | 21 | [S98](slices/S98.md) | slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404) |  | - |  |  | done |
 | 22 | [S99](slices/S99.md) | have `slicer find` search item notes, or say that it does not |  | - |  |  | done |
-| 23 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it |  | - |  |  | — |
+| 23 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it | M | - | internal/check |  | — |
 | 24 | [S101](slices/S101.md) | keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice |  | - |  |  | — |
 | 25 | [S102](slices/S102.md) | write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on |  | - |  |  | — |
 | 26 | [S103](slices/S103.md) | warn at spec time when a Files directory path does not exist in the tree |  | - |  |  | done |
-| 27 | [S105](slices/S105.md) | accept a Failing tests body that says no tests are added (for example "None; ...") without the no-backticked-test warning |  | - |  | discovered from S81 | — |
-| 28 | [S106](slices/S106.md) | Audit and file test cuts for cmd/slicer and internal/cli |  | 2 |  | discovered from S81 | — |
-| 29 | [S107](slices/S107.md) | Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify |  | 2 |  | discovered from S81 | — |
+| 27 | [S105](slices/S105.md) | accept a Failing tests body that says no tests are added (for example "None; ...") without the no-backticked-test warning | S | - | internal/queries | discovered from S81 | — |
+| 28 | [S106](slices/S106.md) | Audit and file test cuts for cmd/slicer and internal/cli | M | 2 | internal/cli | discovered from S81 | — |
+| 29 | [S107](slices/S107.md) | Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify | M | 2 | internal/ops | discovered from S81 | — |
 
 ---
 
