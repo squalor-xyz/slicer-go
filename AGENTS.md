@@ -58,6 +58,11 @@ corresponding features arrive:
 
 ## Slice workflow
 
+Add a test only when it guards a behavior that no test at another level already
+verifies (a unit test below it, or a CLI or golden test above it). Keep every
+test that definitively prevents breakage or bad behavior; cut a test that is
+questionable or repeats another level's check.
+
 Use one new feature branch and one worktree under `.worktrees/<id>` per slice.
 Create the worktree before claiming or implementing the slice; never implement
 on main. Keep `.worktrees/` out of version control through a local Git exclude.

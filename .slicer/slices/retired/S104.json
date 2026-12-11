@@ -1,0 +1,39 @@
+{
+  "id": "S104",
+  "title": "Cut duplicate tests in internal/ai",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ai/guard_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None; this slice only deletes tests. Keep `TestGuard_TrackingFileRead_Denied` as the covering test."
+    },
+    {
+      "heading": "Implement",
+      "body": "Delete `TestGuardDecision_ReturnsGuardReason`; `internal/cli/ai_test.go:TestGuard_TrackingFileRead_Denied` verifies the same denial reason reaches the caller. No shared helper becomes unused."
+    },
+    {
+      "heading": "Check",
+      "body": "```\ngo vet ./...\ngo test ./...\ntest -z \"$(gofmt -l internal cmd parity)\"\n```"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
