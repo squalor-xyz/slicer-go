@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s549 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s549`."
+      "body": "Ported from Python slicer s549 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original report: in ork run ork-20261205-151658-258b4120, item S1007, `slicer check` warned \"S1007 / Check: Commands: is not a command (in `Commands:`)\" for a backticked word in an Acceptance criteria entry. ork's Check lint reads that entry as prose (adj 448).\n\n`internal/check/lines.go` `checkCommands` treats every backticked span on a text line as a command. It feeds both `CheckLineCommands` (the \"is not a command\" warning) and `CheckLineTargets`. A backticked word in the acceptance line is therefore judged as a command.\n\nPer the owner's decision (Labelled line), the Acceptance block is the line, or the run of lines up to the next blank line, that starts with an `Acceptance` label, optionally after a list marker. Spans inside that block are skipped, which matches the form ork's Check lint accepts."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/check/lines.go:156-175`\n- `internal/check/lines_test.go:175-204`\n- `docs/how-it-works.md:125`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCheckLineCommandsSkipsAcceptance: a Check body with `- Acceptance: the `Commands:` word and `--flag` read as prose` followed by a continuation line holding another backticked span, a blank line, then `` `go vet` `` and `` `BAD_KEY` ``. `CheckLineCommands` returns only the `BAD_KEY` line. Acceptance spans produce no warning. The Acceptance label also matches without a list marker and with `Acceptance criteria:`.\n- TestCheckLineCommandsAcceptanceEndsAtBlank: a backticked key on the line after the blank line that closes the Acceptance block is still flagged. A line that merely mentions \"acceptance\" mid-sentence is not a block start, and its spans are still judged.\n- TestCheckLineTargetsSkipsAcceptance: a backticked `./missing/` path inside the Acceptance block raises no \"does not exist\" line from `CheckLineTargets`. The same path in a later entry still does.\n- TestCheckLineCommands (existing): unchanged, still passes. It has no Acceptance line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/check/lines.go`, add a helper that marks which `FenceLines` text lines are in the Acceptance block. A block starts at a text line that, after stripping leading whitespace and an optional list marker (`-`, `*`, `+` or `N.`), begins with `Acceptance` (case-insensitive, per the ork form). It runs through the following non-blank text lines and ends at the first blank line. Fenced code lines are never part of the block.\n2. In `checkCommands`, skip the backticked-span case for lines in that block. Code lines are unchanged, and the `[AFTER LAND]` handling is unchanged. This one change covers both `CheckLineCommands` and `CheckLineTargets`.\n3. Leave `VagueAcceptance` unchanged. It only decides whether the Check has something to run.\n4. Update the `checkCommands` and `CheckLineCommands` doc comments to say the Acceptance block is skipped. Add a sentence to `docs/how-it-works.md` near line 125 on the Check-line rule.\n5. Write the tests above first in `internal/check/lines_test.go`, using the `specProject` helper."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a backticked word inside a Check section's Acceptance line produces no \"is not a command\" or missing-path warning, and a backticked key in a command entry is still warned about.\n\n- `go -C DIR test -run TestCheckLineCommandsSkipsAcceptance ./internal/check`\n- `go -C DIR test -run TestCheckLineCommandsAcceptanceEndsAtBlank ./internal/check`\n- `go -C DIR test -run TestCheckLineTargetsSkipsAcceptance ./internal/check`\n- `go -C DIR test -run TestCheckLineCommands ./internal/check`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

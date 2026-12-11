@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Raised by the reviewer in round 1 of ork run ork-20261210-124152-4b2370cb for S78 (discovered from S78):\n\nResolve `..` in a dangling link's target after following symlinks, not lexically\n  store.go:131 and :133 build the next path with `filepath.Join`, which removes `..` lexically before the earlier components are resolved. My probe (TestProbeDotDotThroughLinkInTarget, overlay in my temp dir) set up `base/sub -> far/inner` and `base/dl -> sub/../y`, with `y` missing. `resolve(\"base/dl/x\")` returned `base/y/x`. By posixpath.realpath semantics, Python's `Path.resolve()` should give `base/far/y/x`, because it resolves `sub` before applying `..`. That Python result is PLAUSIBLE only: running `python3 -I …/probe.py` was denied. The fix is a component-by-component walk of the target instead of a lexical Join. This is rare, and `filepath.Abs` at store.go:82 already cleans the input lexically in the same way, so it is not this slice's fix.\nImportance: 1\nUrgency: 1\nEffort: 2"
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261210-124152-4b2370cb for S78. `resolveMissing` in `internal/store/store.go` builds the next path for a dangling symlink with `filepath.Join` (lines 131 and 133). `Join` removes `..` lexically, before the earlier components of the target are resolved. In the reviewer's probe, `base/sub -> far/inner` and `base/dl -> sub/../y` with `y` missing, `resolve(\"base/dl/x\")` returned `base/y/x`. Resolving `sub` first, as posixpath.realpath does for Python's `Path.resolve()`, gives `base/far/y/x`. The Python result is plausible only: the reviewer could not run it.\n\nThe fix is to walk the link target component by component. A `..` then applies to the already-resolved directory, not to the text. The `filepath.Abs` call in `resolve` (line 82) also cleans its input lexically. That is a separate matter, so it stays out of this slice."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/store/store.go:103-142`\n- `internal/store/store_test.go:162-247`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst (new, in `internal/store/store_test.go`): in a temp dir, create the directory `far/inner`, then `sub -> far/inner` and `dl -> sub/../y`, with `y` missing. `resolve(base/dl/x)` must equal `base/far/y/x`. It currently returns `base/y/x`.\n- The same test also asserts the final-component case, `resolve(base/dl)` = `base/far/y`.\n- The same test also asserts a `..` in an absolute target: `abs -> <base>/sub/../z` gives `base/far/z/x` for `base/abs/x`.\n\nThe existing tests `TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget`, `TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget` and `TestStore_Resolve_DanglingSymlinkLoop_StaysAbsoluteClean` (`store_test.go:162-247`) keep passing."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add the failing test in `internal/store/store_test.go`, next to the other `TestStore_Resolve_DanglingSymlink*` tests. Use the `resolved(t, t.TempDir())` helper and skip when symlinks are unavailable, as the neighbouring tests do.\n2. In `resolveMissing` in `internal/store/store.go`, replace the two `filepath.Join` calls at lines 131 and 133 with a component-by-component walk of the link target:\n   - Start from the link's real directory for a relative target, or from the root for an absolute one.\n   - For each target component, skip `.`. For `..`, take the parent of the path resolved so far. Otherwise append the component and resolve symlinks if the path exists.\n   - A missing component stays as text.\n   - Then append the remaining `rest` and recurse with `hops+1`.\n3. Keep the existing hop limit, the loop handling and the false returns on errors other than \"does not exist\".\n4. Run gofmt."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a dangling link whose target contains .. after a symlinked directory resolves to the real directory's parent path, so base/dl/x resolves to base/far/y/x.\n\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkLoop_StaysAbsoluteClean ./internal/store`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

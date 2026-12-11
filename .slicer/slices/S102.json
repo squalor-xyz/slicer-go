@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s592 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s592`."
+      "body": "Ported from Python slicer s592 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original Why:\n\nThe reviewer reported this as tool feedback (deterministic-check) on slicer in ork run ork-20261210-143915-36a2b2bb, project ork, item S1718:\n\nwrite Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on\n\nEvidence: the S1718 gate `git diff main -- .github internal/engine ...` picks up S1717 and S1719 commits made after the branch point"
     },
     {
       "heading": "Files",

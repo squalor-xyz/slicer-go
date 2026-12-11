@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s534 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s534`."
+      "body": "Ported from Python slicer s534 (dedupe 2026-12-11; slicer-go is now primary and Python parity is frozen at 1.24.0, so this is Go-first behaviour). The reviewer reported it as tool feedback (deterministic-check) in ork run ork-20261204-171013-bbeb481e, project slicer-go, item S10. The slice listed `TestVcs_NotARepo_Cached` in Failing tests, while `vcs_test.go:145` defines `TestVcs_NotARepo_NotCached`. Nothing caught the mismatch before review, so a reviewer found it by hand.\n\n`slicer check` already compares the Check section's `-run` and `-k` names against the tree (`CheckLineTargets` in `internal/check/lines.go`). It never compares the Failing tests section against the test files the slice's Files section names. This slice adds an advisory warning for that case, for slices whose status is the review status (`review_status` or `reviewing_status`). By then the implementer has written the tests, so a Failing tests name that no Files test file defines is a stale or misspelled name."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/check/lines.go`\n- `internal/check/lines_test.go`\n- `internal/check/check.go:162-170`\n- `docs/commands.md:285-286`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestFailingTestFileWarnings: a slice in the review status whose Failing tests names a Go test (`TestX`) that no `_test.go` file listed in its Files section defines gets one advisory line, `ID / Failing tests: NAME is not defined in the Files test file(s) PATHS; fix the name or the Files entry`. The fixture has a slice naming `TestVcs_NotARepo_Cached` against a file that defines `TestVcs_NotARepo_NotCached`, and a second name the file does define.\n- TestFailingTestFileWarningsNotJudged: no line for a name defined in any listed test file, or for a slice whose status is not a review status (open, started, done, retired). None for a slice whose Files section names no existing `_test.go` file, or when `files_section` is unset. A name written as `Type.TestX` is judged by its last dotted part, and a span that is not an identifier starting with `Test` is ignored. Each missing name is reported once per slice.\n- TestCheckReportsFailingTestFileWarning: the report built in `internal/check/check.go` lists the new line among `Warnings` and not among `Problems`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/check/lines.go` add `FailingTestFileWarnings(st *store.State) ([]string, error)`. Return nil when `st.Config.FilesSection` is empty. For each item in index order, skip it unless its status equals `cfg.ReviewStatus` or `cfg.ReviewingStatus` (each non-empty); this is the title's \"review time\". Skip items with no slice, no Failing tests section or no Files section.\n2. Take the Files paths with `queries.ItemPaths(st, id, topLevel)`. Keep those ending in `_test.go` that exist under the root (`exists`) as regular files. When none remain, skip the slice. Read each kept file once per run.\n3. Take the names from the Failing tests body. Add a helper, `goTestNames`, that mirrors `failingTestNames` in `internal/check/advice.go`: scan `backtickSpan` spans, strip the text, take the part after the last `.`, and keep it when `isIdentifier` holds and it starts with `Test`. Keep each name once, in span order.\n4. A name is defined when some kept file contains the text `func NAME(`. For each name that no kept file defines, add one line: `ID / Failing tests: NAME is not defined in the Files test file(s) PATH[, PATH]; fix the name or the Files entry`. Paths are in Files order. Lines come in item order, then name order.\n5. Wire it into the `more` list in `internal/check/check.go`, after `FilesAnchorWarnings`. It is a warning only: no problem, no exit-code change, no new error code.\n6. Add the tests from Failing tests to `internal/check/lines_test.go`, using the existing `specProject` and `writeFile` helpers. Write them first and see them fail.\n7. In `docs/commands.md`, add a bullet after the `check --diff` bullet saying that `check` warns when a slice in the review status names, in Failing tests, a Go test that no `_test.go` file in its Files section defines.\n8. Run gofmt over the changed files."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- `go test ./internal/check/ -run 'TestFailingTestFileWarnings|TestCheckReportsFailingTestFileWarning'` exits 0\n- `go vet ./...` exits 0\n- `go test ./...` exits 0\n- `test -z \"$(gofmt -l internal cmd parity)\"` exits 0"
     },
     {
       "heading": "Git",

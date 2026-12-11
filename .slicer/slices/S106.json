@@ -1,6 +1,6 @@
 {
-  "id": "S85",
-  "title": "check that each adj id a slice cites has a title matching the decision it is cited for",
+  "id": "S106",
+  "title": "Audit and file test cuts for cmd/slicer and internal/cli",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s480 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s480`."
+      "body": "Raised by the gate in round 4 of ork run ork-20261211-123237-d3e0ee6f for S81 (discovered from S81):\n\nAudit and file test cuts for cmd/slicer and internal/cli\nThis continues S81 Implement steps 2 and 3 for the CLI packages, which the owner's split left for later. File a child of S81 listing each cut with its covering test.\nImportance: 2\nUrgency: 2\nEffort: 2"
     },
     {
       "heading": "Files",

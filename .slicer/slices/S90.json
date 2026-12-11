@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s530 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s530`."
+      "body": "Ported from Python slicer s530 (dedupe 2026-12-11). slicer-go is now primary and Python parity is frozen at 1.24.0, so this is Go-first behaviour.\n\n`check` warns when a `-run` or `-k` test name in a Check command is held by no file in the tree. `testNamePieces` in `internal/check/lines.go` deletes every `*` from the filter value before judging it. A pattern with an inner wildcard, such as `-k TestAlpha*Beta`, therefore becomes the literal `TestAlphaBeta`. No file holds that name, so the check gives a false \"no file in the tree holds TestAlphaBeta\" warning. The function's own comment says a pattern is not judged. Only a leading or trailing `*` is a plain substring match, so only those are dropped. An inner `*` makes the value a pattern."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/check/lines.go:225-243`\n- `internal/check/lines_test.go:133-173`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCheckLineTargets: extend the existing test with Check commands `go test ./... -run 'TestMis*Name'` and `python -m unittest -k mis*name`, where no file holds either literal. Neither command may produce a \"no file in the tree holds\" warning. The existing expected lines must not change. This fails today: the first filter reduces to TestMisName and the second to misname, and each gets a warning.\n- TestTestNamePieces (new, in `internal/check/lines_test.go`), table-driven on `testNamePieces`:\n  - `TestA` gives [TestA]\n  - `^TestA$` gives [TestA]\n  - `TestA*` gives [TestA]\n  - `*TestA` gives [TestA]\n  - `TestA|TestB` gives [TestA TestB]\n  - `TestA/sub` gives [TestA]\n  - `TestA*B` gives none\n  - `A*B|C` gives none\n  - `TestA*B|TestC` gives none\n  - `Test A` gives none"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `testNamePieces` in `internal/check/lines.go`, stop removing every `*` from the whole value. Keep stripping a leading `^` and a trailing `$` from the value, then split on `|` and cut each part at the first `/` as now.\n2. For each piece, trim leading and trailing `*` with `strings.Trim(piece, \"*\")`. If the piece still contains `*`, return nil: it is a pattern and is not judged. Then apply the existing identifier-and-letter test. A piece that is empty after trimming still fails that test and returns nil.\n3. Update the doc comment of `testNamePieces`: a leading or trailing `*` is dropped, an inner `*` makes the value a pattern.\n4. Add the two commands to `TestCheckLineTargets` and add `TestTestNamePieces` in `internal/check/lines_test.go`. Write them first and confirm they fail.\n5. `docs/` does not describe the filter, so there is no behaviour doc to update."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Check command with -run or -k and an inner-wildcard name such as TestMis*Name gets no \"no file in the tree holds\" warning, while leading or trailing * names are still judged.\n\n- `go -C DIR test -run TestCheckLineTargets ./internal/check/`\n- `go -C DIR test -run TestTestNamePieces ./internal/check/`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
