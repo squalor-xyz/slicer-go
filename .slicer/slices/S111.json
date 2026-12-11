@@ -1,0 +1,39 @@
+{
+  "id": "S111",
+  "title": "Cut duplicate tests in cmd/slicer and internal/cli",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Filed by S106, the S81 audit of cmd/slicer and internal/cli. Both packages have under 10 cuts, so they share one child."
+    },
+    {
+      "heading": "Files",
+      "body": "- `cmd/slicer/main_test.go`\n- `internal/cli/stats_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None new; `TestVersion_LdflagsStamp_Printed`, `TestStatus_Percent`, `TestStats_Text` and the rest of `go test ./cmd/slicer/ ./internal/cli/` must still pass."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `cmd/slicer/main_test.go`: delete `TestMain_Version_PrintsVersion`; `main_test.go:TestVersion_LdflagsStamp_Printed` runs the built binary through main with --version and checks the printed line, and `internal/cli/dispatch_test.go:TestDispatch_VersionAndAbout` pins the unstamped \"slicer 0.0.0-dev\" text. Drop the `io` import, left unused.\n2. `internal/cli/stats_test.go`: delete `TestStats_PercentRoundsHalfToEven`; stats and status share one census percent (`status.go`, census), whose half-to-even rounding `status_test.go:TestStatus_Percent` verifies (12% and 38% of 8), and `stats_test.go:TestStats_Text` pins the stats line format with 12%. No helper becomes unused."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- The two tests are gone and every covering test named above still exists and passes.\n\nCommands:\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l internal cmd parity)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

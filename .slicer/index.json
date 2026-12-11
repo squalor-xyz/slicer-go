@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 109,
+  "next_id": 112,
   "preamble": "",
   "passes": [],
   "items": [
@@ -5941,7 +5941,7 @@
       "id": "S106",
       "title": "Audit and file test cuts for cmd/slicer and internal/cli",
       "short_title": "Audit and file test cuts for cmd/slicer and internal/cli",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -5994,6 +5994,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S111",
+      "title": "Cut duplicate tests in cmd/slicer and internal/cli",
+      "short_title": "Cut duplicate tests in cmd/slicer and internal/cli",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "S81",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
