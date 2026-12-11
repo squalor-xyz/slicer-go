@@ -360,6 +360,9 @@ Warnings, in no case failures:
 - Changelog spec lines that add an entry by hand or quote `--text` wrongly.
 - Check-line unittest counts that the tree's tests contradict.
 - Empty required sections and Files anchors.
+- An Implement section that names another live slice's id as a whole word
+  when the slice does not reach it through `depends_on`
+  (`ImplementDependencyWarnings`, using `graph.Reaches`).
 - Last, a `relay_contract` pin that differs from the served contract
   (`prose.PinMismatch`).
 

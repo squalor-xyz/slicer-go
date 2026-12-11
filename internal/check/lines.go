@@ -8,7 +8,10 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
+	"github.com/squalor-xyz/slicer-go/internal/graph"
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/paths"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
@@ -710,6 +713,83 @@ func FailingTestFileWarnings(st *store.State) ([]string, error) {
 		}
 	}
 	return lines, nil
+}
+
+// ImplementDependencyWarnings returns one advisory line per live slice whose
+// Implement section names another live item's id as a whole word (case
+// sensitive, not beside a letter, digit or _) when the slice does not reach
+// that item through depends_on. Other sections are not judged, nor is the
+// slice's own id. Lines come in item order, then in order of appearance.
+func ImplementDependencyWarnings(st *store.State) ([]string, error) {
+	skip := skipStatuses(st)
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		section := sl.Section("Implement")
+		if section == nil {
+			continue
+		}
+		body := section.Body
+		type hit struct {
+			pos int
+			id  string
+		}
+		var hits []hit
+		seen := map[string]bool{}
+		for m := range st.Index.Items {
+			other := &st.Index.Items[m]
+			if other.ID == item.ID || skip[other.Status] || seen[other.ID] {
+				continue
+			}
+			pos := wholeWord(body, other.ID)
+			if pos < 0 {
+				continue
+			}
+			seen[other.ID] = true
+			if !graph.Reaches(st.Index, item.ID, other.ID) {
+				hits = append(hits, hit{pos, other.ID})
+			}
+		}
+		slices.SortStableFunc(hits, func(a, b hit) int { return a.pos - b.pos })
+		for _, h := range hits {
+			lines = append(lines, item.ID+" / Implement: names "+h.id+" but does not depend on it; record it with slicer set "+
+				item.ID+" --depends-on "+h.id)
+		}
+	}
+	return lines, nil
+}
+
+// wholeWord returns the index of the first occurrence of word in text that has
+// no letter, digit or _ on either side, or -1.
+func wholeWord(text, word string) int {
+	if word == "" {
+		return -1
+	}
+	isWord := func(r rune) bool { return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r) }
+	for from := 0; ; {
+		i := strings.Index(text[from:], word)
+		if i < 0 {
+			return -1
+		}
+		i += from
+		end := i + len(word)
+		before, _ := utf8.DecodeLastRuneInString(text[:i])
+		after, _ := utf8.DecodeRuneInString(text[end:])
+		if (i == 0 || !isWord(before)) && (end == len(text) || !isWord(after)) {
+			return i
+		}
+		from = i + 1
+	}
 }
 
 // FilesDirWarnings returns one advisory line per directory path (a files_section

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
@@ -67,6 +68,7 @@ func specProject(t *testing.T, config string, specs ...spec) (*store.State, stri
 			it.Status = s.status
 		}
 		it.HasSlice = s.sections != nil
+		it.DependsOn = s.deps
 		items = append(items, it)
 	}
 	writeIndex(t, root, items...)
@@ -91,6 +93,7 @@ func specProject(t *testing.T, config string, specs ...spec) (*store.State, stri
 type spec struct {
 	id, status string
 	sections   [][2]string
+	deps       []string
 }
 
 func ids(st *store.State) []string {
@@ -564,5 +567,86 @@ func TestCheckReportsFailingTestFileWarning(t *testing.T) {
 	}
 	if slices.Contains(report.Problems, line) {
 		t.Errorf("problems %q hold the warning", report.Problems)
+	}
+}
+
+func impl(body string) [][2]string { return [][2]string{{"Implement", body}} }
+
+// TestImplementDependencyWarnings: an Implement that names another live slice
+// the slice does not reach through depends_on gives one line with the fix.
+func TestImplementDependencyWarnings(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: impl("1. do it")},
+		spec{id: "S02", sections: impl("1. rely on S01 and S01 again")},
+	)
+	got, err := ImplementDependencyWarnings(st)
+	want := []string{"S02 / Implement: names S01 but does not depend on it; record it with slicer set S02 --depends-on S01"}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q, %v; want %q", got, err, want)
+	}
+}
+
+// TestImplementDependencyWarningsOrder: lines follow the order the ids appear
+// in the body, and an id beside non-ASCII punctuation still counts.
+func TestImplementDependencyWarningsOrder(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: impl("x")},
+		spec{id: "S02", sections: impl("x")},
+		spec{id: "S03", sections: impl("rely on “S02” and the rule—S01—first")},
+	)
+	got, err := ImplementDependencyWarnings(st)
+	want := []string{
+		"S03 / Implement: names S02 but does not depend on it; record it with slicer set S03 --depends-on S02",
+		"S03 / Implement: names S01 but does not depend on it; record it with slicer set S03 --depends-on S01",
+	}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q, %v; want %q", got, err, want)
+	}
+}
+
+// TestCheckReportsImplementDependencyWarning: Run lists the line among the
+// warnings, not the problems, and the report still passes.
+func TestCheckReportsImplementDependencyWarning(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: impl("x")},
+		spec{id: "S02", sections: impl("rely on S01")},
+	)
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := "S02 / Implement: names S01 but does not depend on it; record it with slicer set S02 --depends-on S01"
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+	if slices.Contains(report.Problems, line) {
+		t.Errorf("problems %q hold the warning", report.Problems)
+	}
+	for _, p := range report.Problems {
+		if strings.Contains(p, "Implement: names") {
+			t.Errorf("problem %q", p)
+		}
+	}
+}
+
+// TestImplementDependencyWarningsNoWarning: no line for a direct or transitive
+// dependency, the slice's own id, a done or retired item, an id inside a longer
+// word, an id outside Implement, or a slice without Implement.
+func TestImplementDependencyWarningsNoWarning(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: impl("see S01 itself")},
+		spec{id: "S02", deps: []string{"S01"}, sections: impl("uses S01")},
+		spec{id: "S03", deps: []string{"S01"}, sections: impl("nothing")},
+		spec{id: "S04", deps: []string{"S03"}, sections: impl("uses S01")},
+		spec{id: "S05", status: "done", sections: impl("x")},
+		spec{id: "S06", status: "retired", sections: impl("x")},
+		spec{id: "S07", sections: impl("uses S05 and S06")},
+		spec{id: "S08", sections: impl("uses S011, XS01, S01x, S01_a, s01")},
+		spec{id: "S09", sections: [][2]string{{"Why", "needs S01"}, {"Implement", "none"}}},
+		spec{id: "S10", sections: [][2]string{{"Why", "needs S01"}}},
+	)
+	got, err := ImplementDependencyWarnings(st)
+	if err != nil || len(got) != 0 {
+		t.Errorf("got %q, %v; want none", got, err)
 	}
 }

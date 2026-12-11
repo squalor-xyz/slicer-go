@@ -170,6 +170,7 @@ func Run(st *store.State) (*Report, map[string][]byte, *render.Diff, error) {
 		func() ([]string, error) { return FilesAnchorWarnings(st) },
 		func() ([]string, error) { return FilesDirWarnings(st) },
 		func() ([]string, error) { return FailingTestFileWarnings(st) },
+		func() ([]string, error) { return ImplementDependencyWarnings(st) },
 	} {
 		lines, err := more()
 		if err != nil {

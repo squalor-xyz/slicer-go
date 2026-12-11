@@ -44,6 +44,28 @@ func knownEdges(ix *model.Index) ([]string, map[string][]string) {
 	return order, edges
 }
 
+// Reaches reports whether from depends on to, directly or through other
+// items. It follows depends_on edges to known items and is safe on cycles.
+func Reaches(ix *model.Index, from, to string) bool {
+	_, edges := knownEdges(ix)
+	seen := map[string]bool{from: true}
+	stack := []string{from}
+	for len(stack) > 0 {
+		cur := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		for _, d := range edges[cur] {
+			if d == to {
+				return true
+			}
+			if !seen[d] {
+				seen[d] = true
+				stack = append(stack, d)
+			}
+		}
+	}
+	return false
+}
+
 // Dangling returns (item, missing dependency) pairs, in item order.
 func Dangling(ix *model.Index) [][2]string {
 	known := lookup(ix)

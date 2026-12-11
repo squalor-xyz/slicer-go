@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-107 items · — 9 · done 78 · later 2 · retired 18
+107 items · — 8 · done 79 · later 2 · retired 18
 
 ## v1.25
 
@@ -53,7 +53,7 @@
 | 20 | [S97](slices/S97.md) | skip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split |  | - |  |  | done |
 | 21 | [S98](slices/S98.md) | slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404) |  | - |  |  | done |
 | 22 | [S99](slices/S99.md) | have `slicer find` search item notes, or say that it does not |  | - |  |  | done |
-| 23 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it | M | - | internal/check |  | — |
+| 23 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it | M | - | internal/check |  | done |
 | 24 | [S101](slices/S101.md) | keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice |  | - |  |  | — |
 | 25 | [S102](slices/S102.md) | write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on | S | - | internal/check |  | done |
 | 26 | [S103](slices/S103.md) | warn at spec time when a Files directory path does not exist in the tree |  | - |  |  | done |
