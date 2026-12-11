@@ -5351,7 +5351,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "28add356-fb5b-4d93-b450-186be708d863",
+          "kind": "",
+          "text": "**2026-12-11** — Owner default taken 2026-12-11: --limit N keeps the newest N shown oldest first; flag --oldest-first.",
+          "created_at": "2026-12-11T22:10:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -5596,7 +5611,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6b950a10-e06f-479d-9692-522004276f97",
+          "kind": "",
+          "text": "**2026-12-11** — Owner default taken 2026-12-11: start --render skips roadmap renders.",
+          "created_at": "2026-12-11T22:10:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -5624,7 +5654,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "544944c4-22e9-45a0-891e-081da1c4b33d",
+          "kind": "",
+          "text": "**2026-12-11** — Owner default taken 2026-12-11: lint only (no prompt line); fixed list of main base names.",
+          "created_at": "2026-12-11T22:10:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",

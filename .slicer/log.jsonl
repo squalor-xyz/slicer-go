@@ -1200,3 +1200,6 @@
 {"when": "2026-12-11T22:08:23Z", "item": "S105", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T22:08:23Z", "item": "S106", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T22:08:23Z", "item": "S107", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T22:10:03Z", "item": "S95", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: --limit N keeps the newest N", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:10:03Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: start --render skips roadmap", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:10:03Z", "item": "S102", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: lint only (no prompt line); ", "by": "Jon Robbins"}
