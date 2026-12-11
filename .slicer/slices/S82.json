@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s461 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s461`."
+      "body": "Ported from Python slicer s461 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original Why:\n\n*Proposed.* Evidence:\n\n- `slicer list --json --lean` printed 85,139 bytes for the ork project on 2026-11-12 (360 items, 68 open).\n- ork's reviewer and architect prompts read it to judge direction (`ork/internal/roles/prompts/reviewer.md:42`).\n- `plan_parallel` (`src/slicer/queries.py:455`) already reads each item's Files paths.\n- ork filters in its own code (ork key `wfr-direction-digest`), so this item is optional for ork. It helps relays that run without ork.\n\nNo open owner question."
     },
     {
       "heading": "Files",

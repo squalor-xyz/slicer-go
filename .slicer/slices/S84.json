@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s471 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s471`."
+      "body": "Ported from Python slicer s471 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original Why:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S240, project ork, item S240:\n\nhave `slicer show --lean` list the manifest path or the open Q-ids a spec cites, so a checker can read them\n\nEvidence: S240 cites Q-S1 to Q-S5 \"in the manifest\" and the manifest was not readable from the worktree"
     },
     {
       "heading": "Files",

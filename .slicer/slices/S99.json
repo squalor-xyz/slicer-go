@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s564 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s564`."
+      "body": "Ported from Python slicer s564 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original Why:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S59, S60, S61, project slicer-go, item :\n\nhave `slicer find` search item notes, or say that it does not\n\nEvidence: `slicer find \"next --show\" --json --lean` returned only S15, although a note on S16 contains \"next --show\""
     },
     {
       "heading": "Files",

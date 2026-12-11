@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s549 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s549`."
+      "body": "Ported from Python slicer s549 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original Why:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261205-151658-258b4120, project ork, item S1007:\n\nskip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split\n\nEvidence: slicer check warns \"S1007 / Check: Commands: is not a command (in `Commands:`)\" for a backticked word in an Acceptance criteria entry, which ork reads as prose."
     },
     {
       "heading": "Files",

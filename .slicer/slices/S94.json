@@ -12,19 +12,19 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s536 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s536`."
+      "body": "Ported from Python slicer s536 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original Why:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261204-174538-ab0562ba, project ork, item S987:\n\ngive relay-roles rule-edit a --file option, as slicer edit has, so a rule text with an apostrophe can be passed without double quotes\n\nEvidence: u10 holds \"ork's\"; slicer relay-roles rule-edit --help lists only id and text positionals"
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/commands.go:312`\n- `internal/cli/relay.go:292-297`\n- `internal/cli/relay_test.go`\n- `docs/commands.md:395`\n- `docs/agents.md:92`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "All of these are new tests in `internal/cli/relay_test.go`. They use the existing helpers `rolesProject`, `rolesPath`, `writeFile`, `run`, `readFile`, `slicerTree`, `unchangedTree` and `schema2Matrix`.\n- TestRuleEdit_File_SetsText: `relay-roles rule-edit ID --file F` takes the text from the file, in a file that holds an apostrophe. It exits 0, prints `edited ID`, and the rule in the matrix has that text. Trailing newlines in the file are stripped.\n- TestRuleEdit_TextAndFile_Refused: giving both the positional text and `--file` exits with a usage error that says to give the text with exactly one of the two. The tree is unchanged.\n- TestRuleEdit_NoText_Refused: giving neither the text nor `--file` exits with a usage error and leaves the tree unchanged.\n- TestRuleEdit_File_Missing: a `--file` that does not exist fails with a non-zero exit and leaves the tree unchanged.\n- TestRuleEdit_PositionalText_StillWorks: `rule-edit ID \"Changed rule.\"` still edits the rule, with the same output as before."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/commands.go:312`, change the `rule-edit` command to `cmd(\"rule-edit\", writes(opt(\"--file\")), pos(\"id\", \"\"), pos(\"text\", \"?\"))`. This makes the text positional optional, as `pos(\"file\", \"?\")` does at line 100.\n2. In `internal/cli/relay.go`, add a helper `ruleEditText(ctx)`. It follows `bodyFrom` in `internal/cli/track.go:563`.\n   - If both the positional text and `--file` are given, or neither, it returns `usageError(\"give the rule text with exactly one of TEXT or --file FILE\")`.\n   - For `--file` it reads the file with `readUserFile` and strips trailing newlines with `strings.TrimRight(text, \"\\n\")`.\n   - A read error is returned as it is.\n   - All refusals happen before the project loads.\n3. In `runRuleEdit` (`internal/cli/relay.go:292`), call the helper once before `roleEdit`, and pass the resulting text to `ops.PlanRuleEdit`. Leave `internal/ops` unchanged.\n4. In `docs/commands.md:395`, change the `rule-edit` row to name `--file`, for example \"Change a rule: text argument or `--file`\". In `docs/agents.md` near line 92, add one sentence saying `rule-edit` can read the text from `--file`, which avoids shell quoting.\n5. Write the tests first, then run the focused checks and the full suite."
     },
     {
       "heading": "Check",

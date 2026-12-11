@@ -4465,7 +4465,22 @@
       "status": "later",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7b3518d2-834b-45d1-954a-bbcc370a2f0b",
+          "kind": "note",
+          "text": "**2026-12-11** — Owner 2026-12-11: slicer-go is primary and Python parity is frozen at 1.24.0; the earlier hold (port only behaviour Python has landed) no longer applies. Define the behaviour Go-first.",
+          "created_at": "2026-12-11T12:59:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -4499,6 +4514,20 @@
           "kind": "note",
           "text": "**2026-12-11** — Python duplicates s548 and 25 others (retired there 2026-12-11) ask for this same check-output limit.",
           "created_at": "2026-12-11T12:30:46Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "57611b72-9d10-44f8-ab95-ecd4637d05f0",
+          "kind": "note",
+          "text": "**2026-12-11** — Owner 2026-12-11: slicer-go is primary and Python parity is frozen at 1.24.0; the earlier hold (port only behaviour Python has landed) no longer applies. Define the behaviour Go-first.",
+          "created_at": "2026-12-11T12:59:24Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",

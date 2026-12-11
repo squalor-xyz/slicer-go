@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s534 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s534`."
+      "body": "Ported from Python slicer s534 (dedupe 2026-12-11; slicer-go is now primary, Python parity frozen at 1.24.0, so this is Go-first behaviour). Original Why:\n\nThe reviewer reported this as tool feedback (deterministic-check) on slicer in ork run ork-20261204-171013-bbeb481e, project slicer-go, item S10:\n\nflag a slice whose Failing tests names a test missing from the Files test file at review time\n\nEvidence: slice lists TestVcs_NotARepo_Cached; vcs_test.go:145 defines TestVcs_NotARepo_NotCached"
     },
     {
       "heading": "Files",
