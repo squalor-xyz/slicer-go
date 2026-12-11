@@ -1,0 +1,39 @@
+{
+  "id": "S102",
+  "title": "write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s592 (dedupe 2026-12-11; owner: slicer-go becomes primary). Read the original with `slicer --root ../slicer show s592`."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

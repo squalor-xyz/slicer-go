@@ -870,3 +870,70 @@
 {"when": "2026-12-10T12:47:53Z", "item": "S81", "action": "add", "from": "", "to": "open", "note": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones"}
 {"when": "2026-12-10T12:47:53Z", "item": "S81", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T12:47:53Z", "item": "S81", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:30:38Z", "item": "S82", "action": "add", "from": "", "to": "open", "note": "list --touching PATH: open items whose Files name a path"}
+{"when": "2026-12-11T12:30:39Z", "item": "S83", "action": "add", "from": "", "to": "open", "note": "have the merge of main into a slice branch check that every item marked as having a slice still has its slice file, so a missing scaffold is caught before a land round and needs no model repair"}
+{"when": "2026-12-11T12:30:39Z", "item": "S84", "action": "add", "from": "", "to": "open", "note": "have `slicer show --lean` list the manifest path or the open Q-ids a spec cites, so a checker can read them"}
+{"when": "2026-12-11T12:30:39Z", "item": "S85", "action": "add", "from": "", "to": "open", "note": "check that each adj id a slice cites has a title matching the decision it is cited for"}
+{"when": "2026-12-11T12:30:40Z", "item": "S86", "action": "add", "from": "", "to": "open", "note": "flag a slice whose Not in this slice boundary names scope that an owner note on the same slice merged in"}
+{"when": "2026-12-11T12:30:40Z", "item": "S87", "action": "add", "from": "", "to": "open", "note": "flag a spec Implement step whose stated reason contradicts the code path, e.g. a claim about which ipc code changes CLI output"}
+{"when": "2026-12-11T12:30:40Z", "item": "S88", "action": "add", "from": "", "to": "open", "note": "Flag spec text that quotes a list's last element when the cited file shows a later element"}
+{"when": "2026-12-11T12:30:41Z", "item": "S89", "action": "add", "from": "", "to": "open", "note": "name in the slice spec the tests that hold literal copies of a list the slice changes, or have the spec checker flag them"}
+{"when": "2026-12-11T12:30:41Z", "item": "S90", "action": "add", "from": "", "to": "open", "note": "check's -k test-name warning mishandles a pattern with an inner wildcard"}
+{"when": "2026-12-11T12:30:41Z", "item": "S91", "action": "add", "from": "", "to": "open", "note": "keep a column-0 # line inside a fenced block in a section body instead of reading it as a heading"}
+{"when": "2026-12-11T12:30:42Z", "item": "S92", "action": "add", "from": "", "to": "open", "note": "flag a slice whose owner note decides a renamed test or a wider scope that its Failing tests or Implement text does not yet carry"}
+{"when": "2026-12-11T12:30:42Z", "item": "S93", "action": "add", "from": "", "to": "open", "note": "flag a slice whose Failing tests names a test missing from the Files test file at review time"}
+{"when": "2026-12-11T12:30:42Z", "item": "S94", "action": "add", "from": "", "to": "open", "note": "give relay-roles rule-edit a --file option, as slicer edit has, so a rule text with an apostrophe can be passed without double quotes"}
+{"when": "2026-12-11T12:30:43Z", "item": "S95", "action": "add", "from": "", "to": "open", "note": "let `slicer log --item ID --json` take an oldest-first option, so tests and specs that check action order need not reverse the list"}
+{"when": "2026-12-11T12:30:43Z", "item": "S96", "action": "add", "from": "", "to": "open", "note": "let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded"}
+{"when": "2026-12-11T12:30:43Z", "item": "S97", "action": "add", "from": "", "to": "open", "note": "skip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split"}
+{"when": "2026-12-11T12:30:44Z", "item": "S98", "action": "add", "from": "", "to": "open", "note": "slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404)"}
+{"when": "2026-12-11T12:30:44Z", "item": "S99", "action": "add", "from": "", "to": "open", "note": "have `slicer find` search item notes, or say that it does not"}
+{"when": "2026-12-11T12:30:44Z", "item": "S100", "action": "add", "from": "", "to": "open", "note": "warn when a spec's Implement names another open slice's work and the slice records no dependency on it"}
+{"when": "2026-12-11T12:30:45Z", "item": "S101", "action": "add", "from": "", "to": "open", "note": "keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice"}
+{"when": "2026-12-11T12:30:45Z", "item": "S102", "action": "add", "from": "", "to": "open", "note": "write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on"}
+{"when": "2026-12-11T12:30:45Z", "item": "S103", "action": "add", "from": "", "to": "open", "note": "warn at spec time when a Files directory path does not exist in the tree"}
+{"when": "2026-12-11T12:30:46Z", "item": "S75", "action": "note", "from": "", "to": "", "note": "Python duplicates s548 and 25 others (retired there 2026-12-", "by": "Jon Robbins"}
+{"when": "2026-12-11T12:31:03Z", "item": "S82", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:03Z", "item": "S82", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:03Z", "item": "S83", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:03Z", "item": "S83", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:03Z", "item": "S84", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:04Z", "item": "S84", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:04Z", "item": "S85", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:04Z", "item": "S85", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:04Z", "item": "S86", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:04Z", "item": "S86", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:04Z", "item": "S87", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:04Z", "item": "S87", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:04Z", "item": "S88", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:05Z", "item": "S88", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:05Z", "item": "S89", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:05Z", "item": "S89", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:05Z", "item": "S90", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:05Z", "item": "S90", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:05Z", "item": "S91", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:05Z", "item": "S91", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:05Z", "item": "S92", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:05Z", "item": "S92", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:06Z", "item": "S93", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:06Z", "item": "S93", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:06Z", "item": "S94", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:06Z", "item": "S94", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:06Z", "item": "S95", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:06Z", "item": "S95", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:06Z", "item": "S96", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:06Z", "item": "S96", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:06Z", "item": "S97", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:07Z", "item": "S97", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:07Z", "item": "S98", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:07Z", "item": "S98", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:07Z", "item": "S99", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:07Z", "item": "S99", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:07Z", "item": "S100", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:07Z", "item": "S100", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:07Z", "item": "S101", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:08Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:08Z", "item": "S102", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:08Z", "item": "S102", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T12:31:08Z", "item": "S103", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:31:08Z", "item": "S103", "action": "edit", "from": "", "to": "", "note": "Why"}
