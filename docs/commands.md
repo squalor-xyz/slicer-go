@@ -157,9 +157,9 @@ claim names the worktree.
 - `show ID`: `--section NAME` (repeatable) prints those sections only;
   `--context` adds title, dependencies and boundary to them. `--notes-kind`,
   `--min-trust` and `--notes-budget` select notes.
-- `find PATTERN`: searches `id`, `title`, `short_title`, `findings` and `body`;
-  `--in` names a comma-separated subset. `--title-exact TITLE` matches a whole
-  title instead.
+- `find PATTERN`: searches `id`, `title`, `short_title`, `findings`, `body` and
+  `notes` (the note text `show` displays); `--in` names a comma-separated
+  subset. `--title-exact TITLE` matches a whole title instead.
 - `deps [ID]`: `--format mermaid` prints a diagram; `--overlap ID ID ...`
   prints the files each pair of items shares.
 - `log`: `--item`, `--action` and `--by` (all repeatable), `--since` and

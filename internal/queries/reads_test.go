@@ -43,6 +43,52 @@ func TestFind_FirstFieldAndSnippet(t *testing.T) {
 	if hits, _ := Find(st, []string{"title"}, "ÄRGER"); len(hits) != 1 || hits[0].Snippet != "Ärger with the parser" {
 		t.Fatalf("casefolded title hit = %v", hits)
 	}
+	// Notes are searched last, with or without a slice file, and casefolded.
+	two.NoteRecords = []model.NoteRecord{{ID: "n1", Text: "A Note about the PARSER"}}
+	three := item("S03", 2, 2)
+	three.Title = "Parser title"
+	three.NoteRecords = []model.NoteRecord{{ID: "n2", Text: "parser note"}}
+	four := item("S04", 2, 2)
+	four.Title = "No slice"
+	four.NoteRecords = []model.NoteRecord{{ID: "n3", Text: "Only the Pärser here, nothing else"}}
+	st = project(t, "{}\n", nil, []model.Item{one, two, three, four}, model.Slice{ID: "S02", Title: "Other",
+		Boundary: "**B**", Sections: []model.Section{{Heading: "Why", Body: "nothing"}}})
+	hits, err = Find(st, FindFields, "PARSER")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = nil
+	for _, h := range hits {
+		got = append(got, [3]string{h.Item.ID, h.Field, h.Snippet})
+	}
+	want = [][3]string{
+		{"S01", "title", "Ärger with the parser"},
+		{"S02", "notes", "A Note about the PARSER"},
+		{"S03", "title", "Parser title"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("hits with notes = %q; want %q", got, want)
+	}
+	hits, err = Find(st, []string{"notes"}, "parser")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = nil
+	for _, h := range hits {
+		got = append(got, [3]string{h.Item.ID, h.Field, h.Snippet})
+	}
+	want = [][3]string{
+		{"S02", "notes", "A Note about the PARSER"},
+		{"S03", "notes", "parser note"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("notes-only hits = %q; want %q", got, want)
+	}
+	// An item without a slice file is searched too.
+	hits, err = Find(st, []string{"notes"}, "PÄRSER")
+	if err != nil || len(hits) != 1 || hits[0].Item.ID != "S04" || hits[0].Field != "notes" {
+		t.Fatalf("slice-less note hits = %v, %v", hits, err)
+	}
 	// The ellipsis marks any cut, even of one code point at either end.
 	for _, c := range []struct {
 		text             string

@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-107 items · — 18 · done 70 · later 2 · retired 17
+107 items · — 17 · done 71 · later 2 · retired 17
 
 ## v1.25
 
@@ -52,7 +52,7 @@
 | 19 | [S96](slices/S96.md) | let slicer edit --text accept an escaped apostrophe or read the body from stdin so Files text need not be reworded |  | - |  |  | done |
 | 20 | [S97](slices/S97.md) | skip backticked spans in a Check section's Acceptance criteria block in slicer's Check lint, matching ork's adj 448 split |  | - |  |  | done |
 | 21 | [S98](slices/S98.md) | slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404) |  | - |  |  | done |
-| 22 | [S99](slices/S99.md) | have `slicer find` search item notes, or say that it does not |  | - |  |  | — |
+| 22 | [S99](slices/S99.md) | have `slicer find` search item notes, or say that it does not |  | - |  |  | done |
 | 23 | [S100](slices/S100.md) | warn when a spec's Implement names another open slice's work and the slice records no dependency on it |  | - |  |  | — |
 | 24 | [S101](slices/S101.md) | keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice |  | - |  |  | — |
 | 25 | [S102](slices/S102.md) | write Check gates that diff against the merge base instead of `main` by name, so they don't fail after main moves on |  | - |  |  | — |

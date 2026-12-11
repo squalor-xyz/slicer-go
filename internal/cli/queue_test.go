@@ -310,8 +310,26 @@ func TestFind_MatchesBody(t *testing.T) {
 	expectRun(t, 0, "no matching items\n", "", "find", "needle", "--root", root, "--in", "title")
 	expectRun(t, 0, `[{"id":"S02","title":"Two waits","status":"open","has_slice":false,"match":{"field":"title","snippet":"Two waits"}}]`+"\n", "",
 		"find", "--title-exact", "Two waits", "--root", root, "--json", "--lean")
-	expectRun(t, 2, "", "slicer: unknown --in field(s): nope; choose from id, title, short_title, findings, body\n",
+	expectRun(t, 2, "", "slicer: unknown --in field(s): nope; choose from id, title, short_title, findings, body, notes\n",
 		"find", "x", "--in", "nope", "--root", root)
+
+	// A needle only in an item's note (S02 has no slice) matches in notes.
+	mustRun(t, "note", "S02", "--text", "see the ZEBRA crossing", "--owner", "ann", "--root", root)
+	out := mustRun(t, "find", "zebra", "--root", root)
+	// The note text starts with the day it was written, so match around it.
+	if !strings.HasPrefix(out, "  1! S02   —       -          -      22    -         Two\n      matched in notes: ") ||
+		!strings.HasSuffix(out, " — see the ZEBRA crossing\n! waits on a dependency not yet met: S02 (S01)\n") {
+		t.Fatalf("find output = %q; want the S02 row and a matched in notes line", out)
+	}
+	if only := mustRun(t, "find", "zebra", "--root", root, "--in", "notes"); only != out {
+		t.Fatalf("--in notes output = %q; want %q", only, out)
+	}
+	expectRun(t, 0, "no matching items\n", "", "find", "zebra", "--root", root, "--in", "body")
+	js := mustRun(t, "find", "zebra", "--root", root, "--json", "--lean")
+	if !strings.HasPrefix(js, `[{"id":"S02","title":"Two waits","status":"open","has_slice":false,"match":{"field":"notes","snippet":"`) ||
+		!strings.HasSuffix(js, " — see the ZEBRA crossing\"}}]\n") {
+		t.Fatalf("find --json output = %q; want a notes match", js)
+	}
 }
 
 // sections lists the configured section names, marking the required ones.

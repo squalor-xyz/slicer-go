@@ -125,7 +125,7 @@ func Require(ix *model.Index, id string) (*model.Item, error) {
 }
 
 // FindFields are the fields find searches, in scope order.
-var FindFields = []string{"id", "title", "short_title", "findings", "body"}
+var FindFields = []string{"id", "title", "short_title", "findings", "body", "notes"}
 
 // FindHit is one item find matched: the first field that holds the needle
 // and a one-line snippet around the hit.
@@ -142,7 +142,8 @@ func textValue(v jsonio.Value) string {
 }
 
 // fieldText is the searchable text of one field. body is the slice prose:
-// boundary, lead, then every section heading and body.
+// boundary, lead, then every section heading and body. notes is the note
+// text show displays, one note per line.
 func fieldText(st *store.State, it *model.Item, field string) (string, error) {
 	switch field {
 	case "id":
@@ -153,6 +154,8 @@ func fieldText(st *store.State, it *model.Item, field string) (string, error) {
 		return textValue(it.ShortTitle), nil
 	case "findings":
 		return textValue(it.Findings), nil
+	case "notes":
+		return strings.Join(it.Notes(), "\n"), nil
 	}
 	sl, ok, err := st.Slices.Get(it.ID)
 	if err != nil || !ok {
