@@ -309,7 +309,7 @@ func Root() *Command {
 			cmd("remove", writes(), pos("id", "")),
 			cmd("move", writes(opt("--before").meta("ID"), on("--last")), pos("id", "")),
 			cmd("rule-add", writes(), pos("text", "")),
-			cmd("rule-edit", writes(), pos("id", ""), pos("text", "")),
+			cmd("rule-edit", writes(opt("--file")), pos("id", ""), pos("text", "?")),
 			cmd("rule-remove", writes(), pos("id", "")),
 			cmd("apply", writes(opt("--file"), on("--stdin"), on("--dry-run"))),
 		),

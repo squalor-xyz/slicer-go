@@ -267,6 +267,79 @@ func TestRoleSet_Unchanged_WritesNothing(t *testing.T) {
 	unchangedTree(t, root, before, "a set that changes nothing")
 }
 
+// ruleEditProject is a project with the schema 2 matrix, whose rule u1 reads
+// "Rule.".
+func ruleEditProject(t *testing.T) string {
+	t.Helper()
+	root := rolesProject(t, small("S01"))
+	writeFile(t, rolesPath(root), schema2Matrix)
+	return root
+}
+
+// rule-edit --file takes the rule text from the file, so a text with an
+// apostrophe needs no shell quoting; trailing newlines are stripped.
+func TestRuleEdit_File_SetsText(t *testing.T) {
+	root := ruleEditProject(t)
+	text := filepath.Join(root, "rule.txt")
+	writeFile(t, text, "ork's rule.\n\n")
+	code, out, errOut := run(t, "relay-roles", "rule-edit", "u1", "--file", text, "--root", root)
+	if code != 0 || out != "edited u1\n" || errOut != "" {
+		t.Fatalf("rule-edit --file = %d, %q, %q", code, out, errOut)
+	}
+	if m := readFile(t, rolesPath(root)); !strings.Contains(m, "\"id\": \"u1\",\n      \"text\": \"ork's rule.\"\n") {
+		t.Errorf("relay-roles.json after rule-edit --file:\n%s", m)
+	}
+}
+
+// Both the text and --file, or neither, is a usage error before anything is
+// read or written.
+func TestRuleEdit_TextAndFile_Refused(t *testing.T) {
+	root := ruleEditProject(t)
+	text := filepath.Join(root, "rule.txt")
+	writeFile(t, text, "From file.\n")
+	before := slicerTree(t, root)
+	code, out, _ := run(t, "relay-roles", "rule-edit", "u1", "Positional.", "--file", text, "--json", "--root", root)
+	if code != 2 || errorCode(t, out) != "usage" || !strings.Contains(out, "exactly one of TEXT or --file FILE") {
+		t.Errorf("rule-edit with text and --file = %d, %q", code, out)
+	}
+	unchangedTree(t, root, before, "a rule-edit with both text and --file")
+}
+
+func TestRuleEdit_NoText_Refused(t *testing.T) {
+	root := ruleEditProject(t)
+	before := slicerTree(t, root)
+	code, out, _ := run(t, "relay-roles", "rule-edit", "u1", "--json", "--root", root)
+	if code != 2 || errorCode(t, out) != "usage" || !strings.Contains(out, "exactly one of TEXT or --file FILE") {
+		t.Errorf("rule-edit without text = %d, %q", code, out)
+	}
+	unchangedTree(t, root, before, "a rule-edit without text")
+}
+
+func TestRuleEdit_File_Missing(t *testing.T) {
+	root := ruleEditProject(t)
+	before := slicerTree(t, root)
+	code, out, errOut := run(t, "relay-roles", "rule-edit", "u1", "--file", filepath.Join(root, "absent.txt"), "--root", root)
+	if code == 0 || out != "" || !strings.Contains(errOut, "absent.txt") {
+		t.Errorf("rule-edit --file of a missing file = %d, %q, %q", code, out, errOut)
+	}
+	unchangedTree(t, root, before, "a rule-edit with a missing file")
+}
+
+// A guard that the positional form keeps working; it passes before --file
+// exists.
+//
+// ork:passes-on-base
+func TestRuleEdit_PositionalText_StillWorks(t *testing.T) {
+	root := ruleEditProject(t)
+	code, out, errOut := run(t, "relay-roles", "rule-edit", "u1", "Changed rule.", "--root", root)
+	if code != 0 || out != "edited u1\n" || errOut != "" {
+		t.Fatalf("rule-edit = %d, %q, %q", code, out, errOut)
+	}
+	if m := readFile(t, rolesPath(root)); !strings.Contains(m, "\"id\": \"u1\",\n      \"text\": \"Changed rule.\"\n") {
+		t.Errorf("relay-roles.json after rule-edit:\n%s", m)
+	}
+}
+
 // init --relay-roles writes the example matrix after the project, renders
 // it, and prints "wrote PATH"; a second init keeps the existing matrix.
 func TestInit_RelayRoles_WritesMatrix(t *testing.T) {

@@ -93,6 +93,9 @@ matrix and these options, never at the environment.
 It is all or nothing. A change set may name the revision it expects; a
 different one is refused with `stale_revision`.
 
+`relay-roles rule-edit` takes the new rule text as an argument, or reads it from
+`--file`, which avoids shell quoting (give one of the two, not both).
+
 ## Relay runs
 
 `slicer relay-run` records what happens in a relay, so you can follow it from

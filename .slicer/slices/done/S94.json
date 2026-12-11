@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/commands.go:312`\n- `internal/cli/relay.go:292-297`\n- `internal/cli/relay_test.go`\n- `docs/commands.md:395`\n- `docs/agents.md:92`"
+      "body": "- `internal/cli/commands.go:312` (in `Root`)\n- `internal/cli/relay.go:292-297` (`runRuleEdit`; `roleEdit` is at line 228)\n- `internal/cli/relay_test.go`\n- `docs/commands.md:395`\n- `docs/agents.md:92`"
     },
     {
       "heading": "Failing tests",

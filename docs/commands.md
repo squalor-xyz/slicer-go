@@ -392,7 +392,7 @@ Both GitHub commands need the `gh` program.
 | `slicer relay-roles remove` | Remove a row. |
 | `slicer relay-roles move` | Reorder: `--before ID` or `--last`. |
 | `slicer relay-roles rule-add` | Add a rule. |
-| `slicer relay-roles rule-edit` | Change a rule. |
+| `slicer relay-roles rule-edit` | Change a rule: text argument or `--file`. |
 | `slicer relay-roles rule-remove` | Remove a rule. |
 | `slicer relay-roles apply` | Apply a change set: `--file` or `--stdin`, `--dry-run`. |
 

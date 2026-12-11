@@ -289,10 +289,32 @@ func runRuleAdd(ctx *Context) (int, error) {
 	}, func(c *ops.RoleChange) string { return "added " + c.Rule.ID + "  " + c.Rule.Text })
 }
 
+// ruleEditText is the rule text of rule-edit: the TEXT argument, or the
+// content of --file with trailing newlines stripped. Exactly one must be
+// given; every refusal comes before the project loads.
+func ruleEditText(ctx *Context) (string, error) {
+	a := ctx.Args
+	if a.Has("text") == (a.String("file") != "") {
+		return "", usageError("give the rule text with exactly one of TEXT or --file FILE")
+	}
+	if a.Has("text") {
+		return a.String("text"), nil
+	}
+	text, err := readUserFile(a.String("file"))
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimRight(text, "\n"), nil
+}
+
 func runRuleEdit(ctx *Context) (int, error) {
 	a := ctx.Args
+	text, err := ruleEditText(ctx)
+	if err != nil {
+		return 0, err
+	}
 	return roleEdit(ctx, func(st *store.State) (*ops.RoleChange, error) {
-		return ops.PlanRuleEdit(st, a.String("id"), a.String("text"))
+		return ops.PlanRuleEdit(st, a.String("id"), text)
 	}, func(c *ops.RoleChange) string { return "edited " + c.ID })
 }
 
