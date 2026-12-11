@@ -5629,7 +5629,7 @@
       "title": "Cut duplicate tests in internal/ai",
       "short_title": "Cut duplicate tests in internal/ai",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,

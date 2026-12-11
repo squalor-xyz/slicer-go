@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: slicer check warns, without failing, when a live slice quotes a list on the same line as an anchored path (path:N or path:N-M) and the cited lines hold the quote head with a different last element; a matching quote, a missing file, an out-of-range anchor, a fenced quote and a done slice give no warning.\n\n- `go test -run TestAnchoredSpans ./internal/paths`\n- `go test -run TestStaleListQuoteWarnings ./internal/check`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",
