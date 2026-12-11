@@ -225,6 +225,38 @@ func TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget(t *testing.T) {
 	}
 }
 
+// TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst: a ..
+// in a dangling link's target applies to the directory the earlier components
+// resolve to, not to the target text, so sub/../y with sub -> far/inner is
+// far/y, as posixpath.realpath gives for Python's Path.resolve().
+func TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst(t *testing.T) {
+	base := resolved(t, t.TempDir())
+	if err := os.MkdirAll(filepath.Join(base, "far", "inner"), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join("far", "inner"), filepath.Join(base, "sub")); err != nil {
+		t.Skipf("symlinks are not available: %v", err)
+	}
+	// Join would clean the .. away, so the targets are written out.
+	sep := string(filepath.Separator)
+	if err := os.Symlink("sub"+sep+".."+sep+"y", filepath.Join(base, "dl")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(base+sep+"sub"+sep+".."+sep+"z", filepath.Join(base, "abs")); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ name, path, want string }{
+		{"relative target", filepath.Join(base, "dl", "x"), filepath.Join(base, "far", "y", "x")},
+		{"final component", filepath.Join(base, "dl"), filepath.Join(base, "far", "y")},
+		{"absolute target", filepath.Join(base, "abs", "x"), filepath.Join(base, "far", "z", "x")},
+	}
+	for _, c := range cases {
+		if got, err := resolve(c.path); err != nil || got != c.want {
+			t.Errorf("%s: resolve(%q) = %q, %v; want %q", c.name, c.path, got, err, c.want)
+		}
+	}
+}
+
 // TestStore_Resolve_DanglingSymlinkLoop_StaysAbsoluteClean: links that loop
 // leave the path absolute and clean.
 // ork:passes-on-base

@@ -123,14 +123,18 @@ func resolveMissing(abs string, hops int) (string, bool) {
 			if err != nil {
 				return "", false
 			}
+			start := filepath.VolumeName(target) + string(filepath.Separator)
 			if !filepath.IsAbs(target) {
-				dir, err := filepath.EvalSymlinks(filepath.Dir(here))
+				start, err = filepath.EvalSymlinks(filepath.Dir(here))
 				if err != nil {
 					return "", false
 				}
-				target = filepath.Join(dir, target)
 			}
-			return resolveMissing(filepath.Join(target, rest), hops+1)
+			walked, ok := walkTarget(start, target)
+			if !ok {
+				return "", false
+			}
+			return resolveMissing(filepath.Join(walked, rest), hops+1)
 		}
 		parent := filepath.Dir(here)
 		if parent == here {
@@ -139,6 +143,38 @@ func resolveMissing(abs string, hops int) (string, bool) {
 		rest = filepath.Join(filepath.Base(here), rest)
 		here = parent
 	}
+}
+
+// walkTarget follows a symlink target from start, which is an absolute,
+// symlink-free directory, one component at a time. A "." is skipped; a ".." is
+// the parent of the path resolved so far, so it applies after the earlier
+// components' symlinks are followed, as posixpath.realpath does; any other
+// component is appended and, when it exists, replaced by its real path. A
+// missing component stays as text. It reports false on any error other than
+// "does not exist".
+func walkTarget(start, target string) (string, bool) {
+	cur := start
+	isSep := func(r rune) bool { return r < 0x80 && os.IsPathSeparator(uint8(r)) }
+	for _, part := range strings.FieldsFunc(target[len(filepath.VolumeName(target)):], isSep) {
+		switch part {
+		case ".":
+			continue
+		case "..":
+			cur = filepath.Dir(cur)
+			continue
+		}
+		next := filepath.Join(cur, part)
+		real, err := filepath.EvalSymlinks(next)
+		switch {
+		case err == nil:
+			cur = real
+		case errors.Is(err, fs.ErrNotExist):
+			cur = next
+		default:
+			return "", false
+		}
+	}
+	return cur, true
 }
 
 // Discover returns the project root: the nearest directory, from start

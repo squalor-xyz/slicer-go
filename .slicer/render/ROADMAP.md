@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-107 items · — 16 · done 72 · later 2 · retired 17
+107 items · — 15 · done 73 · later 2 · retired 17
 
 ## v1.25
 
@@ -33,7 +33,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | [S74](slices/S74.md) | check: warn when Failing tests name a test whose _test.go file is not in Files | S | - |  |  | later |
 | 2 | [S75](slices/S75.md) | check: limit warnings to one item | S | - |  |  | later |
-| 3 | [S80](slices/S80.md) | Resolve `..` in a dangling link's target after following symlinks, not lexically |  | 2 |  | discovered from S78 | — |
+| 3 | [S80](slices/S80.md) | Resolve `..` in a dangling link's target after following symlinks, not lexically |  | 2 |  | discovered from S78 | done |
 | 4 | [S81](slices/S81.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones | M | 2 |  |  | done |
 | 5 | [S82](slices/S82.md) | list --touching PATH: open items whose Files name a path |  | - |  |  | — |
 | 6 | [S83](slices/S83.md) | have the merge of main into a slice branch check that every item marked as having a slice still has its slice file, so a missing scaffold is caught before a land round and needs no model repair |  | - |  |  | — |
