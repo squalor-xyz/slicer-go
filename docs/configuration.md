@@ -132,7 +132,7 @@ does not rank, and does not skip blocked or held items as `slicer next` does.
 | `changelog_entries_dir` | `landed-changed` | Where the entry files are. |
 | `changelog_unreleased_heading` | `## [Unreleased]` | The section `assemble` fills. |
 | `changelog_categories` | `[]` | The allowed categories. |
-| `changelog_require_entry` | `false` | `handoff` and `land` warn about a missing entry. |
+| `changelog_require_entry` | `false` | `handoff` and `land` warn about a missing entry; `slicer check` warns about a live slice whose spec says it needs no changelog entry. |
 
 ## Other
 

@@ -98,6 +98,69 @@ func TestChangelogSpecWarnings(t *testing.T) {
 	}
 }
 
+// TestChangelogSpecWarningsNoEntry: a live slice whose spec says it needs no
+// changelog entry is advised once per section while changelog_path is set and
+// changelog_require_entry is on, after the other kinds for that section.
+func TestChangelogSpecWarningsNoEntry(t *testing.T) {
+	const on = `{"files_section": "Files", "changelog_path": "CHANGELOG.md", "changelog_require_entry": true}` + "\n"
+	st, _ := specProject(t, on,
+		spec{id: "S01", sections: [][2]string{
+			{"Why", "This slice needs no changelog entry."},
+			{"Without", "Land it without a changelog entry."},
+			{"Skip", "Skip the changelog here."},
+			{"Needed", "changelog not needed"},
+			{"Twice", "no changelog entry\nand again no changelog entry\n- without a changelog entry"},
+			{"Near", "no changelog entries listed\na changelog entry is required\npiano changelog entry\nno changelog entryx"},
+			{"Fenced", "```\nno changelog entry\n```"},
+			{"Both", "- CHANGELOG.md\nno changelog entry"},
+		}},
+		spec{id: "S02", status: "done", sections: [][2]string{{"Why", "no changelog entry"}}},
+	)
+	got, err := ChangelogSpecWarnings(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tail := ": the spec says it has no changelog entry, but changelog_require_entry is on; this project needs " +
+		"landed-changed/S01.md (written by slicer changelog add S01)"
+	want := []string{
+		"S01 / Why" + tail,
+		"S01 / Without" + tail,
+		"S01 / Skip" + tail,
+		"S01 / Needed" + tail,
+		"S01 / Twice" + tail,
+		"S01 / Both: a line starts with CHANGELOG.md as a file to edit; this project writes changelog entries one file per " +
+			"slice, so name landed-changed/S01.md (written by slicer changelog add S01) instead",
+		"S01 / Both" + tail,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+
+	for name, config := range map[string]string{
+		"unset":      `{"files_section": "Files", "changelog_path": "CHANGELOG.md"}` + "\n",
+		"false":      `{"files_section": "Files", "changelog_path": "CHANGELOG.md", "changelog_require_entry": false}` + "\n",
+		"no path":    `{"files_section": "Files", "changelog_require_entry": true}` + "\n",
+		"empty path": `{"files_section": "Files", "changelog_path": "", "changelog_require_entry": true}` + "\n",
+	} {
+		p, _ := specProject(t, config, spec{id: "S01", sections: [][2]string{{"Why", "no changelog entry"}}})
+		if got, err := ChangelogSpecWarnings(p, ids(p)); err != nil || len(got) != 0 {
+			t.Errorf("%s: %q, %v; want none", name, got, err)
+		}
+	}
+
+	custom, _ := specProject(t, `{"files_section": "Files", "changelog_path": "CHANGELOG.md", "changelog_require_entry": true, "changelog_entries_dir": "notes/log"}`+"\n",
+		spec{id: "S01", sections: [][2]string{{"Why", "no changelog entry"}}})
+	got, err = ChangelogSpecWarnings(custom, ids(custom))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want = []string{"S01 / Why: the spec says it has no changelog entry, but changelog_require_entry is on; this project needs " +
+		"notes/log/S01.md (written by slicer changelog add S01)"}
+	if !slices.Equal(got, want) {
+		t.Errorf("custom directory:\n%q\nwant:\n%q", got, want)
+	}
+}
+
 const unittestSource = `import unittest
 
 

@@ -30,7 +30,10 @@ var (
 	// `changelog add ID`, then the text flag of that command. Python's \b
 	// before `changelog` is checked by hand: see changelogAddQuoting.
 	changelogAdd = regexp.MustCompile(`changelog` + pySpace + `+add` + pySpace + `+([A-Za-z0-9][A-Za-z0-9._-]*)`)
-	textFlag     = regexp.MustCompile(`--text(?:=|` + pySpace + `+)`)
+	// A spec line that opts out of the changelog entry, in any case.
+	noChangelogEntry = regexp.MustCompile(`(?i)\b(?:no` + pySpace + `+changelog` + pySpace + `+entry|without` + pySpace + `+a` + pySpace +
+		`+changelog` + pySpace + `+entry|skip` + pySpace + `+the` + pySpace + `+changelog|changelog` + pySpace + `+not` + pySpace + `+needed)\b`)
+	textFlag = regexp.MustCompile(`--text(?:=|` + pySpace + `+)`)
 )
 
 // unittestValues maps each option of `python -m unittest [discover]` that takes
@@ -201,19 +204,23 @@ func otherChangelogDir(path, entriesDir string) bool {
 // ChangelogSpecWarnings returns the advisory lines for live slices whose spec
 // sends the changelog entry the wrong way. Only while changelog_path is set,
 // since then a slice writes its entry with `slicer changelog add` instead of
-// editing that file. Three kinds: a text line that leads with changelog_path
+// editing that file. Four kinds: a text line that leads with changelog_path
 // (a list marker, bold, backtick and `./` may come first); a files_section path
 // in a missing directory named for a changelog that is not
 // changelog_entries_dir; and a `changelog add` line for the slice's own id
 // whose --text value is double-quoted, or single-quoted with an apostrophe
-// inside. A path mid-line, another item's id and done or retired slices are
-// not judged. Lines come in item order, then section order, then kind order,
+// inside; and, only while changelog_require_entry is on, a non-fence line that
+// says the slice has no changelog entry ("no changelog entry", "without a
+// changelog entry", "skip the changelog", "changelog not needed", any case).
+// A path mid-line, another item's id and done or retired slices are not
+// judged. Lines come in item order, then section order, then kind order,
 // once per item, section and kind (the directory kind once per path).
 func ChangelogSpecWarnings(st *store.State, itemIDs []string) ([]string, error) {
 	cfg := st.Config
 	if cfg.ChangelogPath == "" {
 		return nil, nil
 	}
+	requireEntry := cfg.ChangelogRequireEntry
 	skip := skipStatuses(st)
 	changelog := strings.ReplaceAll(cfg.ChangelogPath, `\`, "/")
 	entriesDir := strings.Trim(strings.ReplaceAll(cfg.ChangelogEntriesDir, `\`, "/"), "/")
@@ -279,6 +286,12 @@ func ChangelogSpecWarnings(st *store.State, itemIDs []string) ([]string, error) 
 			if apostrophe {
 				lines = append(lines, where+": the slicer changelog add "+id+" text holds an apostrophe, which "+
 					"ends the single-quoted string early; reword it without one")
+			}
+			if requireEntry && slices.ContainsFunc(read, func(l Line) bool {
+				return l.Kind == "text" && noChangelogEntry.MatchString(l.Text)
+			}) {
+				lines = append(lines, where+": the spec says it has no changelog entry, but changelog_require_entry is on; "+
+					"this project needs "+entry+" (written by slicer changelog add "+id+")")
 			}
 		}
 	}

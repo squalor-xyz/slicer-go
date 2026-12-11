@@ -5342,10 +5342,25 @@
       "id": "S98",
       "title": "slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404)",
       "short_title": "slicer check could warn when a slice says no changelog entry while the project requires one per slice (adj 404)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4c848fef-a1ce-4e91-8d48-243b1e0c0663",
+          "kind": "",
+          "text": "**2026-12-11** — slicer check now warns once per section when a live slice spec says no changelog entry (or without a changelog entry, skip the changelog, changelog not needed) while changelog_path is set and changelog_require_entry is on; tests, vet and gofmt are green.",
+          "created_at": "2026-12-11T20:52:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -5363,7 +5378,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
