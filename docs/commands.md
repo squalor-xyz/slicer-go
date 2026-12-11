@@ -94,7 +94,7 @@ ours; see [merging](how-it-works.md#merging-branches).
 | `slicer sections` | The configured section names, required ones marked. |
 | `slicer status` | The next pickup, progress, blocked and skipped items. |
 | `slicer stats` | Completion and counts by status, size, tree and release target. |
-| `slicer log` | History, newest first. |
+| `slicer log` | History, newest first; `--oldest-first` shows the kept entries oldest first (after `--limit`). |
 | `slicer goals` | The goals text with its goal and non-goal records. |
 
 [Ranking](how-it-works.md#ranking) explains the priority order.
@@ -164,7 +164,8 @@ claim names the worktree.
 - `deps [ID]`: `--format mermaid` prints a diagram; `--overlap ID ID ...`
   prints the files each pair of items shares.
 - `log`: `--item`, `--action` and `--by` (all repeatable), `--since` and
-  `--until` (ISO 8601 with a time zone), `--limit` (default 20).
+  `--until` (ISO 8601 with a time zone), `--limit` (default 20), and
+  `--oldest-first` (reverses the kept entries, after `--limit`).
 - `goals --retired` includes retired records.
 
 A note pack picks notes by trust, then newest first, within `--notes-budget`

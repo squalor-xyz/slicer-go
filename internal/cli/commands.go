@@ -369,6 +369,7 @@ func Root() *Command {
 			opt("--by").app(),
 			opt("--since"),
 			opt("--until"),
+			on("--oldest-first"),
 		)).readsOnly(),
 		cmd("tui", []Flag{fRoot}).alias("ui"),
 	)

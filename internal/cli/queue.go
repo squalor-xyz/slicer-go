@@ -879,7 +879,8 @@ func logTimestamp(value, where, code string) (time.Time, error) {
 }
 
 // runLog is Python cmd_log: history newest first, filtered by item, action,
-// actor and time window, at most --limit entries.
+// actor and time window, at most --limit entries. --oldest-first reverses the
+// kept entries (S95).
 func runLog(ctx *Context) (int, error) {
 	a := ctx.Args
 	var since, until *time.Time
@@ -953,6 +954,9 @@ func runLog(ctx *Context) (int, error) {
 		limit = max(0, len(entries)+limit)
 	}
 	entries = entries[:min(limit, len(entries))]
+	if a.Bool("oldest_first") {
+		slices.Reverse(entries)
+	}
 	filters := append(append(slices.Clone(items), actions...), actors...)
 	if a.Has("since") {
 		filters = append(filters, "since "+a.String("since"))

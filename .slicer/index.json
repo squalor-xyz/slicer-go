@@ -5362,7 +5362,7 @@
       "id": "S95",
       "title": "let `slicer log --item ID --json` take an oldest-first option, so tests and specs that check action order need not reverse the list",
       "short_title": "let `slicer log --item ID --json` take an oldest-first option, so tests and specs that check action order need not reverse the list",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -5372,6 +5372,20 @@
           "text": "**2026-12-11** — Owner default taken 2026-12-11: --limit N keeps the newest N shown oldest first; flag --oldest-first.",
           "created_at": "2026-12-11T22:10:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2c75c6a6-b4b1-4162-9b0a-6ba8c960a7ae",
+          "kind": "",
+          "text": "**2026-12-11** — Added `slicer log --oldest-first`. It reverses the kept entries after `--limit`, so the newest N are shown oldest first. Text and JSON output follow the new order. Default output is unchanged. docs/commands.md (summary row and flag list) and `TestLog_FiltersAndLimit` are updated, and go vet, go test ./..., gofmt and slicer check are green.",
+          "created_at": "2026-12-11T22:57:47Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -5400,7 +5414,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -416,6 +416,19 @@ func TestLog_FiltersAndLimit(t *testing.T) {
 		"2026-01-01T10:00:00Z  S02   add      - -> open  Two waits\n" +
 		"2026-01-01T10:00:00Z  S01   add      - -> open  One\n"
 	expectRun(t, 0, want, "", "log", "--root", root)
+	// --oldest-first reverses the kept entries; --limit keeps the newest N first.
+	expectRun(t, 0, "2026-01-01T10:00:00Z  S01   add      - -> open  One\n"+
+		"2026-01-01T10:00:00Z  S02   add      - -> open  Two waits\n"+
+		"2026-01-02T10:00:00Z  S03   start    open -> started  by kim\n"+
+		"2026-01-03T10:00:00+02:00  S04   done     started -> done  shipped  by lee\n", "",
+		"log", "--root", root, "--oldest-first")
+	expectRun(t, 0, "2026-01-02T10:00:00Z  S03   start    open -> started  by kim\n"+
+		"2026-01-03T10:00:00+02:00  S04   done     started -> done  shipped  by lee\n", "",
+		"log", "--root", root, "--oldest-first", "--limit", "2")
+	js := mustRun(t, "log", "--root", root, "--oldest-first", "--limit", "2", "--json")
+	if i3, i4 := strings.Index(js, "S03"), strings.Index(js, "S04"); i3 < 0 || i4 < i3 || strings.Contains(js, "S02") {
+		t.Fatalf("log --oldest-first --limit 2 --json = %q; want S03 then S04 only", js)
+	}
 	expectRun(t, 0, "2026-01-01T10:00:00Z  S02   add      - -> open  Two waits\n", "",
 		"log", "--root", root, "--action", "add", "--limit", "1")
 	// A negative limit drops that many from the end, as a Python slice does.
