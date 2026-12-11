@@ -153,19 +153,44 @@ func VagueAcceptanceWarnings(st *store.State) ([]string, error) {
 	return lines, nil
 }
 
+// acceptanceLabel matches a text line that starts an Acceptance block: the
+// word Acceptance, in any case, after optional indentation and a list marker.
+var acceptanceLabel = regexp.MustCompile(`(?i)^\s*(?:(?:[-*+]|\d+\.)\s+)?acceptance`)
+
+// acceptanceBlock marks which of lines are in an Acceptance block: a text line
+// that starts with an Acceptance label and the text lines after it up to the
+// first blank line. A fence or code line ends the block and is never in one.
+func acceptanceBlock(lines []Line) []bool {
+	in := make([]bool, len(lines))
+	open := false
+	for n, l := range lines {
+		switch {
+		case l.Kind != "text" || pytext.Strip(l.Text) == "":
+			open = false
+		case open || acceptanceLabel.MatchString(l.Text):
+			open = true
+			in[n] = true
+		}
+	}
+	return in
+}
+
 // checkCommands returns the command texts in a Check body: each backticked
-// span on a text line, each code line. A line marked [AFTER LAND] is left out
-// unless withAfterLand is true.
+// span on a text line, each code line. The spans of an Acceptance block are
+// prose and are left out, as ork's Check lint reads them. A line marked
+// [AFTER LAND] is left out unless withAfterLand is true.
 func checkCommands(body string, withAfterLand bool) []string {
 	var out []string
-	for _, l := range FenceLines(body) {
+	lines := FenceLines(body)
+	acceptance := acceptanceBlock(lines)
+	for n, l := range lines {
 		if !withAfterLand && strings.Contains(l.Text, afterLand) {
 			continue // needs what main does not have yet
 		}
 		switch {
 		case l.Kind == "code" && pytext.Strip(l.Text) != "":
 			out = append(out, pytext.Strip(l.Text))
-		case l.Kind == "text":
+		case l.Kind == "text" && !acceptance[n]:
 			for _, span := range backtickSpan.FindAllString(l.Text, -1) {
 				out = append(out, span[1:len(span)-1])
 			}
@@ -409,8 +434,10 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 // CheckLineCommands returns the advisory lines for live slices whose Check
 // commands start with something no shell runs. A relay runs each backticked
 // span and each code line of Check as a command, so a span that quotes a key,
-// flag, file name or placeholder holds or fails the run. Every line is read,
-// [HUMAN CHECK] and [AFTER LAND] included; a code line starting with # is a
+// flag, file name or placeholder holds or fails the run. The spans of an
+// Acceptance block (a line starting with an Acceptance label and the lines
+// after it up to a blank line) are prose and are not judged. Every other line
+// is read, [HUMAN CHECK] and [AFTER LAND] included; a code line starting with # is a
 // shell comment and is skipped, and a text with unbalanced quotes is not
 // judged. Leading NAME=value words are skipped; the next word is judged by
 // notACommand. Lines come in item order, then command and word order, once per

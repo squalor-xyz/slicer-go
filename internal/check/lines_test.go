@@ -230,6 +230,69 @@ func TestCheckLineCommands(t *testing.T) {
 	}
 }
 
+// TestCheckLineCommandsSkipsAcceptance: the spans of an Acceptance block (the
+// label line and the non-blank lines after it, with or without a list marker,
+// with or without "criteria") are prose and raise no line; command entries
+// after the blank line still do.
+func TestCheckLineCommandsSkipsAcceptance(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: the `Commands:` word and `--flag` read as prose\n" +
+			"  and `CONT_KEY` on a continuation line\n\n" +
+			"- `go vet` and `BAD_KEY`"}}},
+		spec{id: "S02", sections: [][2]string{{"Check", "Acceptance: the `Commands:` word\n\n`go vet`"}}},
+		spec{id: "S03", sections: [][2]string{{"Check", "1. ACCEPTANCE criteria: the `Commands:` word\n\n`go vet`"}}},
+		spec{id: "S04", sections: [][2]string{{"Check", "  * Acceptance criteria: the `Commands:` word\n\n`go vet`"}}},
+	)
+	got, err := CheckLineCommands(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"S01 / Check: BAD_KEY is not a command (in `BAD_KEY`); each backticked span and code line " +
+		"in Check is run as a command, so write keys, flags and file names in plain words"}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineCommandsAcceptanceEndsAtBlank: a key on the line after the
+// blank line that closes the block is still judged, and a line that only
+// mentions acceptance mid-sentence does not start a block.
+func TestCheckLineCommandsAcceptanceEndsAtBlank(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: it is `Fine_Word`\n\n- `AFTER_BLANK`"}}},
+		spec{id: "S02", sections: [][2]string{{"Check", "- the acceptance line says `MID_KEY`"}}},
+	)
+	got, err := CheckLineCommands(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := func(id, word string) string {
+		return id + " / Check: " + word + " is not a command (in `" + word + "`); each backticked span and code line " +
+			"in Check is run as a command, so write keys, flags and file names in plain words"
+	}
+	want := []string{line("S01", "AFTER_BLANK"), line("S02", "MID_KEY")}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineTargetsSkipsAcceptance: a missing path in an Acceptance block
+// is prose and raises no line; the same path in a later entry still does.
+func TestCheckLineTargetsSkipsAcceptance(t *testing.T) {
+	st, _ := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: nothing under `./missing/` changes\n\n- `ls ./missing/`"}}},
+	)
+	got, err := CheckLineTargets(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"S01 / Check: ./missing/ does not exist in the tree (in `ls ./missing/`); " +
+		"fix the path, or name it in Files if the slice creates it"}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
 // TestUnspecifiedWarnings: one line per open or started slice with empty
 // required sections, naming them; a placeholder Failing tests is the vague
 // line's business; done slices and rows with no slice are not judged.

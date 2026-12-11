@@ -126,6 +126,11 @@ findings are:
   needs no changelog entry while `changelog_require_entry` is on, or an id that
   collides with another worktree's.
 
+A Check line is read as a command for these warnings, except in an Acceptance
+block: a line starting with `Acceptance` (after an optional list marker) and
+the lines after it up to a blank line are prose, and their backticked spans
+are not judged.
+
 The last line says what to do about a failure.
 
 ## Merging branches
