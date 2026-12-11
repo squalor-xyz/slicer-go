@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 106,
+  "next_id": 108,
   "preamble": "",
   "passes": [],
   "items": [
@@ -5444,6 +5444,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S106",
+      "title": "Audit and file test cuts for cmd/slicer and internal/cli",
+      "short_title": "Audit and file test cuts for cmd/slicer and internal/cli",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S81",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261211-123237-d3e0ee6f-later-1",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S107",
+      "title": "Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify",
+      "short_title": "Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S81",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261211-123237-d3e0ee6f-later-2",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
         "attempts": 0
       }
     }
