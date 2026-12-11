@@ -1239,3 +1239,4 @@
 {"when": "2026-12-11T23:14:43Z", "item": "S111", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-11T23:14:43Z", "item": "S111", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T23:14:45Z", "item": "S106", "action": "status", "from": "open", "to": "done", "note": "Audit of cmd/slicer and internal/cli filed S111 (1 cut in cmd/slicer, 1 in internal/cli). No package of the two is without cuts; no test file changed.", "by": "Jon Robbins"}
+{"when": "2026-12-11T23:15:02Z", "item": "S111", "action": "set", "from": "", "to": "", "note": "parent S81→-; discovered_from -→S81"}
