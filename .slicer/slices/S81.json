@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "None. This slice changes guidance and files tracking items; it adds and deletes no test code."
+      "body": "None new; this slice only edits guidance and files tracking items. `TestDocs_CommandsPage_StatsRulesNamed` and the rest of `go test ./...` must still pass."
     },
     {
       "heading": "Implement",
