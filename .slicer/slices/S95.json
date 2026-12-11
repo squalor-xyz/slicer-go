@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria:\n- `slicer log --oldest-first` lists the same entries as `slicer log`, in reverse order.\n- `slicer log --oldest-first --limit 2` lists the newest two entries, the older one first; `--json` gives the same order.\n- `slicer log` without the flag is unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestLog_' ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+      "body": "Acceptance criteria:\n- slicer log with the new oldest-first flag lists the same entries as plain slicer log, in reverse order.\n- With the flag and a limit of 2 it lists the newest two entries, the older one first; the JSON output gives the same order.\n- slicer log without the flag is unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestLog_' ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
