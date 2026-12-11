@@ -187,12 +187,18 @@ var backtickSpan = regexp.MustCompile("`[^`\n]+`")
 
 // PlaceholderSections returns the headings whose text is a placeholder: a
 // Failing tests section with text and no backticked name. An empty or
-// missing section is not a placeholder.
+// missing section is not a placeholder. A body whose first word is None (any
+// case, with trailing . ; : or ,) says no test is added, and is not a
+// placeholder (S105).
 func PlaceholderSections(sl *model.Slice) []string {
-	if tests := sl.Section("Failing tests"); tests != nil && pytext.Strip(tests.Body) != "" && !backtickSpan.MatchString(tests.Body) {
-		return []string{"Failing tests"}
+	tests := sl.Section("Failing tests")
+	if tests == nil || pytext.Strip(tests.Body) == "" || backtickSpan.MatchString(tests.Body) {
+		return []string{}
 	}
-	return []string{}
+	if first := pytext.Fields(pytext.Strip(tests.Body))[0]; strings.EqualFold(strings.TrimRight(first, ".;:,"), "none") {
+		return []string{}
+	}
+	return []string{"Failing tests"}
 }
 
 // SpecGaps returns what keeps it from counting as specified: the required

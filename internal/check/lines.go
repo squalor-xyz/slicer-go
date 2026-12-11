@@ -112,7 +112,7 @@ func itemIDs(st *store.State) []string {
 // VagueAcceptance returns the advisory lines for one live slice whose Check
 // or Failing tests give nothing to run. Text only: a Check needs a line
 // holding a backticked command or [HUMAN CHECK], or a non-blank line inside a
-// fenced code block, and Failing tests needs a backticked name. A missing or
+// fenced code block, and Failing tests needs a backticked name or to start with None. A missing or
 // empty section is the empty-section rule's business, and done and retired
 // slices keep their history.
 func VagueAcceptance(st *store.State, id string) ([]string, error) {

@@ -199,6 +199,29 @@ func TestSiblingCounts(t *testing.T) {
 	}
 }
 
+// A Failing tests body whose first word is None (any case, trailing . ; : or ,
+// trimmed) says no test is added, so it is not a placeholder (S105).
+func TestPlaceholderSectionsNone(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want []string
+	}{
+		{"None; this slice only deletes tests.", []string{}},
+		{"none", []string{}},
+		{"None.", []string{}},
+		{"  NONE: docs only", []string{}},
+		{"Nonexistent tests", []string{"Failing tests"}},
+		{"no names", []string{"Failing tests"}},
+		{"There are None", []string{"Failing tests"}},
+		{"- `TestX`", []string{}},
+	} {
+		sl := &model.Slice{Sections: []model.Section{{Heading: "Failing tests", Body: tc.body}}}
+		if got := PlaceholderSections(sl); !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("PlaceholderSections(%q) = %q; want %q", tc.body, got, tc.want)
+		}
+	}
+}
+
 // The claim cell names the owner, `*` for unclaimed work in progress, the
 // first sibling worktree (+N more), else `-`; a sibling's review shows on
 // an open row as the review status.
