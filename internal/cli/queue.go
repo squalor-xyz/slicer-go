@@ -305,6 +305,35 @@ func runList(ctx *Context) (int, error) {
 	if key := a.String("pass_key"); key != "" {
 		items = keep(items, func(it *model.Item) bool { return it.PassKey == key })
 	}
+	if touching := a.Strings("touching"); len(touching) > 0 {
+		if err := queries.RequireFilesSection(cfg, "list --touching"); err != nil {
+			return 0, err
+		}
+		topLevel, err := queries.TopLevel(st.Root)
+		if err != nil {
+			return 0, err
+		}
+		touching = slices.Clone(touching)
+		for n, p := range touching {
+			touching[n] = strings.TrimSuffix(strings.TrimPrefix(p, "./"), "/")
+		}
+		var pathErr error
+		items = keep(items, func(it *model.Item) bool {
+			named, err := queries.ItemPaths(st, it.ID, topLevel)
+			if err != nil {
+				pathErr = err
+				return false
+			}
+			return slices.ContainsFunc(named, func(path string) bool {
+				return slices.ContainsFunc(touching, func(p string) bool {
+					return path == p || strings.HasPrefix(path, p+"/")
+				})
+			})
+		})
+		if pathErr != nil {
+			return 0, pathErr
+		}
+	}
 	if a.Has("wave") {
 		wave, ok, err := filterWave(a.String("wave"))
 		if err != nil {

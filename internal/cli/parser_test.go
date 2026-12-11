@@ -346,7 +346,7 @@ func TestSurface_CommandsAndFlags(t *testing.T) {
 		"next-id":               {"--json", "--lean", "--root"},
 		"list": {"--all", "--discovered-from", "--envelope", "--flag", "--held", "--in-work", "--json", "--lean",
 			"--parent", "--pass", "--recursive", "--release-target", "--review", "--root", "--sort", "--status",
-			"--tree", "--wave", "-r"},
+			"--touching", "--tree", "--wave", "-r"},
 	}
 	for path, flags := range want {
 		if got := s[path]; !reflect.DeepEqual(got, flags) {

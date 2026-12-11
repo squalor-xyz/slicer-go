@@ -1,9 +1,12 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -216,6 +219,73 @@ func TestList_Filters(t *testing.T) {
 	expectRun(t, 2, "", "slicer: --envelope requires --json; use list --json --envelope\n",
 		"list", "--root", root, "--envelope")
 	expectRun(t, 2, "", "slicer: --in-work and --all cannot be combined\n", "list", "--root", root, "--in-work", "--all")
+}
+
+// listedIDs returns the item ids list prints, in order: from the table rows in
+// text mode, or from the "items" array with --json --lean.
+func listedIDs(t *testing.T, args ...string) []string {
+	t.Helper()
+	code, stdout, stderr := runSlicer(args...)
+	if code != 0 || stderr != "" {
+		t.Fatalf("%v: exit %d, stderr %q", args, code, stderr)
+	}
+	ids := []string{}
+	if slices.Contains(args, "--json") {
+		var out []struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal([]byte(stdout), &out); err != nil {
+			t.Fatalf("%v: %v\n%s", args, err, stdout)
+		}
+		for _, it := range out {
+			ids = append(ids, it.ID)
+		}
+		return ids
+	}
+	for _, m := range regexp.MustCompile(`(?m)^\s*\d+!?\s+(S\d+)\b`).FindAllStringSubmatch(stdout, -1) {
+		ids = append(ids, m[1])
+	}
+	return ids
+}
+
+// list --touching keeps the items whose Files name the path or a path under
+// it; --all adds done items; the match is on whole path parts.
+func TestList_Touching(t *testing.T) {
+	done := open("S04", "D")
+	done.Status = "done"
+	root := parallelProject(t, filesConfig, map[string][]string{
+		"S01": {"internal/x/a.go"}, "S02": {"internal/x/b.go"}, "S04": {"internal/x/a.go"},
+	}, open("S01", "A"), open("S02", "B"), open("S03", "C"), done)
+	for _, c := range []struct {
+		flags []string
+		want  []string
+	}{
+		{[]string{"--touching", "internal/x/a.go"}, []string{"S01"}},
+		{[]string{"--touching", "./internal/x/a.go"}, []string{"S01"}},
+		{[]string{"--touching", "internal/x"}, []string{"S01", "S02"}},
+		{[]string{"--touching", "internal/x/"}, []string{"S01", "S02"}},
+		{[]string{"--touching", "internal/xy"}, []string{}},
+		{[]string{"--touching", "internal/x/a"}, []string{}},
+		{[]string{"--touching", "internal/x/a.go", "--touching", "internal/x/b.go"}, []string{"S01", "S02"}},
+		{[]string{"--all", "--touching", "internal/x/a.go"}, []string{"S01", "S04"}},
+	} {
+		args := append([]string{"list", "--root", root}, c.flags...)
+		if got := listedIDs(t, args...); !slices.Equal(got, c.want) {
+			t.Errorf("%v: ids %v; want %v", c.flags, got, c.want)
+		}
+		if got := listedIDs(t, append(args, "--json", "--lean")...); !slices.Equal(got, c.want) {
+			t.Errorf("%v --json --lean: ids %v; want %v", c.flags, got, c.want)
+		}
+	}
+}
+
+// Without files_section, --touching is a usage error.
+func TestList_Touching_NoFilesSection(t *testing.T) {
+	root := nextProject(t, open("S01", "a"))
+	code, stdout, stderr := runSlicer("list", "--root", root, "--touching", "internal/x")
+	if code != 2 || stdout != "" || !strings.HasPrefix(stderr, "slicer: list --touching needs files_section") {
+		t.Errorf("exit %d, stdout %q, stderr %q; want 2 naming files_section", code, stdout, stderr)
+	}
 }
 
 // list --json adds readiness and sibling work to each item record; the

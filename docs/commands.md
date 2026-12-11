@@ -144,7 +144,8 @@ Done and retired items are hidden unless `--all` or `--status` asks for them.
 
 - Views: `--status` (repeatable), `--in-work`, `--review`, `--all`, `--held`.
 - Filters: `--tree`, `--flag`, `--release-target`, `--wave N`, `--parent ID`,
-  `--discovered-from ID`.
+  `--discovered-from ID`, `--touching PATH` (repeatable; an item whose Files
+  name the path or a path under it; needs `files_section`).
 - Order: `--sort score` or `--sort effort` instead of priority order.
 - `--json --envelope` adds the items that only a sibling worktree has.
 

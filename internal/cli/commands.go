@@ -142,6 +142,7 @@ func Root() *Command {
 			opt("--discovered-from"),
 			opt("--parent"),
 			opt("--tree").app(),
+			opt("--touching").meta("PATH").app(),
 		}, releaseTarget(), []Flag{
 			opt("--wave").meta("N"),
 			opt("--flag").app(),
