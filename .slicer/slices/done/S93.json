@@ -16,11 +16,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/check/lines.go`\n- `internal/check/lines_test.go`\n- `internal/check/check.go:162-170`\n- `docs/commands.md:285-286`"
+      "body": "- `internal/check/lines.go`\n- `internal/check/lines_test.go`\n- `internal/check/check.go:162-176`\n- `docs/commands.md:285-286`"
     },
     {
       "heading": "Failing tests",
-      "body": "- TestFailingTestFileWarnings: a slice in the review status whose Failing tests names a Go test (`TestX`) that no `_test.go` file listed in its Files section defines gets one advisory line, `ID / Failing tests: NAME is not defined in the Files test file(s) PATHS; fix the name or the Files entry`. The fixture has a slice naming `TestVcs_NotARepo_Cached` against a file that defines `TestVcs_NotARepo_NotCached`, and a second name the file does define.\n- TestFailingTestFileWarningsNotJudged: no line for a name defined in any listed test file, or for a slice whose status is not a review status (open, started, done, retired). None for a slice whose Files section names no existing `_test.go` file, or when `files_section` is unset. A name written as `Type.TestX` is judged by its last dotted part, and a span that is not an identifier starting with `Test` is ignored. Each missing name is reported once per slice.\n- TestCheckReportsFailingTestFileWarning: the report built in `internal/check/check.go` lists the new line among `Warnings` and not among `Problems`."
+      "body": "- `TestFailingTestFileWarnings`: a slice in the review status whose Failing tests names a Go test (a name starting with Test) that no `_test.go` file listed in its Files section defines gets one advisory line, `ID / Failing tests: NAME is not defined in the Files test file(s) PATHS; fix the name or the Files entry`. The fixture has a slice naming TestVcs_NotARepo_Cached against a file that defines TestVcs_NotARepo_NotCached, and a second name the file does define.\n- `TestFailingTestFileWarningsNotJudged`: no line for a name defined in any listed test file, or for a slice whose status is not a review status (open, started, done, retired). None for a slice whose Files section names no existing `_test.go` file, or when `files_section` is unset. A name written as Type.TestX is judged by its last dotted part, and a span that is not an identifier starting with Test is ignored. Each missing name is reported once per slice.\n- `TestCheckReportsFailingTestFileWarning`: the report built in `internal/check/check.go` lists the new line among `Warnings` and not among `Problems`."
     },
     {
       "heading": "Implement",

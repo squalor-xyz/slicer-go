@@ -167,6 +167,7 @@ func Run(st *store.State) (*Report, map[string][]byte, *render.Diff, error) {
 		func() ([]string, error) { return CheckLineCounts(st, ids) },
 		func() ([]string, error) { return UnspecifiedWarnings(st) },
 		func() ([]string, error) { return FilesAnchorWarnings(st) },
+		func() ([]string, error) { return FailingTestFileWarnings(st) },
 	} {
 		lines, err := more()
 		if err != nil {

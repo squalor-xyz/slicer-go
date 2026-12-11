@@ -514,6 +514,98 @@ func UnspecifiedWarnings(st *store.State) ([]string, error) {
 	return lines, nil
 }
 
+// goTestNames returns the Go test names the backticked spans of a Failing
+// tests body give, each once, in span order. It mirrors failingTestNames for Go:
+// a span counts when its last dotted part is an identifier starting with Test.
+func goTestNames(body string) []string {
+	var names []string
+	for _, span := range backtickSpan.FindAllString(body, -1) {
+		inner := pytext.Strip(span[1 : len(span)-1])
+		name := inner[strings.LastIndex(inner, ".")+1:]
+		if strings.HasPrefix(name, "Test") && isIdentifier(name) && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// FailingTestFileWarnings returns one advisory line per Failing tests name of
+// a slice at review time that no _test.go file of its Files section defines.
+// By review the implementer has written the tests, so a name no listed file
+// holds as `func NAME(` is stale or misspelled. Only slices in review_status or
+// reviewing_status are judged, and only when files_section is set and the slice
+// lists an existing regular _test.go file; each file is read once. Lines come
+// in item order, then name order.
+func FailingTestFileWarnings(st *store.State) ([]string, error) {
+	cfg := st.Config
+	if cfg.FilesSection == "" {
+		return nil, nil
+	}
+	root := resolve(st.Root)
+	var topLevel []string
+	haveTop := false
+	contents := map[string]string{}
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if (cfg.ReviewStatus == "" || item.Status != cfg.ReviewStatus) &&
+			(cfg.ReviewingStatus == "" || item.Status != cfg.ReviewingStatus) {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || sl.Section("Failing tests") == nil || sl.Section(cfg.FilesSection) == nil {
+			continue
+		}
+		if !haveTop {
+			if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				return nil, err
+			}
+			haveTop = true
+		}
+		named, err := queries.ItemPaths(st, item.ID, topLevel)
+		if err != nil {
+			return nil, err
+		}
+		var files []string
+		for _, p := range named {
+			if !strings.HasSuffix(p, "_test.go") || slices.Contains(files, p) || !exists(root, p) {
+				continue
+			}
+			text, read := contents[p]
+			if !read {
+				full := resolve(filepath.Join(root, filepath.FromSlash(p)))
+				data, err := os.ReadFile(full) // a directory fails here too
+				if err != nil {
+					continue
+				}
+				text = string(data)
+				contents[p] = text
+			}
+			files = append(files, p)
+		}
+		if len(files) == 0 {
+			continue
+		}
+		for _, name := range goTestNames(sl.Section("Failing tests").Body) {
+			defined := false
+			for _, p := range files {
+				if strings.Contains(contents[p], "func "+name+"(") {
+					defined = true
+					break
+				}
+			}
+			if !defined {
+				lines = append(lines, item.ID+" / Failing tests: "+name+" is not defined in the Files test file(s) "+
+					strings.Join(files, ", ")+"; fix the name or the Files entry")
+			}
+		}
+	}
+	return lines, nil
+}
+
 // FilesAnchorWarnings returns one advisory line per live slice's files_section
 // span whose anchor drops its path. paths.BadAnchors decides which spans: a
 // comma list of ranges or :LINE:COL names no path, so that path is missing

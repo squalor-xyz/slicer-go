@@ -284,6 +284,9 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
   `--on REF` (default `HEAD`).
 - `check --diff` shows the difference for each stale file. `check` exits 1 when
   it fails.
+- `check` warns when a slice in the review status names, in Failing tests, a Go
+  test that no `_test.go` file in its Files section defines. The warning is
+  advisory and does not change the exit code.
 
 See [check, sync and verify](how-it-works.md#check-sync-and-verify).
 

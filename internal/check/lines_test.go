@@ -1,6 +1,7 @@
 package check
 
 import (
+	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -276,5 +277,98 @@ func TestFilesAnchorWarnings(t *testing.T) {
 	plain, _ := specProject(t, "", spec{id: "S01", sections: [][2]string{{"Files", "`a/b.go:1,2`"}}})
 	if got, _ := FilesAnchorWarnings(plain); len(got) != 0 {
 		t.Errorf("without files_section: %q; want none", got)
+	}
+}
+
+const vcsTestFile = "func TestVcs_NotARepo_NotCached(t *testing.T) {}\nfunc TestVcs_Other(t *testing.T) {}\n" +
+	"func TestVcs_Longer(t *testing.T) {}\n// TestVcs_Mentioned\n"
+
+// TestFailingTestFileWarnings: a review-status slice whose Failing tests names
+// a Go test that no listed _test.go file defines gets one line per missing
+// name, in name order, with the listed test files in Files order.
+func TestFailingTestFileWarnings(t *testing.T) {
+	st, root := specProject(t, filesConfig,
+		spec{id: "S01", status: "review", sections: [][2]string{
+			{"Files", "- `internal/vcs/vcs.go`\n- `internal/vcs/vcs_test.go:140-150`\n- `internal/vcs/more_test.go`"},
+			{"Failing tests", "- `TestVcs_NotARepo_Cached`: not cached\n- `TestVcs_Other`: defined\n- `TestVcs_Gone`: missing too\n" +
+				"- `TestVcs_Long` is a prefix of a defined name; `TestVcs_Mentioned` is only in a comment"}}},
+	)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "vcs_test.go"), vcsTestFile)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "more_test.go"), "func TestMore(t *testing.T) {}\n")
+	got, err := FailingTestFileWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const tail = " is not defined in the Files test file(s) internal/vcs/vcs_test.go, internal/vcs/more_test.go; fix the name or the Files entry"
+	want := []string{
+		"S01 / Failing tests: TestVcs_NotARepo_Cached" + tail,
+		"S01 / Failing tests: TestVcs_Gone" + tail,
+		"S01 / Failing tests: TestVcs_Long" + tail,
+		"S01 / Failing tests: TestVcs_Mentioned" + tail,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestFailingTestFileWarningsNotJudged: a defined name, a status that is not a
+// review status, a Files section with no existing _test.go file, an unset
+// files_section, a non-Test span and a repeated name draw no extra line.
+func TestFailingTestFileWarningsNotJudged(t *testing.T) {
+	failing := "- `TestVcs_Other` and `Suite.TestVcs_Other` and `Suite.TestMissing` and `Other.TestMissing` and `Missing` and `test_x` and `Test A` and `Test-B`"
+	files := "- `internal/vcs/vcs_test.go`"
+	st, root := specProject(t, `{"files_section": "Files", "reviewing_status": "reviewing"}`+"\n",
+		spec{id: "S01", status: "reviewing", sections: [][2]string{{"Files", files}, {"Failing tests", failing}}},
+		spec{id: "S02", sections: [][2]string{{"Files", files}, {"Failing tests", failing}}},
+		spec{id: "S03", status: "started", sections: [][2]string{{"Files", files}, {"Failing tests", failing}}},
+		spec{id: "S04", status: "done", sections: [][2]string{{"Files", files}, {"Failing tests", failing}}},
+		spec{id: "S05", status: "review", sections: [][2]string{{"Files", "- `internal/vcs/absent_test.go`\n- `internal/vcs/vcs.go`"}, {"Failing tests", failing}}},
+		spec{id: "S06", status: "review", sections: [][2]string{{"Failing tests", failing}}},
+		spec{id: "S07", status: "review", sections: [][2]string{{"Files", files}}},
+		spec{id: "S08", status: "review"},
+		spec{id: "S09", status: "review", sections: [][2]string{{"Files", "- `internal/vcs/vcs_dir_test.go`"}, {"Failing tests", failing}}},
+	)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "vcs_test.go"), vcsTestFile)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "vcs.go"), "package vcs\n")
+	if err := os.MkdirAll(filepath.Join(root, "internal", "vcs", "vcs_dir_test.go"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	got, err := FailingTestFileWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// S01 is reviewing: TestMissing is the one name it lacks, reported once
+	// although two spans spell it; nothing else is judged.
+	want := []string{"S01 / Failing tests: TestMissing is not defined in the Files test file(s) internal/vcs/vcs_test.go; fix the name or the Files entry"}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+	plain, _ := specProject(t, `{"statuses": {"open": "—", "done": "done", "review": "review"}}`+"\n",
+		spec{id: "S01", status: "review", sections: [][2]string{{"Files", files}, {"Failing tests", failing}}})
+	writeFile(t, filepath.Join(plain.Root, "internal", "vcs", "vcs_test.go"), vcsTestFile)
+	if got, err := FailingTestFileWarnings(plain); err != nil || len(got) != 0 {
+		t.Errorf("without files_section: %q, %v; want none", got, err)
+	}
+}
+
+// TestCheckReportsFailingTestFileWarning: Run lists the line among the
+// warnings, not the problems.
+func TestCheckReportsFailingTestFileWarning(t *testing.T) {
+	st, root := specProject(t, filesConfig,
+		spec{id: "S01", status: "review", sections: [][2]string{
+			{"Files", "- `internal/vcs/vcs_test.go`"},
+			{"Failing tests", "- `TestVcs_NotARepo_Cached`"}}},
+	)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "vcs_test.go"), vcsTestFile)
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := "S01 / Failing tests: TestVcs_NotARepo_Cached is not defined in the Files test file(s) internal/vcs/vcs_test.go; fix the name or the Files entry"
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+	if slices.Contains(report.Problems, line) {
+		t.Errorf("problems %q hold the warning", report.Problems)
 	}
 }
