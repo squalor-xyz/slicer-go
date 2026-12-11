@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: slicer check warns, without failing, when a non-retracted note on a live slice names a full test identifier that its Failing tests section does not list, or contains a configured scope word that its Implement section lacks; the scope words list defaults to empty and the empty default gives no scope warning.\n\n- `go test -run TestNoteSpecDriftWarnings ./internal/check`\n- `go test -run TestConfig_ScopeWords ./internal/config`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",

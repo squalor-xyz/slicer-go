@@ -80,7 +80,7 @@
 | 42 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work. · discovered from S56 | retired |
 | 43 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | Moved to ork as S1635 (owner 2026-12-10) · discovered from S36 | retired |
 | 44 | [S104](slices/S104.md) | Cut duplicate tests in internal/ai | S | 1 |  | Jon 2026-12-11: S81's audit continues as standalone slices; moved to S108 · sliver of S81 | retired |
-| 45 | S108 | Cut duplicate tests in internal/ai |  | 1 |  |  | — |
+| 45 | [S108](slices/S108.md) | Cut duplicate tests in internal/ai |  | 1 |  |  | — |
 
 ---
 

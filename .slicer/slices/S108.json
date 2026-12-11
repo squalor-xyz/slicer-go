@@ -1,0 +1,39 @@
+{
+  "id": "S108",
+  "title": "Cut duplicate tests in internal/ai",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Carries the work of S104 (retired; owner call 2026-12-11: the children carry the work). Parent S81: keep tests that definitively prevent breakage, strip duplicated ones."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ai/guard_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None; this slice only deletes tests. Keep `TestGuard_TrackingFileRead_Denied` (`internal/cli/ai_test.go`) as the covering test."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Delete `TestGuardDecision_ReturnsGuardReason` from `internal/ai/guard_test.go`; `TestGuard_TrackingFileRead_Denied` in `internal/cli/ai_test.go` verifies the same denial reason reaches the caller.\n2. Remove any import or helper in `internal/ai/guard_test.go` that becomes unused (none expected)."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the test TestGuardDecision_ReturnsGuardReason no longer exists; TestGuard_TrackingFileRead_Denied still passes; no other test changes.\n\n- `go test -run TestGuard_TrackingFileRead_Denied ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
