@@ -223,15 +223,18 @@ func targets(words, topLevel []string) []target {
 }
 
 // testNamePieces returns the literal test names in a filter value, or none
-// when any piece is a pattern. A leading ^, a trailing $ and every * are
-// dropped; | separates names and a / starts a Go subtest. A piece that is not
-// a plain identifier holding a letter means the value is a regex or spaced
-// pattern, which is not judged.
+// when any piece is a pattern. A leading ^ and a trailing $ are dropped;
+// | separates names and a / starts a Go subtest. In each piece a leading or
+// trailing * is dropped, since it is a plain substring match; an inner * makes
+// the value a pattern. A piece that is not a plain identifier holding a letter
+// (which includes one with an inner *) means the value is a regex, wildcard or
+// spaced pattern, which is not judged.
 func testNamePieces(value string) []string {
 	var pieces []string
-	value = strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(value, "^"), "$"), "*", "")
+	value = strings.TrimSuffix(strings.TrimPrefix(value, "^"), "$")
 	for _, part := range strings.Split(value, "|") {
 		piece, _, _ := strings.Cut(part, "/")
+		piece = strings.Trim(piece, "*")
 		if !testName.MatchString(piece) || !strings.ContainsFunc(piece, func(r rune) bool {
 			return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')
 		}) {

@@ -143,6 +143,7 @@ func TestCheckLineTargets(t *testing.T) {
 				"- `cat ./internal/gen/out.go`\n" +
 				"- `go test ./internal/new/ ./internal/there/ -run TestNamed`\n" +
 				"- `go test ./... -run 'Test A'` and `go test -run TestPresent ./internal/there/`\n" +
+				"- `go test ./... -run 'TestMis*Name'` and `python -m unittest -k mis*name`\n" +
 				"- `cat ./nope.txt` [AFTER LAND]\n" +
 				"- `go build -o bin/slicer ./... && curl http://x/y.go --out /tmp/z $HOME/a.go`\n" +
 				"```sh\ngo test ./fenced/gone/\n```"}}},
@@ -169,6 +170,31 @@ func TestCheckLineTargets(t *testing.T) {
 	// tree holds is dropped once the tree has been walked.
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestTestNamePieces: a leading ^, a trailing $, a leading or trailing * and a
+// /subtest suffix are dropped; an inner * or a non-identifier piece makes the
+// whole value a pattern, which is not judged.
+func TestTestNamePieces(t *testing.T) {
+	for _, c := range []struct {
+		in   string
+		want []string
+	}{
+		{"TestA", []string{"TestA"}},
+		{"^TestA$", []string{"TestA"}},
+		{"TestA*", []string{"TestA"}},
+		{"*TestA", []string{"TestA"}},
+		{"TestA|TestB", []string{"TestA", "TestB"}},
+		{"TestA/sub", []string{"TestA"}},
+		{"TestA*B", nil},
+		{"A*B|C", nil},
+		{"TestA*B|TestC", nil},
+		{"Test A", nil},
+	} {
+		if got := testNamePieces(c.in); !slices.Equal(got, c.want) {
+			t.Errorf("testNamePieces(%q) = %q; want %q", c.in, got, c.want)
+		}
 	}
 }
 

@@ -5073,10 +5073,25 @@
       "id": "S90",
       "title": "check's -k test-name warning mishandles a pattern with an inner wildcard",
       "short_title": "check's -k test-name warning mishandles a pattern with an inner wildcard",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "21123142-a366-493a-ab37-230343c2988f",
+          "kind": "",
+          "text": "**2026-12-11** — testNamePieces trims only a leading or trailing * per piece, so an inner-wildcard -run/-k name such as TestMis*Name gets no \"no file in the tree holds\" warning; the Failing tests section no longer names TestA as a test, and go test ./..., go vet, gofmt and slicer check are clean.",
+          "created_at": "2026-12-11T19:37:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -5094,7 +5109,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

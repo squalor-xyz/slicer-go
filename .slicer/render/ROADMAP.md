@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-107 items · — 25 · done 63 · later 2 · retired 17
+107 items · — 24 · done 64 · later 2 · retired 17
 
 ## v1.25
 
@@ -43,7 +43,7 @@
 | 10 | [S87](slices/S87.md) | flag a spec Implement step whose stated reason contradicts the code path, e.g. a claim about which ipc code changes CLI output |  | - |  |  | — |
 | 11 | [S88](slices/S88.md) | Flag spec text that quotes a list's last element when the cited file shows a later element |  | - |  |  | — |
 | 12 | [S89](slices/S89.md) | name in the slice spec the tests that hold literal copies of a list the slice changes, or have the spec checker flag them |  | - |  |  | — |
-| 13 | [S90](slices/S90.md) | check's -k test-name warning mishandles a pattern with an inner wildcard |  | - |  |  | — |
+| 13 | [S90](slices/S90.md) | check's -k test-name warning mishandles a pattern with an inner wildcard |  | - |  |  | done |
 | 14 | [S91](slices/S91.md) | keep a column-0 # line inside a fenced block in a section body instead of reading it as a heading |  | - |  |  | — |
 | 15 | [S92](slices/S92.md) | flag a slice whose owner note decides a renamed test or a wider scope that its Failing tests or Implement text does not yet carry |  | - |  |  | — |
 | 16 | [S93](slices/S93.md) | flag a slice whose Failing tests names a test missing from the Files test file at review time |  | - |  |  | — |
