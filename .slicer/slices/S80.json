@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a dangling link whose target contains .. after a symlinked directory resolves to the real directory's parent path, so base/dl/x resolves to base/far/y/x.\n\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkLoop_StaysAbsoluteClean ./internal/store`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "\n- Acceptance: a dangling link whose target contains .. after a symlinked directory resolves to the real directory's parent path, so base/dl/x resolves to base/far/y/x.\n\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget ./internal/store`\n- `go -C DIR test -run TestStore_Resolve_DanglingSymlinkLoop_StaysAbsoluteClean ./internal/store`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",

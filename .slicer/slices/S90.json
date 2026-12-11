@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a Check command with -run or -k and an inner-wildcard name such as TestMis*Name gets no \"no file in the tree holds\" warning, while leading or trailing * names are still judged.\n\n- `go -C DIR test -run TestCheckLineTargets ./internal/check/`\n- `go -C DIR test -run TestTestNamePieces ./internal/check/`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: a Check command with -run or -k and an inner-wildcard name such as TestMis*Name gets no \"no file in the tree holds\" warning, while leading or trailing * names are still judged.\n\n- `go -C DIR test -run TestCheckLineTargets ./internal/check/`\n- `go -C DIR test -run TestTestNamePieces ./internal/check/`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",

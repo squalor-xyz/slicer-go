@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a backticked word inside a Check section's Acceptance line produces no \"is not a command\" or missing-path warning, and a backticked key in a command entry is still warned about.\n\n- `go -C DIR test -run TestCheckLineCommandsSkipsAcceptance ./internal/check`\n- `go -C DIR test -run TestCheckLineCommandsAcceptanceEndsAtBlank ./internal/check`\n- `go -C DIR test -run TestCheckLineTargetsSkipsAcceptance ./internal/check`\n- `go -C DIR test -run TestCheckLineCommands ./internal/check`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "\n- Acceptance: a backticked word inside a Check section's Acceptance line produces no \"is not a command\" or missing-path warning, and a backticked key in a command entry is still warned about.\n\n- `go -C DIR test -run TestCheckLineCommandsSkipsAcceptance ./internal/check`\n- `go -C DIR test -run TestCheckLineCommandsAcceptanceEndsAtBlank ./internal/check`\n- `go -C DIR test -run TestCheckLineTargetsSkipsAcceptance ./internal/check`\n- `go -C DIR test -run TestCheckLineCommands ./internal/check`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",

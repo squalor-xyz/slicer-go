@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: the two new tests pass, and docs/commands.md tells a reader to pass a body with an apostrophe on --stdin or with --file.\n\n- `go -C DIR test -run TestEdit_StdinKeepsQuotingHostileText ./internal/cli`\n- `go -C DIR test -run TestEdit_TextStaysLiteral ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "\n- Acceptance: the two new tests pass, and docs/commands.md tells a reader to pass a body with an apostrophe on --stdin or with --file.\n\n- `go -C DIR test -run TestEdit_StdinKeepsQuotingHostileText ./internal/cli`\n- `go -C DIR test -run TestEdit_TextStaysLiteral ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",

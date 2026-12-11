@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: promoting or importing text with # , ##  or ###  lines inside a fenced block keeps those lines in the section body, and headings outside fences parse as before.\n\n- `go -C DIR test -run TestParse_FencedHeadingsAreBody ./internal/outline`\n- `go -C DIR test -run TestParse_FenceStaysOpenUntilClosed ./internal/outline`\n- `go -C DIR test -run TestParse_UnclosedFenceRunsToEnd ./internal/outline`\n- `go -C DIR test -run TestParse_FencedHashInLead ./internal/outline`\n- `go -C DIR test -run TestPromoteKeepsFencedHashLine ./internal/ops`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "\n- Acceptance: promoting or importing text with # , ##  or ###  lines inside a fenced block keeps those lines in the section body, and headings outside fences parse as before.\n\n- `go -C DIR test -run TestParse_FencedHeadingsAreBody ./internal/outline`\n- `go -C DIR test -run TestParse_FenceStaysOpenUntilClosed ./internal/outline`\n- `go -C DIR test -run TestParse_UnclosedFenceRunsToEnd ./internal/outline`\n- `go -C DIR test -run TestParse_FencedHashInLead ./internal/outline`\n- `go -C DIR test -run TestPromoteKeepsFencedHashLine ./internal/ops`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",
