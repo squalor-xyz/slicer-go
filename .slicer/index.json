@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 114,
+  "next_id": 115,
   "preamble": "",
   "passes": [],
   "items": [
@@ -5783,6 +5783,20 @@
           "retracted_reason": ""
         },
         {
+          "id": "db0d039b-d6f5-4257-be3e-ef2cdc7b574e",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: keep slicer-go's own row.md (# column) while the Python slicer checks this repo; reset it later.",
+          "created_at": "2026-12-12T22:18:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
           "id": "a2703ba1-cc98-4a55-ae6d-6afcf246e4e9",
           "kind": "",
           "text": "**2026-12-12** — Review FAIL: - Earlier blockers resolved with a proving test: not met; one of two is resolved. - Resolved: the render-count normalisation. `acceptedRenderCount` is at parity/harness.go:587-634 and Report calls it at parity/harness.go:656-658. The proving test is TestHarness_PositionColumnDivergence (render-set and render-reset cases), and TestHarness_RenderCountRejectsOtherDifferences guards over-acceptance. - Open: the repo row template reset is not in the tree. The base diff (`git -C /home/jon/code/squalor-xyz/slicer-go/.worktrees/S101 diff --stat 73aa162c530b7dad455ba401690c2fa0ea437bec5b40ceee993b6aca5...",
@@ -5816,6 +5830,20 @@
           "text": "**2026-12-12** — Review FAIL: - Earlier blockers resolved with a proving test: not met. One of the two is resolved. - Resolved: the parity render-count normalisation. `acceptedRenderCount` is at parity/harness.go:587-634 and Report calls it at parity/harness.go:656-658. TestHarness_PositionColumnDivergence (render-set and render-reset cases) proves it, and TestHarness_RenderCountRejectsOtherDifferences guards against it accepting too much. - Still open: the repo's row template has not been reset. I ran `git -C /home/jon/code/squalor-xyz/slicer-go/.worktrees/S101 diff --stat 73aa162c530b7dad455ba401690c2fa0ea437bec5b40ceee9...",
           "created_at": "2026-12-12T23:28:29Z",
           "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5700db0d-c5e8-4c6b-927c-4de9af2b4e97",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12 (AskUserQuestion 'S101 block: Keep own row.md'): keep slicer-go's own row.md with {{position}} and the # column; this supersedes note 815d5b25. The Check edit stands.",
+          "created_at": "2026-12-12T23:50:04Z",
+          "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -6283,6 +6311,49 @@
         "urgency": 2,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S114",
+      "title": "Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence",
+      "short_title": "Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "8a3f63d3-5c64-46d1-bad0-b0168daf2e4b",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: accept the divergence; record it in parity/README.md beside the short-title divergence and change the scenario command in reads-find-deps.json that trips on it.",
+          "created_at": "2026-12-12T23:04:45Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],
