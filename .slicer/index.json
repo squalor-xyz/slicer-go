@@ -5743,9 +5743,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/render"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -5757,7 +5759,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
