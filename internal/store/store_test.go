@@ -156,21 +156,6 @@ func TestStore_Resolve_MissingPathNoSymlink_StaysAbsoluteClean(t *testing.T) {
 	}
 }
 
-// TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget: a symlink in the
-// path whose target does not exist is read and followed, as Python's
-// non-strict Path.resolve() does.
-func TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget(t *testing.T) {
-	base := resolved(t, t.TempDir())
-	if err := os.Symlink("target", filepath.Join(base, "dangling")); err != nil {
-		t.Skipf("symlinks are not available: %v", err)
-	}
-	got, err := resolve(filepath.Join(base, "dangling", "x"))
-	want := filepath.Join(base, "target", "x")
-	if err != nil || got != want {
-		t.Fatalf("resolve = %q, %v; want %q", got, err, want)
-	}
-}
-
 // TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget: the final
 // component may itself be the dangling link, an absolute target is used as it
 // is, a relative target is resolved against the link's real directory, and a

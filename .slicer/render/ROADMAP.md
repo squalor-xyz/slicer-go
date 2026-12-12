@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-110 items · — 7 · done 83 · later 2 · retired 18
+110 items · — 6 · done 84 · later 2 · retired 18
 
 ## v1.25
 
@@ -62,7 +62,7 @@
 | 29 | [S107](slices/S107.md) | Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify | M `[tracking-only]` | 2 | internal/ops | discovered from S81 | done |
 | 30 | [S111](slices/S111.md) | Cut duplicate tests in cmd/slicer and internal/cli | S | 1 |  | discovered from S81 | done |
 | 31 | [S112](slices/S112.md) | Cut duplicate tests in internal/ops | S | 1 |  | discovered from S81 | done |
-| 32 | [S113](slices/S113.md) | Cut duplicate tests in internal/store | S | 1 |  | discovered from S81 | — |
+| 32 | [S113](slices/S113.md) | Cut duplicate tests in internal/store | S | 1 |  | discovered from S81 | done |
 
 ---
 
