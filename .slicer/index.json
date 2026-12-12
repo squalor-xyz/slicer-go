@@ -5725,6 +5725,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "815d5b25-f4bd-456a-b3f1-b5a851edd932",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: keep the # column only when row.md names {{position}}; new default omits it; reset slicer-go's own row.md.",
+          "created_at": "2026-12-12T16:09:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
