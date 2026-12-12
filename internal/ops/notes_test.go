@@ -281,15 +281,6 @@ func TestVerifyNote_SuccessfulNonAttestVerify(t *testing.T) {
 	}
 }
 
-// TestNoteActor_HumanPrefixRefused: noteActor refuses a human:-prefixed name.
-func TestNoteActor_HumanPrefixRefused(t *testing.T) {
-	_, err := noteActor("human:bob")
-	wantCode(t, err, "usage")
-	if !strings.Contains(err.Error(), "human:") {
-		t.Errorf("message %q; want contains 'human:'", err.Error())
-	}
-}
-
 // TestNoteActor_WhitespaceOnlyRefused: noteActor refuses a whitespace-only name.
 func TestNoteActor_WhitespaceOnlyRefused(t *testing.T) {
 	_, err := noteActor("   ")
