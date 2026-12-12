@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria:\n- With the default row.md, ROADMAP.md and ROADMAP.html have no # column, so starting one slice changes only that slice's row.\n- A row.md that names the position placeholder keeps the numbered # column in both renders.\n- slicer-go's own row.md equals the new default.\n\nCommands:\n- `go test -count=1 -run \"TestRoadmapPositionColumnFollowsRowTemplate|TestDefaults_MatchPythonInit\" ./internal/render` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `go run ./cmd/slicer template list` shows row.md as default.\n- `slicer check` exits 0."
+      "body": "Acceptance criteria:\n- With the default row.md, ROADMAP.md and ROADMAP.html have no # column, so starting one slice changes only that slice's row.\n- A row.md that names the position placeholder keeps the numbered # column in both renders.\n- slicer-go's own .slicer/templates/row.md is unchanged and keeps the # column, because the installed Python slicer checks this repo (Jon 2026-12-12).\n\nCommands:\n- `go test -count=1 -run \"TestRoadmapPositionColumnFollowsRowTemplate|TestDefaults_MatchPythonInit\" ./internal/render` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
