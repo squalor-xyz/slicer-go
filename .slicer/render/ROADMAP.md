@@ -61,7 +61,7 @@
 | 28 | [S106](slices/S106.md) | Audit and file test cuts for cmd/slicer and internal/cli | M | 2 | internal/cli | discovered from S81 | done |
 | 29 | [S107](slices/S107.md) | Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify | M `[tracking-only]` | 2 | internal/ops | discovered from S81 | done |
 | 30 | [S111](slices/S111.md) | Cut duplicate tests in cmd/slicer and internal/cli | S | 1 |  | discovered from S81 | done |
-| 31 | [S112](slices/S112.md) | Cut duplicate tests in internal/ops | S | 1 |  | sliver of S81 | — |
+| 31 | [S112](slices/S112.md) | Cut duplicate tests in internal/ops | S | 1 |  | discovered from S81 | — |
 | 32 | [S113](slices/S113.md) | Cut duplicate tests in internal/store | S | 1 |  | sliver of S81 | — |
 
 ---
