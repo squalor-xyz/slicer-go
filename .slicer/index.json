@@ -5711,6 +5711,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "ffa49ac2-248d-4138-929b-9b1efecc5f44",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: drop the # column outright and accept the parity divergence from Python renders.",
+          "created_at": "2026-12-12T15:16:18Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
