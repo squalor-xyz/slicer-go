@@ -5739,6 +5739,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "db0d039b-d6f5-4257-be3e-ef2cdc7b574e",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: keep slicer-go's own row.md (# column) while the Python slicer checks this repo; reset it later.",
+          "created_at": "2026-12-12T22:18:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
