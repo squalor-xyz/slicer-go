@@ -5978,7 +5978,9 @@
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [],
+        "flags": [
+          "tracking-only"
+        ],
         "trees": [
           "internal/ops"
         ],

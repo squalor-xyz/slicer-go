@@ -5,7 +5,9 @@
   "depends_note": null,
   "findings_note": "",
   "size": "M",
-  "flags": [],
+  "flags": [
+    "tracking-only"
+  ],
   "trees_note": "internal/ops",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
