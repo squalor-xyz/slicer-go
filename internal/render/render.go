@@ -53,6 +53,7 @@ func calloutKind(kind string) bool { return kind == "assumption" || kind == "dec
 var (
 	placeholderRE = regexp.MustCompile(`\{\{[` + pyWS + `]*([` + pyWord + `]+)[` + pyWS + `]*\}\}`)
 	effortRE      = regexp.MustCompile(`\{\{[` + pyWS + `]*effort[` + pyWS + `]*\}\}`)
+	positionRE    = regexp.MustCompile(`\{\{[` + pyWS + `]*position[` + pyWS + `]*\}\}`)
 	blankRunRE    = regexp.MustCompile(`\n{3,}`)
 )
 
@@ -519,14 +520,17 @@ func identity(s string) string { return s }
 func RenderRoadmap(ix *model.Index, cfg *config.Config, template, rowTemplate string) ([]byte, error) {
 	// A row template that never names effort keeps the seven columns from
 	// before effort existed.
-	header := "| # | Slice | Title | Size | Trees | Findings | Status |"
-	sep := "|---|---|---|---|---|---|---|"
-	groupGap := "| | | | | | |"
-	if effortRE.MatchString(rowTemplate) {
-		header = "| # | Slice | Title | Size | Effort | Trees | Findings | Status |"
-		sep = "|---|---|---|---|---|---|---|---|"
-		groupGap = "| | | | | | | |"
+	columns := []string{"Slice", "Title", "Size"}
+	if positionRE.MatchString(rowTemplate) {
+		columns = append([]string{"#"}, columns...)
 	}
+	if effortRE.MatchString(rowTemplate) {
+		columns = append(columns, "Effort")
+	}
+	columns = append(columns, "Trees", "Findings", "Status")
+	header := "| " + strings.Join(columns, " | ") + " |"
+	sep := "|" + strings.Repeat("---|", len(columns))
+	groupGap := strings.Repeat("| ", len(columns)-1) + "|"
 	var chunks []string
 	position := 0
 	for _, shown := range displayGroups(ix, cfg) {
@@ -716,8 +720,9 @@ func kindHTML(heading, prose string, records []model.CatalogRecord) string {
 
 // RenderHTML renders ROADMAP.html: a standalone, styled, escaped view of
 // the roadmap beside ROADMAP.md. It uses no template.
-func RenderHTML(ix *model.Index, cfg *config.Config) ([]byte, error) {
+func RenderHTML(ix *model.Index, cfg *config.Config, rowTemplate string) ([]byte, error) {
 	e := escapeHTML
+	withPosition := positionRE.MatchString(rowTemplate)
 	parts := []string{
 		Banner(".slicer/index.json"),
 		"<!DOCTYPE html>",
@@ -764,14 +769,22 @@ func RenderHTML(ix *model.Index, cfg *config.Config) ([]byte, error) {
 			if table.title != "" {
 				parts = append(parts, "<h3>"+e(table.title)+"</h3>")
 			}
-			parts = append(parts, "<table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th>"+
+			positionHeader := ""
+			if withPosition {
+				positionHeader = "<th>#</th>"
+			}
+			parts = append(parts, "<table><thead><tr>"+positionHeader+"<th>ID</th><th>Title</th><th>Size</th>"+
 				"<th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>")
 			group := ""
 			for _, it := range table.rows {
 				position++
 				if it.Group != "" && it.Group != group {
 					group = it.Group
-					parts = append(parts, `<tr class="group"><td></td><td colspan="7"><strong>`+e(group)+`</strong></td></tr>`)
+					leading := ""
+					if withPosition {
+						leading = "<td></td>"
+					}
+					parts = append(parts, `<tr class="group">`+leading+`<td colspan="7"><strong>`+e(group)+`</strong></td></tr>`)
 				}
 				size, err := textField(it, "size", it.Size)
 				if err != nil {
@@ -788,9 +801,13 @@ func RenderHTML(ix *model.Index, cfg *config.Config) ([]byte, error) {
 				if title == "" {
 					title = "(untitled " + it.ID + ")"
 				}
+				positionCell := ""
+				if withPosition {
+					positionCell = fmt.Sprintf("<td>%d</td>", position)
+				}
 				parts = append(parts, fmt.Sprintf(
-					`<tr class="%s"><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td class="status">%s</td></tr>`,
-					statusClass(it.Status, cfg), position, e(it.ID), e(title), e(size), effortText(it),
+					`<tr class="%s">%s<td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td class="status">%s</td></tr>`,
+					statusClass(it.Status, cfg), positionCell, e(it.ID), e(title), e(size), effortText(it),
 					e(strings.Join(it.Trees, ", ")), e(findings), e(cfg.StatusLabel(it.Status))))
 			}
 			parts = append(parts, "</tbody></table>")

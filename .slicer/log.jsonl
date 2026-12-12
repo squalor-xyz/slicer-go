@@ -1274,3 +1274,19 @@
 {"when": "2026-12-12T16:09:03Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: keep the # column only when row.md names {{p", "by": "Jon Robbins"}
 {"when": "2026-12-12T18:37:52Z", "item": "S101", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T18:37:53Z", "item": "S101", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/render; effort -→2"}
+{"when": "2026-12-12T19:10:44Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-12T19:10:48Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-12T19:10:54Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T19:11:00Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T19:11:08Z", "item": "S101", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-12T19:21:28Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T19:22:29Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Review FAIL: - Earlier blockers: one of three is resolved. T", "by": "Jon Robbins"}
+{"when": "2026-12-12T21:13:44Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Review FAIL: - Earlier blockers: both open blockers from gat", "by": "Jon Robbins"}
+{"when": "2026-12-12T21:19:42Z", "item": "template.row.md", "action": "template", "from": "custom", "to": "default", "note": ""}
+{"when": "2026-12-12T21:22:06Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Review FAIL: - Earlier blockers: one of two is resolved. The", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:20:02Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Review FAIL: - Earlier blockers resolved with a proving test", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:21:27Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Review FAIL: - Earlier blockers resolved with a proving test", "by": "Jon Robbins"}
+{"when": "2026-12-12T23:28:29Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Review FAIL: - Earlier blockers resolved with a proving test", "by": "Jon Robbins"}
+{"when": "2026-12-12T23:48:47Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T23:50:20Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "The slice check now records the owner’s decision to leave th", "by": "Jon Robbins"}
+{"when": "2026-12-12T23:50:20Z", "item": "S101", "action": "status", "from": "started", "to": "done", "note": "The slice check now records the owner’s decision to leave the repository row template unchanged, and the available Go suite passes.", "by": "Jon Robbins"}

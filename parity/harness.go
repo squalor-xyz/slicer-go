@@ -18,6 +18,7 @@ import (
 	"runtime"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -545,6 +546,93 @@ func Compare(s Scenario, a, b Impl, work string) (string, error) {
 	return Report(a.Name, outsA, b.Name, outsB), nil
 }
 
+const pythonDefaultRow = "| {{position}} | {{idcell}} | {{title}} | {{size}} | {{effort}} | {{trees}} | {{findings}} | {{status}} |\n"
+
+var roadmapNumber = regexp.MustCompile(`(?m)^\| [0-9]+ \| `)
+var roadmapSeparator = regexp.MustCompile(`(?m)^\|---\|`)
+var roadmapGroup = regexp.MustCompile(`(?m)^(\| [^|\n]+ \|(?: \|)+) \|$`)
+var htmlNumber = regexp.MustCompile(`(<tr class="[^"]+">)<td>[0-9]+</td>`)
+var renderedCount = regexp.MustCompile(`(?m)^rendered ([0-9]+) file\(s\)$`)
+
+// acceptedPositionDifference recognizes only the explicitly accepted default
+// template and roadmap position column differences.
+func acceptedPositionDifference(path, a, b string) bool {
+	strip := func(s string) string {
+		switch path {
+		case "row":
+			if s == pythonDefaultRow {
+				return strings.Replace(s, "| {{position}} ", "", 1)
+			}
+		case "row-json":
+			return strings.Replace(s, strconv.Quote(pythonDefaultRow), strconv.Quote(strings.Replace(pythonDefaultRow, "| {{position}} ", "", 1)), 1)
+		case ".slicer/render/ROADMAP.md":
+			if !strings.Contains(s, "| # | Slice |") {
+				return s
+			}
+			s = strings.ReplaceAll(s, "| # | Slice |", "| Slice |")
+			s = roadmapSeparator.ReplaceAllString(s, "|")
+			s = roadmapGroup.ReplaceAllString(s, "$1")
+			return roadmapNumber.ReplaceAllString(s, "| ")
+		case ".slicer/render/ROADMAP.html":
+			s = strings.ReplaceAll(s, "<th>#</th>", "")
+			s = strings.ReplaceAll(s, `<tr class="group"><td></td>`, `<tr class="group">`)
+			return htmlNumber.ReplaceAllString(s, "$1")
+		}
+		return s
+	}
+	return a != b && (strip(a) == b || strip(b) == a)
+}
+
+// acceptedRenderCount checks both the output and the changed files: Go must
+// have rewritten exactly one additional file, the position-only HTML change.
+func acceptedRenderCount(prevA, prevB, a, b Outcome) bool {
+	if len(a.Args) < 3 || a.Args[0] != "template" || (a.Args[1] != "set" && a.Args[1] != "reset") || a.Args[2] != "row.md" || !slices.Contains(a.Args, "--render") {
+		return false
+	}
+	ma, mb := renderedCount.FindAllStringSubmatch(a.Stdout, -1), renderedCount.FindAllStringSubmatch(b.Stdout, -1)
+	if len(ma) != 1 || len(mb) != 1 {
+		return false
+	}
+	na, ea := strconv.Atoi(ma[0][1])
+	nb, eb := strconv.Atoi(mb[0][1])
+	if ea != nil || eb != nil || nb != na+1 || strings.Replace(a.Stdout, ma[0][0], mb[0][0], 1) != b.Stdout {
+		return false
+	}
+	const html = ".slicer/render/ROADMAP.html"
+	pa, hasPA := prevA.Files[html]
+	pb, hasPB := prevB.Files[html]
+	ca, hasCA := a.Files[html]
+	cb, hasCB := b.Files[html]
+	if !hasPA || !hasPB || !hasCA || !hasCB || pa != ca || pb == cb || !acceptedPositionDifference(html, pb, cb) {
+		return false
+	}
+	for _, path := range unionKeys(prevA.Files, a.Files) {
+		if path == html {
+			continue
+		}
+		beforeA, hadA := prevA.Files[path]
+		afterA, hasA := a.Files[path]
+		beforeB, hadB := prevB.Files[path]
+		afterB, hasB := b.Files[path]
+		if (hadA != hasA || beforeA != afterA) != (hadB != hasB || beforeB != afterB) {
+			return false
+		}
+	}
+	for _, path := range unionKeys(prevB.Files, b.Files) {
+		if path == html {
+			continue
+		}
+		beforeA, hadA := prevA.Files[path]
+		afterA, hasA := a.Files[path]
+		beforeB, hadB := prevB.Files[path]
+		afterB, hasB := b.Files[path]
+		if (hadA != hasA || beforeA != afterA) != (hadB != hasB || beforeB != afterB) {
+			return false
+		}
+	}
+	return true
+}
+
 // Report describes the first command whose exit code, stdout, stderr or
 // .slicer/ files differ, with unified diffs, or returns "" when none differ.
 func Report(nameA string, outsA []Outcome, nameB string, outsB []Outcome) string {
@@ -559,7 +647,18 @@ func Report(nameA string, outsA []Outcome, nameB string, outsB []Outcome) string
 		if oa.ExitCode != ob.ExitCode {
 			fmt.Fprintf(&b, "exit code: %s %d, %s %d\n", nameA, oa.ExitCode, nameB, ob.ExitCode)
 		}
-		if d := unifiedDiff(nameA, nameB, oa.Stdout, ob.Stdout); d != "" {
+		stdoutAccepted := false
+		if len(oa.Args) >= 3 && slices.Equal(oa.Args[:3], []string{"template", "show", "row.md"}) {
+			kind := "row"
+			if slices.Contains(oa.Args, "--json") {
+				kind = "row-json"
+			}
+			stdoutAccepted = acceptedPositionDifference(kind, oa.Stdout, ob.Stdout)
+		}
+		if !stdoutAccepted && i > 0 {
+			stdoutAccepted = acceptedRenderCount(outsA[i-1], outsB[i-1], oa, ob)
+		}
+		if d := unifiedDiff(nameA, nameB, oa.Stdout, ob.Stdout); d != "" && !stdoutAccepted {
 			b.WriteString("stdout:\n" + d)
 		}
 		if d := unifiedDiff(nameA, nameB, oa.Stderr, ob.Stderr); d != "" {
@@ -574,6 +673,13 @@ func Report(nameA string, outsA []Outcome, nameB string, outsB []Outcome) string
 			case !inA:
 				fmt.Fprintf(&b, "only in %s: %s\n", nameB, path)
 			default:
+				kind := path
+				if path == ".slicer/templates/row.md" {
+					kind = "row"
+				}
+				if acceptedPositionDifference(kind, ca, cb) {
+					continue
+				}
 				if d := unifiedDiff(nameA, nameB, ca, cb); d != "" {
 					fmt.Fprintf(&b, "file %s:\n%s", path, d)
 				}

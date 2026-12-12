@@ -415,7 +415,7 @@ func TestTemplateSet_StrictRender(t *testing.T) {
 	root := trackProject(t)
 	mustRun(t, "render", "--root", root)
 	code, out, errOut := runStdin(t, altRow, "template", "set", "row.md", "--stdin", "--render", "--strict", "--root", root)
-	if code != 0 || out != "replaced row.md\nrendered 1 file(s)\n" || errOut != "" {
+	if code != 0 || out != "replaced row.md\nrendered 2 file(s)\n" || errOut != "" {
 		t.Errorf("template set --render --strict = %d, %q, %q", code, out, errOut)
 	}
 	roadmap := readFile(t, filepath.Join(root, store.DirName, store.RenderDirName, render.RoadmapName))

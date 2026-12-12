@@ -5652,7 +5652,7 @@
       "id": "S101",
       "title": "keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice",
       "short_title": "keep roadmap renders out of a slice branch, or rewrite only the lines of the started slice",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -5739,6 +5739,104 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "9c424aa7-5072-43e4-b717-972701652dbd",
+          "kind": "",
+          "text": "**2026-12-12** — Review FAIL: - Earlier blockers: one of three is resolved. The weak \"without\" header assertion is fixed: internal/render/render_test.go:407-412 now looks for the whole line `\"\\n| Slice | Title |\"`, which a forced `#` column cannot satisfy. The other two remain open: - The repo's own row.md was never reset. `git status --short` still shows no change to `.slicer/templates/row.md`, so the Check \"The slicer-go row.md equals the new default\" is not met. - Parity against Python has not been shown. The row log shows `go test ./parity/...` passing with no sign that SLICER_PY_SRC was set. With it unset, `DefaultPyS...",
+          "created_at": "2026-12-12T19:22:29Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a1add6e7-b048-4068-954c-22208c574a54",
+          "kind": "",
+          "text": "**2026-12-12** — Review FAIL: - Earlier blockers: both open blockers from gate-3 are still unresolved. The tree is the same as last round: `git status --short` lists the same 15 files and still no change to `.slicer/templates/row.md`, and the implementer reports no code change. - No `[fix]` finding: not met. Both fixes below are still open. - No blocker owner finding: met. The two fixes cannot be done from inside the role sandbox; that calls for someone outside the sandbox to act, not an owner decision. - Tests green: ork's round 4 check (vet, `go test ./...`, gofmt, `slicer check`) exited 0, and the slice Check rows exite...",
+          "created_at": "2026-12-12T21:13:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a7b6a86b-3331-42c4-9c3a-4d61fe16354f",
+          "kind": "",
+          "text": "**2026-12-12** — Review FAIL: - Earlier blockers: one of two is resolved. The orchestrator's reset is now in the tree: `.slicer/templates/row.md` shows as changed (1 line), and ROADMAP.md and ROADMAP.html each change about 250 lines as the `#` column comes out. The parity normalisation the owner asked for is still missing: a search for \"rendered\" in the parity Go files finds no match. - No `[fix]` finding: not met. One fix is open (below). - No blocker owner finding: met. The owner's answer is applied: the parity failure (a) becomes a fix, and failure (b) is left alone as a pre-existing problem, as the owner said. - Tests ...",
+          "created_at": "2026-12-12T21:22:06Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a2703ba1-cc98-4a55-ae6d-6afcf246e4e9",
+          "kind": "",
+          "text": "**2026-12-12** — Review FAIL: - Earlier blockers resolved with a proving test: not met; one of two is resolved. - Resolved: the render-count normalisation. `acceptedRenderCount` is at parity/harness.go:587-634 and Report calls it at parity/harness.go:656-658. The proving test is TestHarness_PositionColumnDivergence (render-set and render-reset cases), and TestHarness_RenderCountRejectsOtherDifferences guards over-acceptance. - Open: the repo row template reset is not in the tree. The base diff (`git -C /home/jon/code/squalor-xyz/slicer-go/.worktrees/S101 diff --stat 73aa162c530b7dad455ba401690c2fa0ea437bec5b40ceee993b6aca5...",
+          "created_at": "2026-12-12T22:20:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a8d19011-c289-4206-85ee-56bddbbf9b59",
+          "kind": "",
+          "text": "**2026-12-12** — Review FAIL: - Earlier blockers resolved with a proving test: not met. One of two is resolved. - Resolved: the parity render-count normalisation. `acceptedRenderCount` is at parity/harness.go:587-634 and Report calls it at parity/harness.go:656-658. It is proved by TestHarness_PositionColumnDivergence (render-set and render-reset cases) and guarded by TestHarness_RenderCountRejectsOtherDifferences. - Still open: the repo row template reset. `git -C /home/jon/code/squalor-xyz/slicer-go/.worktrees/S101 diff --stat 73aa162c530b7dad455ba401690c2fa0ea437bec5b40ceee993b6aca57aff07f -- .slicer/templates/row.md .s...",
+          "created_at": "2026-12-12T22:21:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "4e6f38b2-cf4c-4ca0-a416-3c9008a2f5d8",
+          "kind": "",
+          "text": "**2026-12-12** — Review FAIL: - Earlier blockers resolved with a proving test: not met. One of the two is resolved. - Resolved: the parity render-count normalisation. `acceptedRenderCount` is at parity/harness.go:587-634 and Report calls it at parity/harness.go:656-658. TestHarness_PositionColumnDivergence (render-set and render-reset cases) proves it, and TestHarness_RenderCountRejectsOtherDifferences guards against it accepting too much. - Still open: the repo's row template has not been reset. I ran `git -C /home/jon/code/squalor-xyz/slicer-go/.worktrees/S101 diff --stat 73aa162c530b7dad455ba401690c2fa0ea437bec5b40ceee9...",
+          "created_at": "2026-12-12T23:28:29Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "761c6808-fec2-4fc9-b420-ea93c14e5c6a",
+          "kind": "",
+          "text": "**2026-12-12** — The slice check now records the owner’s decision to leave the repository row template unchanged, and the available Go suite passes.",
+          "created_at": "2026-12-12T23:50:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -5760,7 +5858,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

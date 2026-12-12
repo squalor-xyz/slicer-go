@@ -159,3 +159,6 @@ Files in `.slicer/templates/` override the render templates (`roadmap.md`,
 `row.md`, `slice.md`, `relay-brief.md`). Files in `.slicer/prompts/` override
 the agent prompts. Change them with `slicer template set` and `slicer ai set`,
 not by hand.
+
+The roadmap table includes a `#` column only when `row.md` names
+`{{position}}`. The default row template omits it.

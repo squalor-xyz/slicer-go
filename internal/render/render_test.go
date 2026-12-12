@@ -364,10 +364,17 @@ func TestPlan_MissingTemplate_StateError(t *testing.T) {
 
 // The embedded defaults are what Python `slicer init` writes.
 func TestDefaults_MatchPythonInit(t *testing.T) {
+	if strings.Contains(Default("row.md"), "{{position}}") {
+		t.Error("default row.md contains position")
+	}
 	if want := []string{"slice.md", "roadmap.md", "row.md", "relay-brief.md"}; !slices.Equal(TemplateNames, want) {
 		t.Errorf("TemplateNames = %v, want %v", TemplateNames, want)
 	}
 	for _, name := range TemplateNames {
+		// S101: the owner accepted a different default row on 2026-12-12.
+		if name == "row.md" {
+			continue
+		}
 		want, err := os.ReadFile(filepath.Join("testdata", "python", "state", "templates", name))
 		if err != nil {
 			t.Fatal(err)
@@ -375,6 +382,56 @@ func TestDefaults_MatchPythonInit(t *testing.T) {
 		if got := Default(name); got != string(want) {
 			t.Errorf("Default(%s) = %q, want Python's %q", name, got, want)
 		}
+	}
+}
+
+func TestRoadmapPositionColumnFollowsRowTemplate(t *testing.T) {
+	st, err := store.Load(project(t, "python"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st.Index.Items[0].Group = "Group"
+	st.Index.Items[1].Group = "Group"
+	row := strings.Replace(Default("row.md"), "| {{position}} ", "", 1)
+	for _, tc := range []struct {
+		name, row string
+		position  bool
+	}{
+		{"without", row, false}, {"with", "| {{position}} " + row, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			md, err := RenderRoadmap(st.Index, st.Config, "{{groups}}", tc.row)
+			if err != nil {
+				t.Error(err)
+			}
+			header := "\n| Slice | Title |"
+			if tc.position {
+				header = "\n| # | Slice | Title |"
+			}
+			if !strings.Contains(string(md), header) {
+				t.Errorf("missing header %q", header)
+			}
+			if !tc.position && strings.Contains(string(md), "\n| # |") {
+				t.Error("unexpected position column in Markdown header")
+			}
+			html, err := RenderHTML(st.Index, st.Config, tc.row)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(html), "<th>#</th>") != tc.position {
+				t.Errorf("HTML position header presence = %v, want %v", !tc.position, tc.position)
+			}
+			group := `<tr class="group"><td colspan="7"><strong>Group</strong>`
+			if tc.position {
+				group = `<tr class="group"><td></td><td colspan="7"><strong>Group</strong>`
+			}
+			if !strings.Contains(string(html), group) {
+				t.Errorf("missing HTML group row %q", group)
+			}
+			if tc.position && (!strings.Contains(string(md), "| 1 |") || !strings.Contains(string(md), "| 2 |")) {
+				t.Error("missing numbered Markdown rows")
+			}
+		})
 	}
 }
 

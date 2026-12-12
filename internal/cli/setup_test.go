@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/slicer-go/internal/render"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
@@ -112,6 +113,8 @@ func TestInit_MatchesPythonInit(t *testing.T) {
 		t.Fatalf("init = %d, %q, %q", code, out, errOut)
 	}
 	want := pythonInitTree(t)
+	// S101: the owner accepted the row template divergence on 2026-12-12.
+	want["templates/row.md"] = render.Default("row.md")
 	got := tree(t, dir)
 	if !slices.Equal(keys(got), keys(want)) {
 		t.Fatalf("init wrote %q; Python writes %q", keys(got), keys(want))
@@ -155,6 +158,7 @@ func TestInit_JSON_AlreadyExists_Force(t *testing.T) {
 		t.Fatalf("init --force = %d, %q, %q", code, out, errOut)
 	}
 	python := pythonInitTree(t)
+	python["templates/row.md"] = render.Default("row.md")
 	got := tree(t, dir)
 	for _, rel := range []string{"config.json", "templates/row.md"} {
 		if got[rel] != python[rel] {

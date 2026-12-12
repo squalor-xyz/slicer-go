@@ -22,6 +22,90 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+func TestHarness_PositionColumnDivergence(t *testing.T) {
+	oldRow := "| {{position}} | {{idcell}} | {{title}} | {{size}} | {{effort}} | {{trees}} | {{findings}} | {{status}} |\n"
+	newRow := strings.Replace(oldRow, "| {{position}} ", "", 1)
+	a := Outcome{Args: []string{"template", "show", "row.md", "--default"}, Stdout: oldRow, Files: map[string]string{".slicer/templates/row.md": oldRow}}
+	b := Outcome{Args: a.Args, Stdout: newRow, Files: map[string]string{".slicer/templates/row.md": newRow}}
+	if got := Report("python", []Outcome{a}, "go", []Outcome{b}); got != "" {
+		t.Errorf("accepted default difference: %s", got)
+	}
+	a.Args = []string{"template", "show", "row.md"}
+	b.Args = a.Args
+	if got := Report("python", []Outcome{a}, "go", []Outcome{b}); got != "" {
+		t.Errorf("accepted effective default difference: %s", got)
+	}
+	a = Outcome{Args: []string{"template", "show", "row.md", "--default", "--json"}, Stdout: fmt.Sprintf("{\n  \"name\": \"row.md\",\n  \"text\": %q\n}\n", oldRow)}
+	b = Outcome{Args: a.Args, Stdout: fmt.Sprintf("{\n  \"name\": \"row.md\",\n  \"text\": %q\n}\n", newRow)}
+	if got := Report("python", []Outcome{a}, "go", []Outcome{b}); got != "" {
+		t.Errorf("accepted JSON default difference: %s", got)
+	}
+	a = Outcome{Files: map[string]string{".slicer/render/ROADMAP.md": "| # | Slice | Title |\n|---|---|---|\n| 1 | S1 | A |\n", ".slicer/render/ROADMAP.html": "<table><thead><tr><th>#</th><th>ID</th></tr></thead><tbody>\n<tr class=\"open\"><td>1</td><td>S1</td></tr>\n"}}
+	b = Outcome{Files: map[string]string{".slicer/render/ROADMAP.md": "| Slice | Title |\n|---|---|\n| S1 | A |\n", ".slicer/render/ROADMAP.html": "<table><thead><tr><th>ID</th></tr></thead><tbody>\n<tr class=\"open\"><td>S1</td></tr>\n"}}
+	if got := Report("python", []Outcome{a}, "go", []Outcome{b}); got != "" {
+		t.Errorf("accepted roadmap difference: %s", got)
+	}
+	a = Outcome{Files: map[string]string{".slicer/render/ROADMAP.md": "| # | Slice | Title | Size | Effort | Trees | Findings | Status |\n|---|---|---|---|---|---|---|---|\n| Group | | | | | | | |\n"}}
+	b = Outcome{Files: map[string]string{".slicer/render/ROADMAP.md": "| Slice | Title | Size | Effort | Trees | Findings | Status |\n|---|---|---|---|---|---|---|\n| Group | | | | | | |\n"}}
+	if got := Report("python", []Outcome{a}, "go", []Outcome{b}); got != "" {
+		t.Errorf("accepted group difference: %s", got)
+	}
+	oldHTML := "<table><thead><tr><th>#</th><th>ID</th></tr></thead><tbody>\n<tr class=\"open\"><td>1</td><td>S1</td></tr>\n"
+	newHTML := "<table><thead><tr><th>ID</th></tr></thead><tbody>\n<tr class=\"open\"><td>S1</td></tr>\n"
+	for _, action := range []string{"set", "reset"} {
+		t.Run("render-"+action, func(t *testing.T) {
+			prevA := Outcome{Files: map[string]string{".slicer/render/ROADMAP.html": oldHTML}}
+			prevB := Outcome{Files: map[string]string{".slicer/render/ROADMAP.html": newHTML}}
+			args := []string{"template", action, "row.md", "--render"}
+			curA := Outcome{Args: args, Stdout: "replaced row.md\nrendered 1 file(s)\n", Files: map[string]string{".slicer/render/ROADMAP.html": oldHTML}}
+			curB := Outcome{Args: args, Stdout: "replaced row.md\nrendered 2 file(s)\n", Files: map[string]string{".slicer/render/ROADMAP.html": oldHTML}}
+			if got := Report("python", []Outcome{prevA, curA}, "go", []Outcome{prevB, curB}); got != "" {
+				t.Errorf("accepted render count: %s", got)
+			}
+		})
+	}
+}
+
+// ork:passes-on-base
+func TestHarness_RenderCountRejectsOtherDifferences(t *testing.T) {
+	old := "<th>#</th><th>ID</th>"
+	newHTML := "<th>ID</th>"
+	prevA := Outcome{Files: map[string]string{".slicer/render/ROADMAP.html": old}}
+	prevB := Outcome{Files: map[string]string{".slicer/render/ROADMAP.html": newHTML}}
+	args := []string{"template", "set", "row.md", "--render"}
+	curA := Outcome{Args: args, Stdout: "replaced row.md\nrendered 1 file(s)\n", Files: map[string]string{".slicer/render/ROADMAP.html": old}}
+	curB := Outcome{Args: args, Stdout: "replaced row.md\nrendered 3 file(s)\n", Files: map[string]string{".slicer/render/ROADMAP.html": old}}
+	if got := Report("python", []Outcome{prevA, curA}, "go", []Outcome{prevB, curB}); !strings.Contains(got, "stdout:") {
+		t.Errorf("different count not reported: %s", got)
+	}
+	curB.Stdout = "replaced row.md\nrendered 2 file(s)\n"
+	prevB.Files = map[string]string{".slicer/render/ROADMAP.html": old}
+	if got := Report("python", []Outcome{prevA, curA}, "go", []Outcome{prevB, curB}); !strings.Contains(got, "stdout:") {
+		t.Errorf("unchanged HTML count not reported: %s", got)
+	}
+	prevB.Files = map[string]string{".slicer/render/ROADMAP.html": newHTML}
+	curA.Args = []string{"template", "set", "row.md"}
+	curB.Args = curA.Args
+	if got := Report("python", []Outcome{prevA, curA}, "go", []Outcome{prevB, curB}); !strings.Contains(got, "stdout:") {
+		t.Errorf("non-render count not reported: %s", got)
+	}
+	curA.Args = args
+	curB.Args = args
+	curB.Files = map[string]string{".slicer/render/ROADMAP.html": old, ".slicer/render/other.md": "new"}
+	if got := Report("python", []Outcome{prevA, curA}, "go", []Outcome{prevB, curB}); !strings.Contains(got, "stdout:") {
+		t.Errorf("additional changed file count not reported: %s", got)
+	}
+}
+
+// ork:passes-on-base
+func TestHarness_PositionColumnDoesNotHideOtherChanges(t *testing.T) {
+	a := Outcome{Files: map[string]string{".slicer/render/ROADMAP.md": "| # | Slice | Title |\n|---|---|---|\n| 1 | S1 | A |\n"}}
+	b := Outcome{Files: map[string]string{".slicer/render/ROADMAP.md": "| Slice | Title |\n|---|---|\n| S1 | B |\n"}}
+	if got := Report("python", []Outcome{a}, "go", []Outcome{b}); got == "" {
+		t.Error("different title was ignored")
+	}
+}
+
 // fakeSlicer runs each argument as one operation, after replacing {v} with
 // $PARITY_FAKE_VARIANT, and returns the exit code.
 func fakeSlicer(args []string) int {

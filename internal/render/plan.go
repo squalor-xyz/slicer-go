@@ -38,7 +38,7 @@ func Plan(st *store.State) (map[string][]byte, error) {
 	if out[RoadmapName], err = RenderRoadmap(ix, cfg, roadmapTemplate, rowTemplate); err != nil {
 		return nil, err
 	}
-	if out[RoadmapHTMLName], err = RenderHTML(ix, cfg); err != nil {
+	if out[RoadmapHTMLName], err = RenderHTML(ix, cfg, rowTemplate); err != nil {
 		return nil, err
 	}
 	matrix, err := st.Roles()
