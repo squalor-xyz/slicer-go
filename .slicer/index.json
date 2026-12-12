@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 114,
+  "next_id": 115,
   "preamble": "",
   "passes": [],
   "items": [
@@ -6185,6 +6185,34 @@
         "urgency": 2,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S114",
+      "title": "Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence",
+      "short_title": "Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],
