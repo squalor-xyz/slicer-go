@@ -1,0 +1,39 @@
+{
+  "id": "S112",
+  "title": "Cut duplicate tests in internal/ops",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Filed by S107 (discovered from S81): audit of internal/ops found one test that repeats another test."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ops/notes_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None new; `TestVerifyNote_HumanOwnerRefused` and the rest of `go test ./internal/ops/` must still pass."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Delete `TestNoteActor_HumanPrefixRefused` (internal/ops/notes_test.go). Covering test: `notes_test.go:TestVerifyNote_HumanOwnerRefused`, which asserts the usage code for a human:-prefixed owner and for a human:-prefixed actor, through VerifyNote and RetractNote. No helper is left unused."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l internal cmd parity)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

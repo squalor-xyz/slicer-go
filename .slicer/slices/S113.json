@@ -1,0 +1,39 @@
+{
+  "id": "S113",
+  "title": "Cut duplicate tests in internal/store",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Filed by S107 (discovered from S81): audit of internal/store found one test that repeats another test."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/store/store_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None new; `TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget` and the rest of `go test ./internal/store/` must still pass."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Delete `TestStore_Resolve_DanglingSymlinkInPath_FollowsLinkTarget` (internal/store/store_test.go). Covering test: `store_test.go:TestStore_Resolve_DanglingSymlinkVariants_FollowLinkTarget`, whose chain and relative-target cases resolve a relative dangling link in the middle of a path. No helper is left unused."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l internal cmd parity)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

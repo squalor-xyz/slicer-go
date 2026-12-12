@@ -1244,3 +1244,20 @@
 {"when": "2026-12-12T00:07:13Z", "item": "S111", "action": "note", "from": "", "to": "", "note": "Deleted the duplicate tests TestMain_Version_PrintsVersion (", "by": "Jon Robbins"}
 {"when": "2026-12-12T00:07:14Z", "item": "S111", "action": "status", "from": "started", "to": "done", "note": "Deleted the duplicate tests TestMain_Version_PrintsVersion (cmd/slicer) and TestStats_PercentRoundsHalfToEven (internal/cli); the covering tests TestVersion_LdflagsStamp_Printed, TestStatus_Percent and TestStats_Text still pass, the full suite is green, and vet and gofmt are clean.", "by": "Jon Robbins"}
 {"when": "2026-12-12T02:09:52Z", "item": "S107", "action": "set", "from": "", "to": "", "note": "flags -→tracking-only"}
+{"when": "2026-12-12T02:27:35Z", "item": "S107", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-12T02:28:10Z", "item": "S112", "action": "add", "from": "", "to": "open", "note": "Cut duplicate tests in internal/ops"}
+{"when": "2026-12-12T02:28:10Z", "item": "S113", "action": "add", "from": "", "to": "open", "note": "Cut duplicate tests in internal/store"}
+{"when": "2026-12-12T02:28:11Z", "item": "S112", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T02:28:11Z", "item": "S113", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T02:28:14Z", "item": "S112", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T02:28:16Z", "item": "S113", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T02:28:28Z", "item": "S112", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T02:28:28Z", "item": "S112", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-12T02:28:29Z", "item": "S112", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-12T02:28:30Z", "item": "S112", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T02:28:30Z", "item": "S113", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T02:28:30Z", "item": "S113", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-12T02:28:31Z", "item": "S113", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-12T02:28:32Z", "item": "S113", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T02:29:37Z", "item": "S107", "action": "note", "from": "", "to": "", "note": "Audited internal/ops, store, queries, check and verify; file", "by": "Jon Robbins"}
+{"when": "2026-12-12T02:29:37Z", "item": "S107", "action": "status", "from": "started", "to": "done", "note": "Audited internal/ops, store, queries, check and verify; filed S112 (ops, 1 cut) and S113 (store, 1 cut) under S81; queries, check and verify have no cuts; no _test.go file changed.", "by": "Jon Robbins"}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 112,
+  "next_id": 114,
   "preamble": "",
   "passes": [],
   "items": [
@@ -5971,10 +5971,25 @@
       "id": "S107",
       "title": "Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify",
       "short_title": "Audit and file test cuts for internal/ops, internal/store, internal/queries, internal/check and internal/verify",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cb298430-5cf4-468e-9a73-0b04763db3bf",
+          "kind": "",
+          "text": "**2026-12-12** — Audited internal/ops, store, queries, check and verify; filed S112 (ops, 1 cut) and S113 (store, 1 cut) under S81; queries, check and verify have no cuts; no _test.go file changed.",
+          "created_at": "2026-12-12T02:29:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -5996,7 +6011,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -6040,6 +6055,62 @@
         "urgency": 2,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S112",
+      "title": "Cut duplicate tests in internal/ops",
+      "short_title": "Cut duplicate tests in internal/ops",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "S81",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S113",
+      "title": "Cut duplicate tests in internal/store",
+      "short_title": "Cut duplicate tests in internal/store",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "S81",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
       }
     }
   ],
