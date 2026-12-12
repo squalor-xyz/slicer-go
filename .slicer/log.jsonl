@@ -1277,3 +1277,6 @@
 {"when": "2026-12-12T18:40:12Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-12T21:22:00Z", "item": "S114", "action": "add", "from": "", "to": "open", "note": "Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence"}
 {"when": "2026-12-12T22:18:51Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: keep slicer-go's own row.md (# column) while", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:21:44Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-12T22:21:44Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T22:21:45Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Why"}
