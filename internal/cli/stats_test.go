@@ -3,7 +3,6 @@ package cli
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
@@ -129,30 +128,6 @@ func TestStats_TreePadding(t *testing.T) {
 		"  étude      — 1\n"
 	if code, out, errOut := run(t, "stats", "--root", root); code != 0 || out != want || errOut != "" {
 		t.Errorf("stats = %d, %q, %q; want %q", code, out, errOut, want)
-	}
-}
-
-func TestStats_PercentRoundsHalfToEven(t *testing.T) {
-	for _, tc := range []struct {
-		done int
-		want string
-	}{
-		{1, "8 items · 1 done (12%)\n"},
-		{3, "8 items · 3 done (38%)\n"},
-		{7, "8 items · 7 done (88%)\n"},
-	} {
-		var items []model.Item
-		for n := range 8 {
-			status := "open"
-			if n < tc.done {
-				status = "done"
-			}
-			items = append(items, statsItem("S0"+string(rune('1'+n)), status, "", ""))
-		}
-		code, out, errOut := run(t, "stats", "--root", statsProject(t, items...))
-		if code != 0 || !strings.HasPrefix(out, tc.want) || errOut != "" {
-			t.Errorf("%d of 8 done = %d, %q, %q; want first line %q", tc.done, code, out, errOut, tc.want)
-		}
 	}
 }
 

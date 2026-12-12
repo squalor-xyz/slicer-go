@@ -1240,3 +1240,6 @@
 {"when": "2026-12-11T23:14:43Z", "item": "S111", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T23:14:45Z", "item": "S106", "action": "status", "from": "open", "to": "done", "note": "Audit of cmd/slicer and internal/cli filed S111 (1 cut in cmd/slicer, 1 in internal/cli). No package of the two is without cuts; no test file changed.", "by": "Jon Robbins"}
 {"when": "2026-12-11T23:15:02Z", "item": "S111", "action": "set", "from": "", "to": "", "note": "parent S81→-; discovered_from -→S81"}
+{"when": "2026-12-12T00:04:50Z", "item": "S111", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:07:13Z", "item": "S111", "action": "note", "from": "", "to": "", "note": "Deleted the duplicate tests TestMain_Version_PrintsVersion (", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:07:14Z", "item": "S111", "action": "status", "from": "started", "to": "done", "note": "Deleted the duplicate tests TestMain_Version_PrintsVersion (cmd/slicer) and TestStats_PercentRoundsHalfToEven (internal/cli); the covering tests TestVersion_LdflagsStamp_Printed, TestStatus_Percent and TestStats_Text still pass, the full suite is green, and vet and gofmt are clean.", "by": "Jon Robbins"}

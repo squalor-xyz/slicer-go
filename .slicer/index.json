@@ -6001,10 +6001,25 @@
       "id": "S111",
       "title": "Cut duplicate tests in cmd/slicer and internal/cli",
       "short_title": "Cut duplicate tests in cmd/slicer and internal/cli",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8b62dc8c-42f2-4135-8eee-0ea4842686f0",
+          "kind": "",
+          "text": "**2026-12-12** — Deleted the duplicate tests TestMain_Version_PrintsVersion (cmd/slicer) and TestStats_PercentRoundsHalfToEven (internal/cli); the covering tests TestVersion_LdflagsStamp_Printed, TestStatus_Percent and TestStats_Text still pass, the full suite is green, and vet and gofmt are clean.",
+          "created_at": "2026-12-12T00:07:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -6022,7 +6037,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],
