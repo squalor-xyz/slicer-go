@@ -1,0 +1,41 @@
+{
+  "id": "S114",
+  "title": "Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence",
+  "lead": [
+    "Jon decided on 2026-12-12: accept the divergence; record it in parity/README.md beside the short-title divergence and change the scenario command in reads-find-deps.json that trips on it."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "parity",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** no change to `find` in slicer-go (it keeps `notes` as an --in field) or in the Python slicer; no other scenario changes.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "\nOn 2026-12-12, `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run 'TestParity$/reads-find-deps'` fails at command 11 of 37, `[\"find\", \"x\", \"--in\", \"nope,title,bad\"]`: Python's stderr ends \"choose from id, title, short_title, findings, body\", slicer-go's ends \"choose from id, title, short_title, findings, body, notes\" (`internal/cli/queue.go`, the `unknown --in field(s)` usage error). The Go message stays covered by `internal/cli/queue_test.go` (the `unknown --in field(s): nope` expectation)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/scenarios/reads-find-deps.json` (the command `[\"find\", \"x\", \"--in\", \"nope,title,bad\"]`)\n- `parity/README.md` (the \"Accepted divergence\" paragraph with decision key `parity.short-title-non-string`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- No new test. `TestParity/reads-find-deps` (`parity/harness_test.go`) fails before the change when `SLICER_PY_SRC` is set and passes after it."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `parity/scenarios/reads-find-deps.json`: replace the command `[\"find\", \"x\", \"--in\", \"nope,title,bad\"]` with `[\"find\", \"needle\", \"--in\", \"title,body\"]`, a valid field list whose output does not print the field names. Keep every other command and the fixture as they are.\n2. `parity/README.md`: add a new paragraph after the short-title \"Accepted divergence\" paragraph, with a blank line before and after it: Accepted divergence (owner, 2026-12-12, S114): `find --in` accepts `notes` in slicer-go, so its unknown-field error lists \"id, title, short_title, findings, body, notes\" where Python lists the first five. No scenario passes an unknown --in field; `internal/cli/queue_test.go` covers the Go message."
+    },
+    {
+      "heading": "Check",
+      "body": "\nAcceptance criteria:\n- reads-find-deps no longer runs a find with an unknown --in field and passes against the Python reference.\n- parity/README.md records the find --in notes divergence next to the short-title one, dated 2026-12-12 and naming S114.\n\nCommands:\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test -count=1 -run 'TestParity$/reads-find-deps' ./parity/` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

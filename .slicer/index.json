@@ -6318,7 +6318,7 @@
       "title": "Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence",
       "short_title": "Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -6338,9 +6338,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "parity"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",

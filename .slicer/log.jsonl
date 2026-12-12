@@ -1299,3 +1299,7 @@
 {"when": "2026-12-12T23:04:45Z", "item": "S114", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: accept the divergence; record it in parity/R", "by": "Jon Robbins"}
 {"when": "2026-12-12T23:28:51Z", "item": "S101", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-12T23:50:04Z", "item": "S101", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12 (AskUserQuestion 'S101 block: Keep own row.md", "by": "Jon Robbins"}
+{"when": "2026-12-12T23:54:50Z", "item": "S114", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:54:51Z", "item": "S114", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→parity"}
+{"when": "2026-12-12T23:55:00Z", "item": "S114", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T23:55:03Z", "item": "S114", "action": "edit", "from": "", "to": "", "note": "Why"}
