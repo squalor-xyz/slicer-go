@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-124 items · — 10 · done 95 · retired 19
+124 items · — 9 · done 95 · retired 20
 
 ## v1.25
 
@@ -70,7 +70,7 @@
 | 37 | [S118](slices/S118.md) | allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form | S | 1 |  |  | — |
 | 38 | [S119](slices/S119.md) | make slicer edit apply every --section flag in one call, or refuse more than one | S | 1 |  |  | — |
 | 39 | [S120](slices/S120.md) | in slicer check, skip a backticked JS or Go identifier in a Check prose line (not a Commands bullet) instead of warning that it is not a command |  | - |  | already covered: slicer-go skips acceptance-criteria lines | retired |
-| 40 | [S121](slices/S121.md) | allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status |  | - |  |  | — |
+| 40 | [S121](slices/S121.md) | allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status |  | - |  | not slicer's: ork spec-check allowlist; ork brief offers ork api config | retired |
 | 41 | [S122](slices/S122.md) | Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627) | M `[needs-owner]` | 2 |  |  | — |
 | 42 | S123 | Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627) | S | - |  |  | — |
 | 43 | [S124](slices/S124.md) | slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item | S | 1 |  |  | — |

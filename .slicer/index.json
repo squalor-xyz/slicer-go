@@ -6745,7 +6745,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c2b9e12a-b3b6-4179-ba7a-2f9623de5ee7",
+          "kind": "",
+          "text": "**2026-12-13** — Owner calls (Jon Robbins, ork session 2026-12-13): wrapper source lives in slicer-go (packaging/pypi); PyPI name stays squalor-slicer; install.sh becomes a pip shim. Publishing method still open.",
+          "created_at": "2026-12-13T06:19:46Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",

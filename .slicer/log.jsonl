@@ -1431,3 +1431,4 @@
 {"when": "2026-12-13T06:16:55Z", "item": "S125", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T06:16:55Z", "item": "S120", "action": "retire", "from": "open", "to": "retired", "note": "already covered: slicer-go skips acceptance-criteria lines"}
 {"when": "2026-12-13T06:16:56Z", "item": "S121", "action": "retire", "from": "open", "to": "retired", "note": "not slicer's: ork spec-check allowlist; ork brief offers ork api config"}
+{"when": "2026-12-13T06:19:46Z", "item": "S122", "action": "note", "from": "", "to": "", "note": "Owner calls (Jon Robbins, ork session 2026-12-13): wrapper s", "by": "Jon Robbins"}
