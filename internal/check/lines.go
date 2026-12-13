@@ -672,6 +672,42 @@ func UnspecifiedWarnings(st *store.State) ([]string, error) {
 	return lines, nil
 }
 
+// ReadyUnsizedWarnings returns one advisory line per live item that is ready
+// and lacks a size or an effort, naming only the missing fields and the set
+// command. A size is missing when it is nil or the empty text: a loaded item
+// with no size key holds the empty text, not nil.
+func ReadyUnsizedWarnings(st *store.State) ([]string, error) {
+	skip := skipStatuses(st)
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		ready, err := queries.ReadyState(st, item)
+		if err != nil {
+			return nil, err
+		}
+		if ready != true {
+			continue
+		}
+		var missing, flags []string
+		if item.Size == nil || item.Size == jsonio.String("") {
+			missing = append(missing, "size")
+			flags = append(flags, "--size SIZE")
+		}
+		if item.Effort == nil {
+			missing = append(missing, "effort")
+			flags = append(flags, "--effort 1-3")
+		}
+		if len(missing) > 0 {
+			lines = append(lines, item.ID+" / ready but has no "+strings.Join(missing, ", ")+"; set them with slicer set "+
+				item.ID+" "+strings.Join(flags, " "))
+		}
+	}
+	return lines, nil
+}
+
 // goTestNames returns the Go test names the backticked spans of a Failing
 // tests body give, each once, in span order. It mirrors failingTestNames for Go:
 // a span counts when its last dotted part is an identifier starting with Test.

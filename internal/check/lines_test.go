@@ -70,6 +70,16 @@ func specProject(t *testing.T, config string, specs ...spec) (*store.State, stri
 		}
 		it.HasSlice = s.sections != nil
 		it.DependsOn = s.deps
+		if s.size != "" {
+			it.Size = jsonio.String(s.size)
+		}
+		if s.effort != 0 {
+			effort := s.effort
+			it.Effort = &effort
+		}
+		if s.ready {
+			it.Readiness = &model.Readiness{By: "tester", At: "2026-01-02T03:04:05Z", Digest: model.SpecDigest(specSlice(s))}
+		}
 		it = noted(it, s.notes...)
 		items = append(items, it)
 	}
@@ -81,11 +91,7 @@ func specProject(t *testing.T, config string, specs ...spec) (*store.State, stri
 		if s.sections == nil {
 			continue
 		}
-		sl := &model.Slice{ID: s.id, Title: s.id + " title", Boundary: "**Not in this slice:**"}
-		for _, kv := range s.sections {
-			sl.Sections = append(sl.Sections, model.Section{Heading: kv[0], Body: kv[1]})
-		}
-		if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, store.SlicesDirName, s.id+".json"), sl.ToDict()); err != nil {
+		if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, store.SlicesDirName, s.id+".json"), specSlice(s).ToDict()); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -97,6 +103,18 @@ type spec struct {
 	sections   [][2]string
 	deps       []string
 	notes      []string // note texts, ids n1, n2, ...
+	size       string   // "" leaves the size unset
+	effort     int      // 0 leaves the effort unset
+	ready      bool     // marks the item ready against its slice's digest
+}
+
+// specSlice is the slice file's content for s.
+func specSlice(s spec) *model.Slice {
+	sl := &model.Slice{ID: s.id, Title: s.id + " title", Boundary: "**Not in this slice:**"}
+	for _, kv := range s.sections {
+		sl.Sections = append(sl.Sections, model.Section{Heading: kv[0], Body: kv[1]})
+	}
+	return sl
 }
 
 func ids(st *store.State) []string {
@@ -416,6 +434,44 @@ func TestUnspecifiedWarnings(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestReadyUnsizedWarnings: a live ready item with no size or no effort gets
+// one line naming the missing fields and the set command; a ready item with
+// both, an unready item with neither, and a done ready item get none.
+func TestReadyUnsizedWarnings(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", ready: true, sections: [][2]string{{"Implement", "do"}}},
+		spec{id: "S02", ready: true, size: "M", sections: [][2]string{{"Implement", "do"}}},
+		spec{id: "S03", ready: true, size: "S", effort: 2, sections: [][2]string{{"Implement", "do"}}},
+		spec{id: "S04", sections: [][2]string{{"Implement", "do"}}},
+		spec{id: "S05", status: "done", ready: true, sections: [][2]string{{"Implement", "do"}}},
+	)
+	got, err := ReadyUnsizedWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / ready but has no size, effort; set them with slicer set S01 --size SIZE --effort 1-3",
+		"S02 / ready but has no effort; set them with slicer set S02 --effort 1-3",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckReportsReadyUnsizedWarning: Run lists the line among the warnings.
+func TestCheckReportsReadyUnsizedWarning(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", ready: true, sections: [][2]string{{"Implement", "do"}}})
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := "S01 / ready but has no size, effort; set them with slicer set S01 --size SIZE --effort 1-3"
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
 	}
 }
 

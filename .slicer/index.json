@@ -7137,7 +7137,7 @@
       "id": "S129",
       "title": "Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time",
       "short_title": "Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -7147,6 +7147,20 @@
           "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. 376 of 414 open ork slices are unsized, so size-restricted role rows never match.",
           "created_at": "2026-12-13T06:27:54Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d2ec7723-9187-4cb3-a9ee-b8c6573f6070",
+          "kind": "",
+          "text": "**2026-12-13** — slicer check warns once per live ready item that lacks a size or an effort, naming only the missing fields and the set command; docs updated; full Go suite, vet and gofmt clean.",
+          "created_at": "2026-12-13T17:19:47Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -7179,7 +7193,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -1488,3 +1488,7 @@
 {"when": "2026-12-13T16:27:35Z", "item": "S128", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T16:32:16Z", "item": "S128", "action": "note", "from": "", "to": "", "note": "slicer check and slicer promote warn when a live slice's Che", "by": "Jon Robbins"}
 {"when": "2026-12-13T16:32:16Z", "item": "S128", "action": "status", "from": "started", "to": "done", "note": "slicer check and slicer promote warn when a live slice's Check text line holds two or more backticked commands (CheckLineMultiCommand); targeted tests, go vet, gofmt and the full Go suite pass.", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:15:37Z", "item": "S129", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:16:47Z", "item": "S129", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T17:19:47Z", "item": "S129", "action": "note", "from": "", "to": "", "note": "slicer check warns once per live ready item that lacks a siz", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:19:47Z", "item": "S129", "action": "status", "from": "started", "to": "done", "note": "slicer check warns once per live ready item that lacks a size or an effort, naming only the missing fields and the set command; docs updated; full Go suite, vet and gofmt clean.", "by": "Jon Robbins"}
