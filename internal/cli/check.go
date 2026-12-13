@@ -8,6 +8,7 @@ import (
 
 	"github.com/squalor-xyz/slicer-go/internal/check"
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/render"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
@@ -24,7 +25,8 @@ var commandSpan = regexp.MustCompile("`([^`\n]+)`")
 
 // runCheck is Python's cmd_check: the check report's finding lines, then one
 // closing line, and exit 1 when the check failed. --json prints the report.
-// --item, which Python lacks, keeps only that item's warnings.
+// --item, which Python lacks, keeps only that item's warnings. --summary, also
+// not in Python, replaces each warning line with one count line per item.
 func runCheck(ctx *Context) (int, error) {
 	a := ctx.Args
 	if a.Has("item") && a.Bool("recursive") {
@@ -51,6 +53,21 @@ func runCheck(ctx *Context) (int, error) {
 			return ok && other(warning)
 		})
 	}
+	summary := a.Bool("summary")
+	var counts []warningCount
+	if summary {
+		counts = warningCounts(st, report.Warnings)
+		report.Warnings = nil
+		// Warn lines come last in the report, so the count lines take their place.
+		lines = slices.DeleteFunc(lines, func(line string) bool { return strings.HasPrefix(line, "warn: ") })
+		for _, c := range counts {
+			lines = append(lines, "warn: "+c.id+": "+count(c.n, "warning", "warnings"))
+		}
+	}
+	payload := report.ToDict()
+	if summary {
+		payload = append(payload, jsonio.Member{Key: "warning_counts", Value: warningCountsObject(counts)})
+	}
 	switch {
 	case report.OK() && len(lines) == 0:
 		lines = append(lines, fmt.Sprintf("check passed: %d items, render and sync current", len(st.Index.Items)))
@@ -59,7 +76,7 @@ func runCheck(ctx *Context) (int, error) {
 	default:
 		lines = append(lines, checkFailedLine(report))
 	}
-	if _, err := emit(ctx, report.ToDict(), strings.Join(lines, "\n")); err != nil {
+	if _, err := emit(ctx, payload, strings.Join(lines, "\n")); err != nil {
 		return 0, err
 	}
 	if report.OK() {
@@ -73,6 +90,54 @@ func runCheck(ctx *Context) (int, error) {
 func warningAbout(warning, id string) bool {
 	rest, ok := strings.CutPrefix(warning, id)
 	return ok && rest != "" && strings.IndexByte(" :/", rest[0]) >= 0
+}
+
+// warningCount is how many warnings one item has, or how many name no item
+// when id is "other".
+type warningCount struct {
+	id string
+	n  int
+}
+
+// warningCounts groups warnings by the item each is about, in index order, with
+// the warnings that name no item last under other. An item with no warnings has
+// no entry.
+func warningCounts(st *store.State, warnings []string) []warningCount {
+	counts := make([]int, len(st.Index.Items))
+	other := 0
+	for _, w := range warnings {
+		n := -1
+		for i := range st.Index.Items {
+			if warningAbout(w, st.Index.Items[i].ID) {
+				n = i
+				break
+			}
+		}
+		if n < 0 {
+			other++
+		} else {
+			counts[n]++
+		}
+	}
+	var out []warningCount
+	for i, c := range counts {
+		if c > 0 {
+			out = append(out, warningCount{st.Index.Items[i].ID, c})
+		}
+	}
+	if other > 0 {
+		out = append(out, warningCount{"other", other})
+	}
+	return out
+}
+
+// warningCountsObject is the warning_counts member of a summarised report.
+func warningCountsObject(counts []warningCount) jsonio.Object {
+	out := make(jsonio.Object, 0, len(counts))
+	for _, c := range counts {
+		out = append(out, jsonio.Member{Key: c.id, Value: jsonio.Int(c.n)})
+	}
+	return out
 }
 
 // checkReport is Python's _check_report: the check report, with the flag

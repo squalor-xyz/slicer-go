@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -388,6 +389,122 @@ func TestCheck_Item_Recursive(t *testing.T) {
 	code, out, _ := run(t, "check", "-r", "--item", "S01", "--root", root)
 	if code != 2 || !strings.Contains(out, "--item cannot be combined with --recursive") {
 		t.Errorf("check -r --item = %d, %q; want 2 and the refusal", code, out)
+	}
+}
+
+// summaryProject has two live slices with warnings and renders them, so check
+// passes with warnings: S01 has two (a Check path the tree lacks, and a Failing
+// tests section with no backticked name), S02 has one (a Check path the tree
+// lacks). Each slice has a boundary and an Implement section, so no other
+// warning comes from them, and the .gitignore file keeps check's own .gitignore
+// advice out.
+func summaryProject(t *testing.T) string {
+	t.Helper()
+	root := trackProject(t, model.Item{ID: "S01", Title: "One", Status: "open", HasSlice: true, Importance: 2, Urgency: 2},
+		model.Item{ID: "S02", Title: "Two", Status: "open", HasSlice: true, Importance: 2, Urgency: 2})
+	writeFile(t, filepath.Join(root, store.DirName, ".gitignore"), "feedback.md\nfeedback-reported.json\nrelay-runs.jsonl\nlock\n")
+	sections := map[string][]model.Section{
+		"S01": {{Heading: "Failing tests", Body: "names to come"}, {Heading: "Check", Body: "- `go test ./nope/`"},
+			{Heading: "Implement", Body: "- Do the thing."}},
+		"S02": {{Heading: "Check", Body: "- `go test ./nope/`"}, {Heading: "Implement", Body: "- Do the thing."}},
+	}
+	for id, secs := range sections {
+		b, err := jsonio.Encode((&model.Slice{ID: id, Title: id, Lead: []string{}, Notes: []string{}, Boundary: "nothing else",
+			Sections: secs}).ToDict())
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, filepath.Join(root, store.DirName, store.SlicesDirName, id+".json"), string(b))
+	}
+	run(t, "render", "--root", root)
+	return root
+}
+
+// TestCheck_SummaryCountsWarningsPerItem: --summary replaces the warn lines with
+// one count line per item that has warnings, and keeps the closing line and the
+// exit status of plain check.
+func TestCheck_SummaryCountsWarningsPerItem(t *testing.T) {
+	root := summaryProject(t)
+	plainCode, plain, _ := run(t, "check", "--root", root)
+	plainWarnings, _ := splitWarnings(plain)
+	if plainCode != 0 || len(plainWarnings) != 3 {
+		t.Fatalf("fixture: plain check = %d, %q; want exit 0 with three warnings", plainCode, plain)
+	}
+	code, out, errOut := run(t, "check", "--summary", "--root", root)
+	warnings, rest := splitWarnings(out)
+	if code != 0 || errOut != "" {
+		t.Errorf("check --summary = %d, %q; want 0 and no stderr", code, errOut)
+	}
+	if want := []string{"S01: 2 warnings", "S02: 1 warning"}; !slices.Equal(warnings, want) {
+		t.Errorf("check --summary warn lines = %q; want %q", warnings, want)
+	}
+	if want := "check passed with warnings\n"; !strings.HasSuffix(out, want) {
+		t.Errorf("check --summary = %q; want it to end with %q", out, want)
+	}
+	if _, plainRest := splitWarnings(plain); rest != plainRest {
+		t.Errorf("check --summary other lines = %q; want %q", rest, plainRest)
+	}
+}
+
+// TestCheck_SummaryKeepsProblems: with a stale render, --summary still prints the
+// stale render line in full and the failed line, exits as plain check does, and
+// its count lines come in index order with other last.
+func TestCheck_SummaryKeepsProblems(t *testing.T) {
+	root := wavedProject(t)
+	plainCode, plain, _ := run(t, "check", "--root", root)
+	code, out, _ := run(t, "check", "--summary", "--root", root)
+	_, plainRest := splitWarnings(plain)
+	_, rest := splitWarnings(out)
+	if plainCode != 1 || code != plainCode {
+		t.Errorf("check --summary = %d; plain check = %d; want both 1", code, plainCode)
+	}
+	for _, want := range []string{
+		strings.ReplaceAll(staleLine, "%s", "ROADMAP.html"), strings.ReplaceAll(staleLine, "%s", "ROADMAP.md"),
+		"check failed: 4 stale renders; run `slicer render`, then re-run\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("check --summary lacks %q:\n%s", want, out)
+		}
+	}
+	if rest != plainRest {
+		t.Errorf("check --summary other lines = %q; want %q", rest, plainRest)
+	}
+	if warnings, _ := splitWarnings(out); !slices.Equal(warnings, []string{"S1: 4 warnings", "S1b: 4 warnings", "other: 1 warning"}) {
+		t.Errorf("check --summary warn lines = %q; want the counts in index order with other last", warnings)
+	}
+}
+
+// TestCheck_SummaryJSON: with --json, --summary empties warnings and adds
+// warning_counts, which maps each id with warnings to its count in index order,
+// with the warnings that name no item under other.
+func TestCheck_SummaryJSON(t *testing.T) {
+	root := wavedProject(t)
+	_, doc, _ := run(t, "check", "--summary", "--json", "--root", root)
+	var got map[string]any
+	if err := json.Unmarshal([]byte(doc), &got); err != nil {
+		t.Fatalf("%v in %q", err, doc)
+	}
+	if !reflect.DeepEqual(got["warnings"], []any{}) {
+		t.Errorf("--summary --json warnings = %v; want empty", got["warnings"])
+	}
+	want := map[string]any{"S1": float64(4), "S1b": float64(4), "other": float64(1)}
+	if !reflect.DeepEqual(got["warning_counts"], want) {
+		t.Errorf("--summary --json warning_counts = %v; want %v", got["warning_counts"], want)
+	}
+	at := []int{strings.Index(doc, `"S1":`), strings.Index(doc, `"S1b":`), strings.Index(doc, `"other":`)}
+	if !slices.IsSorted(at) || slices.Contains(at, -1) {
+		t.Errorf("--summary --json warning_counts keys out of index order: %v in %q", at, doc)
+	}
+}
+
+// TestCheck_SummaryWithItem: --summary with --item prints only that item's
+// count line.
+func TestCheck_SummaryWithItem(t *testing.T) {
+	root := wavedProject(t)
+	code, out, _ := run(t, "check", "--summary", "--item", "S1", "--root", root)
+	warnings, _ := splitWarnings(out)
+	if want := []string{"S1: 4 warnings"}; code != 1 || !slices.Equal(warnings, want) {
+		t.Errorf("check --summary --item S1 = %d, warn lines %q; want 1 and %q", code, warnings, want)
 	}
 }
 

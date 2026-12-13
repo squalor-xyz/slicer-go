@@ -1431,3 +1431,6 @@
 {"when": "2026-12-13T06:16:55Z", "item": "S125", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T06:16:55Z", "item": "S120", "action": "retire", "from": "open", "to": "retired", "note": "already covered: slicer-go skips acceptance-criteria lines"}
 {"when": "2026-12-13T06:16:56Z", "item": "S121", "action": "retire", "from": "open", "to": "retired", "note": "not slicer's: ork spec-check allowlist; ork brief offers ork api config"}
+{"when": "2026-12-13T07:10:32Z", "item": "S124", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T07:17:22Z", "item": "S124", "action": "note", "from": "", "to": "", "note": "slicer check --summary prints one count line per item (other", "by": "Jon Robbins"}
+{"when": "2026-12-13T07:17:23Z", "item": "S124", "action": "status", "from": "started", "to": "done", "note": "slicer check --summary prints one count line per item (other last) in place of each warning, and warning_counts in JSON; plain check output is unchanged; full suite green (1170 passed).", "by": "Jon Robbins"}

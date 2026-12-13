@@ -6800,10 +6800,25 @@
       "id": "S124",
       "title": "slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item",
       "short_title": "slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "bfab9eaa-2999-4174-9a11-32d8ec80381a",
+          "kind": "",
+          "text": "**2026-12-13** — slicer check --summary prints one count line per item (other last) in place of each warning, and warning_counts in JSON; plain check output is unchanged; full suite green (1170 passed).",
+          "created_at": "2026-12-13T07:17:22Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "readiness": {
         "by": "Jon Robbins",
@@ -6827,7 +6842,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
