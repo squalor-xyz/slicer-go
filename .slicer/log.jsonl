@@ -1495,3 +1495,5 @@
 {"when": "2026-12-13T17:07:28Z", "item": "S122", "action": "ready", "from": "", "to": "", "note": "files and release.yml/RELEASING.md claims verified 2026-12-13", "by": "spec-ahead subagent (opus)"}
 {"when": "2026-12-13T17:12:14Z", "item": "S130", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-13 wave session: split in two: provisional ids ", "by": "Jon Robbins"}
 {"when": "2026-12-13T17:12:27Z", "item": "S115", "action": "retire", "from": "open", "to": "retired", "note": "Jon, 2026-12-13 wave session: retired in favor of ork S1635 (Go caches in Claude role env) plus ork follow-up S1914 (hook denial message)."}
+{"when": "2026-12-13T17:20:56Z", "item": "S132", "action": "add", "from": "", "to": "open", "note": "parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes"}
+{"when": "2026-12-13T17:21:04Z", "item": "S132", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}

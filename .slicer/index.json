@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 132,
+  "next_id": 133,
   "preamble": "",
   "passes": [],
   "items": [
@@ -7320,6 +7320,34 @@
         "urgency": 3,
         "effort": null,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S132",
+      "title": "parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes",
+      "short_title": "parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
       }
     }
   ],
