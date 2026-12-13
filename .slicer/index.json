@@ -7160,6 +7160,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "8dfd1b83-051b-4cef-ab38-841835585605",
+          "kind": "",
+          "text": "**2026-12-13** — Owner call (Jon Robbins, ork session 2026-12-13, AskUserQuestion): slicer sync assigns the official id: provisional ids renumbered on pull/push with references rewritten; not CI-assigned.",
+          "created_at": "2026-12-13T14:47:12Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
