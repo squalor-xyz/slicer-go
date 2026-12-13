@@ -5,7 +5,10 @@ slicer [--root DIR] COMMAND [arguments]
 ```
 
 Without `--root`, a command looks for `.slicer/config.json` in the working
-directory and then in each directory above it.
+directory and then in each directory above it. In a git worktree, slicer reads
+the worktree's own tracking, because the worktree has its own `.slicer/`. Run
+slicer from inside the worktree, or pass the worktree path as `--root`. Naming
+the main checkout as `--root` reads main's tracking, not the branch's.
 
 Other pages: [configuration](configuration.md), [how it works](how-it-works.md),
 [TUI](tui.md), [import and migrate](import.md),

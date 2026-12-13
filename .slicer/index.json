@@ -6618,10 +6618,25 @@
       "id": "S118",
       "title": "allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form",
       "short_title": "allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "03126c7f-16a4-4a10-89f8-f28312a8ae08",
+          "kind": "",
+          "text": "**2026-12-13** — docs/commands.md says that in a git worktree slicer reads the worktree's own tracking, from inside it or with the worktree path as --root, and that naming the main checkout as --root reads main's tracking; go vet, go test, gofmt and slicer check pass.",
+          "created_at": "2026-12-13T15:24:22Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "readiness": {
         "by": "Jon Robbins",
@@ -6645,7 +6660,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

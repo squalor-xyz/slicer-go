@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-128 items · — 9 · done 99 · retired 20
+128 items · — 8 · done 100 · retired 20
 
 ## v1.25
 
@@ -67,7 +67,7 @@
 | 34 | [S115](slices/S115.md) | relay-command-allowlist: allow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use |  | - |  | discovered from S89 | — |
 | 35 | [S116](slices/S116.md) | drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails | S | - |  |  | done |
 | 36 | [S117](slices/S117.md) | Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run) | S | - |  |  | done |
-| 37 | [S118](slices/S118.md) | allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form | S | 1 |  |  | — |
+| 37 | [S118](slices/S118.md) | allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form | S | 1 |  |  | done |
 | 38 | [S119](slices/S119.md) | make slicer edit apply every --section flag in one call, or refuse more than one | S | 1 |  |  | done |
 | 39 | [S120](slices/S120.md) | in slicer check, skip a backticked JS or Go identifier in a Check prose line (not a Commands bullet) instead of warning that it is not a command |  | - |  | already covered: slicer-go skips acceptance-criteria lines | retired |
 | 40 | [S121](slices/S121.md) | allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status |  | - |  | not slicer's: ork spec-check allowlist; ork brief offers ork api config | retired |
