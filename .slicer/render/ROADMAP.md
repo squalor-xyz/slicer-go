@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-128 items · — 5 · done 103 · retired 20
+128 items · — 4 · done 103 · retired 21
 
 ## v1.25
 
@@ -64,7 +64,7 @@
 | 31 | [S112](slices/S112.md) | Cut duplicate tests in internal/ops | S | 1 |  | discovered from S81 | done |
 | 32 | [S113](slices/S113.md) | Cut duplicate tests in internal/store | S | 1 |  | discovered from S81 | done |
 | 33 | [S114](slices/S114.md) | Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence | S | - | parity |  | done |
-| 34 | [S115](slices/S115.md) | relay-command-allowlist: allow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use |  | - |  | discovered from S89 | — |
+| 34 | [S115](slices/S115.md) | relay-command-allowlist: allow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use |  | - |  | Jon, 2026-12-13 wave session: retired in favor of ork S1635 (Go caches in Claude role env) plus ork follow-up S1914 (hook denial message). · discovered from S89 | retired |
 | 35 | [S116](slices/S116.md) | drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails | S | - |  |  | done |
 | 36 | [S117](slices/S117.md) | Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run) | S | - |  |  | done |
 | 37 | [S118](slices/S118.md) | allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form | S | 1 |  |  | done |

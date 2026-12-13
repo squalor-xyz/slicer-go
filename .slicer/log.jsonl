@@ -1492,3 +1492,6 @@
 {"when": "2026-12-13T17:16:47Z", "item": "S129", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-13T17:19:47Z", "item": "S129", "action": "note", "from": "", "to": "", "note": "slicer check warns once per live ready item that lacks a siz", "by": "Jon Robbins"}
 {"when": "2026-12-13T17:19:47Z", "item": "S129", "action": "status", "from": "started", "to": "done", "note": "slicer check warns once per live ready item that lacks a size or an effort, naming only the missing fields and the set command; docs updated; full Go suite, vet and gofmt clean.", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:07:28Z", "item": "S122", "action": "ready", "from": "", "to": "", "note": "files and release.yml/RELEASING.md claims verified 2026-12-13", "by": "spec-ahead subagent (opus)"}
+{"when": "2026-12-13T17:12:14Z", "item": "S130", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-13 wave session: split in two: provisional ids ", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:12:27Z", "item": "S115", "action": "retire", "from": "open", "to": "retired", "note": "Jon, 2026-12-13 wave session: retired in favor of ork S1635 (Go caches in Claude role env) plus ork follow-up S1914 (hook denial message)."}

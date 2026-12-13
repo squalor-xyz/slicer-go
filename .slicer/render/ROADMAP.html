@@ -42,7 +42,7 @@
 - No byte parity for `--help` text or argparse usage-error wording; command names, flags<br>
   and exit codes still match.<br>
 - No third-party dependency outside the TUI without the owner&#x27;s approval.</p></div></section>
-<p class="summary">128 items · — 5 · done 103 · retired 20</p>
+<p class="summary">128 items · — 4 · done 103 · retired 21</p>
 <h2>v1.25</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S74</td><td>check: warn when Failing tests name a test whose _test.go file is not in Files</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -78,7 +78,7 @@
 <tr class="done"><td>31</td><td>S112</td><td>Cut duplicate tests in internal/ops</td><td>S</td><td>1</td><td></td><td>discovered from S81</td><td class="status">done</td></tr>
 <tr class="done"><td>32</td><td>S113</td><td>Cut duplicate tests in internal/store</td><td>S</td><td>1</td><td></td><td>discovered from S81</td><td class="status">done</td></tr>
 <tr class="done"><td>33</td><td>S114</td><td>Parity: reads-find-deps fails on main: go&#x27;s &#x27;find --in&#x27; field list adds &#x27;notes&#x27;, Python&#x27;s does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence</td><td>S</td><td>-</td><td>parity</td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>34</td><td>S115</td><td>relay-command-allowlist: allow the worktree&#x27;s `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use</td><td></td><td>-</td><td></td><td>discovered from S89</td><td class="status">—</td></tr>
+<tr class="retired"><td>34</td><td>S115</td><td>relay-command-allowlist: allow the worktree&#x27;s `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use</td><td></td><td>-</td><td></td><td>Jon, 2026-12-13 wave session: retired in favor of ork S1635 (Go caches in Claude role env) plus ork follow-up S1914 (hook denial message). · discovered from S89</td><td class="status">retired</td></tr>
 <tr class="done"><td>35</td><td>S116</td><td>drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>36</td><td>S117</td><td>Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run)</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>37</td><td>S118</td><td>allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
