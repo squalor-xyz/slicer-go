@@ -68,12 +68,12 @@
 | 35 | [S116](slices/S116.md) | drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails | S | - |  |  | done |
 | 36 | [S117](slices/S117.md) | Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run) | S | - |  |  | done |
 | 37 | [S118](slices/S118.md) | allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form |  | - |  |  | — |
-| 38 | [S119](slices/S119.md) | make slicer edit apply every --section flag in one call, or refuse more than one |  | - |  |  | — |
+| 38 | [S119](slices/S119.md) | make slicer edit apply every --section flag in one call, or refuse more than one | S | 1 |  |  | — |
 | 39 | [S120](slices/S120.md) | in slicer check, skip a backticked JS or Go identifier in a Check prose line (not a Commands bullet) instead of warning that it is not a command |  | - |  |  | — |
 | 40 | [S121](slices/S121.md) | allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status |  | - |  |  | — |
 | 41 | S122 | Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627) | M | - |  |  | — |
 | 42 | S123 | Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627) | S | - |  |  | — |
-| 43 | S124 | slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item | S | - |  |  | — |
+| 43 | [S124](slices/S124.md) | slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item | S | 1 |  |  | — |
 | 44 | S125 | Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI | M | - |  |  | — |
 | 45 | S126 | Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat) | L | - |  |  | — |
 

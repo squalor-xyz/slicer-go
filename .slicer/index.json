@@ -6652,7 +6652,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -6666,7 +6666,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -6787,7 +6787,7 @@
       "title": "slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item",
       "short_title": "slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -6806,7 +6806,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

@@ -1,0 +1,39 @@
+{
+  "id": "S124",
+  "title": "slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Six Python tool-feedback items (s606, s608, s617, s622, s624, s626, all retired 2026-12-13 as moved here) report the same friction: `slicer check` on the ork roadmap prints 38 to 44 KB of warnings about unrelated slices, so the pass or fail line is buried. S75 added `--item ID`, which filters warnings to one item; a run that checks the whole roadmap still gets every warning line."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/commands.go`\n- `internal/cli/check.go`\n- `internal/cli/check_test.go`\n- `docs/commands.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCheck_SummaryCountsWarningsPerItem`: a project with two warnings on S01 and one on S02 prints `warn: S01: 2 warnings` and `warn: S02: 1 warning`, no full warning text, then `check passed with warnings`; exit 0.\n- `TestCheck_SummaryKeepsProblems`: with a stale render, the `stale render:` line and the failed line still print in full; exit status is the same as without the flag.\n- `TestCheck_SummaryJSON`: with the JSON flag, `warnings` is empty and a `warning_counts` object maps each id to its count; a warning that names no item counts under the key `other`.\n- `TestCheck_SummaryWithItem`: with the item flag, only that item's count line prints."
+    },
+    {
+      "heading": "Implement",
+      "body": "- `commands.go`: add `on(\"--summary\")` to `check`.\n- `check.go` `runCheck`: after the `--item` filter, when `--summary` is set, group the remaining warnings by item. The id of a warning is its leading token up to the first space, `:` or `/` when that token is an id in the index (reuse `warningAbout`); otherwise it is `other`. Replace the `warn: ` lines with one line per id in index order (`other` last): `warn: ID: N warning(s)`. In JSON, empty `warnings` and add `warning_counts` (keys in the same order). Problem, stale render, orphan render and stale sync lines are unchanged, and so are the closing line and exit status.\n- `docs/commands.md`: name `--summary` in the `slicer check` row: one count line per item instead of each warning.\n- Not in this slice: making summary the default (owner call)."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: slicer check with the summary flag prints every problem line in full, one count line per item that has warnings instead of the warning text, and the same closing line and exit status as plain slicer check; plain slicer check output is unchanged.\n\n- `go test ./internal/cli/ -run 'TestCheck_'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S124: slicer check --summary prints one warning count line per item`."
+    }
+  ],
+  "notes": []
+}

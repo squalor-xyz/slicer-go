@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/commands.go`\n- `internal/cli/track.go`\n- `internal/cli/track_test.go`\n- `docs/commands.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestEdit_RefusesRepeatedSection`: `edit S01 --section Implement --text a --section Check --text b` exits with the usage status, says to run one edit per section, and leaves both sections unchanged.\n- `TestEdit_RefusesRepeatedText`: two text flags with one section flag are refused the same way."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Reproduced on slicer-go main (2026-12-13): with two section and two text flags, edit exits 0, prints `updated S01 / Check`, and Implement stays empty; the parser keeps the last value.\n\n- `commands.go`: make edit's `--section`, `--text` and `--file` append options (`.app()`), so a repeat is visible.\n- `track.go` `runEdit`: before loading the store, refuse more than one value of any of the three with a usage error: `give one --section (and one body) per slicer edit call; run slicer edit once per section`. Read the single value where `a.String` was used.\n- `docs/commands.md`: say in the `slicer edit` row that it edits one section per call and refuses a repeated flag.\n- Not in this slice: applying several sections in one call (it would need a pairing rule for bodies)."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: slicer edit given more than one section, text or file flag exits with the usage status, names the one-section-per-call rule and writes nothing; a single-section edit behaves as before.\n\n- `go test ./internal/cli/ -run 'TestEdit_'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S119: slicer edit refuses a repeated --section, --text or --file`."
     }
   ],
   "notes": []
