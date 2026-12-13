@@ -31,6 +31,7 @@
 | r44 | Gate | every slice | Codex | OpenAI | gpt-6.1-sol | medium | fallback (owner 2026-12-07) |
 | r45 | Architect | size L | Claude Code | Claude | opus | high | size L only |
 | r46 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session the owner talks to orchestrates; ork's engine spawns roles itself; the owner may change its model (owner 2026-12-07) |
+| r47 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | first Claude choice for a well-specified whole slice; after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku) |
 
 ## Rules
 
