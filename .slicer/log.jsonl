@@ -1390,3 +1390,5 @@
 {"when": "2026-12-13T05:53:31Z", "item": "S124", "action": "add", "from": "", "to": "open", "note": "slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item"}
 {"when": "2026-12-13T05:53:48Z", "item": "S74", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-13T05:53:52Z", "item": "S75", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T06:03:31Z", "item": "S125", "action": "add", "from": "", "to": "open", "note": "Stop committing .slicer/render/ (14M of generated files rewritten on most edits); render on demand or in CI. Owner design call: GitHub browsing of ROADMAP.md"}
+{"when": "2026-12-13T06:03:31Z", "item": "S126", "action": "add", "from": "", "to": "open", "note": "Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat)"}
