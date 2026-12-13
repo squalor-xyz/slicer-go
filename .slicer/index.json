@@ -6955,6 +6955,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0a04e0a3-e27a-45e9-bd15-7a1fba12b66e",
+          "kind": "",
+          "text": "**2026-12-13** — More parity divergences from CI run 49076771312 (2026-12-13), on the Python roadmap: (1) `find parity` - Go matches in notes (s627 note), Python does not; (2) Go lists \"s627 (s628)\" as an unmet dependency where s628 is a child of s627, Python lists only \"s628 (s627)\". The trailing-slash Files case was worked around by editing s628 Files. CI stays red until these are fixed, so S127 goes next in slicer-go.",
+          "created_at": "2026-12-13T06:38:19Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,

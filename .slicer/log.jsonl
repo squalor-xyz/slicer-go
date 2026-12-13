@@ -1448,3 +1448,4 @@
 {"when": "2026-12-13T06:27:54Z", "item": "S129", "action": "note", "from": "", "to": "", "note": "Filed 2026-12-13 at Jon's request (efficiency ideas from the", "by": "Jon Robbins"}
 {"when": "2026-12-13T06:27:54Z", "item": "S130", "action": "add", "from": "", "to": "open", "note": "Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash"}
 {"when": "2026-12-13T06:27:55Z", "item": "S130", "action": "note", "from": "", "to": "", "note": "Filed 2026-12-13 at Jon's request (efficiency ideas from the", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:38:19Z", "item": "S127", "action": "note", "from": "", "to": "", "note": "More parity divergences from CI run 49076771312 (2026-12-13)", "by": "Jon Robbins"}
