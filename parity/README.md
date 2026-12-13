@@ -83,7 +83,15 @@ keeps the fallback and no scenario covers it.
 Accepted divergence (owner, 2026-12-12, S114): `find --in` accepts `notes` in
 slicer-go, so its unknown-field error lists "id, title, short_title, findings,
 body, notes" where Python lists the first five. No scenario passes an unknown
---in field; `internal/cli/queue_test.go` covers the Go message.
+--in field; `internal/cli/queue_test.go` covers the Go message. Notes search is
+Go-only (S99), so the own-roadmap scenario's find names the five shared fields
+and leaves notes out.
+
+Known divergence (2026-12-13, S127): slicer-go's Check lint skips backticked
+spans in an Acceptance block (S97) and warns when a Files directory is missing
+(S103). Python does neither, and the own-roadmap fixture holds only `.slicer/`,
+so the own-roadmap scenario does not run `check`. The `check` scenario compares
+check on a controlled fixture.
 
 Accepted divergence (owner, 2026-12-13, S89): the `ai instructions` text in
 slicer-go also tells planners to name in Files the tests that hold literal

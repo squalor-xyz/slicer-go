@@ -6953,7 +6953,7 @@
       "id": "S127",
       "title": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)",
       "short_title": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -6977,6 +6977,20 @@
           "text": "**2026-12-13** — More parity divergences from CI run 49076771312 (2026-12-13), on the Python roadmap: (1) `find parity` - Go matches in notes (s627 note), Python does not; (2) Go lists \"s627 (s628)\" as an unmet dependency where s628 is a child of s627, Python lists only \"s628 (s627)\". The trailing-slash Files case was worked around by editing s628 Files. CI stays red until these are fixed, so S127 goes next in slicer-go.",
           "created_at": "2026-12-13T06:38:19Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "87d97611-c1b7-40d3-a249-3c9ed86fe559",
+          "kind": "",
+          "text": "**2026-12-13** — S127 parity own-roadmap scenario no longer runs check and runs find with the five shared fields; TestParity_E2E_PythonOwnRoadmap, full parity suite (with SLICER_PY_SRC), go test, go vet, gofmt and slicer check all pass.",
+          "created_at": "2026-12-13T08:08:15Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -7009,7 +7023,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
