@@ -1329,3 +1329,16 @@
 {"when": "2026-12-13T05:12:09Z", "item": "S89", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-13T05:20:35Z", "item": "S115", "action": "add", "from": "", "to": "open", "note": "relay-command-allowlist: allow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use"}
 {"when": "2026-12-13T05:20:35Z", "item": "S115", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:23:28Z", "item": "S92", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:35:14Z", "item": "S116", "action": "add", "from": "", "to": "open", "note": "drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails"}
+{"when": "2026-12-13T05:35:14Z", "item": "S117", "action": "add", "from": "", "to": "open", "note": "Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run)"}
+{"when": "2026-12-13T05:36:00Z", "item": "S116", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:36:00Z", "item": "S116", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T05:36:00Z", "item": "S116", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T05:36:00Z", "item": "S116", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:36:01Z", "item": "S116", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "edit", "from": "", "to": "", "note": "Check"}

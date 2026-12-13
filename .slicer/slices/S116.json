@@ -1,0 +1,39 @@
+{
+  "id": "S116",
+  "title": "drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The drift-check CI job fails on every run with three extra flags that slicer-go added on purpose: `list --touching` (S82, ea6e5db), `log --oldest-first` (S95, 170b857) and `relay-roles rule-edit --file` (S94, bbb01f0). Python has none of them, so `diff` in parity/drift/main.go reports `extra flag` lines and the job exits 1. A known, accepted extra should pass; any unknown extra and all missing surface must still fail, so real upstream drift stays visible."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/drift/main.go`\n- `parity/drift/drift_test.go`\n- `parity/README.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `parity/drift/main.go`, add a recorded allowlist of accepted extra flags, keyed by command path and flag: `list --touching` (S82), `log --oldest-first` (S95), `relay-roles/rule-edit --file` (S94), each with a comment citing its slice. `diff` (or the step after it) drops an `extra flag` line only when the pair is on the list. Missing command/flag/version/code lines and any other extra line are unchanged.\n2. Allowlist only flags. Do not add entries for commands, versions or codes.\n3. In `parity/README.md`, section \"Upstream drift check\": say that accepted extras are listed in `parity/drift/main.go` and do not fail the check. Next to the existing \"Accepted divergence\" paragraphs, add one paragraph naming the three flags and their slices (S82, S94, S95).\n4. In `parity/drift/drift_test.go`, add one table test: an allowlisted extra flag yields no line; an unlisted extra flag on the same command still yields `extra flag: ...`; a missing flag still yields `missing flag: ...`."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- `go run ./parity/drift --py-src PY/src` against Python slicer main prints none of the three allowlisted extra-flag lines.\n- An extra flag not on the list, and every missing line, still prints and exits 1.\n- parity/README.md names the three accepted extras with their slices.\n\nRun:\n- `go test ./parity/drift/`\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go run ./parity/drift --py-src /home/jon/code/squalor-xyz/slicer/src` (expect exit 0 or only lines unrelated to the three flags)\n- `go vet ./... && gofmt -l . && go test ./...`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
