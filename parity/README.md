@@ -99,6 +99,13 @@ Accepted divergence (owner, 2026-12-13, S92, decision key
 stdout and stderr before comparing. The key is written only when nonempty, so
 `init` and `config` output match Python.
 
+Accepted divergence (owner, 2026-12-12, S74): `slicer check` in slicer-go also
+compares the test files of live slices before review (`_test.go` paths and Go
+test names in Failing tests against Files), so it prints warnings Python does
+not. No scenario covers them; `internal/check/lines_test.go` covers the Go
+lines. The `check` scenario names a `_test.go` file in the Files of S01 so that
+both sides print the same.
+
 Accepted divergence (S82, S94, S95): slicer-go alone has the flags
 `list --touching` (S82), `relay-roles rule-edit --file` (S94) and
 `log --oldest-first` (S95). The upstream drift check accepts these extra flags.

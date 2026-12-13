@@ -651,18 +651,26 @@ func goTestNames(body string) []string {
 	return names
 }
 
-// FailingTestFileWarnings returns one advisory line per Failing tests name of
-// a slice at review time that no _test.go file of its Files section defines.
-// By review the implementer has written the tests, so a name no listed file
-// holds as `func NAME(` is stale or misspelled. Only slices in review_status or
-// reviewing_status are judged, and only when files_section is set and the slice
-// lists an existing regular _test.go file; each file is read once. Lines come
-// in item order, then name order.
+// FailingTestFileWarnings returns advisory lines for live slices whose Failing
+// tests and Files sections disagree about test files, only when files_section is
+// set and the slice has both sections.
+//
+// By review the implementer has written the tests, so a slice in review_status
+// or reviewing_status gets one line per Go test name that no listed, existing
+// regular _test.go file holds as `func NAME(`, and none when it lists no such
+// file; each file is read once.
+//
+// Before review the test may not exist yet, so other live slices are judged by
+// spec only: see unlistedTestFiles.
+//
+// Done and retired slices are not judged. Lines come in item order, then order
+// of appearance in Failing tests.
 func FailingTestFileWarnings(st *store.State) ([]string, error) {
 	cfg := st.Config
 	if cfg.FilesSection == "" {
 		return nil, nil
 	}
+	skip := skipStatuses(st)
 	root := resolve(st.Root)
 	var topLevel []string
 	haveTop := false
@@ -670,8 +678,7 @@ func FailingTestFileWarnings(st *store.State) ([]string, error) {
 	var lines []string
 	for n := range st.Index.Items {
 		item := &st.Index.Items[n]
-		if (cfg.ReviewStatus == "" || item.Status != cfg.ReviewStatus) &&
-			(cfg.ReviewingStatus == "" || item.Status != cfg.ReviewingStatus) {
+		if skip[item.Status] {
 			continue
 		}
 		sl, ok, err := st.Slices.Get(item.ID)
@@ -690,6 +697,11 @@ func FailingTestFileWarnings(st *store.State) ([]string, error) {
 		named, err := queries.ItemPaths(st, item.ID, topLevel)
 		if err != nil {
 			return nil, err
+		}
+		if (cfg.ReviewStatus == "" || item.Status != cfg.ReviewStatus) &&
+			(cfg.ReviewingStatus == "" || item.Status != cfg.ReviewingStatus) {
+			lines = append(lines, unlistedTestFiles(item.ID, sl.Section("Failing tests").Body, named, topLevel)...)
+			continue
 		}
 		var files []string
 		for _, p := range named {
@@ -726,6 +738,27 @@ func FailingTestFileWarnings(st *store.State) ([]string, error) {
 		}
 	}
 	return lines, nil
+}
+
+// unlistedTestFiles judges a slice before review: one line per backticked
+// _test.go path of its Failing tests body that files does not hold. When that
+// gives no line, a body naming a Go test while files holds no _test.go path
+// gets one line, for its first name.
+func unlistedTestFiles(id, failing string, files, topLevel []string) []string {
+	isTestFile := func(p string) bool { return strings.HasSuffix(p, "_test.go") }
+	var lines []string
+	for _, p := range paths.Extract(failing, topLevel) {
+		if isTestFile(p) && !slices.Contains(files, p) {
+			lines = append(lines, id+" / Failing tests: "+p+" is not listed in Files; add it to Files")
+		}
+	}
+	if len(lines) > 0 || slices.ContainsFunc(files, isTestFile) {
+		return lines
+	}
+	if names := goTestNames(failing); len(names) > 0 {
+		lines = append(lines, id+" / Failing tests: "+names[0]+" has no _test.go file in Files; add the test file to Files")
+	}
+	return lines
 }
 
 // ImplementDependencyWarnings returns one advisory line per live slice whose

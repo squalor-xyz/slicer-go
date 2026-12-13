@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestFailingTestFileWarningsLiveSlice` (new, `internal/check/lines_test.go`): an open slice whose Failing tests names `TestX` (new, `pkg/x_test.go`) and whose Files lists only `pkg/x.go` gets one warning naming `pkg/x_test.go`; an open slice whose Failing tests names a Go test and whose Files lists no `_test.go` path gets one warning; a done or retired slice gets none.\n- Existing `TestFailingTestFileWarnings` and `TestFailingTestFileWarningsNotJudged` keep passing unchanged for review-status slices."
+      "body": "- `TestFailingTestFileWarningsLiveSlice` (new, `internal/check/lines_test.go`): an open slice whose Failing tests names TestX (new, pkg/x_test.go) and whose Files lists only `pkg/x.go` gets one warning naming pkg/x_test.go; an open slice whose Failing tests names a Go test and whose Files lists no `_test.go` path gets one warning; a done or retired slice gets none.\n- Existing `TestFailingTestFileWarnings` and `TestFailingTestFileWarningsNotJudged` keep passing unchanged for review-status slices."
     },
     {
       "heading": "Implement",

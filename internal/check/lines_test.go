@@ -551,6 +551,43 @@ func TestFailingTestFileWarningsNotJudged(t *testing.T) {
 	}
 }
 
+// TestFailingTestFileWarningsLiveSlice: a live slice before review whose
+// Failing tests names a _test.go path that Files does not name gets one line
+// per path, and one that names a Go test while Files names no _test.go path
+// gets one line. Done, retired and review slices get neither.
+func TestFailingTestFileWarningsLiveSlice(t *testing.T) {
+	sections := func(files, failing string) [][2]string {
+		return [][2]string{{"Files", files}, {"Failing tests", failing}}
+	}
+	source := "- `pkg/x.go`"
+	withPath := "- `TestX` (new, `pkg/x_test.go`)"
+	st, _ := specProject(t, `{"files_section": "Files", "retired_status": "retired"}`+"\n",
+		spec{id: "S01", sections: sections(source, withPath)},
+		spec{id: "S02", status: "started", sections: sections(source, "- `TestY` and `TestZ`")},
+		spec{id: "S03", status: "done", sections: sections(source, withPath)},
+		spec{id: "S04", status: "retired", sections: sections(source, withPath)},
+		spec{id: "S05", status: "review", sections: sections(source, withPath)},
+		spec{id: "S06", sections: sections(source, "- `TestB` (`pkg/b_test.go:10-20`), `./pkg/a_test.go`, again `pkg/b_test.go`")},
+		spec{id: "S07", sections: sections("- `pkg/x_test.go:5`", withPath)},
+		spec{id: "S08", sections: sections("- `pkg/old_test.go`", "- `TestY`")},
+		spec{id: "S09", sections: sections(source, "- `test_x` in `pkg/x.py`")},
+		spec{id: "S10", sections: [][2]string{{"Failing tests", withPath}}},
+	)
+	got, err := FailingTestFileWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Failing tests: pkg/x_test.go is not listed in Files; add it to Files",
+		"S02 / Failing tests: TestY has no _test.go file in Files; add the test file to Files",
+		"S06 / Failing tests: pkg/b_test.go is not listed in Files; add it to Files",
+		"S06 / Failing tests: pkg/a_test.go is not listed in Files; add it to Files",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
 // TestCheckReportsFailingTestFileWarning: Run lists the line among the
 // warnings, not the problems.
 func TestCheckReportsFailingTestFileWarning(t *testing.T) {

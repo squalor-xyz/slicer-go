@@ -281,16 +281,16 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
 | `slicer render` | Write `.slicer/render/`. |
 | `slicer sync` | Update the derived lines in the configured documents. |
 | `slicer verify` | Check the integrity of the state and its history in git. |
-| `slicer check` | Report stale renders, stale sync targets, problems and warnings. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. |
+| `slicer check` | Report stale renders, stale sync targets, problems and warnings. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. With `files_section` set, also warns about a live slice whose Failing tests and Files sections disagree on test files: before review, a `_test.go` path that Failing tests names and Files does not, or else a named Go test while Files names no `_test.go` path; at review, a named Go test that no `_test.go` file listed in Files defines. |
 
 - `sync --check` writes nothing and exits 1 when a target is stale.
 - `verify --landed ID` reports whether the item is done and committed on
   `--on REF` (default `HEAD`).
 - `check --diff` shows the difference for each stale file. `check` exits 1 when
   it fails.
-- `check` warns when a slice in the review status names, in Failing tests, a Go
-  test that no `_test.go` file in its Files section defines. The warning is
-  advisory and does not change the exit code.
+- With `files_section` set, `check` warns when the Failing tests and Files
+  sections of a live slice disagree on test files (see the row above). The
+  warning is advisory and does not change the exit code.
 
 See [check, sync and verify](how-it-works.md#check-sync-and-verify).
 

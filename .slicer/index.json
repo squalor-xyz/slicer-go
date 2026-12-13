@@ -4462,7 +4462,7 @@
       "id": "S74",
       "title": "check: warn when Failing tests name a test whose _test.go file is not in Files",
       "short_title": "check: warn when Failing tests name a test whose _test.go file is not in Files",
-      "status": "later",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -4493,6 +4493,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "281483e2-5818-4a5d-bb44-a8d2b7173c2b",
+          "kind": "",
+          "text": "**2026-12-13** — slicer check now warns before review when a live slice names a _test.go path, or a Go test, in Failing tests without a test file in Files; review-time behaviour is unchanged and done and retired slices are not judged.",
+          "created_at": "2026-12-13T06:03:43Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -4512,7 +4526,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

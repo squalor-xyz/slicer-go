@@ -1390,3 +1390,7 @@
 {"when": "2026-12-13T05:53:31Z", "item": "S124", "action": "add", "from": "", "to": "open", "note": "slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item"}
 {"when": "2026-12-13T05:53:48Z", "item": "S74", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-13T05:53:52Z", "item": "S75", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T05:54:41Z", "item": "S74", "action": "status", "from": "later", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:00:02Z", "item": "S74", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T06:03:43Z", "item": "S74", "action": "note", "from": "", "to": "", "note": "slicer check now warns before review when a live slice names", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:03:43Z", "item": "S74", "action": "status", "from": "started", "to": "done", "note": "slicer check now warns before review when a live slice names a _test.go path, or a Go test, in Failing tests without a test file in Files; review-time behaviour is unchanged and done and retired slices are not judged.", "by": "Jon Robbins"}
