@@ -624,6 +624,13 @@ func TestHarness_ClaimTimestamps_NormalisedInSliceFiles(t *testing.T) {
 	}
 }
 
+func TestHarness_CommitRenderKeyDropped(t *testing.T) {
+	s := Scenario{Commands: [][]string{{"err:'x' is not a config key; the top-level keys are version, relay_contract{v}"}}}
+	if report := compare(t, s, "", ", scope_words, commit_render"); report != "" {
+		t.Errorf("report = %q; want empty", report)
+	}
+}
+
 // TestHarness_GoOnlyConfigKey_Dropped: the unknown-key error of slicer-go lists
 // scope_words, which Python does not have; it is dropped from Go's stdout and
 // stderr only, and only from that list.

@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-128 items · — 8 · done 100 · retired 20
+128 items · — 7 · done 101 · retired 20
 
 ## v1.25
 
@@ -74,7 +74,7 @@
 | 41 | [S122](slices/S122.md) | Release workflow: send a repository_dispatch with the version to the Python slicer repo so it publishes squalor-slicer (Jon 2026-12-13; pairs with Python s627) | S | 1 |  |  | — |
 | 42 | S123 | Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627) | S | - |  |  | — |
 | 43 | [S124](slices/S124.md) | slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item | S | 1 |  |  | done |
-| 44 | [S125](slices/S125.md) | Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI | M | 2 |  |  | — |
+| 44 | [S125](slices/S125.md) | Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI | M | 2 |  |  | done |
 | 45 | S126 | Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat) | L | - |  |  | — |
 | 46 | [S127](slices/S127.md) | check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files) | S | 1 |  |  | done |
 | 47 | [S128](slices/S128.md) | check: lint a Check bullet that holds more than one backticked command (only the first runs) | S | 1 |  |  | — |

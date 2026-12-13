@@ -102,6 +102,40 @@ func run(t *testing.T, root string) *Report {
 	return report
 }
 
+func TestCheck_CommitRenderOffSkipsRenderFindings(t *testing.T) {
+	root := t.TempDir()
+	writeIndex(t, root, item("S01", "One"))
+	path := filepath.Join(root, store.DirName, store.ConfigName)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, path, strings.TrimSuffix(strings.TrimSpace(string(data)), "}")+`, "commit_render": false}`)
+	st := load(t, root)
+	renderAll(t, st)
+	writeFile(t, filepath.Join(st.RenderDir(), render.RoadmapName), "stale\n")
+	writeFile(t, filepath.Join(st.RenderDir(), "slices", "S77.md"), render.Banner(".slicer/index.json")+"\n\nold\n")
+	report := run(t, root)
+	if len(report.StaleRender) != 0 || len(report.StaleRenderDetails) != 0 || len(report.OrphanRender) != 0 || !report.OK() {
+		t.Errorf("render findings with commit_render false: %+v", report)
+	}
+}
+
+func TestCheck_CommitRenderOffWantsGitignore(t *testing.T) {
+	root := t.TempDir()
+	writeIndex(t, root)
+	path := filepath.Join(root, store.DirName, store.ConfigName)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, path, strings.TrimSuffix(strings.TrimSpace(string(data)), "}")+`, "commit_render": false}`)
+	report := run(t, root)
+	if !strings.Contains(strings.Join(report.Warnings, "\n"), ".slicer/.gitignore lacks render/") {
+		t.Errorf("missing render ignore warning: %q", report.Warnings)
+	}
+}
+
 // TestCheck_LegacyBanner_UnknownProvenance: a render file whose header is a
 // legacy banner with no readable render format is stale with cause
 // unknown_provenance and Python's detail text, and the check fails.

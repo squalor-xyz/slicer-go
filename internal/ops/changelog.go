@@ -506,7 +506,8 @@ func GitignoreLines() []string { return slices.Clone(gitignoreLines) }
 // MissingGitignoreLines returns the GitignoreLines that .slicer/.gitignore
 // does not list, in order. A missing file lists none. A line counts only
 // whole, at Python's str.splitlines boundaries.
-func MissingGitignoreLines(root string) ([]string, error) {
+// When commitRender is given and false, render/ is wanted too.
+func MissingGitignoreLines(root string, commitRender ...bool) ([]string, error) {
 	var have []string
 	data, err := os.ReadFile(filepath.Join(root, store.DirName, ".gitignore"))
 	switch {
@@ -520,7 +521,11 @@ func MissingGitignoreLines(root string) ([]string, error) {
 		have = splitLines(string(data))
 	}
 	var missing []string
-	for _, name := range gitignoreLines {
+	wanted := slices.Clone(gitignoreLines)
+	if len(commitRender) > 0 && !commitRender[0] {
+		wanted = append(wanted, "render/")
+	}
+	for _, name := range wanted {
 		if !slices.Contains(have, name) {
 			missing = append(missing, name)
 		}

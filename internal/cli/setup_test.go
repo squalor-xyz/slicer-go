@@ -197,6 +197,60 @@ func TestInit_ExistingFiles(t *testing.T) {
 	}
 }
 
+func TestConfig_CommitRenderDefaultCLI(t *testing.T) {
+	root := t.TempDir()
+	if code, _, stderr := run(t, "init", "--root", root); code != 0 {
+		t.Fatal(stderr)
+	}
+	code, out, stderr := run(t, "config", "commit_render", "--root", root)
+	if code != 0 || strings.TrimSpace(out) != "true" {
+		t.Errorf("config output = %q, code %d, stderr %q; want true", out, code, stderr)
+	}
+}
+
+// ork:passes-on-base
+func TestRender_CommitRenderOff(t *testing.T) {
+	root := t.TempDir()
+	if code, _, stderr := run(t, "init", "--root", root); code != 0 {
+		t.Fatal(stderr)
+	}
+	path := filepath.Join(root, store.DirName, store.ConfigName)
+	writeFile(t, path, strings.TrimSuffix(strings.TrimSpace(readFile(t, path)), "}")+`, "commit_render": false}`)
+	if code, _, stderr := run(t, "render", "--root", root); code != 0 {
+		t.Fatal(stderr)
+	}
+	if _, err := os.Stat(filepath.Join(root, store.DirName, "render", "ROADMAP.md")); err != nil {
+		t.Errorf("render missing: %v", err)
+	}
+}
+
+func TestConfig_CommitRenderWriteReportsDefaults(t *testing.T) {
+	root := t.TempDir()
+	if code, _, stderr := run(t, "init", "--root", root); code != 0 {
+		t.Fatal(stderr)
+	}
+	code, out, stderr := run(t, "config", "commit_render", "false", "--root", root)
+	if code != 0 || !strings.Contains(out, "true -> false") {
+		t.Fatalf("config = %q, %d, %q; want true -> false", out, code, stderr)
+	}
+}
+
+func TestSetupGit_CommitRenderOff(t *testing.T) {
+	root := t.TempDir()
+	if code, _, stderr := run(t, "init", "--root", root); code != 0 {
+		t.Fatal(stderr)
+	}
+	path := filepath.Join(root, store.DirName, store.ConfigName)
+	data := readFile(t, path)
+	writeFile(t, path, strings.TrimSuffix(strings.TrimSpace(data), "}")+`, "commit_render": false}`)
+	if code, _, stderr := run(t, "setup-git", "--attributes", "--root", root); code != 0 {
+		t.Fatal(stderr)
+	}
+	if got := readFile(t, filepath.Join(root, store.DirName, ".gitignore")); !strings.Contains(got, "\nrender/\n") {
+		t.Errorf("gitignore lacks render/: %q", got)
+	}
+}
+
 // A .gitignore that already has every line is left byte for byte, and an
 // empty or blank one gains the lines after what it holds.
 func TestInit_GitignoreMerge(t *testing.T) {

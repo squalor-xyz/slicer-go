@@ -522,9 +522,8 @@ func normaliseChoices(text string) string {
 const goName = "go"
 
 // goOnlyKeys matches the key list of an unknown-config-key error that ends in
-// scope_words, a key Python 1.24.0 does not have (accepted divergence, decision
-// key parity.scope-words-key-listing).
-var goOnlyKeys = regexp.MustCompile(`(the top-level keys are [\w, ]*), scope_words`)
+// scope_words and commit_render, keys Python 1.24.0 does not have.
+var goOnlyKeys = regexp.MustCompile(`(the top-level keys are [\w, ]*), scope_words(?:, commit_render)?`)
 
 func dropGoOnlyKeys(text string) string {
 	return goOnlyKeys.ReplaceAllString(text, "${1}")

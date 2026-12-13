@@ -105,7 +105,8 @@ Accepted divergence (owner, 2026-12-13, S92, decision key
 `scope_words`, so the error for an unknown config key lists it after
 `relay_contract`. The harness drops `, scope_words` from that list in slicer-go's
 stdout and stderr before comparing. The key is written only when nonempty, so
-`init` and `config` output match Python.
+`init` and `config` output match Python. S125 adds `commit_render` to that
+Go-only list; it is omitted from config output when true.
 
 Accepted divergence (owner, 2026-12-12, S74): `slicer check` in slicer-go also
 compares the test files of live slices before review (`_test.go` paths and Go

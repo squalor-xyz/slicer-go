@@ -635,7 +635,11 @@ func PlanConfigSet(st *store.State, key string, value *string) (*ConfigChange, e
 			"scheme; ids are never reused or renumbered. Set the width before the first item, or start a new queue")
 	}
 	parts := strings.Split(key, ".")
-	return &ConfigChange{Key: key, Previous: configAt(st.Config.ToDict(), parts), Value: configAt(cfg.ToDict(), parts),
+	previous, current := configAt(st.Config.ToDict(), parts), configAt(cfg.ToDict(), parts)
+	if key == "commit_render" {
+		previous, current = jsonio.Bool(st.Config.CommitRender), jsonio.Bool(cfg.CommitRender)
+	}
+	return &ConfigChange{Key: key, Previous: previous, Value: current,
 		Changed: !sameJSON(patched, before), raw: patched, cfg: cfg}, nil
 }
 

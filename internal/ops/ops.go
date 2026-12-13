@@ -305,7 +305,7 @@ type AttributesResult struct {
 // RefreshAttributes is setup-git --attributes: it brings the .gitattributes
 // and .gitignore of the project discovered from root to what init writes, under
 // the project lock, so a project made by an older slicer names every merge
-// driver. It reads no other state. requireNoMerge is asked about the project
+// driver. It reads the config when available. requireNoMerge is asked about the project
 // once the lock is held, and its error stops the write.
 func RefreshAttributes(root string, requireNoMerge func(string) error) (*AttributesResult, error) {
 	project, err := store.Discover(root)
@@ -331,7 +331,15 @@ func RefreshAttributes(root string, requireNoMerge func(string) error) (*Attribu
 			return nil, err
 		}
 	}
-	res.Added, err = store.AddGitignoreLines(project, gitignoreLines...)
+	commitRender := true
+	if cfg, err := config.Load(filepath.Join(dir, store.ConfigName)); err == nil {
+		commitRender = cfg.CommitRender
+	}
+	missing, err := MissingGitignoreLines(project, commitRender)
+	if err != nil {
+		return nil, err
+	}
+	res.Added, err = store.AddGitignoreLines(project, missing...)
 	if err != nil {
 		return nil, err
 	}

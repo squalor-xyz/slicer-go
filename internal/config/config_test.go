@@ -73,6 +73,38 @@ func fromText(t *testing.T, text string) *Config {
 	return cfg
 }
 
+func TestConfig_CommitRenderDefault(t *testing.T) {
+	v, err := Lookup(New().ToDict(), "commit_render")
+	if err != nil || v != jsonio.Bool(true) {
+		t.Errorf("commit_render = %v, %v; want true", v, err)
+	}
+}
+
+func TestConfig_CommitRenderTrueNotStored(t *testing.T) {
+	raw, err := Set(decodeObject(t, `{"commit_render": false}`), "commit_render", "true")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, found := member(raw, "commit_render"); found {
+		t.Errorf("default key remains stored: %s", encode(t, raw))
+	}
+}
+
+func TestConfig_CommitRenderFalse(t *testing.T) {
+	raw, err := Set(Default(), "commit_render", "false")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := FromDict(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := Lookup(cfg.ToDict(), "commit_render")
+	if err != nil || v != jsonio.Bool(false) {
+		t.Errorf("commit_render = %v, %v; want false", v, err)
+	}
+}
+
 func TestConfig_Default_MatchesPythonInit(t *testing.T) {
 	want := readFile(t, "init-config.json")
 	got, err := jsonio.Encode(Default())
@@ -444,7 +476,7 @@ const topKeys = "version, note_kinds, handoff_requires_note_kind, id, statuses, 
 	"claim_owner, implement_finish, issues_repo, check_command, tui, " +
 	"changelog_path, changelog_entries_dir, changelog_unreleased_heading, " +
 	"changelog_categories, changelog_require_entry, satisfies_dependencies, " +
-	"relay_contract, scope_words"
+	"relay_contract, scope_words, commit_render"
 
 // scope_words defaults to an empty list, is read from the config, refuses a
 // blank entry, and is written only when nonempty, after relay_contract.

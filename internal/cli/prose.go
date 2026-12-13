@@ -252,7 +252,7 @@ func runConfig(ctx *Context) (int, error) {
 		return 0, err
 	}
 	payload := jsonio.Object{{Key: "key", Value: jsonio.String(key)}, {Key: "value", Value: value}}
-	if _, stored := lookupMember(effective, key); !strings.Contains(key, ".") && !stored {
+	if _, stored := lookupMember(effective, key); !strings.Contains(key, ".") && !stored && key != "commit_render" {
 		// A top-level key the effective config lacks, such as an unset
 		// relay_contract: (unset), and lean output keeps its null value.
 		return emit(ctx, payload, "(unset)", "value")

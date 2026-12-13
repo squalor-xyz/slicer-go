@@ -114,16 +114,18 @@ func Run(st *store.State) (*Report, map[string][]byte, *render.Diff, error) {
 		return nil, nil, nil, err
 	}
 	report := &Report{}
-	report.StaleRender = slices.Concat(diff.Missing, diff.Differing)
-	slices.Sort(report.StaleRender)
-	byFile := map[string]render.StaleDetail{}
-	for _, d := range diff.Details {
-		byFile[d.File] = d
+	if st.Config.CommitRender {
+		report.StaleRender = slices.Concat(diff.Missing, diff.Differing)
+		slices.Sort(report.StaleRender)
+		byFile := map[string]render.StaleDetail{}
+		for _, d := range diff.Details {
+			byFile[d.File] = d
+		}
+		for _, rel := range report.StaleRender {
+			report.StaleRenderDetails = append(report.StaleRenderDetails, byFile[rel])
+		}
+		report.OrphanRender = slices.Clone(diff.Orphans)
 	}
-	for _, rel := range report.StaleRender {
-		report.StaleRenderDetails = append(report.StaleRenderDetails, byFile[rel])
-	}
-	report.OrphanRender = slices.Clone(diff.Orphans)
 
 	plans, err := sync.Check(st)
 	if err != nil {

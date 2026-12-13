@@ -68,6 +68,7 @@ type Config struct {
 	SyncTargets                []SyncTarget
 	GitCheck                   bool
 	RenderDriverCheck          bool
+	CommitRender               bool
 	ClaimOwner                 string
 	ImplementFinish            string
 	SatisfiesDependencies      []string
@@ -247,6 +248,9 @@ func fromDict(d jsonio.Object) (*Config, error) {
 	}
 	if v, ok := member(d, "render_driver_check"); ok {
 		c.RenderDriverCheck = truthy(v)
+	}
+	if v, ok := member(d, "commit_render"); ok {
+		c.CommitRender = truthy(v)
 	}
 	if v, ok := member(d, "satisfies_dependencies"); ok && !isNull(v) {
 		listed, ok := stringList(v)
@@ -667,7 +671,8 @@ func validRepo(s string) bool {
 
 // ToDict returns the config as config.json holds it, in Python's key order,
 // with the current schema version. satisfies_dependencies, relay_contract and
-// scope_words are written only when set; unknown keys of the file are not kept.
+// scope_words are written only when set, and commit_render only when false;
+// unknown keys of the file are not kept.
 func (c *Config) ToDict() jsonio.Object {
 	targets := jsonio.Array{}
 	for _, t := range c.SyncTargets {
@@ -730,6 +735,9 @@ func (c *Config) ToDict() jsonio.Object {
 	}
 	if len(c.ScopeWords) > 0 {
 		out = append(out, jsonio.Member{Key: "scope_words", Value: strings2array(c.ScopeWords)})
+	}
+	if !c.CommitRender {
+		out = append(out, jsonio.Member{Key: "commit_render", Value: jsonio.Bool(false)})
 	}
 	return out
 }
@@ -915,6 +923,7 @@ var keyKinds = map[string]valueKind{
 	"relay_contract":          kindInt,
 	"git_check":               kindBool,
 	"render_driver_check":     kindBool,
+	"commit_render":           kindBool,
 	"changelog_require_entry": kindBool,
 	"note_kinds":              kindStrings,
 	"sections":                kindStrings,
@@ -969,6 +978,9 @@ func Lookup(cfg jsonio.Object, key string) (jsonio.Value, error) {
 		}
 		next, found := member(obj, part)
 		if !found {
+			if i == 0 && len(parts) == 1 && key == "commit_render" {
+				return jsonio.Bool(true), nil
+			}
 			if i == 0 && len(parts) == 1 {
 				return jsonio.Null{}, nil
 			}
@@ -1102,6 +1114,8 @@ func Set(raw jsonio.Object, key, value string) (jsonio.Object, error) {
 		}
 		setMember(&obj, sub, v)
 		setMember(&out, parent, obj)
+	} else if key == "commit_render" && v == jsonio.Bool(true) {
+		out = deleteMember(out, key)
 	} else {
 		setMember(&out, key, v)
 	}

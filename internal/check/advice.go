@@ -537,7 +537,7 @@ func untrackedSliceWarnings(st *store.State) []string {
 // the file everyone shares. A file that cannot be read gives none: it is
 // advice, like the lines themselves.
 func gitignoreWarnings(st *store.State) []string {
-	missing, err := ops.MissingGitignoreLines(st.Root)
+	missing, err := ops.MissingGitignoreLines(st.Root, st.Config.CommitRender)
 	if err != nil || len(missing) == 0 {
 		return nil
 	}
