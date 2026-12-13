@@ -81,7 +81,7 @@
 | 48 | [S129](slices/S129.md) | Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time | S | 1 |  |  | done |
 | 49 | S130 | Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash |  | - |  |  | — |
 | 50 | [S131](slices/S131.md) | parity drift: accept check --summary (S124) so CI drift-check passes |  | - |  |  | done |
-| 51 | S132 | parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes | S | 1 |  |  | — |
+| 51 | [S132](slices/S132.md) | parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes | S | 1 |  |  | — |
 
 ---
 

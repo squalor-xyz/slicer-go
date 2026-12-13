@@ -1,0 +1,39 @@
+{
+  "id": "S132",
+  "title": "parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI drift-check fails since S128 (2026-12-13): TestParity/check reports python and go differ. Go prints one extra line, \"warn: S01 / Check: a line holds 2 backticked commands (...); a runner such as ork runs only the first, so give each command its own line\". Python 1.24.0 lacks this lint, and the Python slicer only gets passthrough-wrapper work, so the harness must accept it as a Go-only line, like dropGoOnlyKeys does for scope_words."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/harness.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `parity/harness.go`, next to dropGoOnlyKeys, add a Go-only line filter: a regexp matching a whole line \"warn: ... / Check: a line holds N backticked commands (...); a runner such as ork runs only the first, so give each command its own line\" plus its newline, and remove such lines from Go stdout and stderr in the same goName branch (around line 337).\n2. Its doc comment says it is the S128 lint, absent from Python 1.24.0.\n3. Do not change scenario files or Go check output."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance: TestParity/check passes with Python present; the S128 warning still prints from Go check.\n- `go test ./parity/ -run TestParity/check`\n- `go vet ./parity/`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -7327,10 +7327,16 @@
       "title": "parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes",
       "short_title": "parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "wave orchestrator",
+        "at": "2026-12-13T17:21:12Z",
+        "note": "",
+        "digest": "sha256:4feb3d4a3ac18eacc406539e412f0ea59e302a3719e3e5694caeec91ccafc6fb"
+      },
       "fields": {
         "size": "S",
         "flags": [],
