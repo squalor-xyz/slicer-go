@@ -6731,13 +6731,15 @@
       "title": "Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627)",
       "short_title": "Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -6750,7 +6752,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -6815,7 +6817,7 @@
       "title": "Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI",
       "short_title": "Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -6849,7 +6851,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },

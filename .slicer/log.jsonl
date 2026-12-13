@@ -1419,3 +1419,9 @@
 {"when": "2026-12-13T06:13:42Z", "item": "S118", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2026-12-13T06:13:45Z", "item": "S127", "action": "add", "from": "", "to": "open", "note": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)"}
 {"when": "2026-12-13T06:13:45Z", "item": "S127", "action": "note", "from": "", "to": "", "note": "Found 2026-12-13: parity CI TestParity_E2E_PythonOwnRoadmap ", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:14:00Z", "item": "S125", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T06:14:00Z", "item": "S125", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-13T06:14:15Z", "item": "S122", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T06:14:15Z", "item": "S122", "action": "set", "from": "", "to": "", "note": "effort -→2; flags -→needs-owner"}
+{"when": "2026-12-13T06:14:22Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T06:14:22Z", "item": "S118", "action": "edit", "from": "", "to": "", "note": "Failing tests"}

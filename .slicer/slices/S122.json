@@ -1,0 +1,41 @@
+{
+  "id": "S122",
+  "title": "Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner calls (Jon Robbins, 2026-12-13, recorded on Python s627): distribution is platform wheels built by slicer-go release CI with the Go binary inside, so `pip install` just works and the wrapper and binary versions are locked; the Python implementation is deleted. The release workflow (`.github/workflows/release.yml`) builds five static binaries (linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, windows/amd64) and uploads archives; it builds no wheel. The Python package is `squalor-slicer` with the console script `slicer` (Python repo `pyproject.toml`).\n\nOpen owner questions (not decided here): where the wrapper source lives (this slice assumes a small wrapper kept in this repo, recommended, against checking out the Python repo in CI); PyPI publishing, the trusted-publisher or token setup and who runs it; whether the wheel keeps the name `squalor-slicer`; install.sh (open on s627)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `packaging/pypi/build_wheels.py`\n- `packaging/pypi/slicer/__init__.py`\n- `packaging/pypi/slicer/__main__.py`\n- `packaging/pypi/test_build_wheels.py`\n- `.github/workflows/release.yml`\n- `RELEASING.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `test_build_wheels.py` `test_wheel_layout`: from a fake binary, the builder writes `squalor_slicer-X.Y.Z-py3-none-TAG.whl` whose `WHEEL` names that tag, `entry_points.txt` maps `slicer` to `slicer.__main__:main`, the binary is at `slicer/bin/slicer` with mode 0755 in its zip entry, and every `RECORD` hash matches.\n- `test_build_wheels.py` `test_tags`: the five Go targets map to `manylinux_2_17_x86_64.manylinux2014_x86_64`, `manylinux_2_17_aarch64.manylinux2014_aarch64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64` and `win_amd64`.\n- `test_build_wheels.py` `test_wrapper_passthrough`: `main()` execs the bundled path with the given arguments (patched `os.execv`); on Windows it runs it and exits with its code."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Python standard library only (`zipfile`, `hashlib`, `base64`, `csv`); no build backend and no new dependency.\n- `slicer/__main__.py`: `main()` finds `bin/slicer` (`slicer.exe` on Windows) next to the module and calls `os.execv(bin, [bin, *sys.argv[1:]])`; on Windows `subprocess.run` and `sys.exit` with its return code. No argument parsing.\n- `build_wheels.py --version X.Y.Z --dist DIR --binaries DIR`: for each target binary present, write one wheel with deterministic zip entries (fixed timestamps, sorted names), `METADATA` (name, version, `Requires-Python: >=3.8`, license Apache-2.0 (the repository LICENSE)), `WHEEL` (`Root-Is-Purelib: false`, the tag), `entry_points.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.md` and `RECORD`.\n- `release.yml`: after Build, keep each target's binary in a directory, run the builder, add the wheels to `SHA256SUMS` and the uploaded artifact, and check the linux/amd64 wheel by installing it in a venv and running `slicer --version`. Publishing stays out.\n- `RELEASING.md`: list the wheels among the artifacts."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: the builder writes one valid wheel per Go target with the binary executable inside, the wrapper passes every argument and the exit code through, the release workflow uploads the wheels with their checksums, and nothing is published.\n\n- `python3 -I packaging/pypi/test_build_wheels.py` exits 0.\n- `go test ./...` passes.\n- `go vet ./...` passes."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S122: release CI builds platform wheels that bundle the slicer binary`."
+    }
+  ],
+  "notes": []
+}

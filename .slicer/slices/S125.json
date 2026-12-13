@@ -1,0 +1,39 @@
+{
+  "id": "S125",
+  "title": "Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner call (Jon Robbins, 2026-12-13): the rendered roadmap is viewed on GitHub, so committed renders stay the default; add a setting that lets people who do not want them turn them off. slicer itself never commits, so \"off\" means: git ignores `.slicer/render/`, and `check` stops treating a missing or stale local render as a failure."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/config/config.go`\n- `internal/config/defaults.go`\n- `internal/ops/changelog.go`\n- `internal/check/check.go`\n- `internal/check/check_test.go`\n- `internal/cli/setup.go`\n- `docs/configuration.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCheck_CommitRenderOffSkipsRenderFindings`: with `commit_render` false, a project whose render is stale or missing passes `check` with no `stale render` or `orphan render` line.\n- `TestCheck_CommitRenderOffWantsGitignore`: with `commit_render` false and no `render/` line in `.slicer/.gitignore`, `check` warns that the line is missing, and `setup-git --attributes` adds it.\n- `TestConfig_CommitRenderDefault`: `slicer config commit_render` prints `true` in a new project."
+    },
+    {
+      "heading": "Implement",
+      "body": "- `config.go` and `defaults.go`: a bool key `commit_render`, default true, read and written like `render_driver_check` (parse, dict output, kind table).\n- `ops.MissingGitignoreLines`: when the project's `commit_render` is false, `render/` is one of the wanted lines (pass the config or the flag in; keep the other callers' result unchanged when it is true).\n- `check.Run`: when `commit_render` is false, leave `StaleRender`, `StaleRenderDetails` and `OrphanRender` empty. Writes with `--render` and `slicer render` still write the local files.\n- `setup.go`: `setup-git --attributes` adds the `render/` line through the same missing-lines list.\n- `docs/configuration.md`: a row for `commit_render` in the Checks table: when false, git ignores `.slicer/render/`, renders stay local, and `check` does not compare them; render in CI with `slicer render` if a published copy is wanted.\n- Not in this slice: removing already-committed render files from git (an owner action, `git rm --cached`), and a CI render job."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: with commit_render unset or true, check, render and setup-git behave exactly as before; with it false, check reports no render findings, wants a render line in the slicer gitignore, setup-git adds that line, and render still writes local files.\n\n- `go test ./internal/check/ -run 'TestCheck_CommitRender'` passes.\n- `go test ./internal/config/ -run 'TestConfig_CommitRender'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S125: commit_render setting keeps renders local when false`."
+    }
+  ],
+  "notes": []
+}
