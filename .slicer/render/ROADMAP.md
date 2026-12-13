@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-111 items · — 4 · done 87 · later 2 · retired 18
+111 items · — 3 · done 88 · later 2 · retired 18
 
 ## v1.25
 
@@ -39,7 +39,7 @@
 | 6 | [S83](slices/S83.md) | have the merge of main into a slice branch check that every item marked as having a slice still has its slice file, so a missing scaffold is caught before a land round and needs no model repair |  | - |  |  | done |
 | 7 | [S84](slices/S84.md) | have `slicer show --lean` list the manifest path or the open Q-ids a spec cites, so a checker can read them |  | - |  | ork concern (manifest/Q-ids, adj titles), not slicer's; owner 2026-12-11 | retired |
 | 8 | [S85](slices/S85.md) | check that each adj id a slice cites has a title matching the decision it is cited for |  | - |  | ork concern (manifest/Q-ids, adj titles), not slicer's; owner 2026-12-11 | retired |
-| 9 | [S86](slices/S86.md) | flag a slice whose Not in this slice boundary names scope that an owner note on the same slice merged in |  | - |  |  | — |
+| 9 | [S86](slices/S86.md) | flag a slice whose Not in this slice boundary names scope that an owner note on the same slice merged in |  | - |  |  | done |
 | 10 | [S87](slices/S87.md) | flag a spec Implement step whose stated reason contradicts the code path, e.g. a claim about which ipc code changes CLI output |  | - |  | Jon 2026-12-11 (orchestrator session, AskUserQuestion): not mechanizable; retire. | retired |
 | 11 | [S88](slices/S88.md) | Flag spec text that quotes a list's last element when the cited file shows a later element |  | - |  |  | — |
 | 12 | [S89](slices/S89.md) | name in the slice spec the tests that hold literal copies of a list the slice changes, or have the spec checker flag them |  | - |  |  | — |

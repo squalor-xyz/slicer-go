@@ -7,11 +7,13 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	"github.com/squalor-xyz/slicer-go/internal/graph"
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/paths"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
@@ -32,6 +34,8 @@ var (
 	assignment   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 	commandChars = regexp.MustCompile(`^[A-Za-z0-9._+-]+$`)
 	testName     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	// idRun is a run of the characters an item id may hold.
+	idRun = regexp.MustCompile(`[A-Za-z0-9._-]+`)
 )
 
 // The test-name filters of runners (`go test -run`, `unittest -k`, `pytest
@@ -854,6 +858,114 @@ func FilesDirWarnings(st *store.State) ([]string, error) {
 		}
 	}
 	return lines, nil
+}
+
+// MergedScopeBoundaryWarnings returns one advisory line per item that a note
+// of a live slice names while the slice's boundary still holds that item's
+// title, or else its short title, in any case: the note merged that scope into
+// the slice, so the boundary is out of date. Retracted notes and the slice's
+// own id are not judged, nor are done and retired slices. Lines come in item
+// order, then note order, then the order the note names the ids.
+func MergedScopeBoundaryWarnings(st *store.State) ([]string, error) {
+	skip := skipStatuses(st)
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || pytext.Strip(sl.Boundary) == "" {
+			continue
+		}
+		boundary := pytext.Casefold(sl.Boundary)
+		for m := range item.NoteRecords {
+			note := &item.NoteRecords[m]
+			if note.Retracted() {
+				continue
+			}
+			for _, id := range namedIDs(st.Index, note.Text) {
+				if id == item.ID {
+					continue
+				}
+				other := st.Index.Get(id)
+				short, _ := other.ShortTitle.(jsonio.String)
+				for _, text := range []string{other.Title, string(short)} {
+					if text != "" && strings.Contains(boundary, pytext.Casefold(text)) {
+						lines = append(lines, item.ID+` / Not in this slice: names "`+text+`", the scope of `+id+
+							", which note "+note.ID+" merged into this slice; update the boundary")
+						break
+					}
+				}
+			}
+		}
+	}
+	return lines, nil
+}
+
+// namedIDs returns the ids of the index items text names, each once, in order
+// of first appearance. A range PREFIXN-PREFIXM names every item of that prefix
+// numbered N to M, in number order. A dot, dash or _ at either end of a word is
+// punctuation.
+func namedIDs(index *model.Index, text string) []string {
+	var out []string
+	add := func(id string) {
+		if !slices.Contains(out, id) {
+			out = append(out, id)
+		}
+	}
+	for _, word := range idRun.FindAllString(text, -1) {
+		word = strings.Trim(word, "._-")
+		prefix, from, to, ok := idRange(word)
+		if !ok {
+			if index.Get(word) != nil {
+				add(word)
+			}
+			continue
+		}
+		type hit struct {
+			number int
+			id     string
+		}
+		var hits []hit
+		for n := range index.Items {
+			p, number, ok := splitID(index.Items[n].ID)
+			if ok && p == prefix && number >= from && number <= to {
+				hits = append(hits, hit{number, index.Items[n].ID})
+			}
+		}
+		slices.SortStableFunc(hits, func(a, b hit) int { return a.number - b.number })
+		for _, h := range hits {
+			add(h.id)
+		}
+	}
+	return out
+}
+
+// idRange reads word as PREFIXN-PREFIXM with one prefix. With N > M no number
+// is in the range, so it names nothing.
+func idRange(word string) (prefix string, from, to int, ok bool) {
+	for at := range len(word) {
+		if word[at] != '-' {
+			continue
+		}
+		first, n, firstOK := splitID(word[:at])
+		last, m, lastOK := splitID(word[at+1:])
+		if firstOK && lastOK && first == last {
+			return first, n, m, true
+		}
+	}
+	return "", 0, 0, false
+}
+
+// splitID cuts an id into its prefix and the number it ends in.
+func splitID(id string) (prefix string, number int, ok bool) {
+	prefix = strings.TrimRight(id, "0123456789")
+	number, err := strconv.Atoi(id[len(prefix):])
+	return prefix, number, err == nil
 }
 
 // FilesAnchorWarnings returns one advisory line per live slice's files_section

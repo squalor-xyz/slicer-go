@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -626,6 +627,134 @@ func TestCheckReportsImplementDependencyWarning(t *testing.T) {
 		if strings.Contains(p, "Implement: names") {
 			t.Errorf("problem %q", p)
 		}
+	}
+}
+
+// scopeProject writes a project holding items, with a slice file for each id
+// in boundaries, and returns the loaded state.
+func scopeProject(t *testing.T, items []model.Item, boundaries map[string]string) *store.State {
+	t.Helper()
+	root := t.TempDir()
+	for n := range items {
+		_, items[n].HasSlice = boundaries[items[n].ID]
+	}
+	writeIndex(t, root, items...)
+	for id, boundary := range boundaries {
+		sl := &model.Slice{ID: id, Title: id + " title", Boundary: boundary}
+		if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, store.SlicesDirName, id+".json"), sl.ToDict()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return load(t, root)
+}
+
+func noted(it model.Item, texts ...string) model.Item {
+	for n, text := range texts {
+		it.NoteRecords = append(it.NoteRecords, model.NoteRecord{ID: "n" + strconv.Itoa(n+1), Text: text})
+	}
+	return it
+}
+
+const scopeBoundary = "**Not in this slice:** Questions detail, Waves, Settings"
+
+// TestMergedScopeBoundaryWarnings: a note that names another item whose title
+// or short title is still in the boundary gives one line. Each case changes one
+// thing of the first one.
+func TestMergedScopeBoundaryWarnings(t *testing.T) {
+	line := func(text string) []string {
+		return []string{`S1 / Not in this slice: names "` + text + `", the scope of S3, which note n1 merged into this slice; update the boundary`}
+	}
+	type scope struct {
+		status, boundary, ownTitle, note, title, short string
+		retracted                                      bool
+	}
+	base := scope{status: "open", boundary: scopeBoundary, ownTitle: "Board", note: "merges S2-S4 into this slice", title: "Waves"}
+	for _, c := range []struct {
+		name   string
+		change func(*scope)
+		want   []string
+	}{
+		{"range", func(*scope) {}, line("Waves")},
+		{"single id", func(s *scope) { s.note = "merges (S3)." }, line("Waves")},
+		{"title case", func(s *scope) { s.title = "WAVES" }, line("WAVES")},
+		{"short title", func(s *scope) { s.title, s.short = "Wave planning", "waves" }, line("waves")},
+		{"title before short title", func(s *scope) { s.short = "Settings" }, line("Waves")},
+		{"retracted note", func(s *scope) { s.retracted = true }, nil},
+		{"not in boundary", func(s *scope) { s.title, s.short = "Wave planning", "planning" }, nil},
+		{"unknown id", func(s *scope) { s.note = "merges S9 into this slice" }, nil},
+		{"mixed prefixes", func(s *scope) { s.note = "merges S2-T4 into this slice" }, nil},
+		{"backwards range", func(s *scope) { s.note = "merges S4-S2 into this slice" }, nil},
+		{"below the range", func(s *scope) { s.note = "merges S4-S9 into this slice" }, nil},
+		{"above the range", func(s *scope) { s.note = "merges S1-S2 into this slice" }, nil},
+		{"range of another prefix", func(s *scope) { s.note = "merges T2-T4 into this slice" }, nil},
+		{"own id", func(s *scope) { s.note, s.ownTitle = "S1 takes this on", "Settings" }, nil},
+		{"done", func(s *scope) { s.status = "done" }, nil},
+		{"retired", func(s *scope) { s.status = "retired" }, nil},
+		{"empty boundary", func(s *scope) { s.boundary = "" }, nil},
+	} {
+		v := base
+		c.change(&v)
+		own := noted(item("S1", v.ownTitle), v.note)
+		own.Status = v.status
+		if v.retracted {
+			own.NoteRecords[0].RetractedAt = "2026-12-01T00:00:00Z"
+		}
+		named := item("S3", v.title)
+		if v.short != "" {
+			named.ShortTitle = jsonio.String(v.short)
+		}
+		st := scopeProject(t, []model.Item{own, item("S2", "Question list"), named, item("S4", "Settings page")},
+			map[string]string{"S1": v.boundary})
+		got, err := MergedScopeBoundaryWarnings(st)
+		if err != nil || !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q, %v; want %q", c.name, got, err, c.want)
+		}
+	}
+}
+
+// TestMergedScopeBoundaryWarningsOrder: lines come in item, note, then
+// first-appearance order, each id once per note; a range counts by number, not
+// by text or index order.
+func TestMergedScopeBoundaryWarningsOrder(t *testing.T) {
+	st := scopeProject(t, []model.Item{
+		noted(item("S1", "Board"), "S3, then S2-S10", "S3 and S3 again"),
+		item("S10", "Questions"),
+		item("S3", "Settings"),
+		item("S2", "Waves"),
+		noted(item("S4", "Other"), "S2"),
+	}, map[string]string{"S1": scopeBoundary, "S4": scopeBoundary})
+	line := func(id, text, other, note string) string {
+		return id + ` / Not in this slice: names "` + text + `", the scope of ` + other + ", which note " + note +
+			" merged into this slice; update the boundary"
+	}
+	want := []string{
+		line("S1", "Settings", "S3", "n1"),
+		line("S1", "Waves", "S2", "n1"),
+		line("S1", "Questions", "S10", "n1"),
+		line("S1", "Settings", "S3", "n2"),
+		line("S4", "Waves", "S2", "n1"),
+	}
+	got, err := MergedScopeBoundaryWarnings(st)
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %q, %v;\nwant %q", got, err, want)
+	}
+}
+
+// TestCheckReportsMergedScopeBoundaryWarning: Run lists the line among the
+// warnings, not the problems.
+func TestCheckReportsMergedScopeBoundaryWarning(t *testing.T) {
+	st := scopeProject(t, []model.Item{noted(item("S1", "Board"), "merges S2"), item("S2", "Waves")},
+		map[string]string{"S1": scopeBoundary})
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := `S1 / Not in this slice: names "Waves", the scope of S2, which note n1 merged into this slice; update the boundary`
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+	if slices.Contains(report.Problems, line) {
+		t.Errorf("problems %q hold the warning", report.Problems)
 	}
 }
 
