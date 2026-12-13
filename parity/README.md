@@ -80,6 +80,11 @@ example `5`, makes Python's `graph.mermaid` fail with `AttributeError`. slicer-g
 falls back to the title. Python's crash is a bug, not a contract, so the port
 keeps the fallback and no scenario covers it.
 
+Accepted divergence (owner, 2026-12-12, S114): `find --in` accepts `notes` in
+slicer-go, so its unknown-field error lists "id, title, short_title, findings,
+body, notes" where Python lists the first five. No scenario passes an unknown
+--in field; `internal/cli/queue_test.go` covers the Go message.
+
 ## What is compared
 
 The harness writes the fixture into two fresh directories, one per

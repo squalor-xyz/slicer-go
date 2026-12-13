@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `parity/scenarios/reads-find-deps.json` (the command `[\"find\", \"x\", \"--in\", \"nope,title,bad\"]`)\n- `parity/README.md` (the \"Accepted divergence\" paragraph with decision key `parity.short-title-non-string`)"
+      "body": "- `parity/scenarios/reads-find-deps.json` (the commands `[\"find\", \"x\", \"--in\", \"nope,title,bad\"]` and `[\"find\", \"x\", \"--in\", \" , \"]`)\n- `parity/README.md` (the \"Accepted divergence\" paragraph with decision key `parity.short-title-non-string`)\n- `internal/cli/queue_test.go` (`TestFind_MatchesBody`, added by the owner answer of 2026-12-12)"
     },
     {
       "heading": "Failing tests",
-      "body": "- No new test. `TestParity/reads-find-deps` (`parity/harness_test.go`) fails before the change when `SLICER_PY_SRC` is set and passes after it."
+      "body": "- No new test function. `TestParity/reads-find-deps` (`parity/harness_test.go`) fails before the change when `SLICER_PY_SRC` is set and passes after it.\n- Owner answer 2026-12-12, which overrides Implement step 1 (keep every other command) for this one command: also replace `[\"find\", \"x\", \"--in\", \" , \"]` with `[\"find\", \"needle\", \"--in\", \" title , \"]`, and add a \"(none given)\" assertion to `TestFind_MatchesBody` in `internal/cli/queue_test.go` (passes on base)."
     },
     {
       "heading": "Implement",

@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-111 items · — 6 · done 85 · later 2 · retired 18
+111 items · — 5 · done 86 · later 2 · retired 18
 
 ## v1.25
 
@@ -63,7 +63,7 @@
 | 30 | [S111](slices/S111.md) | Cut duplicate tests in cmd/slicer and internal/cli | S | 1 |  | discovered from S81 | done |
 | 31 | [S112](slices/S112.md) | Cut duplicate tests in internal/ops | S | 1 |  | discovered from S81 | done |
 | 32 | [S113](slices/S113.md) | Cut duplicate tests in internal/store | S | 1 |  | discovered from S81 | done |
-| 33 | [S114](slices/S114.md) | Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence | S | - | parity |  | — |
+| 33 | [S114](slices/S114.md) | Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence | S | - | parity |  | done |
 
 ---
 

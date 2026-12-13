@@ -371,6 +371,7 @@ func TestDeps_ItemAndUnblocked(t *testing.T) {
 
 // find matches a casefolded pattern in each field in scope order and
 // prints the row with the matched field and a snippet.
+// ork:passes-on-base
 func TestFind_MatchesBody(t *testing.T) {
 	root := readsProject(t)
 	want := "  1! S01   —       -     M    2      33    do-now    One\n" +
@@ -382,6 +383,8 @@ func TestFind_MatchesBody(t *testing.T) {
 		"find", "--title-exact", "Two waits", "--root", root, "--json", "--lean")
 	expectRun(t, 2, "", "slicer: unknown --in field(s): nope; choose from id, title, short_title, findings, body, notes\n",
 		"find", "x", "--in", "nope", "--root", root)
+	expectRun(t, 2, "", "slicer: unknown --in field(s): (none given); choose from id, title, short_title, findings, body, notes\n",
+		"find", "x", "--in", " , ", "--root", root)
 
 	// A needle only in an item's note (S02 has no slice) matches in notes.
 	mustRun(t, "note", "S02", "--text", "see the ZEBRA crossing", "--owner", "ann", "--root", root)
