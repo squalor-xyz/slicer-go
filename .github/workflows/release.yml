@@ -1,11 +1,14 @@
 name: Release build
 
 # Builds the release artifacts and uploads them to the workflow run. It does not
-# create a GitHub Release or publish anything: the owner does that (RELEASING.md).
+# create a GitHub Release: the owner does that (RELEASING.md). When a GitHub
+# Release is published, the dispatch job asks the Python slicer repo to publish.
 
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -17,6 +20,7 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     env:
       INPUT_VERSION: ${{ inputs.version }}
@@ -97,3 +101,33 @@ jobs:
             dist/slicer_*
             dist/SHA256SUMS
           if-no-files-found: error
+
+  # Runs only when a GitHub Release is published. Sends one repository_dispatch to
+  # the Python slicer repo, which publishes squalor-slicer from that release.
+  # SLICER_PY_DISPATCH_TOKEN is a fine-grained token for squalor-xyz/slicer only
+  # (Contents: read and write); it is created by hand (RELEASING.md).
+  dispatch:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Dispatch the Python slicer publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SLICER_PY_DISPATCH_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "$GH_TOKEN" ]; then
+            echo "the SLICER_PY_DISPATCH_TOKEN secret is not set" >&2
+            exit 1
+          fi
+          version="${RELEASE_TAG#v}"
+          if ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "version '$version' is not X.Y.Z" >&2
+            exit 1
+          fi
+          printf '{"event_type":"slicer-go-release","client_payload":{"version":"%s"}}\n' "$version" \
+            | gh api --method POST repos/squalor-xyz/slicer/dispatches --input -
