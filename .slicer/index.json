@@ -6623,6 +6623,12 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T06:16:55Z",
+        "note": "",
+        "digest": "sha256:9c06878a8c317d3f22df051d6c38b350892f09672646b8ce23a428e60f1e0a08"
+      },
       "fields": {
         "size": "S",
         "flags": [],
@@ -6651,6 +6657,12 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T06:16:55Z",
+        "note": "",
+        "digest": "sha256:f92257cec546414c15856acf16d104846752dba6d38fdb9a7a9aaf8fdb32575f"
+      },
       "fields": {
         "size": "S",
         "flags": [],
@@ -6674,7 +6686,7 @@
       "id": "S120",
       "title": "in slicer check, skip a backticked JS or Go identifier in a Check prose line (not a Commands bullet) instead of warning that it is not a command",
       "short_title": "in slicer check, skip a backticked JS or Go identifier in a Check prose line (not a Commands bullet) instead of warning that it is not a command",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -6691,7 +6703,7 @@
         "key": "",
         "pass": "v1.25",
         "group": "",
-        "reason": "",
+        "reason": "already covered: slicer-go skips acceptance-criteria lines",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -6702,7 +6714,7 @@
       "id": "S121",
       "title": "allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status",
       "short_title": "allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -6719,7 +6731,7 @@
         "key": "",
         "pass": "v1.25",
         "group": "",
-        "reason": "",
+        "reason": "not slicer's: ork spec-check allowlist; ork brief offers ork api config",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -6793,6 +6805,12 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T06:16:55Z",
+        "note": "",
+        "digest": "sha256:45758a68c84424ec8f63d4a11d134e91f809e29795cad53f458a9179588db6cf"
+      },
       "fields": {
         "size": "S",
         "flags": [],
@@ -6836,6 +6854,12 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T06:16:55Z",
+        "note": "",
+        "digest": "sha256:c2c9bd3402ef95a055488850ab537bbd566bb24b7b22f61b8d53139b0eeeb164"
+      },
       "fields": {
         "size": "M",
         "flags": [],
