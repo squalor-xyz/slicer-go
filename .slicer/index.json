@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 128,
+  "next_id": 131,
   "preamble": "",
   "passes": [],
   "items": [
@@ -6973,6 +6973,135 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S128",
+      "title": "check: lint a Check bullet that holds more than one backticked command (only the first runs)",
+      "short_title": "check: lint a Check bullet that holds more than one backticked command (only the first runs)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "cdf4ab86-e9e0-4b6e-b7bb-3ad53c089c68",
+          "kind": "",
+          "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. Held ork-run S74 at spec check 2026-12-13.",
+          "created_at": "2026-12-13T06:27:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S129",
+      "title": "Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time",
+      "short_title": "Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "d47df6ca-c6bc-4746-9c60-58266614bd7b",
+          "kind": "",
+          "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. 376 of 414 open ork slices are unsized, so size-restricted role rows never match.",
+          "created_at": "2026-12-13T06:27:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S130",
+      "title": "Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash",
+      "short_title": "Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "471889de-6e36-4429-bfa5-9619f27289d3",
+          "kind": "",
+          "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. Jon's idea 2026-12-13; alternative is CI assigning official ids. Related: verify id_taken_elsewhere (S27).",
+          "created_at": "2026-12-13T06:27:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": null,
         "attempts": 0
       }
