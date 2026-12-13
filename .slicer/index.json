@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 115,
+  "next_id": 116,
   "preamble": "",
   "passes": [],
   "items": [
@@ -6455,6 +6455,34 @@
         "urgency": 2,
         "effort": null,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S115",
+      "title": "relay-command-allowlist: allow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use",
+      "short_title": "relay-command-allowlist: allow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S89",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-relay-command-allowlist-a7cfd367",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],
