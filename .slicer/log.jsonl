@@ -1385,3 +1385,6 @@
 {"when": "2026-12-13T05:50:40Z", "item": "S121", "action": "add", "from": "", "to": "open", "note": "allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status"}
 {"when": "2026-12-13T05:50:40Z", "item": "S121", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-13T05:50:40Z", "item": "S121", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T05:53:31Z", "item": "S122", "action": "add", "from": "", "to": "open", "note": "Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627)"}
+{"when": "2026-12-13T05:53:31Z", "item": "S123", "action": "add", "from": "", "to": "open", "note": "Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627)"}
+{"when": "2026-12-13T05:53:31Z", "item": "S124", "action": "add", "from": "", "to": "open", "note": "slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item"}
