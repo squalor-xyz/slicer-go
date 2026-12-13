@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -233,7 +234,11 @@ func TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst(t *tes
 	cases := []struct{ name, path, want string }{
 		{"relative target", filepath.Join(base, "dl", "x"), filepath.Join(base, "far", "y", "x")},
 		{"final component", filepath.Join(base, "dl"), filepath.Join(base, "far", "y")},
-		{"absolute target", filepath.Join(base, "abs", "x"), filepath.Join(base, "far", "z", "x")},
+	}
+	// Windows normalizes .. in an absolute link target lexically, as
+	// ntpath.realpath does, so POSIX realpath semantics do not apply there.
+	if runtime.GOOS != "windows" {
+		cases = append(cases, struct{ name, path, want string }{"absolute target", filepath.Join(base, "abs", "x"), filepath.Join(base, "far", "z", "x")})
 	}
 	for _, c := range cases {
 		if got, err := resolve(c.path); err != nil || got != c.want {

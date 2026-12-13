@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-114 items · — 2 · done 92 · later 2 · retired 18
+114 items · — 1 · done 93 · later 2 · retired 18
 
 ## v1.25
 
@@ -66,7 +66,7 @@
 | 33 | [S114](slices/S114.md) | Parity: reads-find-deps fails on main: go's 'find --in' field list adds 'notes', Python's does not (SLICER_PY_SRC=../slicer/src, 2026-12-12); normalise or accept the divergence | S | - | parity |  | done |
 | 34 | [S115](slices/S115.md) | relay-command-allowlist: allow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use |  | - |  | discovered from S89 | — |
 | 35 | [S116](slices/S116.md) | drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails | S | - |  |  | done |
-| 36 | [S117](slices/S117.md) | Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run) | S | - |  |  | — |
+| 36 | [S117](slices/S117.md) | Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run) | S | - |  |  | done |
 
 ---
 

@@ -6547,10 +6547,25 @@
       "id": "S117",
       "title": "Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run)",
       "short_title": "Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "aa218ff6-6a9a-4a5c-8be5-c9a8740899d6",
+          "kind": "",
+          "text": "**2026-12-13** — TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst now leaves out only its \"absolute target\" case on Windows, with a comment saying why; all cases pass on Linux, store.go is unchanged, and the Windows run is left to CI.",
+          "created_at": "2026-12-13T05:49:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -6568,7 +6583,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],
