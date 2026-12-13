@@ -6652,10 +6652,25 @@
       "id": "S119",
       "title": "make slicer edit apply every --section flag in one call, or refuse more than one",
       "short_title": "make slicer edit apply every --section flag in one call, or refuse more than one",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cd205ed3-9602-445f-a1db-d052db930b10",
+          "kind": "",
+          "text": "**2026-12-13** — slicer edit refuses a repeated --section, --text or --file with a usage error before any write, names the one-section-per-call rule, and single-section edits are unchanged; full Go suite passes with 1173 tests and 0 failures.",
+          "created_at": "2026-12-13T08:48:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "readiness": {
         "by": "Jon Robbins",
@@ -6679,7 +6694,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

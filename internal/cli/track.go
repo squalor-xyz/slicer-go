@@ -504,6 +504,17 @@ func hinted(a *Args, text string) string {
 	return text
 }
 
+// oneValue is the value of dest for a flag given at most once. edit's
+// --section, --text and --file are repeatable, so they hold a list, which
+// runEdit has already checked has at most one entry; the other flags hold a
+// string.
+func oneValue(a *Args, dest string) string {
+	if list := a.Strings(dest); len(list) > 0 {
+		return list[0]
+	}
+	return a.String(dest)
+}
+
 // bodySources counts the body sources given: --text, --file and --stdin.
 func bodySources(a *Args) int {
 	n := 0
@@ -567,10 +578,10 @@ func bodyFrom(ctx *Context, initial string) (*string, error) {
 	}
 	switch {
 	case a.Has("text"):
-		text := a.String("text")
+		text := oneValue(a, "text")
 		return &text, nil
-	case a.String("file") != "":
-		text, err := readUserFile(a.String("file"))
+	case oneValue(a, "file") != "":
+		text, err := readUserFile(oneValue(a, "file"))
 		if err != nil {
 			return nil, err
 		}
@@ -666,9 +677,15 @@ func runPromote(ctx *Context) (int, error) {
 // runEdit edits one slice section, the scope boundary or the lead, as
 // Python cmd_edit. The flag checks that need no project come first; an
 // unknown item is no_such_item before a missing slice is no_slice. With no
-// body source the editor opens on the current text.
+// body source the editor opens on the current text. A repeated --section,
+// --text or --file is refused first: each edit call takes one section.
 func runEdit(ctx *Context) (int, error) {
 	a := ctx.Args
+	for _, dest := range []string{"section", "text", "file"} {
+		if len(a.Strings(dest)) > 1 {
+			return 0, usageError("give one --section (and one body) per slicer edit call; run slicer edit once per section")
+		}
+	}
 	section, boundary, lead, appending := a.Has("section"), a.Bool("boundary"), a.Bool("lead"), a.Bool("append")
 	targets := 0
 	for _, on := range []bool{section, boundary, lead} {
@@ -700,7 +717,7 @@ func runEdit(ctx *Context) (int, error) {
 	if appending && bodySources(a) == 0 {
 		return 0, usageError("--append requires --text, --file, or --stdin")
 	}
-	heading := a.String("section")
+	heading := oneValue(a, "section")
 	initial := ""
 	switch {
 	case lead:

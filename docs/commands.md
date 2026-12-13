@@ -223,7 +223,7 @@ stderr to stage the moved slice file.
 | Command | What it does |
 | --- | --- |
 | `slicer promote` | Give an item a slice file. |
-| `slicer edit` | Replace a section, the lead or the scope boundary. |
+| `slicer edit` | Replace a section, the lead or the scope boundary. One section per call; a repeated `--section`, `--text` or `--file` is refused. |
 | `slicer decide` | Record the owner's answer on a held item and clear its hold flags. |
 | `slicer ready` | Record that the spec was checked (`--by NAME`, `--note`). |
 | `slicer refs` | Check the `file:line` references in slice text. |

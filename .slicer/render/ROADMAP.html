@@ -42,7 +42,7 @@
 - No byte parity for `--help` text or argparse usage-error wording; command names, flags<br>
   and exit codes still match.<br>
 - No third-party dependency outside the TUI without the owner&#x27;s approval.</p></div></section>
-<p class="summary">127 items · — 10 · done 97 · retired 20</p>
+<p class="summary">127 items · — 9 · done 98 · retired 20</p>
 <h2>v1.25</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S74</td><td>check: warn when Failing tests name a test whose _test.go file is not in Files</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -82,7 +82,7 @@
 <tr class="done"><td>35</td><td>S116</td><td>drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>36</td><td>S117</td><td>Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run)</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>37</td><td>S118</td><td>allow `slicer show SLICE` from a worktree without `--root` naming the main checkout, or document the worktree form</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>38</td><td>S119</td><td>make slicer edit apply every --section flag in one call, or refuse more than one</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>38</td><td>S119</td><td>make slicer edit apply every --section flag in one call, or refuse more than one</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="retired"><td>39</td><td>S120</td><td>in slicer check, skip a backticked JS or Go identifier in a Check prose line (not a Commands bullet) instead of warning that it is not a command</td><td></td><td>-</td><td></td><td>already covered: slicer-go skips acceptance-criteria lines</td><td class="status">retired</td></tr>
 <tr class="retired"><td>40</td><td>S121</td><td>allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice&#x27;s status</td><td></td><td>-</td><td></td><td>not slicer&#x27;s: ork spec-check allowlist; ork brief offers ork api config</td><td class="status">retired</td></tr>
 <tr class="open"><td>41</td><td>S122</td><td>Release workflow: send a repository_dispatch with the version to the Python slicer repo so it publishes squalor-slicer (Jon 2026-12-13; pairs with Python s627)</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>

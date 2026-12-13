@@ -386,6 +386,61 @@ func TestAdd_Refusals(t *testing.T) {
 	}
 }
 
+// assertEditRefused runs edit S01 with args and checks that it is refused as
+// a usage error naming the one-section-per-call rule, and that S01.json is
+// byte for byte what it was.
+func assertEditRefused(t *testing.T, root string, args ...string) {
+	t.Helper()
+	slicePath := filepath.Join(root, store.DirName, store.SlicesDirName, "S01.json")
+	before := readFile(t, slicePath)
+	code, out, _ := run(t, append(append([]string{"edit", "S01"}, args...), "--json", "--root", root)...)
+	var envelope struct {
+		Error struct{ Code, Message string }
+	}
+	json.Unmarshal([]byte(out), &envelope)
+	const want = "give one --section (and one body) per slicer edit call; run slicer edit once per section"
+	if code != 2 || envelope.Error.Code != "usage" || envelope.Error.Message != want {
+		t.Errorf("edit S01 %v = %d, %s; want usage %q", args, code, out, want)
+	}
+	if got := readFile(t, slicePath); got != before {
+		t.Errorf("a refused edit %v wrote S01.json:\n%s", args, got)
+	}
+}
+
+// TestEdit_RefusesRepeatedSection: a second --section, with its own body, is
+// refused before anything is read or saved, so both sections keep their text.
+func TestEdit_RefusesRepeatedSection(t *testing.T) {
+	root := sliceProject(t)
+	mustRun(t, "promote", "S01", "--root", root)
+	mustRun(t, "edit", "S01", "--section", "Implement", "--text", "old implement", "--root", root)
+	mustRun(t, "edit", "S01", "--section", "Check", "--text", "old check", "--root", root)
+	assertEditRefused(t, root, "--section", "Implement", "--text", "a", "--section", "Check", "--text", "b")
+	sl := readSlice(t, root, "S01")
+	if sl.Section("Implement").Body != "old implement" || sl.Section("Check").Body != "old check" {
+		t.Errorf("sections after refusal: Implement %q Check %q", sl.Section("Implement").Body, sl.Section("Check").Body)
+	}
+}
+
+// TestEdit_RefusesRepeatedText: two --text flags with one --section are
+// refused the same way, and write nothing.
+func TestEdit_RefusesRepeatedText(t *testing.T) {
+	root := sliceProject(t)
+	mustRun(t, "promote", "S01", "--root", root)
+	mustRun(t, "edit", "S01", "--section", "Why", "--text", "old why", "--root", root)
+	assertEditRefused(t, root, "--section", "Why", "--text", "a", "--text", "b")
+	if body := readSlice(t, root, "S01").Section("Why").Body; body != "old why" {
+		t.Errorf("Why after refusal = %q; want %q", body, "old why")
+	}
+}
+
+// TestEdit_RefusesRepeatedFile: two --file flags are refused before either
+// file is read, so the missing paths never surface.
+func TestEdit_RefusesRepeatedFile(t *testing.T) {
+	root := sliceProject(t)
+	mustRun(t, "promote", "S01", "--root", root)
+	assertEditRefused(t, root, "--section", "Why", "--file", filepath.Join(root, "a.md"), "--file", filepath.Join(root, "b.md"))
+}
+
 // mergeProject is trackProject inside a git repository with a merge to
 // finish: .git/MERGE_HEAD holds a commit id, as git leaves it.
 func mergeProject(t *testing.T) string {
