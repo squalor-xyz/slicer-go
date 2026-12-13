@@ -4479,6 +4479,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "c184e5f7-f894-4a49-8ed1-f46640d022dc",
+          "kind": "",
+          "text": "**2026-12-13** — Jon 2026-12-12: extend FailingTestFileWarnings to every live slice, so the gap is caught at spec time.",
+          "created_at": "2026-12-13T04:52:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -4528,6 +4542,20 @@
           "kind": "note",
           "text": "**2026-12-11** — Owner 2026-12-11: slicer-go is primary and Python parity is frozen at 1.24.0; the earlier hold (port only behaviour Python has landed) no longer applies. Define the behaviour Go-first.",
           "created_at": "2026-12-11T12:59:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "01fe514f-514f-41d4-9aec-d01708aa01be",
+          "kind": "",
+          "text": "**2026-12-13** — Jon 2026-12-12: slicer check --item ID; errors stay global, warnings filtered to lines starting with that ID.",
+          "created_at": "2026-12-13T04:52:15Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",

@@ -1311,3 +1311,5 @@
 {"when": "2026-12-13T00:45:02Z", "item": "S83", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T00:50:29Z", "item": "S83", "action": "note", "from": "", "to": "", "note": "slicer check now warns, without failing, for each item marke", "by": "Jon Robbins"}
 {"when": "2026-12-13T00:50:29Z", "item": "S83", "action": "status", "from": "started", "to": "done", "note": "slicer check now warns, without failing, for each item marked as having a slice whose slice file git reports as untracked, naming the path to stage in the same commit as .slicer/index.json; tracked files and projects outside git give no warning.", "by": "Jon Robbins"}
+{"when": "2026-12-13T04:52:15Z", "item": "S74", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: extend FailingTestFileWarnings to every live", "by": "Jon Robbins"}
+{"when": "2026-12-13T04:52:15Z", "item": "S75", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: slicer check --item ID; errors stay global, ", "by": "Jon Robbins"}
