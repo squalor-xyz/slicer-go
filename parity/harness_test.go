@@ -658,6 +658,46 @@ func TestHarness_GoOnlyConfigKey_Dropped(t *testing.T) {
 	}
 }
 
+// checkLint is the S128 Check lint as slicer-go prints it. Python 1.24.0 does
+// not have it.
+const checkLint = "S01 / Check: a line holds 2 backticked commands (`go test ./missing/ ./new/ -run TestGhost`, `go vet`); a runner such as ork runs only the first, so give each command its own line"
+
+// TestHarness_CheckLintWarning_Dropped: slicer-go's S128 lint is dropped from
+// Go's output as a text warn line and as an element of the --json warnings
+// array, first, middle or last; Python's copy and other Check warnings stay.
+func TestHarness_CheckLintWarning_Dropped(t *testing.T) {
+	cases := []struct{ name, python, goOut string }{
+		{"text", "keep", "keep\nwarn: " + checkLint},
+		{"indented json first", "{\n  \"warnings\": [\n    \"b\"\n  ]\n}",
+			"{\n  \"warnings\": [\n    \"" + checkLint + "\",\n    \"b\"\n  ]\n}"},
+		{"indented json middle", "{\n  \"warnings\": [\n    \"a\",\n    \"b\"\n  ]\n}",
+			"{\n  \"warnings\": [\n    \"a\",\n    \"" + checkLint + "\",\n    \"b\"\n  ]\n}"},
+		{"indented json last", "{\n  \"warnings\": [\n    \"a\"\n  ]\n}",
+			"{\n  \"warnings\": [\n    \"a\",\n    \"" + checkLint + "\"\n  ]\n}"},
+		{"indented json only", "{\n  \"warnings\": []\n}",
+			"{\n  \"warnings\": [\n    \"" + checkLint + "\"\n  ]\n}"},
+		{"compact json only", `{"warnings":[]}`, `{"warnings":["` + checkLint + `"]}`},
+		{"compact json first", `{"warnings":["b"]}`, `{"warnings":["` + checkLint + `","b"]}`},
+		{"compact json middle", `{"warnings":["a","b"]}`, `{"warnings":["a","` + checkLint + `","b"]}`},
+		{"compact json last", `{"warnings":["a"]}`, `{"warnings":["a","` + checkLint + `"]}`},
+	}
+	for _, stream := range []string{"out", "err"} {
+		s := Scenario{Commands: [][]string{{stream + ":{v}"}}}
+		for _, c := range cases {
+			if report := compare(t, s, c.python, c.goOut); report != "" {
+				t.Errorf("%s %s: report = %q; want empty", stream, c.name, report)
+			}
+		}
+		if report := compare(t, s, "keep\nwarn: "+checkLint, "keep"); report == "" {
+			t.Errorf("%s: the lint line in Python's output was not reported", stream)
+		}
+		other := "warn: S01 / Check: a line holds 2 backticked commands (`go vet`)"
+		if report := compare(t, s, "keep", "keep\n"+other); report == "" {
+			t.Errorf("%s: a Check warning that is not the S128 lint was dropped", stream)
+		}
+	}
+}
+
 func TestHarness_VersionToken_Normalised(t *testing.T) {
 	s := Scenario{Commands: [][]string{{"--version", "out:slicer {v}"}}}
 	if report := compare(t, s, "1.4.2", "0.0.0-dev"); report != "" {

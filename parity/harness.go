@@ -178,11 +178,17 @@ func LoadScenarios(dir string) ([]NamedScenario, error) {
 }
 
 // PySrc returns the Python source directory: SLICER_PY_SRC, else DefaultPySrc,
-// with a relative path resolved against root.
+// with a relative path resolved against root. When DefaultPySrc is missing and
+// root is a linked worktree, the source beside the main checkout is used.
 func PySrc(root string, getenv func(string) string) string {
 	src := getenv("SLICER_PY_SRC")
 	if src == "" {
 		src = DefaultPySrc
+		if info, err := os.Stat(filepath.Join(root, src)); err != nil || !info.IsDir() {
+			if beside := mainCheckoutPySrc(root); beside != "" {
+				return beside
+			}
+		}
 	}
 	if !filepath.IsAbs(src) {
 		src = filepath.Join(root, src)
@@ -335,7 +341,8 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 		}
 		stderrText := normaliseChoices(normalisePaths(stderr.String(), roots))
 		if impl.Name == goName {
-			stdoutText, stderrText = dropGoOnlyKeys(stdoutText), dropGoOnlyKeys(stderrText)
+			stdoutText = dropGoOnlyKeys(dropGoOnlyCheckLint(stdoutText))
+			stderrText = dropGoOnlyKeys(dropGoOnlyCheckLint(stderrText))
 		}
 		outs = append(outs, Outcome{
 			Args:     args,
@@ -527,6 +534,50 @@ var goOnlyKeys = regexp.MustCompile(`(the top-level keys are [\w, ]*), scope_wor
 
 func dropGoOnlyKeys(text string) string {
 	return goOnlyKeys.ReplaceAllString(text, "${1}")
+}
+
+// checkLintMsg is the S128 Check lint's message, absent from Python 1.24.0: a
+// Check line that holds two or more backticked commands. In --json it is one
+// string of the warnings array, so the quotes bound it.
+const checkLintMsg = `[^\s"]+ / Check: a line holds [0-9]+ backticked commands \((?:[^"\\\n]|\\.)*\); a runner such as ork runs only the first, so give each command its own line`
+
+var (
+	goOnlyCheckLine  = regexp.MustCompile(`(?m)^warn: ` + checkLintMsg + "\n")
+	goOnlyCheckOnly  = regexp.MustCompile(`\[\s*"` + checkLintMsg + `"\s*\]`)
+	goOnlyCheckFirst = regexp.MustCompile(`"` + checkLintMsg + `",\s*`)
+	goOnlyCheckLast  = regexp.MustCompile(`,\s*"` + checkLintMsg + `"`)
+)
+
+// dropGoOnlyCheckLint removes the S128 Check lint from Go's output: its warn
+// line of text output, and its element of the warnings array of --json: the
+// only element (the array becomes empty), the first or a middle one (with its
+// comma), or the last one (with the comma before it).
+func dropGoOnlyCheckLint(text string) string {
+	text = goOnlyCheckLine.ReplaceAllString(text, "")
+	text = goOnlyCheckOnly.ReplaceAllString(text, "[]")
+	text = goOnlyCheckFirst.ReplaceAllString(text, "")
+	return goOnlyCheckLast.ReplaceAllString(text, "")
+}
+
+// mainCheckoutPySrc returns the Python source beside the main checkout when root
+// is a linked worktree: git's common directory is the main checkout's .git, and
+// MAIN/../slicer/src is used when it exists. It returns "" otherwise.
+func mainCheckoutPySrc(root string) string {
+	cmd := exec.Command("git", "rev-parse", "--git-common-dir")
+	cmd.Dir = root
+	out, err := cmd.Output()
+	if err != nil {
+		return ""
+	}
+	common := strings.TrimSpace(string(out))
+	if !filepath.IsAbs(common) {
+		common = filepath.Join(root, common)
+	}
+	src := filepath.Join(filepath.Dir(common), DefaultPySrc)
+	if info, err := os.Stat(src); err != nil || !info.IsDir() {
+		return ""
+	}
+	return src
 }
 
 var versionToken = regexp.MustCompile(`\bslicer [0-9]\S*`)

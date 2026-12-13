@@ -7326,7 +7326,7 @@
       "id": "S132",
       "title": "parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes",
       "short_title": "parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -7336,6 +7336,20 @@
           "text": "**2026-12-13** — Orchestrator, 2026-12-13: option 1 (env in Check) is refused by ork's launch check, so option 2 (harness resolves Python via git common dir) is folded in.",
           "created_at": "2026-12-13T18:06:57Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "66161864-0762-4d36-851e-b5153c5943cd",
+          "kind": "",
+          "text": "**2026-12-13** — S132 — the parity harness drops the S128 Check lint from Go's text and --json output and finds Python beside the main checkout from a worktree; TestParity/check passes and the full Go suite is green.",
+          "created_at": "2026-12-13T19:21:20Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -7368,7 +7382,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

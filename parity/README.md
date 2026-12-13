@@ -10,7 +10,9 @@ SLICER_PY_SRC=/path/to/slicer/src go test ./parity/...
 `SLICER_PY_SRC` names the Python checkout's `src` directory. It defaults to
 `../slicer/src`. A relative path resolves against the slicer-go module root,
 not the package directory where `go test` runs, so the default finds a Python
-checkout next to this repository. In a worktree, set an absolute path.
+checkout next to this repository. In a linked worktree where that default
+path does not exist, the default is `../slicer/src` beside the main checkout
+(found with `git rev-parse --git-common-dir`). An absolute path always works.
 `TestParity` skips with a message when that directory has no `slicer` package
 or `python3` is not on `PATH`. Python runs from source as
 `PYTHONPATH=<src> python3 -m slicer`. slicer-go is built from `./cmd/slicer`
@@ -107,6 +109,12 @@ Accepted divergence (owner, 2026-12-13, S92, decision key
 stdout and stderr before comparing. The key is written only when nonempty, so
 `init` and `config` output match Python. S125 adds `commit_render` to that
 Go-only list; it is omitted from config output when true.
+
+Go-only line (S128, dropped by S132): slicer-go's Check lint warns when a live
+slice's Check line holds two or more backticked commands, in text output as a
+`warn:` line and in `--json` as an element of `warnings`. Python 1.24.0 has no
+such lint. The harness drops that line and element from Go's stdout and stderr
+before comparing; Go's own check output is unchanged.
 
 Accepted divergence (owner, 2026-12-12, S74): `slicer check` in slicer-go also
 compares the test files of live slices before review (`_test.go` paths and Go

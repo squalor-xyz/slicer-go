@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"sort"
@@ -113,6 +114,45 @@ func TestHarness_PySrc(t *testing.T) {
 	if got := PySrc("/m", getenv(abs)); got != abs {
 		t.Errorf("absolute PySrc = %q; want %q", got, abs)
 	}
+
+	// In a linked worktree with SLICER_PY_SRC unset, the Python source is the
+	// one beside the main checkout: MAIN/../slicer/src, since the worktree's own
+	// ../slicer/src does not exist. SLICER_PY_SRC still wins over it.
+	base := t.TempDir()
+	main := filepath.Join(base, "slicer-go")
+	src := filepath.Join(base, "slicer", "src")
+	if err := os.MkdirAll(src, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(main, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	gitRun := func(dir string, args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-c", "user.name=parity", "-c", "user.email=parity@example.invalid", "-c", "commit.gpgsign=false"}, args...)...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	gitRun(main, "init", "-q")
+	gitRun(main, "commit", "-q", "--allow-empty", "-m", "init")
+	worktree := filepath.Join(main, ".worktrees", "w")
+	gitRun(main, "worktree", "add", "-q", worktree)
+	if got := PySrc(worktree, getenv("")); !sameDir(got, src) {
+		t.Errorf("worktree PySrc = %q; want the main checkout's sibling %q", got, src)
+	}
+	if got, want := PySrc(worktree, getenv("rel/src")), filepath.Join(worktree, "rel/src"); got != want {
+		t.Errorf("worktree relative PySrc = %q; want %q", got, want)
+	}
+}
+
+// sameDir reports whether got and want name the same directory, after symbolic
+// links are resolved.
+func sameDir(got, want string) bool {
+	g, errG := filepath.EvalSymlinks(got)
+	w, errW := filepath.EvalSymlinks(want)
+	return errG == nil && errW == nil && g == w
 }
 
 // The mutation journey is a clean one: slicer-go, alone, exits 0 on every
