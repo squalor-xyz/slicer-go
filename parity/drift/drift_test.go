@@ -168,6 +168,38 @@ func TestDrift_DroppedAlias_ReportedMissing(t *testing.T) {
 	}
 }
 
+// TestDrift_AcceptedExtraFlags checks that only an allowlisted pair of command
+// and flag is dropped: an unlisted extra and a missing flag on the same command
+// still print, and so does an allowlisted flag name on another command.
+func TestDrift_AcceptedExtraFlags(t *testing.T) {
+	cases := []struct {
+		path, flag string
+		accepted   bool
+	}{
+		{"list", "--touching", true},
+		{"log", "--oldest-first", true},
+		{"relay-roles/rule-edit", "--file", true},
+		{"log", "--touching", false},
+	}
+	for _, tc := range cases {
+		py := newSurface()
+		py.addCommand(tc.path, []string{"--py-only"})
+		goS := newSurface()
+		goS.addCommand(tc.path, []string{tc.flag, "--unlisted"})
+
+		want := []string{"extra flag: " + tc.path + " --unlisted"}
+		if !tc.accepted {
+			want = append(want, "extra flag: "+tc.path+" "+tc.flag)
+		}
+		want = append(want, "missing flag: "+tc.path+" --py-only")
+		sort.Strings(want)
+
+		if got := diff(py, goS); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s %s: diff = %q; want %q", tc.path, tc.flag, got, want)
+		}
+	}
+}
+
 // TestDrift_SortedOutput tests that diff output is sorted.
 func TestDrift_SortedOutput(t *testing.T) {
 	py := newSurface()

@@ -99,6 +99,10 @@ Accepted divergence (owner, 2026-12-13, S92, decision key
 stdout and stderr before comparing. The key is written only when nonempty, so
 `init` and `config` output match Python.
 
+Accepted divergence (S82, S94, S95): slicer-go alone has the flags
+`list --touching` (S82), `relay-roles rule-edit --file` (S94) and
+`log --oldest-first` (S95). The upstream drift check accepts these extra flags.
+
 ## What is compared
 
 The harness writes the fixture into two fresh directories, one per
@@ -194,6 +198,11 @@ The report prints one sorted line per difference:
 Flags are compared only for commands that both sides have; a command that only
 Python has prints one `missing command` line. With no differences the check
 prints `no drift`.
+
+Accepted extra flags are listed in `parity/drift/main.go`
+(`acceptedExtraFlags`), each as a command path and flag. They print no line and
+do not fail the check. Only flags can be accepted: every missing line, every
+other extra and every version mismatch still fails.
 
 Exit codes: 0 when there is no drift, 1 when there is drift, 2 when the check
 itself fails (bad flags, `extract.py` failing). Python's stderr, warnings and

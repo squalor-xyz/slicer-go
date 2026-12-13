@@ -162,10 +162,25 @@ type surface struct {
 	codes    []string            // sorted error codes
 }
 
+// commandFlag is one flag of one command path.
+type commandFlag struct {
+	path, flag string
+}
+
+// acceptedExtraFlags records the flags slicer-go has on purpose and Python does
+// not: diff prints no "extra flag" line for them. It holds flags only, never
+// commands, versions or codes.
+var acceptedExtraFlags = map[commandFlag]bool{
+	{"list", "--touching"}:              true, // S82
+	{"log", "--oldest-first"}:           true, // S95
+	{"relay-roles/rule-edit", "--file"}: true, // S94
+}
+
 // diff compares the Python surface py with the Go surface goS and returns
 // one line per difference, sorted. "missing" means present in Python but not
 // in Go (not yet ported); "extra" means present in Go but not in Python.
-// Flags are compared only for commands that both sides have.
+// Flags are compared only for commands that both sides have, and an extra flag
+// in acceptedExtraFlags is not a difference.
 func diff(py, goS surface) []string {
 	var lines []string
 
@@ -183,7 +198,7 @@ func diff(py, goS surface) []string {
 		}
 		pyFlagSet := toSet(pyFlags)
 		for _, f := range goFlags {
-			if !pyFlagSet[f] {
+			if !pyFlagSet[f] && !acceptedExtraFlags[commandFlag{path, f}] {
 				lines = append(lines, fmt.Sprintf("extra flag: %s %s", path, f))
 			}
 		}
