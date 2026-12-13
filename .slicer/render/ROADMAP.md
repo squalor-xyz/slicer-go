@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-128 items · — 10 · done 98 · retired 20
+128 items · — 9 · done 99 · retired 20
 
 ## v1.25
 
@@ -80,7 +80,7 @@
 | 47 | S128 | check: lint a Check bullet that holds more than one backticked command (only the first runs) |  | - |  |  | — |
 | 48 | S129 | Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time |  | - |  |  | — |
 | 49 | S130 | Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash |  | - |  |  | — |
-| 50 | [S131](slices/S131.md) | parity drift: accept check --summary (S124) so CI drift-check passes |  | - |  |  | — |
+| 50 | [S131](slices/S131.md) | parity drift: accept check --summary (S124) so CI drift-check passes |  | - |  |  | done |
 
 ---
 

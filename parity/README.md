@@ -114,10 +114,10 @@ not. No scenario covers them; `internal/check/lines_test.go` covers the Go
 lines. The `check` scenario names a `_test.go` file in the Files of S01 so that
 both sides print the same.
 
-Accepted divergence (S75, S82, S94, S95): slicer-go alone has the flags
+Accepted divergence (S75, S82, S94, S95, S124): slicer-go alone has the flags
 `check --item` (S75), `list --touching` (S82), `relay-roles rule-edit --file`
-(S94) and `log --oldest-first` (S95). The upstream drift check accepts these
-extra flags.
+(S94), `log --oldest-first` (S95) and `check --summary` (S124). The upstream
+drift check accepts these extra flags.
 
 ## What is compared
 

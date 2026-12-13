@@ -7174,10 +7174,25 @@
       "id": "S131",
       "title": "parity drift: accept check --summary (S124) so CI drift-check passes",
       "short_title": "parity drift: accept check --summary (S124) so CI drift-check passes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c2c3bc44-e535-44a5-8629-7d86e40468ea",
+          "kind": "",
+          "text": "**2026-12-13** — parity drift allowlist accepts check --summary (S124); drift package, full Go suite and vet are green; gofmt clean.",
+          "created_at": "2026-12-13T14:51:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "readiness": {
         "by": "Jon Robbins",
@@ -7201,7 +7216,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

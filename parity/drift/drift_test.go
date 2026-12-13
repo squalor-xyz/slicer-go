@@ -180,6 +180,7 @@ func TestDrift_AcceptedExtraFlags(t *testing.T) {
 		{"log", "--oldest-first", true},
 		{"relay-roles/rule-edit", "--file", true},
 		{"check", "--item", true},
+		{"check", "--summary", true},
 		{"log", "--touching", false},
 	}
 	for _, tc := range cases {

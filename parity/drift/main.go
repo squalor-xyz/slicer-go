@@ -175,6 +175,7 @@ var acceptedExtraFlags = map[commandFlag]bool{
 	{"log", "--oldest-first"}:           true, // S95
 	{"relay-roles/rule-edit", "--file"}: true, // S94
 	{"check", "--item"}:                 true, // S75
+	{"check", "--summary"}:              true, // S124
 }
 
 // diff compares the Python surface py with the Go surface goS and returns
