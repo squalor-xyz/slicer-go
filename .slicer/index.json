@@ -6954,7 +6954,7 @@
       "title": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)",
       "short_title": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -6987,6 +6987,12 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T07:19:29Z",
+        "note": "",
+        "digest": "sha256:d711c945685cd0034c5d36711d2d197c48a272949de849b969e5619329a33478"
+      },
       "fields": {
         "size": "S",
         "flags": [],
@@ -7002,7 +7008,7 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

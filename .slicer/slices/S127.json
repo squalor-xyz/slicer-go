@@ -1,0 +1,41 @@
+{
+  "id": "S127",
+  "title": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)",
+  "lead": [
+    "The own-roadmap parity test fails on `find parity` (CI run 49076771312). Every divergence named in the notes comes from a decided slicer-go feature that Python 1.24.0 lacks, so the fix is in the parity scenario and README, not in slicer-go's commands."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Root causes, Python as the reference:\n- find: slicer-go searches item notes (S99; `internal/queries/reads.go:128` `FindFields` holds \"notes\", `fieldText` at reads.go:157). Python searches only id, title, short_title, findings, body (`slicer/src/slicer/cli_queue.py:741` `FIND_FIELDS`, `_field_text` at :744). So Go also hits s627 on a note.\n- the unmet-dependency legend \"s627 (s628), s628 (s627)\": not a separate bug. Both sides build the legend from the hit rows (`cli_queue.py:843` `_blocked_legend`; Go `internal/cli/queue.go:502` area). Go lists s627 only because the notes match added the s627 row. Fixing find fixes it.\n- Check flag-only span: slicer-go skips backticked spans in a Check Acceptance block (S97; `internal/check/lines.go:174` `acceptanceLabel`, `acceptanceBlock` at :176, used by `CheckLineCommands` at :461). Python judges every span (`slicer/src/slicer/check.py:646` `check_line_commands`), so a `--version` span under an Acceptance label warns only in Python. Outside such a block both warn (verified with a scratch fixture on 2026-12-13).\n- Files trailing slash: slicer-go warns on a missing Files directory (S103; `internal/check/lines.go:846` `FilesDirWarnings`, `exists` at :310); Python has no such warning. The test copies only the Python checkout's `.slicer/` into the fixture (`parity/e2e_test.go:185` `copyTree(slicerDir, \".slicer/\")`), so tests/ does not exist there and Go warns although tests/ exists in the real checkout.\n\nPrecedent: S114 kept a scenario off the `find --in notes` divergence and recorded it in `parity/README.md`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/scenarios/e2e/python-own-roadmap.json`\n- `parity/README.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `parity/scenarios/e2e/python-own-roadmap.json`, replace `[\"find\", \"parity\"]` with `[\"find\", \"parity\", \"--in\", \"id,title,short_title,findings,body\"]`, the five fields both implementations search. Leave the other find commands as they are.\n2. Remove `[\"check\"]` and `[\"check\", \"--json\"]` from the same file. The check output on Python's live roadmap depends on its prose, and slicer-go has Go-only check lines (S74, S97, S103) that the roadmap can trip at any time. The `check` scenario in `parity/scenarios/` still compares check on a controlled fixture.\n3. In `parity/README.md`, extend the S114 paragraph (rewrap it) to say the own-roadmap scenario names the five shared fields in its find, since notes search is Go-only (S99). Add one new paragraph, dated 2026-12-13 and naming S127: slicer-go's Check lint skips spans in an Acceptance block (S97) and warns on a missing Files directory (S103); Python does neither, and the own-roadmap fixture holds only `.slicer/`, so the own-roadmap scenario does not run `check`. Keep the blank line before and after it.\n4. Change no Go code and no Python file."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- TestParity_E2E_PythonOwnRoadmap passes against the Python checkout, with no find or check subtest differing.\n- The own-roadmap scenario no longer runs `check` and runs find with only the five shared fields.\n- parity/README.md records the notes-search and the S97/S103 check divergences, naming S99 and S127.\n\nCommands:\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test -count=1 -run TestParity_E2E_PythonOwnRoadmap ./parity/` exits 0.\n- `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test -count=1 ./parity/...` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

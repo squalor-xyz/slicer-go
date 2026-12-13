@@ -76,7 +76,7 @@
 | 43 | [S124](slices/S124.md) | slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item | S | 1 |  |  | done |
 | 44 | [S125](slices/S125.md) | Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI | M | 2 |  |  | — |
 | 45 | S126 | Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat) | L | - |  |  | — |
-| 46 | S127 | check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files) | S | - |  |  | — |
+| 46 | [S127](slices/S127.md) | check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files) | S | 1 |  |  | — |
 | 47 | S128 | check: lint a Check bullet that holds more than one backticked command (only the first runs) |  | - |  |  | — |
 | 48 | S129 | Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time |  | - |  |  | — |
 | 49 | S130 | Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash |  | - |  |  | — |
