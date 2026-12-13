@@ -350,6 +350,24 @@
       "note": "L/3 (owner 2026-12-07)"
     },
     {
+      "id": "r47",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "haiku",
+      "reasoning": "high",
+      "note": "first Claude choice for a well-specified whole slice; after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku)"
+    },
+    {
       "id": "r40",
       "role": "implementer",
       "when": {
@@ -548,6 +566,6 @@
       "text": "Proposed: a spec writer (opus medium) fleshes out a slice the spec check finds not well specified (u4), writes specs ahead and carves slivers; it edits specs only, never code, and is not a spec-check fallback (owner 2026-12-07; needs an ork slice before it gets a row)."
     }
   ],
-  "next_row": 47,
+  "next_row": 48,
   "next_rule": 18
 }

@@ -6812,12 +6812,27 @@
     },
     {
       "id": "S125",
-      "title": "Stop committing .slicer/render/ (14M of generated files rewritten on most edits); render on demand or in CI. Owner design call: GitHub browsing of ROADMAP.md",
-      "short_title": "Stop committing .slicer/render/ (14M of generated files rewritten on most edits); render on demand or in CI. Owner design call: GitHub browsing of ROADMAP.md",
+      "title": "Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI",
+      "short_title": "Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI",
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "812af69c-7132-4da4-bc80-0ae33b503dfa",
+          "kind": "",
+          "text": "**2026-12-13** — Owner call (Jon Robbins, 2026-12-13): the rendered roadmap is viewed on GitHub, so committed renders stay the default; add a setting that lets people who do not want them turn them off.",
+          "created_at": "2026-12-13T06:05:52Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",

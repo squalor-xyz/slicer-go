@@ -74,7 +74,7 @@
 | 41 | S122 | Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627) | M | - |  |  | — |
 | 42 | S123 | Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627) | S | - |  |  | — |
 | 43 | S124 | slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item | S | - |  |  | — |
-| 44 | S125 | Stop committing .slicer/render/ (14M of generated files rewritten on most edits); render on demand or in CI. Owner design call: GitHub browsing of ROADMAP.md | M | - |  |  | — |
+| 44 | S125 | Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI | M | - |  |  | — |
 | 45 | S126 | Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat) | L | - |  |  | — |
 
 ---
