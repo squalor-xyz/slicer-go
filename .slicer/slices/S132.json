@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance: TestParity/check passes with Python present; the S128 warning still prints from Go check.\n- `go test ./parity/ -run TestParity/check`\n- `go vet ./parity/`"
+      "body": "Acceptance: TestParity/check passes with Python present (worktree runs need an absolute SLICER_PY_SRC, per AGENTS.md); the S128 warning still prints from Go check.\n- `env SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/check`\n- `go vet ./parity/`"
     },
     {
       "heading": "Git",
