@@ -1481,3 +1481,4 @@
 {"when": "2026-12-13T15:22:48Z", "item": "S118", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T15:24:22Z", "item": "S118", "action": "note", "from": "", "to": "", "note": "docs/commands.md says that in a git worktree slicer reads th", "by": "Jon Robbins"}
 {"when": "2026-12-13T15:24:22Z", "item": "S118", "action": "status", "from": "started", "to": "done", "note": "docs/commands.md says that in a git worktree slicer reads the worktree's own tracking, from inside it or with the worktree path as --root, and that naming the main checkout as --root reads main's tracking; go vet, go test, gofmt and slicer check pass.", "by": "Jon Robbins"}
+{"when": "2026-12-13T15:25:56Z", "item": "S125", "action": "edit", "from": "", "to": "", "note": "Implement"}
