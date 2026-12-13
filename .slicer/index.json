@@ -4533,7 +4533,7 @@
       "id": "S75",
       "title": "check: limit warnings to one item",
       "short_title": "check: limit warnings to one item",
-      "status": "later",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -4578,6 +4578,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7f77f8b9-8977-4e9d-8779-2137a99f55f3",
+          "kind": "",
+          "text": "**2026-12-13** — `slicer check --item ID` keeps only that item's warnings in text and JSON; stale, orphan and problem lines and the exit status stay project-wide, an unknown ID and `-r` are refused, and `--item` is on the drift check's accepted-flag list.",
+          "created_at": "2026-12-13T06:11:06Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -4597,7 +4611,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

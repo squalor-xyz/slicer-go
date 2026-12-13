@@ -25,14 +25,14 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-123 items · — 10 · done 94 · later 1 · retired 18
+123 items · — 10 · done 95 · retired 18
 
 ## v1.25
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | [S74](slices/S74.md) | check: warn when Failing tests name a test whose _test.go file is not in Files | S | - |  |  | done |
-| 2 | [S75](slices/S75.md) | check: limit warnings to one item | S | - |  |  | later |
+| 2 | [S75](slices/S75.md) | check: limit warnings to one item | S | - |  |  | done |
 | 3 | [S80](slices/S80.md) | Resolve `..` in a dangling link's target after following symlinks, not lexically |  | 2 |  | discovered from S78 | done |
 | 4 | [S81](slices/S81.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones | M | 2 |  |  | done |
 | 5 | [S82](slices/S82.md) | list --touching PATH: open items whose Files name a path |  | - |  |  | done |

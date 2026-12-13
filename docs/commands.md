@@ -281,13 +281,18 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
 | `slicer render` | Write `.slicer/render/`. |
 | `slicer sync` | Update the derived lines in the configured documents. |
 | `slicer verify` | Check the integrity of the state and its history in git. |
-| `slicer check` | Report stale renders, stale sync targets, problems and warnings. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. With `files_section` set, also warns about a live slice whose Failing tests and Files sections disagree on test files: before review, a `_test.go` path that Failing tests names and Files does not, or else a named Go test while Files names no `_test.go` path; at review, a named Go test that no `_test.go` file listed in Files defines. |
+| `slicer check` | Report stale renders, stale sync targets, problems and warnings. `--item ID` keeps only that item's warnings. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. With `files_section` set, also warns about a live slice whose Failing tests and Files sections disagree on test files: before review, a `_test.go` path that Failing tests names and Files does not, or else a named Go test while Files names no `_test.go` path; at review, a named Go test that no `_test.go` file listed in Files defines. |
 
 - `sync --check` writes nothing and exits 1 when a target is stale.
 - `verify --landed ID` reports whether the item is done and committed on
   `--on REF` (default `HEAD`).
 - `check --diff` shows the difference for each stale file. `check` exits 1 when
   it fails.
+- `check --item ID` keeps only the warnings that start with ID followed by a
+  space, `:` or `/`, in the text and in `--json`. Stale render, orphan render,
+  stale sync and problem lines still cover the whole project, and so does the
+  exit status. An unknown ID is refused as `show` refuses it, and `--item`
+  cannot be combined with `-r`.
 - With `files_section` set, `check` warns when the Failing tests and Files
   sections of a live slice disagree on test files (see the row above). The
   warning is advisory and does not change the exit code.

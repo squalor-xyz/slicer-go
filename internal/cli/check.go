@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/squalor-xyz/slicer-go/internal/check"
@@ -23,15 +24,32 @@ var commandSpan = regexp.MustCompile("`([^`\n]+)`")
 
 // runCheck is Python's cmd_check: the check report's finding lines, then one
 // closing line, and exit 1 when the check failed. --json prints the report.
+// --item, which Python lacks, keeps only that item's warnings.
 func runCheck(ctx *Context) (int, error) {
 	a := ctx.Args
+	if a.Has("item") && a.Bool("recursive") {
+		return 0, usageError("--item cannot be combined with --recursive; drop -r to check one item")
+	}
 	st, err := store.Load(a.String("root"))
 	if err != nil {
 		return 0, err
 	}
+	if a.Has("item") {
+		if _, err := requireItem(st.Index, a.String("item")); err != nil {
+			return 0, err
+		}
+	}
 	report, lines, err := checkReport(st, a.Bool("diff"))
 	if err != nil {
 		return 0, err
+	}
+	if a.Has("item") {
+		other := func(warning string) bool { return !warningAbout(warning, a.String("item")) }
+		report.Warnings = slices.DeleteFunc(report.Warnings, other)
+		lines = slices.DeleteFunc(lines, func(line string) bool {
+			warning, ok := strings.CutPrefix(line, "warn: ")
+			return ok && other(warning)
+		})
 	}
 	switch {
 	case report.OK() && len(lines) == 0:
@@ -48,6 +66,13 @@ func runCheck(ctx *Context) (int, error) {
 		return serr.OK, nil
 	}
 	return serr.CheckFailed, nil
+}
+
+// warningAbout reports whether warning is about item id: it starts with the id
+// and then a character that cannot continue it.
+func warningAbout(warning, id string) bool {
+	rest, ok := strings.CutPrefix(warning, id)
+	return ok && rest != "" && strings.IndexByte(" :/", rest[0]) >= 0
 }
 
 // checkReport is Python's _check_report: the check report, with the flag
