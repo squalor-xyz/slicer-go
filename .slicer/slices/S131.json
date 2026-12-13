@@ -1,0 +1,39 @@
+{
+  "id": "S131",
+  "title": "parity drift: accept check --summary (S124) so CI drift-check passes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI run 49085443253 (2026-12-13) failed the drift job: \"extra flag: check --summary\". S124 added the flag on purpose (Go-first) but did not list it in `acceptedExtraFlags` (`parity/drift/main.go:173`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `parity/drift/main.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `parity/drift/main.go`: add `{\"check\", \"--summary\"}: true, // S124` to `acceptedExtraFlags`. If S124 added other check flags that the drift job reports, add them the same way."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: the drift job reports no difference for flags S124 added; nothing else changes.\n\n- `go -C /home/jon/code/squalor-xyz/slicer-go test ./parity/drift/`\n- `go -C /home/jon/code/squalor-xyz/slicer-go vet ./parity/...`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
