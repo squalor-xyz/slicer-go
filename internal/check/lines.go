@@ -2,8 +2,13 @@ package check
 
 import (
 	"bytes"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"maps"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -1122,4 +1127,180 @@ func FilesAnchorWarnings(st *store.State) ([]string, error) {
 		}
 	}
 	return lines, nil
+}
+
+// ListCopyWarnings returns one advisory line per test file that holds a literal
+// copy of a Go list a live slice changes: Implement backticks the name, a
+// non-test .go file of files_section declares it as a package-level var of
+// string literals, and a _test.go file beside that file, which files_section
+// does not name, has two of the elements on one line. Lines come in item order,
+// then the order Implement names the lists, then test file path order. Each
+// source file and directory is read once.
+func ListCopyWarnings(st *store.State) ([]string, error) {
+	cfg := st.Config
+	if cfg.FilesSection == "" {
+		return nil, nil
+	}
+	skip := skipStatuses(st)
+	root := resolve(st.Root)
+	var topLevel []string
+	haveTop := false
+	lists := map[string]map[string][]string{} // source path: list name: literals
+	tests := map[string]map[string]string{}   // directory: test file path: content
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || sl.Section("Implement") == nil {
+			continue
+		}
+		names := backtickedIdentifiers(sl.Section("Implement").Body)
+		if len(names) == 0 {
+			continue
+		}
+		if !haveTop {
+			if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				return nil, err
+			}
+			haveTop = true
+		}
+		named, err := queries.ItemPaths(st, item.ID, topLevel)
+		if err != nil {
+			return nil, err
+		}
+		for _, name := range names {
+			sources := map[string]string{} // test file path: the list's source
+			for _, p := range named {
+				if !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") || !exists(root, p) {
+					continue
+				}
+				if _, read := lists[p]; !read {
+					lists[p] = stringLists(filepath.Join(root, filepath.FromSlash(p)))
+				}
+				literals := lists[p][name]
+				if literals == nil {
+					continue
+				}
+				dir := path.Dir(p)
+				if _, read := tests[dir]; !read {
+					tests[dir] = testFiles(root, dir)
+				}
+				for test, text := range tests[dir] {
+					if _, found := sources[test]; !found && !slices.Contains(named, test) && holdsCopy(text, literals) {
+						sources[test] = p
+					}
+				}
+			}
+			for _, test := range slices.Sorted(maps.Keys(sources)) {
+				lines = append(lines, item.ID+" / Implement: changes "+name+" ("+sources[test]+"), and "+test+
+					" holds a literal copy of it; add "+test+" to "+cfg.FilesSection)
+			}
+		}
+	}
+	return lines, nil
+}
+
+// backtickedIdentifiers returns the Go identifiers body backticks, each once, in
+// order of first appearance.
+func backtickedIdentifiers(body string) []string {
+	var names []string
+	for _, span := range backtickSpan.FindAllString(body, -1) {
+		if name := span[1 : len(span)-1]; isIdentifier(name) && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// stringLists returns each package-level var of one Go file whose value is a
+// composite literal of string literals, with its elements as stringLiterals
+// gives them. A file that does not parse has none.
+func stringLists(file string) map[string][]string {
+	parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.SkipObjectResolution)
+	if err != nil {
+		return nil
+	}
+	lists := map[string][]string{}
+	for _, decl := range parsed.Decls {
+		gen, ok := decl.(*ast.GenDecl)
+		if !ok || gen.Tok != token.VAR {
+			continue
+		}
+		for _, spec := range gen.Specs {
+			value := spec.(*ast.ValueSpec)
+			if len(value.Names) != len(value.Values) {
+				continue
+			}
+			for n, name := range value.Names {
+				if literals := stringLiterals(value.Values[n]); literals != nil {
+					lists[name.Name] = literals
+				}
+			}
+		}
+	}
+	return lists
+}
+
+// stringLiterals returns the distinct elements of a composite literal of string
+// literals, each as a double-quoted Go string literal, or nil for any other
+// expression.
+func stringLiterals(expr ast.Expr) []string {
+	composite, ok := expr.(*ast.CompositeLit)
+	if !ok {
+		return nil
+	}
+	var literals []string
+	for _, element := range composite.Elts {
+		basic, ok := element.(*ast.BasicLit)
+		if !ok || basic.Kind != token.STRING {
+			return nil
+		}
+		text, _ := strconv.Unquote(basic.Value) // a parsed literal unquotes
+		if literal := strconv.Quote(text); !slices.Contains(literals, literal) {
+			literals = append(literals, literal)
+		}
+	}
+	return literals
+}
+
+// testFiles returns the content of each readable _test.go file of dir, a slash
+// path under root, keyed by its path from root.
+func testFiles(root, dir string) map[string]string {
+	full := filepath.Join(root, filepath.FromSlash(dir))
+	entries, err := os.ReadDir(full)
+	if err != nil {
+		return nil
+	}
+	files := map[string]string{}
+	for _, e := range entries {
+		if !strings.HasSuffix(e.Name(), "_test.go") {
+			continue
+		}
+		if data, err := os.ReadFile(filepath.Join(full, e.Name())); err == nil {
+			files[path.Join(dir, e.Name())] = string(data)
+		}
+	}
+	return files
+}
+
+// holdsCopy reports whether one line of text holds two of the literals.
+func holdsCopy(text string, literals []string) bool {
+	for _, line := range strings.Split(text, "\n") {
+		held := 0
+		for _, literal := range literals {
+			if strings.Contains(line, literal) {
+				held++
+			}
+		}
+		if held >= 2 {
+			return true
+		}
+	}
+	return false
 }

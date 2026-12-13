@@ -879,6 +879,177 @@ func TestCheckReportsStaleListQuoteWarning(t *testing.T) {
 	}
 }
 
+const (
+	listSource = "package p\n\nvar fixtureNames = []string{\"a\", \"b\", \"c\"}\n"
+	listCopy   = "package p\n\nvar want = []string{\"a\", \"b\", \"c\"}\n"
+	listLine   = "S01 / Implement: changes fixtureNames (p/list.go), and p/list_test.go holds a literal copy of it; add p/list_test.go to Files"
+)
+
+// listProject is specProject with the tree's files written under its root.
+func listProject(t *testing.T, config string, tree map[string]string, specs ...spec) *store.State {
+	t.Helper()
+	st, root := specProject(t, config, specs...)
+	for name, content := range tree {
+		writeFile(t, filepath.Join(root, filepath.FromSlash(name)), content)
+	}
+	return st
+}
+
+// TestListCopyWarnings: a live slice whose Implement backticks a Go list from
+// one of its Files, where a test file of the same directory that Files does not
+// name holds two of its elements on one line, gets one line.
+func TestListCopyWarnings(t *testing.T) {
+	type input struct {
+		config, status, heading, files, implement string
+		tree                                      map[string]string
+	}
+	source := func(body string) func(*input) {
+		return func(in *input) { in.tree["p/list.go"] = "package p\n\n" + body + "\n" }
+	}
+	testFile := func(body string) func(*input) {
+		return func(in *input) { in.tree["p/list_test.go"] = "package p\n\n" + body + "\n" }
+	}
+	for _, c := range []struct {
+		name   string
+		change func(*input) // the one difference from the flagged project
+		want   []string
+	}{
+		{"flagged", func(*input) {}, []string{listLine}},
+		{"Files names the test file", func(in *input) { in.files += "\n- `p/list_test.go`" }, nil},
+		{"test file in another package dir", func(in *input) {
+			delete(in.tree, "p/list_test.go")
+			in.tree["q/list_test.go"] = listCopy
+		}, nil},
+		{"one element on each line", testFile("var a = \"a\"\nvar b = \"b\""), nil},
+		{"two of the three elements", testFile("var want = []string{\"c\", \"a\"}"), []string{listLine}},
+		{"string const", source(`const fixtureNames = "a" + "b" + "c"`), nil},
+		{"func", source(`func fixtureNames() []string { return []string{"a", "b", "c"} }`), nil},
+		{"local var", source("func f() {\n\tvar fixtureNames = []string{\"a\", \"b\", \"c\"}\n\t_ = fixtureNames\n}"), nil},
+		{"not declared", source(`var otherNames = []string{"a", "b", "c"}`), nil},
+		{"one string element", source(`var fixtureNames = []string{"a"}`), nil},
+		{"one distinct element", func(in *input) {
+			source(`var fixtureNames = []string{"a", "a"}`)(in)
+			testFile(`var want = "a"`)(in)
+		}, nil},
+		{"not only string elements", source(`var fixtureNames = []any{"a", "b", 1}`), nil},
+		{"var without a value", source(`var fixtureNames []string`), nil},
+		{"two names from one call", source(`var fixtureNames, other = lists()`), nil},
+		{"other declarations beside the list", source("import \"os\"\n\ntype T int\n\nvar fixtureNames = []string{\"a\", \"b\"}"), []string{listLine}},
+		{"raw string elements", source("var fixtureNames = []string{`a`, `b`}"), []string{listLine}},
+		{"second name of one var", source(`var x, fixtureNames = 1, []string{"a", "b"}`), []string{listLine}},
+		{"source does not parse", source("var fixtureNames = []string{\"a\", \"b\", \"c\"}\nfunc {"), nil},
+		{"list declared in a test file", func(in *input) {
+			delete(in.tree, "p/list.go")
+			in.tree["p/names_test.go"] = listSource
+			in.files = "- `p/names_test.go`"
+		}, nil},
+		{"copy in a file that is not a test", func(in *input) {
+			delete(in.tree, "p/list_test.go")
+			in.tree["p/copy.go"] = listCopy
+		}, nil},
+		{"list declared in a file that is not Go", func(in *input) {
+			delete(in.tree, "p/list.go")
+			in.tree["p/list.tmpl"] = listSource
+			in.files = "- `p/list.tmpl`"
+		}, nil},
+		{"two sources declare the list", func(in *input) {
+			in.tree["p/list_windows.go"] = listSource
+			in.files += "\n- `p/list_windows.go`"
+		}, []string{listLine}},
+		{"named twice in Implement", func(in *input) { in.implement += " and `fixtureNames`" }, []string{listLine}},
+		{"name without backticks", func(in *input) { in.implement = "extend fixtureNames" }, nil},
+		{"done slice", func(in *input) { in.status = "done" }, nil},
+		{"retired slice", func(in *input) { in.status = "retired" }, nil},
+		{"files_section names another heading", func(in *input) {
+			in.config, in.heading = `{"files_section": "Paths"}`+"\n", "Paths"
+		}, []string{strings.TrimSuffix(listLine, "Files") + "Paths"}},
+		{"files_section unset", func(in *input) { in.config, in.heading = "", "" }, nil},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			in := input{
+				config: filesConfig, heading: "Files", files: "- `p/list.go`", implement: "extend `fixtureNames`",
+				tree: map[string]string{"p/list.go": listSource, "p/list_test.go": listCopy},
+			}
+			c.change(&in)
+			st := listProject(t, in.config, in.tree, spec{id: "S01", status: in.status,
+				sections: [][2]string{{in.heading, in.files}, {"Implement", in.implement}}})
+			got, err := ListCopyWarnings(st)
+			if err != nil || !slices.Equal(got, c.want) {
+				t.Errorf("got %q, %v;\nwant %q", got, err, c.want)
+			}
+		})
+	}
+}
+
+// TestListCopyWarningsOrder (S89 step 3): lines come in item order, then in the
+// order Implement names the lists, then by test file path.
+func TestListCopyWarningsOrder(t *testing.T) {
+	const files = "- `q/names.go`\n- `p/names.go`"
+	const copies = "package p\n\nvar z = []string{\"z1\", \"z2\"}\nvar a = []string{\"a1\", \"a2\"}\n"
+	st := listProject(t, filesConfig, map[string]string{
+		"p/names.go":  "package p\n\nvar zNames = []string{\"z1\", \"z2\"}\nvar aNames = []string{\"a1\", \"a2\"}\n",
+		"q/names.go":  "package q\n\nvar zNames = []string{\"z1\", \"z2\"}\n",
+		"p/b_test.go": copies,
+		"p/a_test.go": copies,
+		"q/0_test.go": copies,
+	},
+		spec{id: "S02", sections: [][2]string{{"Files", files}, {"Implement", "`zNames` then `aNames`"}}},
+		spec{id: "S01", sections: [][2]string{{"Files", files}, {"Implement", "`aNames`"}}},
+	)
+	line := func(id, list, source, test string) string {
+		return id + " / Implement: changes " + list + " (" + source + "), and " + test +
+			" holds a literal copy of it; add " + test + " to Files"
+	}
+	want := []string{
+		line("S02", "zNames", "p/names.go", "p/a_test.go"),
+		line("S02", "zNames", "p/names.go", "p/b_test.go"),
+		line("S02", "zNames", "q/names.go", "q/0_test.go"),
+		line("S02", "aNames", "p/names.go", "p/a_test.go"),
+		line("S02", "aNames", "p/names.go", "p/b_test.go"),
+		line("S01", "aNames", "p/names.go", "p/a_test.go"),
+		line("S01", "aNames", "p/names.go", "p/b_test.go"),
+	}
+	got, err := ListCopyWarnings(st)
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %q, %v;\nwant %q", got, err, want)
+	}
+}
+
+// TestListCopyWarningsOutsideRoot (S89 step 2): a Files path that leaves the
+// project through a symlink is not read.
+// ork:passes-on-base
+func TestListCopyWarningsOutsideRoot(t *testing.T) {
+	st, root := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{{"Files", "- `p/list.go`"}, {"Implement", "`fixtureNames`"}}})
+	outside := t.TempDir()
+	writeFile(t, filepath.Join(outside, "list.go"), listSource)
+	writeFile(t, filepath.Join(outside, "list_test.go"), listCopy)
+	if err := os.Symlink(outside, filepath.Join(root, "p")); err != nil {
+		t.Skip("no symlinks:", err)
+	}
+	got, err := ListCopyWarnings(st)
+	if err != nil || len(got) != 0 {
+		t.Errorf("got %q, %v; want none", got, err)
+	}
+}
+
+// TestCheckReportsListCopyWarning (S89 step 4): Run lists the line among the
+// warnings, not the problems.
+func TestCheckReportsListCopyWarning(t *testing.T) {
+	st := listProject(t, filesConfig, map[string]string{"p/list.go": listSource, "p/list_test.go": listCopy},
+		spec{id: "S01", sections: [][2]string{{"Files", "- `p/list.go`"}, {"Implement", "extend `fixtureNames`"}}})
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(report.Warnings, listLine) {
+		t.Errorf("warnings %q lack %q", report.Warnings, listLine)
+	}
+	if slices.Contains(report.Problems, listLine) {
+		t.Errorf("problems %q hold the warning", report.Problems)
+	}
+}
+
 // TestImplementDependencyWarningsNoWarning: no line for a direct or transitive
 // dependency, the slice's own id, a done or retired item, an id inside a longer
 // word, an id outside Implement, or a slice without Implement.

@@ -3,8 +3,6 @@
   "commands": [
     ["init", "--relay-roles"],
     ["add", "One", "--size", "S", "--effort", "1"],
-    ["ai", "instructions"],
-    ["ai", "instructions", "--rest"],
     ["ai", "relay"],
     ["ai", "relay", "--json"],
     ["ai", "relay-orchestrator", "--session"],

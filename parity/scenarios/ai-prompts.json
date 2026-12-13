@@ -1,9 +1,6 @@
 {
   "fixture": {},
   "commands": [
-    ["ai", "instructions"],
-    ["ai", "instructions", "--rest"],
-    ["ai", "--rest"],
     ["ai", "build-roadmap"],
     ["ai", "getting-started"],
     ["ai", "skill"],

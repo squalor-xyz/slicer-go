@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/ai/prompts/INSTRUCTIONS.txt:22`\n- `internal/ai/testdata/python/instructions.txt:22`\n- `internal/ai/testdata/python/instructions-kind.txt:22`\n- `internal/ai/testdata/python/instructions-handoff.txt:22`\n- `internal/ai/testdata/python/instructions-handoff-kind.txt:22`\n- `internal/ai/testdata/python/rest.txt:22`\n- `internal/check/lines.go`\n- `internal/check/lines_test.go`\n- `internal/check/check.go:161-175`\n- `docs/how-it-works.md:124-131`"
+      "body": "- `internal/ai/prompts/INSTRUCTIONS.txt:22`\n- `internal/ai/prompts/PLAN.txt:5`\n- `internal/ai/testdata/python/instructions.txt:22`\n- `internal/ai/testdata/python/instructions-kind.txt:22`\n- `internal/ai/testdata/python/instructions-handoff.txt:22`\n- `internal/ai/testdata/python/instructions-handoff-kind.txt:22`\n- `internal/ai/testdata/python/rest.txt:22`\n- `internal/check/lines.go`\n- `internal/check/lines_test.go`\n- `internal/check/check.go:162-184`\n- `docs/how-it-works.md:124-142`\n- `parity/scenarios/ai-prompts.json`\n- `parity/scenarios/ai-project.json`\n- `internal/ai/texts_test.go`\n- `parity/README.md`\n- `internal/ai/prompts/README.md`"
     },
     {
       "heading": "Failing tests",

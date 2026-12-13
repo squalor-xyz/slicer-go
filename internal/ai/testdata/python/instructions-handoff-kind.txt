@@ -19,7 +19,7 @@ slicer itself never commits, pushes, or tags.
 
 For a new project, agree on goals and acceptance criteria. For an existing
 project, review the code and roadmap, cite evidence, and check for duplicate work.
-Break accepted work into bounded slices with dependencies and concrete checks.
+Break accepted work into bounded slices with dependencies and concrete checks. When a slice changes a list, name in its Files the tests that hold literal copies of it.
 
 If tracking is needed and does not exist, initialize it with `slicer init` after
 agreeing to do so. Use `slicer import --skeleton` for the project's outline shape.

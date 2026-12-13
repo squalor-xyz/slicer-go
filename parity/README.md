@@ -85,6 +85,13 @@ slicer-go, so its unknown-field error lists "id, title, short_title, findings,
 body, notes" where Python lists the first five. No scenario passes an unknown
 --in field; `internal/cli/queue_test.go` covers the Go message.
 
+Accepted divergence (owner, 2026-12-13, S89): the `ai instructions` text in
+slicer-go also tells planners to name in Files the tests that hold literal
+copies of a list a slice changes. `ai instructions`, `ai instructions --rest`
+and `ai --rest` are in no scenario; `internal/ai/texts_test.go` and
+`internal/cli/ai_test.go` compare the Go text with the goldens in
+`internal/ai/testdata/python/`.
+
 ## What is compared
 
 The harness writes the fixture into two fresh directories, one per

@@ -137,8 +137,9 @@ findings are:
   or in a range such as `S2-S4`), a slice file git does not track while its item
   is marked as having a slice (`git add` it in the same commit as
   `.slicer/index.json`), a quoted list in a live slice whose last element
-  differs from the line an anchored path on the same line cites, or an id that
-  collides with another worktree's.
+  differs from the line an anchored path on the same line cites, a Go list named
+  in Implement whose literal copy sits in a same-package test file that Files
+  does not name, or an id that collides with another worktree's.
 
 A Check line is read as a command for these warnings, except in an Acceptance
 block: a line starting with `Acceptance` (after an optional list marker) and

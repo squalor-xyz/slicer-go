@@ -19,7 +19,8 @@ import (
 // The golden files under testdata/python/ are what the Python slicer's ai.py
 // prints for fixed arguments. generate.py writes them, next to the constants it
 // dumps into prompts/; TestPrompts_RegenerateMatchesCommitted fails when
-// either directory differs from a fresh run of the script.
+// either directory differs from a fresh run of the script, apart from the
+// divergences prompts/README.md records.
 func golden(t *testing.T, name string) string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("testdata", "python", name))
@@ -52,8 +53,8 @@ func sameText(t *testing.T, name, got, want string) {
 }
 
 // TestAiInstructions_MatchesPython: `ai instructions`, `ai instructions
-// --rest`, the handoff finish and a required note kind each print the text
-// Python prints, byte for byte.
+// --rest`, the handoff finish and a required note kind each print the golden
+// text byte for byte: Python's, plus the S89 sentence.
 func TestAiInstructions_MatchesPython(t *testing.T) {
 	for _, c := range []struct{ file, got string }{
 		{"instructions.txt", InstructionsText("done", "")},
@@ -177,8 +178,13 @@ func TestPrompts_RegenerateMatchesCommitted(t *testing.T) {
 	if combined, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generate.py: %v\n%s", err, combined)
 	}
-	compareTree(t, filepath.Join(out, "prompts"), "prompts", map[string]bool{"README.md": true})
-	compareTree(t, filepath.Join(out, "golden"), filepath.Join("testdata", "python"), nil)
+	// The files besides README.md diverge from Python by owner decision (S89).
+	compareTree(t, filepath.Join(out, "prompts"), "prompts",
+		map[string]bool{"README.md": true, "INSTRUCTIONS.txt": true, "PLAN.txt": true})
+	compareTree(t, filepath.Join(out, "golden"), filepath.Join("testdata", "python"), map[string]bool{
+		"instructions.txt": true, "instructions-kind.txt": true, "instructions-handoff.txt": true,
+		"instructions-handoff-kind.txt": true, "rest.txt": true,
+	})
 }
 
 // compareTree fails t for each file under generated that is missing from, or
