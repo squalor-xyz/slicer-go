@@ -624,6 +624,33 @@ func TestHarness_ClaimTimestamps_NormalisedInSliceFiles(t *testing.T) {
 	}
 }
 
+// TestHarness_GoOnlyConfigKey_Dropped: the unknown-key error of slicer-go lists
+// scope_words, which Python does not have; it is dropped from Go's stdout and
+// stderr only, and only from that list.
+func TestHarness_GoOnlyConfigKey_Dropped(t *testing.T) {
+	const list = `'x' is not a config key; the top-level keys are version, relay_contract{v}`
+	for _, command := range []string{
+		"err:error: " + list,
+		`out:{"message": "` + list + `"}`,
+		"err:'x' is not a config key that can be set; the top-level keys are version, relay_contract{v}",
+	} {
+		s := Scenario{Commands: [][]string{{command}}}
+		if report := compare(t, s, "", ", scope_words"); report != "" {
+			t.Errorf("%s: report = %q; want empty", command, report)
+		}
+		if report := compare(t, s, ", scope_words", ""); report == "" {
+			t.Errorf("%s: the key in Python's list was not reported", command)
+		}
+		if report := compare(t, s, "", ", other_words"); report == "" {
+			t.Errorf("%s: another extra key was not reported", command)
+		}
+	}
+	s := Scenario{Commands: [][]string{{"out:keys: relay_contract{v}"}}}
+	if report := compare(t, s, "", ", scope_words"); report == "" {
+		t.Error("the key outside the unknown-key list was not reported")
+	}
+}
+
 func TestHarness_VersionToken_Normalised(t *testing.T) {
 	s := Scenario{Commands: [][]string{{"--version", "out:slicer {v}"}}}
 	if report := compare(t, s, "1.4.2", "0.0.0-dev"); report != "" {

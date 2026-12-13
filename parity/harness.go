@@ -252,7 +252,7 @@ func BuildGo(t testing.TB, root string) Impl {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("parity: build slicer-go: %v\n%s", err, out)
 	}
-	return Impl{Name: "go", Argv: []string{bin}}
+	return Impl{Name: goName, Argv: []string{bin}}
 }
 
 // fixedEnv is the environment every command runs with. Only PATH and, on
@@ -333,11 +333,15 @@ func Run(s Scenario, impl Impl, root string) ([]Outcome, error) {
 		if len(args) > 0 && args[0] == "snapshot" {
 			stdoutText = normaliseSnapshot(stdoutText)
 		}
+		stderrText := normaliseChoices(normalisePaths(stderr.String(), roots))
+		if impl.Name == goName {
+			stdoutText, stderrText = dropGoOnlyKeys(stdoutText), dropGoOnlyKeys(stderrText)
+		}
 		outs = append(outs, Outcome{
 			Args:     args,
 			ExitCode: code,
 			Stdout:   stdoutText,
-			Stderr:   normaliseChoices(normalisePaths(stderr.String(), roots)),
+			Stderr:   stderrText,
 			Files:    files,
 		})
 	}
@@ -512,6 +516,18 @@ func normaliseChoices(text string) string {
 	return choicesList.ReplaceAllStringFunc(text, func(m string) string {
 		return strings.ReplaceAll(m, "'", "")
 	})
+}
+
+// goName is the Name of the slicer-go Impl.
+const goName = "go"
+
+// goOnlyKeys matches the key list of an unknown-config-key error that ends in
+// scope_words, a key Python 1.24.0 does not have (accepted divergence, decision
+// key parity.scope-words-key-listing).
+var goOnlyKeys = regexp.MustCompile(`(the top-level keys are [\w, ]*), scope_words`)
+
+func dropGoOnlyKeys(text string) string {
+	return goOnlyKeys.ReplaceAllString(text, "${1}")
 }
 
 var versionToken = regexp.MustCompile(`\bslicer [0-9]\S*`)

@@ -43,6 +43,8 @@ var (
 	idRun = regexp.MustCompile(`[A-Za-z0-9._-]+`)
 	// quoted is one "..." quote on a line.
 	quoted = regexp.MustCompile(`"([^"]*)"`)
+	// dottedWord is a run of dots and of the characters isIdentifier accepts.
+	dottedWord = regexp.MustCompile(`[\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}.]+`)
 )
 
 // The test-name filters of runners (`go test -run`, `unittest -k`, `pytest
@@ -1085,6 +1087,83 @@ func staleListQuote(quote string, spans []paths.AnchoredSpan, fileLines func(str
 		}
 	}
 	return warning, warning != ""
+}
+
+// NoteSpecDriftWarnings returns one advisory line per test name that a note of
+// a live slice carries and its Failing tests section does not list, and per
+// configured scope word, in any case, that a note holds and Implement does not.
+// Each half is judged only when its section has text; retracted notes are not
+// judged, nor are done and retired slices. Lines come in item order, then note
+// order, test names before scope words.
+func NoteSpecDriftWarnings(st *store.State) ([]string, error) {
+	skip := skipStatuses(st)
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		var failing, implement string
+		if s := sl.Section("Failing tests"); s != nil {
+			failing = pytext.Strip(s.Body)
+		}
+		if s := sl.Section("Implement"); s != nil {
+			implement = pytext.Casefold(pytext.Strip(s.Body))
+		}
+		listed := testIdentifiers(failing)
+		for m := range item.NoteRecords {
+			note := &item.NoteRecords[m]
+			if note.Retracted() {
+				continue
+			}
+			if failing != "" {
+				for _, name := range testIdentifiers(note.Text) {
+					if !slices.Contains(listed, name) {
+						lines = append(lines, item.ID+" / Failing tests: note "+note.ID+" names "+name+
+							", which the section does not list; update it")
+					}
+				}
+			}
+			if implement != "" {
+				text := pytext.Casefold(note.Text)
+				for _, word := range st.Config.ScopeWords {
+					if folded := pytext.Casefold(word); strings.Contains(text, folded) && !strings.Contains(implement, folded) {
+						lines = append(lines, item.ID+" / Implement: note "+note.ID+` says "`+word+
+							`", which the section does not mention; widen it`)
+					}
+				}
+			}
+		}
+	}
+	return lines, nil
+}
+
+// testIdentifiers returns the test names text holds, backticked or not, each
+// once, in order of first appearance. As in failingTestNames, the last dotted
+// part of a word counts. In prose it must be Test or test followed by something
+// other than a lowercase letter, so "tests" and "Testing" are not names.
+func testIdentifiers(text string) []string {
+	var names []string
+	for _, word := range dottedWord.FindAllString(text, -1) {
+		word = strings.Trim(word, ".")
+		name := word[strings.LastIndex(word, ".")+1:]
+		rest, ok := strings.CutPrefix(name, "Test")
+		if !ok {
+			rest, ok = strings.CutPrefix(name, "test")
+		}
+		next, size := utf8.DecodeRuneInString(rest)
+		if ok && size > 0 && !unicode.IsLower(next) && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	return names
 }
 
 // FilesAnchorWarnings returns one advisory line per live slice's files_section

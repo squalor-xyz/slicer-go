@@ -80,6 +80,7 @@ type Config struct {
 	ChangelogUnreleasedHeading string
 	ChangelogCategories        []string
 	ChangelogRequireEntry      bool
+	ScopeWords                 []string
 
 	// nulls holds the keys among retired_status, started_status, boundary,
 	// done_dir and retired_dir that the file set to null. Python carries
@@ -226,6 +227,7 @@ func fromDict(d jsonio.Object) (*Config, error) {
 		{&c.HoldFlags, "hold_flags", configError("hold_flags must be a list of nonempty strings")},
 		{&c.OverlapIgnore, "overlap_ignore", configError("overlap_ignore must be a list of nonempty strings")},
 		{&c.ChangelogCategories, "changelog_categories", configError("changelog_categories must be a list of nonempty strings, each on one line with no leading or trailing space")},
+		{&c.ScopeWords, "scope_words", configError("scope_words must be a list of nonempty strings")},
 	}
 	for _, l := range lists {
 		if v, ok := member(d, l.key); ok {
@@ -418,6 +420,11 @@ func (c *Config) Validate() error {
 	for _, f := range c.HoldFlags {
 		if strings.TrimSpace(f) == "" {
 			return configError("hold_flags must be a list of nonempty strings")
+		}
+	}
+	for _, w := range c.ScopeWords {
+		if strings.TrimSpace(w) == "" {
+			return configError("scope_words must be a list of nonempty strings")
 		}
 	}
 	for _, k := range c.NoteKinds {
@@ -659,8 +666,8 @@ func validRepo(s string) bool {
 }
 
 // ToDict returns the config as config.json holds it, in Python's key order,
-// with the current schema version. satisfies_dependencies and relay_contract
-// are written only when set; unknown keys of the file are not kept.
+// with the current schema version. satisfies_dependencies, relay_contract and
+// scope_words are written only when set; unknown keys of the file are not kept.
 func (c *Config) ToDict() jsonio.Object {
 	targets := jsonio.Array{}
 	for _, t := range c.SyncTargets {
@@ -720,6 +727,9 @@ func (c *Config) ToDict() jsonio.Object {
 	}
 	if c.RelayContract != nil {
 		out = append(out, jsonio.Member{Key: "relay_contract", Value: jsonio.Int(*c.RelayContract)})
+	}
+	if len(c.ScopeWords) > 0 {
+		out = append(out, jsonio.Member{Key: "scope_words", Value: strings2array(c.ScopeWords)})
 	}
 	return out
 }
@@ -914,6 +924,7 @@ var keyKinds = map[string]valueKind{
 	"overlap_ignore":          kindStrings,
 	"changelog_categories":    kindStrings,
 	"satisfies_dependencies":  kindStrings,
+	"scope_words":             kindStrings,
 	"tui.columns":             kindStrings,
 	"id":                      kindObject,
 	"statuses":                kindObject,

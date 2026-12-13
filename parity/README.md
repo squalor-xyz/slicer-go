@@ -92,6 +92,13 @@ and `ai --rest` are in no scenario; `internal/ai/texts_test.go` and
 `internal/cli/ai_test.go` compare the Go text with the goldens in
 `internal/ai/testdata/python/`.
 
+Accepted divergence (owner, 2026-12-13, S92, decision key
+`parity.scope-words-key-listing`): slicer-go alone has the config key
+`scope_words`, so the error for an unknown config key lists it after
+`relay_contract`. The harness drops `, scope_words` from that list in slicer-go's
+stdout and stderr before comparing. The key is written only when nonempty, so
+`init` and `config` output match Python.
+
 ## What is compared
 
 The harness writes the fixture into two fresh directories, one per

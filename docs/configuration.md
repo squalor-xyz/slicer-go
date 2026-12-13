@@ -94,6 +94,7 @@ or in a satisfying status counts too.
 | --- | --- | --- |
 | `git_check` | `true` | `verify` also looks at git history. |
 | `render_driver_check` | `true` | `verify` warns when a clone with several worktrees lacks the merge drivers. |
+| `scope_words` | not set | Phrases such as `whole module`, matched in any case; `check` warns when a note of a live slice holds one and its Implement section does not. |
 
 ## Derived document lines
 

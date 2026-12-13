@@ -70,6 +70,7 @@ func specProject(t *testing.T, config string, specs ...spec) (*store.State, stri
 		}
 		it.HasSlice = s.sections != nil
 		it.DependsOn = s.deps
+		it = noted(it, s.notes...)
 		items = append(items, it)
 	}
 	writeIndex(t, root, items...)
@@ -95,6 +96,7 @@ type spec struct {
 	id, status string
 	sections   [][2]string
 	deps       []string
+	notes      []string // note texts, ids n1, n2, ...
 }
 
 func ids(st *store.State) []string {
@@ -1069,5 +1071,146 @@ func TestImplementDependencyWarningsNoWarning(t *testing.T) {
 	got, err := ImplementDependencyWarnings(st)
 	if err != nil || len(got) != 0 {
 		t.Errorf("got %q, %v; want none", got, err)
+	}
+}
+
+// noteTestLine and noteScopeLine are the two NoteSpecDriftWarnings lines.
+func noteTestLine(id, note, name string) string {
+	return id + " / Failing tests: note " + note + " names " + name + ", which the section does not list; update it"
+}
+
+func noteScopeLine(id, note, word string) string {
+	return id + " / Implement: note " + note + ` says "` + word + `", which the section does not mention; widen it`
+}
+
+const scopeWordsConfig = `{"scope_words": ["whole module"]}` + "\n"
+
+// driftSpec is a live slice S10 with the two judged sections and one note.
+func driftSpec(failing, implement, note string) spec {
+	return spec{id: "S10", notes: []string{note},
+		sections: [][2]string{{"Failing tests", failing}, {"Implement", implement}}}
+}
+
+func noteDrift(t *testing.T, config string, specs ...spec) []string {
+	t.Helper()
+	st, _ := specProject(t, config, specs...)
+	got, err := NoteSpecDriftWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+// TestNoteSpecDriftWarnings_RenamedTest: a note naming a test identifier that
+// Failing tests does not list gives one line per name. A listed name, and a
+// word that only starts like a test name, give none.
+func TestNoteSpecDriftWarnings_RenamedTest(t *testing.T) {
+	const listed = "- `TestVcs_NotARepo_Cached`: an error is cached"
+	renamed := noteTestLine("S10", "n1", "TestVcs_NotARepo_NotCached")
+	for _, c := range []struct {
+		name, failing, note string
+		want                []string
+	}{
+		{"renamed", listed, "#1=1 (tighten tests; NotARepo_NotCached): `TestVcs_NotARepo_NotCached`", []string{renamed}},
+		{"renamed in plain text", listed, "now TestVcs_NotARepo_NotCached.", []string{renamed}},
+		{"listed in backticks", listed, "keep `TestVcs_NotARepo_Cached`", nil},
+		{"dotted in the note", listed, "keep vcs.TestVcs_NotARepo_Cached.", nil},
+		{"dotted in the section", "- `vcs.TestVcs_NotARepo_Cached`", "keep TestVcs_NotARepo_Cached", nil},
+		{"plain in the section", "- TestVcs_NotARepo_Cached: an error is cached", "keep `TestVcs_NotARepo_Cached`", nil},
+		{"not identifiers", listed, "tighten tests; Testing the testdata, a test, Test cases, NotARepo_NotCached, lines_test.go", nil},
+		{"python names", listed, "Suite.test_run and testStop", []string{noteTestLine("S10", "n1", "test_run"), noteTestLine("S10", "n1", "testStop")}},
+		{"digit after the prefix", listed, "add Test2FA", []string{noteTestLine("S10", "n1", "Test2FA")}},
+		{"a name twice", listed, "TestA, then pkg.TestA again", []string{noteTestLine("S10", "n1", "TestA")}},
+	} {
+		if got := noteDrift(t, "", driftSpec(c.failing, "change run", c.note)); !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q; want %q", c.name, got, c.want)
+		}
+	}
+}
+
+// TestNoteSpecDriftWarnings_WiderScope: a configured scope word in a note that
+// Implement lacks gives one line naming the word, in any case.
+func TestNoteSpecDriftWarnings_WiderScope(t *testing.T) {
+	const note = "vcs.port-scope=1 (Whole Module)"
+	for _, c := range []struct {
+		name, config, implement string
+		want                    []string
+	}{
+		{"missing from Implement", scopeWordsConfig, "change run", []string{noteScopeLine("S10", "n1", "whole module")}},
+		{"configured case", `{"scope_words": ["WHOLE Module"]}`, "change run", []string{noteScopeLine("S10", "n1", "WHOLE Module")}},
+		{"in Implement", scopeWordsConfig, "port the whole MODULE", nil},
+		{"default", "", "change run", nil},
+		{"empty list", `{"scope_words": []}`, "change run", nil},
+		{"not in the note", `{"scope_words": ["all packages"]}`, "change run", nil},
+	} {
+		if got := noteDrift(t, c.config, driftSpec("- `TestA`", c.implement, note)); !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q; want %q", c.name, got, c.want)
+		}
+	}
+}
+
+// TestNoteSpecDriftWarnings_Skips: retracted notes, done and retired slices,
+// and an empty or missing section are not judged. Each case changes one thing
+// of the first one.
+func TestNoteSpecDriftWarnings_Skips(t *testing.T) {
+	test := noteTestLine("S10", "n1", "TestB")
+	scope := noteScopeLine("S10", "n1", "whole module")
+	failing := [2]string{"Failing tests", "- `TestA`"}
+	implement := [2]string{"Implement", "change run"}
+	for _, c := range []struct {
+		name, status string
+		sections     [][2]string
+		retracted    bool
+		want         []string
+	}{
+		{"judged", "open", [][2]string{failing, implement}, false, []string{test, scope}},
+		{"retracted note", "open", [][2]string{failing, implement}, true, nil},
+		{"done", "done", [][2]string{failing, implement}, false, nil},
+		{"retired", "retired", [][2]string{failing, implement}, false, nil},
+		{"empty Failing tests", "open", [][2]string{{"Failing tests", " \n"}, implement}, false, []string{scope}},
+		{"missing Failing tests", "open", [][2]string{implement}, false, []string{scope}},
+		{"empty Implement", "open", [][2]string{failing, {"Implement", " \n"}}, false, []string{test}},
+		{"missing Implement", "open", [][2]string{failing}, false, []string{test}},
+		{"no slice", "open", nil, false, nil},
+	} {
+		st, _ := specProject(t, scopeWordsConfig,
+			spec{id: "S10", status: c.status, sections: c.sections, notes: []string{"TestB: whole module"}})
+		if c.retracted {
+			st.Index.Items[0].NoteRecords[0].RetractedAt = "2026-12-13T00:00:00Z"
+		}
+		got, err := NoteSpecDriftWarnings(st)
+		if err != nil || !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q, %v; want %q", c.name, got, err, c.want)
+		}
+	}
+}
+
+// TestNoteSpecDriftWarnings_Order: lines come in item order, then note order,
+// test names before scope words, and check reports them as warnings only.
+func TestNoteSpecDriftWarnings_Order(t *testing.T) {
+	sections := [][2]string{{"Failing tests", "- `TestA`"}, {"Implement", "change run"}}
+	st, _ := specProject(t, `{"scope_words": ["whole module", "all packages"]}`,
+		spec{id: "S02", sections: sections, notes: []string{"all packages, whole module: TestC and TestB", "TestC"}},
+		spec{id: "S01", sections: sections, notes: []string{"TestD"}})
+	want := []string{
+		noteTestLine("S02", "n1", "TestC"), noteTestLine("S02", "n1", "TestB"),
+		noteScopeLine("S02", "n1", "whole module"), noteScopeLine("S02", "n1", "all packages"),
+		noteTestLine("S02", "n2", "TestC"), noteTestLine("S01", "n1", "TestD"),
+	}
+	got, err := NoteSpecDriftWarnings(st)
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %q, %v; want %q", got, err, want)
+	}
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range want {
+		if !slices.Contains(report.Warnings, line) {
+			t.Errorf("warnings %q lack %q", report.Warnings, line)
+		}
+		if slices.Contains(report.Problems, line) {
+			t.Errorf("problems %q hold the warning", report.Problems)
+		}
 	}
 }

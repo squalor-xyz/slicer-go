@@ -28,7 +28,7 @@ var tuiColumns = []string{"claim", "size", "score"}
 
 // optionalKeys are config keys written only when set, after the others; an
 // absent one reads as null.
-var optionalKeys = []string{"satisfies_dependencies", "relay_contract"}
+var optionalKeys = []string{"satisfies_dependencies", "relay_contract", "scope_words"}
 
 func laterGroup(status string, skipFirst bool, prefix string) jsonio.Object {
 	return jsonio.Object{
@@ -85,6 +85,7 @@ func New() *Config {
 		ChangelogEntriesDir:        "landed-changed",
 		ChangelogUnreleasedHeading: "## [Unreleased]",
 		ChangelogCategories:        []string{},
+		ScopeWords:                 []string{},
 	}
 }
 

@@ -434,7 +434,8 @@ func TestConfig_Folder(t *testing.T) {
 	}
 }
 
-// The message and code match Python slicer 1.23.0 `slicer config nosuch`.
+// The message and code match Python slicer 1.23.0 `slicer config nosuch`,
+// apart from scope_words, which only this slicer has.
 const topKeys = "version, note_kinds, handoff_requires_note_kind, id, statuses, " +
 	"open_status, done_status, retired_status, parked_status, started_status, " +
 	"review_status, reviewing_status, sections, required_sections, boundary, " +
@@ -443,7 +444,49 @@ const topKeys = "version, note_kinds, handoff_requires_note_kind, id, statuses, 
 	"claim_owner, implement_finish, issues_repo, check_command, tui, " +
 	"changelog_path, changelog_entries_dir, changelog_unreleased_heading, " +
 	"changelog_categories, changelog_require_entry, satisfies_dependencies, " +
-	"relay_contract"
+	"relay_contract, scope_words"
+
+// scope_words defaults to an empty list, is read from the config, refuses a
+// blank entry, and is written only when nonempty, after relay_contract.
+func TestConfig_ScopeWords(t *testing.T) {
+	if got := fromText(t, `{}`).ScopeWords; !reflect.DeepEqual(got, []string{}) {
+		t.Errorf("default ScopeWords = %#v; want an empty list", got)
+	}
+	words := []string{"whole module", "all packages"}
+	cfg := fromText(t, `{"relay_contract": 9, "scope_words": ["whole module", "all packages"]}`)
+	if !reflect.DeepEqual(cfg.ScopeWords, words) {
+		t.Errorf("ScopeWords = %#v; want %q", cfg.ScopeWords, words)
+	}
+	for _, text := range []string{`{"scope_words": ["a", " "]}`, `{"scope_words": "a"}`} {
+		_, err := FromDict(decodeObject(t, text))
+		wantError(t, err, "config", "scope_words must be a list of nonempty strings")
+	}
+
+	d := cfg.ToDict()
+	n := len(d)
+	if d[n-2].Key != "relay_contract" || d[n-1].Key != "scope_words" ||
+		encode(t, d[n-1].Value) != "[\n  \"whole module\",\n  \"all packages\"\n]\n" {
+		t.Errorf("last keys = %s, %s %s", d[n-2].Key, d[n-1].Key, encode(t, d[n-1].Value))
+	}
+	for _, text := range []string{`{}`, `{"scope_words": []}`} {
+		if _, found := member(fromText(t, text).ToDict(), "scope_words"); found {
+			t.Errorf("%s: scope_words written though empty", text)
+		}
+	}
+	if v, err := Lookup(Default(), "scope_words"); err != nil || encode(t, v) != "null\n" {
+		t.Errorf("Lookup(scope_words) of the default = %v, %v; want null", v, err)
+	}
+	_, err := Lookup(Default(), "nosuch")
+	wantError(t, err, "usage", "'nosuch' is not a config key; the top-level keys are "+topKeys)
+
+	set, err := Set(Default(), "scope_words", `["whole module"]`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := Lookup(set, "scope_words"); err != nil || encode(t, v) != "[\n  \"whole module\"\n]\n" {
+		t.Errorf("Lookup(scope_words) after Set = %v, %v", v, err)
+	}
+}
 
 func TestConfig_UnknownKey_ErrorListsKeys(t *testing.T) {
 	cfg := Default()

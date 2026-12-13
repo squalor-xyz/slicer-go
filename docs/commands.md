@@ -281,7 +281,7 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
 | `slicer render` | Write `.slicer/render/`. |
 | `slicer sync` | Update the derived lines in the configured documents. |
 | `slicer verify` | Check the integrity of the state and its history in git. |
-| `slicer check` | Report stale renders, stale sync targets, problems and warnings. |
+| `slicer check` | Report stale renders, stale sync targets, problems and warnings. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. |
 
 - `sync --check` writes nothing and exits 1 when a target is stale.
 - `verify --landed ID` reports whether the item is done and committed on
