@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 127,
+  "next_id": 128,
   "preamble": "",
   "passes": [],
   "items": [
@@ -6624,7 +6624,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -6638,7 +6638,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -6876,6 +6876,49 @@
         "group": "",
         "reason": "",
         "importance": 2,
+        "urgency": 1,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S127",
+      "title": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)",
+      "short_title": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "f7f37c9d-5cb2-4ac5-a4aa-24e35e3980cc",
+          "kind": "",
+          "text": "**2026-12-13** — Found 2026-12-13: parity CI TestParity_E2E_PythonOwnRoadmap failed on Python slicer s627. Python warned '--version is not a command' in Check; Go instead warned 'tests/ does not exist' though tests/ exists. Worked around by rewording s627. Moot if S123 retires the harness first.",
+          "created_at": "2026-12-13T06:13:45Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 1,
         "urgency": 1,
         "effort": null,
         "attempts": 0

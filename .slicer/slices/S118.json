@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `docs/commands.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None: the behavior exists; this slice documents it."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "The worktree form already works: a git worktree has its own tracked `.slicer/`, so `slicer show ID` run inside it, or with `--root` naming the worktree path, reads the branch's tracking. The friction came from an agent naming the main checkout as `--root`, which a worktree sandbox refuses. Document the form.\n\n- `docs/commands.md`: extend the paragraph under the usage block (rewrap it) with: in a git worktree, the worktree has its own `.slicer/`; run slicer from inside it or pass the worktree path as `--root`. Naming the main checkout reads main's tracking, not the branch's.\n- Not in this slice: the same sentence in the `slicer ai instructions` text. Its golden files under `internal/ai/testdata/python/` are compared with Python slicer output until the parity harness is retired (Python s627), so that change waits for it."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: docs/commands.md says that in a git worktree slicer reads the worktree's own tracking, from inside it or with the worktree path as the root option, and that naming the main checkout reads main's tracking.\n\n- `grep -n 'git worktree' docs/commands.md` prints the new sentence.\n- `go test ./...` passes."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S118: document the worktree form of --root`."
     }
   ],
   "notes": []

@@ -1411,3 +1411,11 @@
 {"when": "2026-12-13T06:13:28Z", "item": "S119", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-13T06:13:28Z", "item": "S119", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-13T06:13:28Z", "item": "S119", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T06:13:41Z", "item": "S118", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T06:13:42Z", "item": "S118", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T06:13:42Z", "item": "S118", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T06:13:42Z", "item": "S118", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T06:13:42Z", "item": "S118", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T06:13:42Z", "item": "S118", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T06:13:45Z", "item": "S127", "action": "add", "from": "", "to": "open", "note": "check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files)"}
+{"when": "2026-12-13T06:13:45Z", "item": "S127", "action": "note", "from": "", "to": "", "note": "Found 2026-12-13: parity CI TestParity_E2E_PythonOwnRoadmap ", "by": "Jon Robbins"}
