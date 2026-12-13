@@ -1432,3 +1432,13 @@
 {"when": "2026-12-13T06:16:55Z", "item": "S120", "action": "retire", "from": "open", "to": "retired", "note": "already covered: slicer-go skips acceptance-criteria lines"}
 {"when": "2026-12-13T06:16:56Z", "item": "S121", "action": "retire", "from": "open", "to": "retired", "note": "not slicer's: ork spec-check allowlist; ork brief offers ork api config"}
 {"when": "2026-12-13T06:19:46Z", "item": "S122", "action": "note", "from": "", "to": "", "note": "Owner calls (Jon Robbins, ork session 2026-12-13): wrapper s", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:22:35Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T06:22:35Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T06:22:36Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T06:22:36Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T06:22:36Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T06:22:36Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T06:22:36Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-13T06:22:36Z", "item": "S122", "action": "set", "from": "", "to": "", "note": "title Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627)→Release workflow: send a repository_dispatch with the version to the Python slicer repo so it publishes squalor-slicer (Jon 2026-12-13; pairs with Python s627); size M→S; effort 2→1; short_title Release CI: build per-platform Python wheels that bundle the slicer-go binary for pip install slicer (Jon 2026-12-13; pairs with Python s627)→Release workflow: send a repository_dispatch with the version to the Python slicer repo so it publishes squalor-slicer (Jon 2026-12-13; pairs with Python s627); flags needs-owner→-"}
+{"when": "2026-12-13T06:22:36Z", "item": "S122", "action": "note", "from": "", "to": "", "note": "Owner call (Jon Robbins, ork session 2026-12-13): a slicer-g", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:23:23Z", "item": "S122", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
