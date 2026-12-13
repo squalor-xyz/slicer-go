@@ -1339,3 +1339,16 @@
 {"when": "2026-12-13T05:39:40Z", "item": "S92", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-13T05:41:48Z", "item": "S92", "action": "note", "from": "", "to": "", "note": "S92 is implemented test-first, with owner option 1 for the p", "by": "Jon Robbins"}
 {"when": "2026-12-13T05:41:49Z", "item": "S92", "action": "status", "from": "started", "to": "done", "note": "S92 is implemented test-first, with owner option 1 for the parity divergence, and the slice text now matches the code; `go vet ./...`, `go test ./...`, `gofmt -l .` and `slicer check` pass in the worktree. `TestParity` against Python was not run.", "by": "Jon Robbins"}
+{"when": "2026-12-13T05:23:28Z", "item": "S92", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:35:14Z", "item": "S116", "action": "add", "from": "", "to": "open", "note": "drift-check: accept known extra Go flags (list --touching, log --oldest-first, relay-roles rule-edit --file) via a recorded allowlist so CI goes green; missing surface still fails"}
+{"when": "2026-12-13T05:35:14Z", "item": "S117", "action": "add", "from": "", "to": "open", "note": "Windows CI: skip the absolute-target case of TestStore_Resolve_DanglingSymlinkDotDotThroughLink_ResolvesLinkFirst on Windows (POSIX realpath semantics; fails every CI run)"}
+{"when": "2026-12-13T05:36:00Z", "item": "S116", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:36:00Z", "item": "S116", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T05:36:00Z", "item": "S116", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T05:36:00Z", "item": "S116", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:36:01Z", "item": "S116", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:36:01Z", "item": "S117", "action": "edit", "from": "", "to": "", "note": "Check"}
