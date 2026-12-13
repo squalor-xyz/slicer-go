@@ -6806,6 +6806,12 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "spec-ahead subagent (opus)",
+        "at": "2026-12-13T17:07:28Z",
+        "note": "files and release.yml/RELEASING.md claims verified 2026-12-13",
+        "digest": "sha256:00c85a99e1d3214b031f6a4db29da28a7a4aab5de005974d7d59ddc567afdc8f"
+      },
       "fields": {
         "size": "S",
         "flags": [],
