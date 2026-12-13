@@ -506,6 +506,42 @@ func CheckLineCommands(st *store.State, itemIDs []string) ([]string, error) {
 	return lines, nil
 }
 
+// CheckLineMultiCommand returns the advisory lines for live slices whose Check
+// holds a text line with two or more backticked spans. A runner such as ork
+// runs only the first span of a line, so the others never run. Fenced lines
+// and the lines of an Acceptance block are not judged. A line whose text
+// repeats within one item is reported once. Lines come in item order, then
+// line order.
+func CheckLineMultiCommand(st *store.State, itemIDs []string) ([]string, error) {
+	skip := skipStatuses(st)
+	var out []string
+	for _, id := range itemIDs {
+		item, _, check, err := checkSection(st, id, skip)
+		if err != nil {
+			return nil, err
+		}
+		if item == nil || check == nil {
+			continue
+		}
+		lines := FenceLines(check.Body)
+		acceptance := acceptanceBlock(lines)
+		seen := map[string]bool{}
+		for n, l := range lines {
+			if l.Kind != "text" || acceptance[n] || seen[l.Text] {
+				continue
+			}
+			spans := backtickSpan.FindAllString(l.Text, -1)
+			if len(spans) < 2 {
+				continue
+			}
+			seen[l.Text] = true
+			out = append(out, id+" / Check: a line holds "+strconv.Itoa(len(spans))+" backticked commands ("+
+				strings.Join(spans, ", ")+"); a runner such as ork runs only the first, so give each command its own line")
+		}
+	}
+	return out, nil
+}
+
 // mainBaseNames are the names CheckLineMainBase takes for a main branch.
 var mainBaseNames = []string{"main", "master", "origin/main", "origin/master"}
 

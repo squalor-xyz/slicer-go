@@ -282,6 +282,53 @@ func TestCheckLineCommandsAcceptanceEndsAtBlank(t *testing.T) {
 	}
 }
 
+// TestCheckLineMultiCommand: a text line of a live slice's Check that holds two
+// or more backticked spans is advisory once, naming the spans in order. A line
+// with one span, a fenced line, a line of an Acceptance block, a done slice and
+// a repeat of a line already reported raise nothing.
+func TestCheckLineMultiCommand(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- `go test ./a` and `go vet ./a`"}}},
+		spec{id: "S02", sections: [][2]string{{"Check", "- `go test ./b`"}}},
+		spec{id: "S03", sections: [][2]string{{"Check", "```sh\n`go test ./c` and `go vet ./c`\n```"}}},
+		spec{id: "S04", sections: [][2]string{{"Check", "- Acceptance: `go test ./d` and `go vet ./d`"}}},
+		spec{id: "S05", status: "done", sections: [][2]string{{"Check", "- `go test ./e` and `go vet ./e`"}}},
+		spec{id: "S06", sections: [][2]string{{"Check", "- `go test ./f` and `go vet ./f`\n- `go test ./f` and `go vet ./f`"}}},
+	)
+	got, err := CheckLineMultiCommand(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := func(id, spans string) string {
+		return id + " / Check: a line holds 2 backticked commands (" + spans + "); a runner such as ork runs only the first, " +
+			"so give each command its own line"
+	}
+	want := []string{
+		line("S01", "`go test ./a`, `go vet ./a`"),
+		line("S06", "`go test ./f`, `go vet ./f`"),
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckReportsMultiCommandWarning (S128 step 2): Run lists the line among
+// the warnings.
+func TestCheckReportsMultiCommandWarning(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- `go build` and `go vet`"}}},
+	)
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := "S01 / Check: a line holds 2 backticked commands (`go build`, `go vet`); a runner such as ork runs only the first, " +
+		"so give each command its own line"
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+}
+
 // TestCheckLineMainBase (S102): a git diff of a Check command against a main
 // branch name (alone or as the left side of a two-dot range) is advisory, in
 // command order; a three-dot range, git log and a done item are not.

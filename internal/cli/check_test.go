@@ -243,6 +243,21 @@ func TestPromote_ChangelogAndCountLines(t *testing.T) {
 	}
 }
 
+// TestPromote_MultiCommandLine (S128 step 3): promote in text mode lists the
+// Check line that holds two backticked commands.
+func TestPromote_MultiCommandLine(t *testing.T) {
+	root := sliceProject(t)
+	source := "## T\n\n### Check\n- `go build` and `go vet`\n"
+	code, out, errOut := runStdin(t, source, "promote", "S01", "--stdin", "--root", root)
+	path := filepath.Join(root, store.DirName, store.SlicesDirName, "S01.json")
+	want := "promoted S01 -> " + path + "\n" +
+		"warn: S01 / Check: a line holds 2 backticked commands (`go build`, `go vet`); a runner such as ork runs only the first, " +
+		"so give each command its own line\n"
+	if code != 0 || out != want || errOut != "" {
+		t.Errorf("promote = %d, %q, %q; want %q", code, out, errOut, want)
+	}
+}
+
 // wavedProject has S1 and S1b with warnings of their own (S1b's id starts with
 // S1), then more items. It also has the global gitignore warning trackProject
 // leaves.

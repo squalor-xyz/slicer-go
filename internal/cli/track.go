@@ -603,7 +603,8 @@ func bodyFrom(ctx *Context, initial string) (*string, error) {
 // --boundary replaces its scope boundary. Python then prints `warn:` lines
 // from the check module for the new slice, in this order: vague acceptance
 // (check.VagueAcceptance), Check-line targets, changelog spec lines
-// (check.ChangelogSpecWarnings), Check-line commands and unittest counts
+// (check.ChangelogSpecWarnings), Check-line commands, Check lines that hold more
+// than one command (check.CheckLineMultiCommand) and unittest counts
 // (check.CheckLineCounts).
 func runPromote(ctx *Context) (int, error) {
 	a := ctx.Args
@@ -659,6 +660,10 @@ func runPromote(ctx *Context) (int, error) {
 		if err != nil {
 			return 0, err
 		}
+		multi, err := check.CheckLineMultiCommand(st, ids)
+		if err != nil {
+			return 0, err
+		}
 		changelog, err := check.ChangelogSpecWarnings(st, ids)
 		if err != nil {
 			return 0, err
@@ -667,7 +672,7 @@ func runPromote(ctx *Context) (int, error) {
 		if err != nil {
 			return 0, err
 		}
-		for _, line := range slices.Concat(vague, targets, changelog, commands, counts) {
+		for _, line := range slices.Concat(vague, targets, changelog, commands, multi, counts) {
 			ctx.WriteLast("warn: " + line)
 		}
 	}
