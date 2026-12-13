@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria: slicer check with the item flag prints every global error line and only the warnings of that ID, its JSON form matches, an unknown id fails, and plain slicer check output is unchanged.\n\n- `go test ./internal/cli/ -run 'TestCheck_'` passes.\n- `go test ./...`, `go vet ./...` pass and `gofmt -l .` prints nothing.\n- `go run ./cmd/slicer check --item S75` exits 0 or 1 and prints no warning line for another id."
+      "body": "Acceptance criteria: slicer check with the item flag prints every global error line and only the warnings of that ID, its JSON form matches, an unknown id fails, and plain slicer check output is unchanged.\n\n- `go test ./internal/cli/ -run 'TestCheck_'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing.\n- `go run ./cmd/slicer check --item S75` exits 0 or 1 and prints no warning line for another id."
     },
     {
       "heading": "Git",

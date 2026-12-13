@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria: a live (not done, not retired) slice whose Failing tests names a Go test, or a test file path, without the test file in Files gets a warning line from slicer check before review; review-time behaviour is unchanged; done and retired slices are never judged.\n\n- `go test ./internal/check/ -run FailingTestFile` passes.\n- `go test ./...`, `go vet ./...` pass and `gofmt -l .` prints nothing.\n- `slicer check` exits 0 (warnings allowed)."
+      "body": "Acceptance criteria: a live (not done, not retired) slice whose Failing tests names a Go test, or a test file path, without the test file in Files gets a warning line from slicer check before review; review-time behaviour is unchanged; done and retired slices are never judged.\n\n- `go test ./internal/check/ -run FailingTestFile` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0 (warnings allowed)."
     },
     {
       "heading": "Git",
