@@ -1,0 +1,39 @@
+{
+  "id": "S115",
+  "title": "relay-command-allowlist: allow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on relay command allowlist in ork run ork-20261213-051211-9a2bd57a, project slicer-go, item S89:\n\nallow the worktree's `go run ./cmd/slicer check` without a HOME override, or say which HOME and Go caches to use\n\nEvidence: the hook denied `HOME=/home/jon` as outside the worktree, and a temp HOME would have no module cache"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
