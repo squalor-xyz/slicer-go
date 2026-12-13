@@ -36,6 +36,8 @@ var (
 	testName     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 	// idRun is a run of the characters an item id may hold.
 	idRun = regexp.MustCompile(`[A-Za-z0-9._-]+`)
+	// quoted is one "..." quote on a line.
+	quoted = regexp.MustCompile(`"([^"]*)"`)
 )
 
 // The test-name filters of runners (`go test -run`, `unittest -k`, `pytest
@@ -966,6 +968,118 @@ func splitID(id string) (prefix string, number int, ok bool) {
 	prefix = strings.TrimRight(id, "0123456789")
 	number, err := strconv.Atoi(id[len(prefix):])
 	return prefix, number, err == nil
+}
+
+// StaleListQuoteWarnings returns one advisory line per "..." quote in a live
+// slice that ends a list whose last element has moved on. A quote is judged only
+// against the path:N or path:N-M spans on its own text line, outside code
+// fences. A missing file is CheckLineTargets' case, not this one's. Each file is
+// read once. Lines come in item, section, line, then quote order.
+func StaleListQuoteWarnings(st *store.State) ([]string, error) {
+	skip := skipStatuses(st)
+	root := resolve(st.Root)
+	var topLevel []string
+	haveTop := false
+	contents := map[string][]string{}
+	fileLines := func(path string) []string {
+		all, read := contents[path]
+		if !read {
+			if exists(root, path) {
+				if data, err := os.ReadFile(filepath.Join(root, path)); err == nil {
+					all = strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+				}
+			}
+			contents[path] = all
+		}
+		return all
+	}
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		if !haveTop {
+			if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				return nil, err
+			}
+			haveTop = true
+		}
+		for _, section := range sl.Sections {
+			for _, line := range FenceLines(section.Body) {
+				if line.Kind != "text" {
+					continue
+				}
+				spans := paths.AnchoredSpans(line.Text, topLevel)
+				if len(spans) == 0 {
+					continue
+				}
+				for _, m := range quoted.FindAllStringSubmatch(backtickSpan.ReplaceAllString(line.Text, " "), -1) {
+					if warning, stale := staleListQuote(m[1], spans, fileLines); stale {
+						lines = append(lines, item.ID+" / "+section.Heading+": "+warning)
+					}
+				}
+			}
+		}
+	}
+	return lines, nil
+}
+
+// staleListQuote returns the warning for quote when no line that spans cite
+// holds it and one holds its head, the text through the last list separator,
+// followed by another last element. The first such span is named.
+func staleListQuote(quote string, spans []paths.AnchoredSpan, fileLines func(string) []string) (string, bool) {
+	cut := 0
+	for _, separator := range []string{", ", " and ", " or "} {
+		if at := strings.LastIndex(quote, separator); at >= 0 {
+			cut = max(cut, at+len(separator))
+		}
+	}
+	head, tail := quote[:cut], quote[cut:]
+	if cut == 0 || pytext.Strip(tail) == "" {
+		return "", false
+	}
+	warning := ""
+	for _, span := range spans {
+		all := fileLines(span.Path)
+		from, to := max(span.From, 1), min(span.To, len(all))
+		if from > to {
+			continue
+		}
+		cited := all[from-1 : to]
+		if slices.ContainsFunc(cited, func(line string) bool { return strings.Contains(line, quote) }) {
+			return "", false
+		}
+		if warning != "" {
+			continue
+		}
+		for _, line := range cited {
+			_, rest, found := strings.Cut(line, head)
+			if !found {
+				continue
+			}
+			if end := strings.IndexAny(rest, "\"`"); end >= 0 {
+				rest = rest[:end]
+			}
+			if now := pytext.Strip(rest); now != "" && now != tail {
+				at := span.Path + ":" + strconv.Itoa(span.From)
+				if span.To != span.From {
+					at += "-" + strconv.Itoa(span.To)
+				}
+				warning = `"` + quote + `" ends a list with "` + tail + `", but ` + at + ` reads "` + now +
+					`" there; update the quote or the anchor`
+			}
+			break
+		}
+	}
+	return warning, warning != ""
 }
 
 // FilesAnchorWarnings returns one advisory line per live slice's files_section

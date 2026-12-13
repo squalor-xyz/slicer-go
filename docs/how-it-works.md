@@ -136,7 +136,9 @@ findings are:
   title is in the boundary and a note that is not retracted names its id, alone
   or in a range such as `S2-S4`), a slice file git does not track while its item
   is marked as having a slice (`git add` it in the same commit as
-  `.slicer/index.json`), or an id that collides with another worktree's.
+  `.slicer/index.json`), a quoted list in a live slice whose last element
+  differs from the line an anchored path on the same line cites, or an id that
+  collides with another worktree's.
 
 A Check line is read as a command for these warnings, except in an Acceptance
 block: a line starting with `Acceptance` (after an optional list marker) and

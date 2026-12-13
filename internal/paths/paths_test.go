@@ -44,6 +44,26 @@ func TestPaths_BadAnchors_ReportsDroppedPaths(t *testing.T) {
 	}
 }
 
+// TestAnchoredSpans: each backticked span naming a path with a :N or :N-M
+// anchor comes back in order; anything else is skipped.
+func TestAnchoredSpans(t *testing.T) {
+	line := "see `a/b.go:12`, ` ./c.go:3-9 `, `README.md:5-5` and `a/b.go:12` again, bare a/n.go:1"
+	got := AnchoredSpans(line, topLevel)
+	want := []AnchoredSpan{{"a/b.go", 12, 12}, {"c.go", 3, 9}, {"README.md", 5, 5}, {"a/b.go", 12, 12}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("AnchoredSpans = %v\nwant           %v", got, want)
+	}
+	for _, span := range []string{
+		"`a/b.go`", "`a/b.go:~3`", "`a/b.go:5,7`", "`a/b.go:12:30`", "`a/b.go:4-`",
+		"`https://example.com/a.html:12`", "`a/b.go:9-3`", "`S01:3`",
+		"`a/b.go:99999999999999999999`", "`a/b.go:1-99999999999999999999`",
+	} {
+		if got := AnchoredSpans("cites "+span, topLevel); len(got) != 0 {
+			t.Errorf("AnchoredSpans(%s) = %v; want none", span, got)
+		}
+	}
+}
+
 // TestPaths_PathToken_Rules covers paths.py path_token on single words.
 func TestPaths_PathToken_Rules(t *testing.T) {
 	for _, tc := range []struct {

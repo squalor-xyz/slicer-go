@@ -3,6 +3,7 @@ package paths
 import (
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 )
@@ -18,10 +19,43 @@ var (
 	lineSuffix = regexp.MustCompile(`:~?\p{Nd}+(?:-\p{Nd}+)?\z`)
 	// extension is Python's _EXTENSION: a dot and a letter-led name at the end.
 	extension = regexp.MustCompile(`\.[A-Za-z][A-Za-z0-9]*\z`)
+	// anchored is an exact :N or :N-M suffix, the anchors that cite lines.
+	anchored = regexp.MustCompile(`:([0-9]+)(?:-([0-9]+))?\z`)
 )
 
 // Anchor is one span BadAnchors reports, with the path its anchor drops.
 type Anchor struct{ Span, Path string }
+
+// AnchoredSpan is one span AnchoredSpans reports: a path and the lines its
+// anchor cites.
+type AnchoredSpan struct {
+	Path     string
+	From, To int
+}
+
+// AnchoredSpans returns each backticked span of line that is a path with a :N or
+// :N-M anchor (N <= M), in order of appearance; :N gives From == To. Spans are
+// trimmed as PathToken trims them. No filesystem I/O.
+func AnchoredSpans(line string, topLevel []string) []AnchoredSpan {
+	var found []AnchoredSpan
+	for _, m := range span.FindAllStringSubmatch(line, -1) {
+		s := strings.TrimFunc(m[1], isPythonSpace)
+		a := anchored.FindStringSubmatch(s)
+		if a == nil {
+			continue
+		}
+		path, ok := PathToken(s, topLevel)
+		from, err := strconv.Atoi(a[1])
+		to := from
+		if err == nil && a[2] != "" {
+			to, err = strconv.Atoi(a[2])
+		}
+		if ok && err == nil && from <= to {
+			found = append(found, AnchoredSpan{path, from, to})
+		}
+	}
+	return found
+}
 
 // Extract returns the backticked paths in body, first appearance first, each
 // once, by PathToken's rule. No filesystem I/O.

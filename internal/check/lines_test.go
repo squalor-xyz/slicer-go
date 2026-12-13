@@ -758,6 +758,127 @@ func TestCheckReportsMergedScopeBoundaryWarning(t *testing.T) {
 	}
 }
 
+// TestStaleListQuoteWarnings: a quoted list on the same line as an anchored
+// path is flagged when the cited lines end the same head with another element.
+func TestStaleListQuoteWarnings(t *testing.T) {
+	// The cited file; line 3 is the S816 shape.
+	const source = "package b\n" +
+		"// plain\n" +
+		"var s = \"x-building and api\"\n" +
+		"var c = \"red, green, blue\"\n" +
+		"var o = `one or two`\n" +
+		"// keep, drop\n" +
+		"// red or green, blue\n" +
+		"// cats, dogs and mice\n" +
+		"var e = \"gamma, \"\n" +
+		"// up, down\n" +
+		"// up, left\n" +
+		"// two,  spaces\n" +
+		"// last, one\n"
+	line := func(section, quote, tail, at, fileTail string) string {
+		return "S01 / " + section + ": \"" + quote + "\" ends a list with \"" + tail + "\", but " + at +
+			" reads \"" + fileTail + "\" there; update the quote or the anchor"
+	}
+	stale := func(section string) string {
+		return line(section, "x-building and feedback", "feedback", "a/b.go:3", "api")
+	}
+	for _, c := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"single line anchor", "`a/b.go:3` says \"x-building and feedback\"", []string{stale("Why")}},
+		{"range anchor, quote first", "\"x-building and feedback\" in `a/b.go:2-4`",
+			[]string{line("Why", "x-building and feedback", "feedback", "a/b.go:2-4", "api")}},
+		{"comma separator", "`a/b.go:4` \"red, green, teal\"",
+			[]string{line("Why", "red, green, teal", "teal", "a/b.go:4", "blue")}},
+		{"or separator, file tail ends at a backtick", "`a/b.go:5` \"one or six\"",
+			[]string{line("Why", "one or six", "six", "a/b.go:5", "two")}},
+		{"file tail ends at the line end", "`a/b.go:6` \"keep, add\"",
+			[]string{line("Why", "keep, add", "add", "a/b.go:6", "drop")}},
+		{"comma is the last separator", "`a/b.go:7` \"red or green, teal\"",
+			[]string{line("Why", "red or green, teal", "teal", "a/b.go:7", "blue")}},
+		{"and is the last separator", "`a/b.go:8` \"cats, dogs and rats\"",
+			[]string{line("Why", "cats, dogs and rats", "rats", "a/b.go:8", "mice")}},
+		{"range starting before the file", "`a/b.go:0-3` \"x-building and feedback\"",
+			[]string{line("Why", "x-building and feedback", "feedback", "a/b.go:0-3", "api")}},
+		{"range ending past the file", "`a/b.go:13-99` \"last, two\"",
+			[]string{line("Why", "last, two", "two", "a/b.go:13-99", "one")}},
+		{"root file", "`NOTES.md:1` \"alpha and gamma\"",
+			[]string{line("Why", "alpha and gamma", "gamma", "NOTES.md:1", "beta")}},
+		{"one line per quote, first span named", "`a/b.go:10` `a/b.go:11` \"up, right\"",
+			[]string{line("Why", "up, right", "right", "a/b.go:10", "down")}},
+		{"first line holding the head", "`a/b.go:10-11` \"up, right\"",
+			[]string{line("Why", "up, right", "right", "a/b.go:10-11", "down")}},
+		{"quotes and spans in order", "`a/b.go:3` `a/b.go:4` \"x-building and feedback\", \"red, green, teal\"", []string{
+			stale("Why"),
+			line("Why", "red, green, teal", "teal", "a/b.go:4", "blue"),
+		}},
+		{"lines in order", "`a/b.go:4` \"red, green, teal\"\n`a/b.go:3` \"x-building and feedback\"", []string{
+			line("Why", "red, green, teal", "teal", "a/b.go:4", "blue"),
+			stale("Why"),
+		}},
+
+		{"full quote in the range", "`a/b.go:3` \"x-building and api\"", nil},
+		{"full quote on a later line of the range", "`a/b.go:10-11` \"up, left\"", nil},
+		{"full quote in another cited range", "`a/b.go:10` `a/b.go:11` \"up, left\"", nil},
+		{"head not in the range", "`a/b.go:3` \"y-building and feedback\"", nil},
+		{"head outside the cited lines", "`a/b.go:1-2` \"x-building and feedback\"", nil},
+		{"no list separator", "`a/b.go:3` \"x-building-feedback\"", nil},
+		{"tail blank once spans are blanked", "`a/b.go:3` \"x-building and `api`\"", nil},
+		{"nothing after the head in the file", "`a/b.go:9` \"gamma, delta\"", nil},
+		{"tails differ only in spacing", "`a/b.go:12` \"two, spaces\"", nil},
+		{"quote inside a backticked span", "`a/b.go:3` `\"x-building and feedback\"`", nil},
+		{"anchor on another line", "`a/b.go:3`\n\"x-building and feedback\"", nil},
+		{"anchor past the end", "`a/b.go:40` \"last, two\"", nil},
+		{"missing file", "`a/gone.go:3` \"x-building and feedback\"", nil},
+		{"file outside the root", "`../out/b.go:3` \"x-building and feedback\"", nil},
+		{"code fence", "```\n`a/b.go:3` \"x-building and feedback\"\n```", nil},
+	} {
+		st, root := specProject(t, "", spec{id: "S01", sections: [][2]string{{"Why", c.body}}})
+		writeFile(t, filepath.Join(root, "a", "b.go"), source)
+		writeFile(t, filepath.Join(root, "..", "out", "b.go"), source)
+		writeFile(t, filepath.Join(root, "NOTES.md"), "- alpha and beta\n")
+		got, err := StaleListQuoteWarnings(st)
+		if err != nil || !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q, %v;\nwant %q", c.name, got, err, c.want)
+		}
+	}
+
+	// Items then sections in order, any section; done and retired are skipped.
+	body := "`a/b.go:3` \"x-building and feedback\""
+	st, root := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Why", body}, {"Implement", body}}},
+		spec{id: "S02", status: "done", sections: [][2]string{{"Why", body}}},
+		spec{id: "S03", status: "retired", sections: [][2]string{{"Why", body}}},
+		spec{id: "S04"},
+		spec{id: "S05", sections: [][2]string{{"Check", body}}},
+	)
+	writeFile(t, filepath.Join(root, "a", "b.go"), source)
+	want := []string{stale("Why"), stale("Implement"), strings.Replace(stale("Check"), "S01", "S05", 1)}
+	got, err := StaleListQuoteWarnings(st)
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %q, %v;\nwant %q", got, err, want)
+	}
+}
+
+// TestCheckReportsStaleListQuoteWarning (S88 step 4): Run lists the line among
+// the warnings, not the problems.
+func TestCheckReportsStaleListQuoteWarning(t *testing.T) {
+	st, root := specProject(t, "", spec{id: "S01", sections: impl("`a/b.go:1` \"x and y\"")})
+	writeFile(t, filepath.Join(root, "a", "b.go"), "// x and z\"\n")
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := `S01 / Implement: "x and y" ends a list with "y", but a/b.go:1 reads "z" there; update the quote or the anchor`
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+	if slices.Contains(report.Problems, line) {
+		t.Errorf("problems %q hold the warning", report.Problems)
+	}
+}
+
 // TestImplementDependencyWarningsNoWarning: no line for a direct or transitive
 // dependency, the slice's own id, a done or retired item, an id inside a longer
 // word, an id outside Implement, or a slice without Implement.
