@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-111 items · — 5 · done 86 · later 2 · retired 18
+111 items · — 4 · done 87 · later 2 · retired 18
 
 ## v1.25
 
@@ -36,7 +36,7 @@
 | 3 | [S80](slices/S80.md) | Resolve `..` in a dangling link's target after following symlinks, not lexically |  | 2 |  | discovered from S78 | done |
 | 4 | [S81](slices/S81.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones | M | 2 |  |  | done |
 | 5 | [S82](slices/S82.md) | list --touching PATH: open items whose Files name a path |  | - |  |  | done |
-| 6 | [S83](slices/S83.md) | have the merge of main into a slice branch check that every item marked as having a slice still has its slice file, so a missing scaffold is caught before a land round and needs no model repair |  | - |  |  | — |
+| 6 | [S83](slices/S83.md) | have the merge of main into a slice branch check that every item marked as having a slice still has its slice file, so a missing scaffold is caught before a land round and needs no model repair |  | - |  |  | done |
 | 7 | [S84](slices/S84.md) | have `slicer show --lean` list the manifest path or the open Q-ids a spec cites, so a checker can read them |  | - |  | ork concern (manifest/Q-ids, adj titles), not slicer's; owner 2026-12-11 | retired |
 | 8 | [S85](slices/S85.md) | check that each adj id a slice cites has a title matching the decision it is cited for |  | - |  | ork concern (manifest/Q-ids, adj titles), not slicer's; owner 2026-12-11 | retired |
 | 9 | [S86](slices/S86.md) | flag a slice whose Not in this slice boundary names scope that an owner note on the same slice merged in |  | - |  |  | — |

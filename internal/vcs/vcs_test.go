@@ -561,6 +561,38 @@ func TestVcs_Subjects(t *testing.T) {
 	}
 }
 
+// TestUntrackedUnder: the untracked files below a directory, relative to root
+// and sorted; tracked files (changed or not) and untracked files elsewhere are
+// left out, and a directory outside any repository gives nil.
+func TestUntrackedUnder(t *testing.T) {
+	isolateGitConfig(t)
+	ClearCache()
+	repo, _ := newRepo(t)
+	// A project below the repository top, so paths relative to root differ
+	// from git's own, which are relative to the top.
+	root := filepath.Join(repo, "sub")
+	slicesDir := filepath.Join(root, ".slicer", "slices")
+	writeFile(t, filepath.Join(slicesDir, "A.json"), "{}\n")
+	writeFile(t, filepath.Join(slicesDir, "M.json"), "{}\n")
+	commitAll(t, repo, "tracked slices")
+	writeFile(t, filepath.Join(slicesDir, "M.json"), "{ }\n")
+	writeFile(t, filepath.Join(slicesDir, "done", "C.json"), "{}\n")
+	writeFile(t, filepath.Join(slicesDir, "B.json"), "{}\n")
+	writeFile(t, filepath.Join(root, ".slicer", "other.json"), "{}\n")
+	gitT(t, repo, "config", "status.showUntrackedFiles", "no")
+
+	want := []string{".slicer/slices/B.json", ".slicer/slices/done/C.json"}
+	if got := UntrackedUnder(root, ".slicer/slices"); !slices.Equal(got, want) {
+		t.Errorf("UntrackedUnder = %q, want %q", got, want)
+	}
+
+	outside := resolvedTempDir(t)
+	writeFile(t, filepath.Join(outside, ".slicer", "slices", "B.json"), "{}\n")
+	if got := UntrackedUnder(outside, ".slicer/slices"); got != nil {
+		t.Errorf("UntrackedUnder(non-repo) = %q, want nil", got)
+	}
+}
+
 // history builds main: c0 <- c1, feature: c0 <- c2, a tag v0 at c0, a
 // second branch and a remote branch at c1, a stash ref at c3 (child of c1),
 // and an unrelated root commit r on branch orphan.

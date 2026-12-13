@@ -131,8 +131,9 @@ findings are:
   needs no changelog entry while `changelog_require_entry` is on, an Implement
   section that names another live slice's id (whole word) while the slice does
   not depend on it, directly or through other slices (the warning gives the
-  `slicer set ID --depends-on OTHER` fix), or an id that collides with another
-  worktree's.
+  `slicer set ID --depends-on OTHER` fix), a slice file git does not track
+  while its item is marked as having a slice (`git add` it in the same commit
+  as `.slicer/index.json`), or an id that collides with another worktree's.
 
 A Check line is read as a command for these warnings, except in an Acceptance
 block: a line starting with `Acceptance` (after an optional list marker) and

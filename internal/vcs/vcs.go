@@ -413,6 +413,31 @@ func Subjects(root string, limit int) []string {
 	return lines(out)
 }
 
+// UntrackedUnder returns the files below rel (relative to root, which may sit
+// below the repository top) that git does not track and does not ignore, as
+// sorted slash-separated paths relative to root. It returns nil when root is
+// not a repository or git fails.
+func UntrackedUnder(root, rel string) []string {
+	out, ok := output(root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", rel)
+	if !ok {
+		return nil
+	}
+	// porcelain paths are relative to the repository top, not to root.
+	prefix, ok := rawOutput(root, "rev-parse", "--show-prefix")
+	if !ok {
+		return nil
+	}
+	prefix = strings.TrimSuffix(prefix, "\n")
+	var paths []string
+	for _, entry := range strings.Split(out, "\x00") {
+		if path, untracked := strings.CutPrefix(entry, "?? "); untracked {
+			paths = append(paths, strings.TrimPrefix(path, prefix))
+		}
+	}
+	slices.Sort(paths)
+	return paths
+}
+
 // Resolve returns the full commit id ref points at, or false when it names
 // no commit. The ^{commit} suffix makes an option-looking ref read as a
 // revision, which fails, rather than as a flag to rev-parse.

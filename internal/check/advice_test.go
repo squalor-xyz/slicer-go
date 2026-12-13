@@ -1,10 +1,14 @@
 package check
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
@@ -258,6 +262,63 @@ func TestGitignoreWarnings(t *testing.T) {
 	writeFile(t, path, "\xff\n")
 	if got := gitignoreWarnings(st); len(got) != 0 {
 		t.Errorf("unreadable file: %q; want none", got)
+	}
+}
+
+// TestUntrackedSliceWarnings: an item marked as having a slice whose slice file
+// git does not track is one line naming the item and the path to stage, in item
+// order, and Run reports it as a warning after the .gitignore advice. A tracked
+// file, a file of an item not marked as having a slice, and a project outside
+// git give none.
+func TestUntrackedSliceWarnings(t *testing.T) {
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "no-gitconfig"))
+	body := [][2]string{{"Why", "x"}}
+	// S04 comes first in the index but last by path. S03 has no slice.
+	specs := []spec{{id: "S04", status: "done", sections: body}, {id: "S01", sections: body},
+		{id: "S02", sections: body}, {id: "S03"}}
+	// project writes the items and their slice files, S04's in the done folder
+	// and a stray one for S03.
+	project := func() string {
+		_, root := specProject(t, "", specs...)
+		slicesDir := filepath.Join(root, store.DirName, store.SlicesDirName)
+		if err := os.Rename(filepath.Join(slicesDir, "S04.json"), filepath.Join(slicesDir, "done", "S04.json")); err != nil {
+			t.Fatal(err)
+		}
+		stray := &model.Slice{ID: "S03", Title: "S03 title", Boundary: "**Not in this slice:**"}
+		if err := jsonio.WriteJSON(filepath.Join(slicesDir, "S03.json"), stray.ToDict()); err != nil {
+			t.Fatal(err)
+		}
+		return root
+	}
+
+	root := project()
+	writeFile(t, filepath.Join(root, store.DirName, ".gitignore"), "lock\n")
+	gitT(t, root, "init", "-q", "-b", "main")
+	gitT(t, root, "add", ".slicer/index.json", ".slicer/slices/S02.json")
+	gitT(t, root, "commit", "-q", "-m", "tracking")
+
+	line := func(id, path string) string {
+		return id + ": slice file " + path + " is untracked by git while the item is marked as having a slice; " +
+			"git add it in the same commit as .slicer/index.json, or a branch that merges this commit gets the item " +
+			"without its slice"
+	}
+	want := []string{line("S04", ".slicer/slices/done/S04.json"), line("S01", ".slicer/slices/S01.json")}
+	if got := untrackedSliceWarnings(load(t, root)); !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+
+	report := run(t, root)
+	at := slices.IndexFunc(report.Warnings, func(w string) bool { return strings.HasPrefix(w, ".slicer/.gitignore lacks") })
+	if at < 0 || at+1+len(want) > len(report.Warnings) || !slices.Equal(report.Warnings[at+1:at+1+len(want)], want) {
+		t.Errorf("Run warnings:\n%q\nwant the lines right after the .gitignore advice", report.Warnings)
+	}
+	if slices.ContainsFunc(report.Problems, func(p string) bool { return strings.Contains(p, "untracked by git") }) {
+		t.Errorf("Run problems = %q; an untracked slice file is only a warning", report.Problems)
+	}
+
+	if got := untrackedSliceWarnings(load(t, project())); len(got) != 0 {
+		t.Errorf("outside git: %q; want none", got)
 	}
 }
 

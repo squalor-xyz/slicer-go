@@ -16,6 +16,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/queries"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 	"github.com/squalor-xyz/slicer-go/internal/unittestscan"
+	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
 // pySpace is Python's regular-expression \s for a str: every character
@@ -500,6 +501,34 @@ func CheckLineCounts(st *store.State, itemIDs []string) ([]string, error) {
 		}
 	}
 	return lines, nil
+}
+
+// untrackedSliceWarnings returns one line per item marked as having a slice
+// whose slice file git does not track, in item order. A commit that takes
+// index.json without that file gives a branch that merges it the mark without
+// the slice.
+func untrackedSliceWarnings(st *store.State) []string {
+	untracked := vcs.UntrackedUnder(st.Root, store.DirName+"/"+store.SlicesDirName)
+	if len(untracked) == 0 {
+		return nil
+	}
+	var warnings []string
+	for _, it := range st.Index.Items {
+		if !it.HasSlice {
+			continue
+		}
+		rel, err := filepath.Rel(st.Root, st.FindSliceFile(it.ID))
+		if err != nil {
+			continue // no file: verify reports it
+		}
+		path := filepath.ToSlash(rel)
+		if slices.Contains(untracked, path) {
+			warnings = append(warnings, it.ID+": slice file "+path+" is untracked by git while the item is marked as "+
+				"having a slice; git add it in the same commit as "+store.DirName+"/"+store.IndexName+
+				", or a branch that merges this commit gets the item without its slice")
+		}
+	}
+	return warnings
 }
 
 // gitignoreWarnings returns the lines init writes that .slicer/.gitignore

@@ -157,6 +157,7 @@ func Run(st *store.State) (*Report, map[string][]byte, *render.Diff, error) {
 		report.Warnings = append(report.Warnings, advice)
 	}
 	report.Warnings = append(report.Warnings, gitignoreWarnings(st)...)
+	report.Warnings = append(report.Warnings, untrackedSliceWarnings(st)...)
 	report.Warnings = append(report.Warnings, promptWarnings(st)...)
 	ids := itemIDs(st)
 	for _, more := range []func() ([]string, error){
