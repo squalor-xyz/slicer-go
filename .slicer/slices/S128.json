@@ -1,0 +1,39 @@
+{
+  "id": "S128",
+  "title": "check: lint a Check bullet that holds more than one backticked command (only the first runs)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "ork runs one command per Check bullet: the first backticked span. A bullet such as `` - `go test ./a` and `go vet ./a` `` runs only the first, so the second check silently never runs; ork held run S74 at spec check on 2026-12-13 for this. slicer already reads every backticked span of a Check text line as a command (`checkCommands`, `internal/check/lines.go:198-216`) and lints them (`CheckLineCommands`, `internal/check/lines.go:461-505`), but nothing warns when one line holds two."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/check/lines.go:198-216`\n- `internal/check/lines_test.go`\n- `internal/check/check.go:162-180`\n- `internal/cli/track.go:640-675`\n- `docs/commands.md:284`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCheckLineMultiCommand`: a live slice whose Check holds `` - `go test ./a` and `go vet ./a` `` gets one warning naming both spans; a line with one span, a fenced code line, a line in the Acceptance block, and a done slice get none; the same line twice warns once."
+    },
+    {
+      "heading": "Implement",
+      "body": "- `lines.go`: `CheckLineMultiCommand(st *store.State, itemIDs []string) ([]string, error)`. For each live slice (as `checkSection` with `skipStatuses`), read `FenceLines` of Check; for each `text` line outside `acceptanceBlock` that holds two or more `backtickSpan` matches, add once per item and line: `ID / Check: a line holds N backticked commands (`A`, `B`); a runner such as ork runs only the first, so give each command its own line`.\n- `check.go`: add it to the advisory list after `CheckLineCommands`.\n- `track.go`: add it to the promote warnings after `commands`.\n- `docs/commands.md`: extend the `slicer check` row with one sentence naming the warning."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: slicer check, and slicer promote in text mode, warn for each live slice's Check text line that holds more than one backticked span, outside fences and the Acceptance block, naming the spans; no other line warns.\n\n- `go test ./internal/check -run 'TestCheckLineMultiCommand'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S128: check warns when a Check line holds more than one backticked command`."
+    }
+  ],
+  "notes": []
+}

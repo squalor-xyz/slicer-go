@@ -1468,3 +1468,9 @@
 {"when": "2026-12-13T08:49:07Z", "item": "S131", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-13T08:49:07Z", "item": "S131", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-13T08:49:10Z", "item": "S131", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:04:29Z", "item": "S128", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T10:04:29Z", "item": "S128", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T10:04:29Z", "item": "S128", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:04:29Z", "item": "S129", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T10:04:30Z", "item": "S129", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T10:04:30Z", "item": "S129", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}

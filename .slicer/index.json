@@ -7046,7 +7046,7 @@
       "title": "check: lint a Check bullet that holds more than one backticked command (only the first runs)",
       "short_title": "check: lint a Check bullet that holds more than one backticked command (only the first runs)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -7065,8 +7065,14 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:29Z",
+        "note": "",
+        "digest": "sha256:52891db270882e96188d2ddd6c3ee852a9c3ca4368efdefdc45341d95e679ca3"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -7080,7 +7086,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -7089,7 +7095,7 @@
       "title": "Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time",
       "short_title": "Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -7108,8 +7114,14 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:30Z",
+        "note": "",
+        "digest": "sha256:a378228f6c6184ed2b17626bfba06aba2ad7876ceb9a5b64ab1f9f0b070c3cd6"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -7123,7 +7135,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
