@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance: TestParity/check passes in a worktree with SLICER_PY_SRC unset (Python found next to the main checkout); the S128 warning still prints from Go check.\n- `go test ./parity/ -run TestParity/check`\n- `go test ./parity/ -run TestPySrc`\n- `go vet ./parity/`"
+      "body": "Acceptance: TestParity/check passes in a worktree with SLICER_PY_SRC unset (Python found next to the main checkout); the S128 warning still prints from Go check.\n- `go test ./parity/ -run TestParity/check`\n- `go test ./parity/ -run TestHarness_PySrc`\n- `go vet ./parity/`"
     },
     {
       "heading": "Git",
