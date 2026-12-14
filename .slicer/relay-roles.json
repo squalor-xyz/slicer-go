@@ -17,7 +17,7 @@
       "vendor": "Claude",
       "model": "haiku",
       "reasoning": "high",
-      "note": "first choice per sliver; after 2 gate fails: sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r23",
@@ -34,8 +34,8 @@
       "agent": "Codex",
       "vendor": "OpenAI",
       "model": "gpt-6.1-terra",
-      "reasoning": "medium",
-      "note": "when haiku is out; after 2 gate fails: sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "reasoning": "high",
+      "note": "2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r24",
@@ -53,7 +53,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "trial, below haiku until S1933+S1797; never an escalation step (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "note": "local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r26",
@@ -71,7 +71,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "escalation only, after a piece fails its gate twice (u8) (owner 2026-12-07)"
+      "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
     },
     {
       "id": "r29",
@@ -89,7 +89,7 @@
       "vendor": "Claude",
       "model": "haiku",
       "reasoning": "high",
-      "note": "first choice per split; after 2 gate fails: sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r27",
@@ -106,8 +106,8 @@
       "agent": "Codex",
       "vendor": "OpenAI",
       "model": "gpt-6.1-terra",
-      "reasoning": "medium",
-      "note": "when haiku is out; after 2 gate fails: sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "reasoning": "high",
+      "note": "2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r28",
@@ -125,7 +125,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "trial, below haiku until S1933+S1797; never an escalation step (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "note": "local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r30",
@@ -143,7 +143,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "escalation only, after a piece fails its gate twice (u8) (owner 2026-12-07)"
+      "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
     },
     {
       "id": "r47",
@@ -161,7 +161,7 @@
       "vendor": "Claude",
       "model": "haiku",
       "reasoning": "high",
-      "note": "first choice for a well-specified whole slice of any size; after 2 gate fails: next cloud row, then sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "note": "1st choice for a well-specified slice; 2 gate fails: next cloud row (owner 2026-12-14)"
     },
     {
       "id": "r31",
@@ -184,7 +184,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "trial, below haiku until S1933+S1797; never an escalation step (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r32",
@@ -206,7 +206,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "trial, below haiku until S1933+S1797; never an escalation step (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797)"
+      "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r34",
@@ -230,7 +230,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-terra",
       "reasoning": "high",
-      "note": "S or M at effort 1-2, ahead of sol (owner 2026-12-07)"
+      "note": "S or M, effort 1-2; ahead of sol (owner 2026-12-14)"
     },
     {
       "id": "r35",
@@ -254,7 +254,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "S or M at effort 1-2 (owner 2026-12-07); Codex sandbox cannot bind Unix sockets, so rerun socket-test packages outside it"
+      "note": "S/M, effort 1-2; after terra; Codex sandbox cannot bind Unix sockets, rerun socket tests outside it (owner 2026-12-14)"
     },
     {
       "id": "r36",
@@ -276,7 +276,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "S/3 (owner 2026-12-07)"
+      "note": "S, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r37",
@@ -298,7 +298,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "high",
-      "note": "M/3 (owner 2026-12-07)"
+      "note": "M, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r38",
@@ -321,7 +321,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "L at effort 1-2 (owner 2026-12-07)"
+      "note": "L, effort 1-2 (owner 2026-12-14)"
     },
     {
       "id": "r39",
@@ -343,7 +343,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "high",
-      "note": "L/3 (owner 2026-12-07)"
+      "note": "L, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r40",
@@ -361,7 +361,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "fallback for every whole slice (owner 2026-12-07)"
+      "note": "fallback for every whole slice (owner 2026-12-14)"
     },
     {
       "id": "r41",
@@ -381,7 +381,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "effort 3 last resort, after sonnet high (owner 2026-12-07)"
+      "note": "effort 3 last resort, after sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r42",
@@ -399,7 +399,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "every slice; no high rows (owner 2026-12-07)"
+      "note": "every slice (owner 2026-12-14)"
     },
     {
       "id": "r18",
@@ -417,7 +417,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "medium",
-      "note": "Spec check row (sonnet medium, owner 2026-12-07)"
+      "note": "spec check (u10); not a reviewer fallback (owner 2026-12-14)"
     },
     {
       "id": "r43",
@@ -435,7 +435,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "low",
-      "note": ""
+      "note": "1st choice (owner 2026-12-14)"
     },
     {
       "id": "r44",
@@ -453,7 +453,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "fallback (owner 2026-12-07)"
+      "note": "fallback (owner 2026-12-14)"
     },
     {
       "id": "r45",
@@ -473,7 +473,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "high",
-      "note": "size L only"
+      "note": "size L only (owner 2026-12-14)"
     },
     {
       "id": "r46",
@@ -491,14 +491,10 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "medium",
-      "note": "the outer session the owner talks to orchestrates; ork's engine spawns roles itself; the owner may change its model (owner 2026-12-07)"
+      "note": "the outer session; ork spawns roles itself (owner 2026-12-14)"
     }
   ],
   "rules": [
-    {
-      "id": "u10",
-      "text": "The spec check before a wave runs the Spec check row (r18): one read-only pass over every ticked slice, answered in one sitting. It is a reviewer row that no lineup uses."
-    },
     {
       "id": "u1",
       "text": "A reviewer never wrote code in the slice it reviews."
@@ -514,6 +510,10 @@
     {
       "id": "u5",
       "text": "Split a slice only into parts with disjoint files and their own tests; a slice too big for one implementer is two slices or a slivered slice."
+    },
+    {
+      "id": "u10",
+      "text": "The spec check before a wave runs the Spec check row (r18): one read-only pass over every ticked slice, answered in one sitting. It is a reviewer row that no lineup uses."
     },
     {
       "id": "u11",

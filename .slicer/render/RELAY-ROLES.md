@@ -6,39 +6,39 @@
 
 | ID | Role | When | Agent | Vendor | Model | Reasoning | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| r25 | Implementer | sliver | Claude Code | Claude | haiku | high | first choice per sliver; after 2 gate fails: sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r23 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | medium | when haiku is out; after 2 gate fails: sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r24 | Implementer | sliver | codex-local | Local | qwen3.6-35b-a3b | low | trial, below haiku until S1933+S1797; never an escalation step (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r26 | Implementer | sliver | Claude Code | Claude | sonnet | high | escalation only, after a piece fails its gate twice (u8) (owner 2026-12-07) |
-| r29 | Implementer | split part | Claude Code | Claude | haiku | high | first choice per split; after 2 gate fails: sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r27 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | medium | when haiku is out; after 2 gate fails: sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r28 | Implementer | split part | codex-local | Local | qwen3.6-35b-a3b | low | trial, below haiku until S1933+S1797; never an escalation step (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r30 | Implementer | split part | Claude Code | Claude | sonnet | high | escalation only, after a piece fails its gate twice (u8) (owner 2026-12-07) |
-| r47 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | first choice for a well-specified whole slice of any size; after 2 gate fails: next cloud row, then sonnet high (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r31 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | codex-local | Local | qwen3.6-35b-a3b | low | trial, below haiku until S1933+S1797; never an escalation step (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r32 | Implementer | well specified, whole slice, not a sliver, effort 1, size M | codex-local | Local | qwen3.6-35b-a3b | low | trial, below haiku until S1933+S1797; never an escalation step (u8) (owner 2026-12-14: haiku first, local below it until S1933+S1797) |
-| r34 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-terra | high | S or M at effort 1-2, ahead of sol (owner 2026-12-07) |
-| r35 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-sol | medium | S or M at effort 1-2 (owner 2026-12-07); Codex sandbox cannot bind Unix sockets, so rerun socket-test packages outside it |
-| r36 | Implementer | whole slice, not a sliver, effort 3, size S | Codex | OpenAI | gpt-6.1-sol | medium | S/3 (owner 2026-12-07) |
-| r37 | Implementer | whole slice, not a sliver, effort 3, size M | Codex | OpenAI | gpt-6.1-sol | high | M/3 (owner 2026-12-07) |
-| r38 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Codex | OpenAI | gpt-6.1-sol | medium | L at effort 1-2 (owner 2026-12-07) |
-| r39 | Implementer | whole slice, not a sliver, effort 3, size L | Codex | OpenAI | gpt-6.1-sol | high | L/3 (owner 2026-12-07) |
-| r40 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-07) |
-| r41 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-07) |
-| r42 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice; no high rows (owner 2026-12-07) |
-| r18 | Reviewer | every slice | Claude Code | Claude | sonnet | medium | Spec check row (sonnet medium, owner 2026-12-07) |
-| r43 | Gate | every slice | Claude Code | Claude | opus | low | - |
-| r44 | Gate | every slice | Codex | OpenAI | gpt-6.1-sol | medium | fallback (owner 2026-12-07) |
-| r45 | Architect | size L | Claude Code | Claude | opus | high | size L only |
-| r46 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session the owner talks to orchestrates; ork's engine spawns roles itself; the owner may change its model (owner 2026-12-07) |
+| r25 | Implementer | sliver | Claude Code | Claude | haiku | high | 1st choice; 2 gate fails: sonnet high (owner 2026-12-14) |
+| r23 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | 2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14) |
+| r24 | Implementer | sliver | codex-local | Local | qwen3.6-35b-a3b | low | local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14) |
+| r26 | Implementer | sliver | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
+| r29 | Implementer | split part | Claude Code | Claude | haiku | high | 1st choice; 2 gate fails: sonnet high (owner 2026-12-14) |
+| r27 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | high | 2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14) |
+| r28 | Implementer | split part | codex-local | Local | qwen3.6-35b-a3b | low | local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14) |
+| r30 | Implementer | split part | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
+| r47 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | 1st choice for a well-specified slice; 2 gate fails: next cloud row (owner 2026-12-14) |
+| r31 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | codex-local | Local | qwen3.6-35b-a3b | low | local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14) |
+| r32 | Implementer | well specified, whole slice, not a sliver, effort 1, size M | codex-local | Local | qwen3.6-35b-a3b | low | local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14) |
+| r34 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-terra | high | S or M, effort 1-2; ahead of sol (owner 2026-12-14) |
+| r35 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-sol | medium | S/M, effort 1-2; after terra; Codex sandbox cannot bind Unix sockets, rerun socket tests outside it (owner 2026-12-14) |
+| r36 | Implementer | whole slice, not a sliver, effort 3, size S | Codex | OpenAI | gpt-6.1-sol | medium | S, effort 3 (owner 2026-12-14) |
+| r37 | Implementer | whole slice, not a sliver, effort 3, size M | Codex | OpenAI | gpt-6.1-sol | high | M, effort 3 (owner 2026-12-14) |
+| r38 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Codex | OpenAI | gpt-6.1-sol | medium | L, effort 1-2 (owner 2026-12-14) |
+| r39 | Implementer | whole slice, not a sliver, effort 3, size L | Codex | OpenAI | gpt-6.1-sol | high | L, effort 3 (owner 2026-12-14) |
+| r40 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-14) |
+| r41 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-14) |
+| r42 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice (owner 2026-12-14) |
+| r18 | Reviewer | every slice | Claude Code | Claude | sonnet | medium | spec check (u10); not a reviewer fallback (owner 2026-12-14) |
+| r43 | Gate | every slice | Claude Code | Claude | opus | low | 1st choice (owner 2026-12-14) |
+| r44 | Gate | every slice | Codex | OpenAI | gpt-6.1-sol | medium | fallback (owner 2026-12-14) |
+| r45 | Architect | size L | Claude Code | Claude | opus | high | size L only (owner 2026-12-14) |
+| r46 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session; ork spawns roles itself (owner 2026-12-14) |
 
 ## Rules
 
-- u10: The spec check before a wave runs the Spec check row (r18): one read-only pass over every ticked slice, answered in one sitting. It is a reviewer row that no lineup uses.
 - u1: A reviewer never wrote code in the slice it reviews.
 - u3: Roles on the orchestrator's own agent run as subagents; a role on another agent runs headless in the slice worktree with the same brief.
 - u4: "well specified" means the slice names its files, failing tests, implementation steps and checks, and needs no open owner decision.
 - u5: Split a slice only into parts with disjoint files and their own tests; a slice too big for one implementer is two slices or a slivered slice.
+- u10: The spec check before a wave runs the Spec check row (r18): one read-only pass over every ticked slice, answered in one sitting. It is a reviewer row that no lineup uses.
 - u11: Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Sliver when eligible; a whole-slice row (haiku first) may take a well-specified slice whole (owner 2026-12-14). Whole-slice rows apply when slivering is impossible or not chosen.
 - u12: Slivers share the parent's worktree and branch, run one after another, and land once (record 124); `ork run PARENT --slivers` runs the chain.
 - u13: Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to terra medium to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed).
