@@ -82,7 +82,7 @@
 | 49 | S130 | Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash |  | - |  |  | — |
 | 50 | [S131](slices/S131.md) | parity drift: accept check --summary (S124) so CI drift-check passes |  | - |  |  | done |
 | 51 | [S132](slices/S132.md) | parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes | S | 1 |  |  | done |
-| 52 | S133 | Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary | S | - |  |  | — |
+| 52 | [S133](slices/S133.md) | Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary | S | - |  |  | — |
 
 ---
 

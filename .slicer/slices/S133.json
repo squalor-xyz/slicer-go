@@ -1,0 +1,39 @@
+{
+  "id": "S133",
+  "title": "Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner request (Jon, 2026-12-14): look into efficiency improvements for slicer-go. Profile-guided optimization (Go 1.21+) typically gains a few percent up to about 10-15%: collect a CPU profile from representative commands (check, plan-parallel, show), commit it as default.pgo in the main package, and measure the difference. Also note any other build-time or hot-path wins the profile shows."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

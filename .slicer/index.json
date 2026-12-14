@@ -7404,7 +7404,7 @@
       "title": "Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary",
       "short_title": "Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
