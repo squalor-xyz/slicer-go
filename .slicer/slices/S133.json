@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `cmd/slicer/bench_test.go` (new)\n- `cmd/slicer/default.pgo` (new, only if the measured gain below holds)\n- `RELEASING.md`"
     },
     {
       "heading": "Failing tests",
@@ -24,15 +24,15 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `cmd/slicer/bench_test.go`: `BenchmarkCommands(b *testing.B)`. Read the env var `SLICER_BENCH_ROOT`, a project directory that holds `.slicer/`; when it is unset, `b.Skip` with a message naming it. Copy that `.slicer/` into `b.TempDir()` once with `os.CopyFS` (stdlib, Go 1.23+), so the source is never written. Then run one sub-benchmark per command with `b.Run`, each calling `cli.Run(append(args, \"--root\", dir), io.Discard, io.Discard)` per iteration and `b.Fatalf` when the exit code is neither 0 nor 2 (2 is the documented \"nothing eligible\" exit of `next` and `plan-parallel`, `docs/commands.md`; on ork's roadmap on 2026-12-14 `plan-parallel` exits 2): `check`; `plan-parallel --json`; `list --json --lean`; `status --json --lean`; `next --ready --json --lean`; `relay-roles show`. Standard library only.\n2. Baseline, without PGO (run from the module root; `SLICER_BENCH_ROOT=/home/jon/code/squalor-xyz/ork`, the largest local roadmap):\n   `SLICER_BENCH_ROOT=/home/jon/code/squalor-xyz/ork go test ./cmd/slicer -run '^$' -bench BenchmarkCommands -count 10 -pgo off`\n   Keep the output.\n3. Collect the profile: `SLICER_BENCH_ROOT=/home/jon/code/squalor-xyz/ork go test ./cmd/slicer -run '^$' -bench BenchmarkCommands -benchtime 20x -pgo off -cpuprofile cmd/slicer/default.pgo`. Delete the `slicer.test` binary that `go test` leaves in the module root; never commit it.\n4. Measure with the profile: the command of step 2 with `-pgo auto` in place of `-pgo off` (`auto` picks `cmd/slicer/default.pgo` for the main package). Also compare binary size with and without the profile: `go build -pgo off -o slicer.nopgo ./cmd/slicer` and `go build -o slicer.pgo ./cmd/slicer`, compare with `ls -l`, then delete both.\n5. Decide by the rule, not by judgment: keep `cmd/slicer/default.pgo` only if, comparing the median ns/op of the 10 runs per sub-benchmark, the sum over all sub-benchmarks is at least 3% lower with the profile and no sub-benchmark is more than 2% slower. Otherwise delete `cmd/slicer/default.pgo`. benchstat is not a project tool; compute the medians from the raw output (do not install anything).\n6. From the profile, list the top 10 functions by cumulative time: `go tool pprof -top -cum cmd/slicer/default.pgo` (before deleting it, if it is not kept). Change no non-test code for them in this slice.\n7. `RELEASING.md`: add a section `## Profile-guided optimization` after `## Try a build locally`: what `BenchmarkCommands` measures and the env var, the commands of steps 2-4, and either \"`cmd/slicer/default.pgo` is applied by `go build` automatically (`-pgo=auto`); refresh it with the step 3 command when the hot path changes\" (adopted) or \"measured on DATE: X% change, below the 3% bar; no profile is committed\" (not adopted). The release workflow needs no change, since it builds `./cmd/slicer` with the default `-pgo=auto`.\n8. Record the findings: `slicer note S133 --text \"PGO: baseline sum N ns, with profile M ns (X%); binary A -> B bytes; adopted|not adopted; top hot paths: ...\"` with the real numbers and the top functions of step 6. A hot path that looks worth its own slice is named in that note for the owner to file; do not file it."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: BenchmarkCommands runs the six read commands in process (exit 0 or 2 accepted) against a copy of the SLICER_BENCH_ROOT project and skips when that variable is unset; RELEASING.md documents the recipe and the outcome; cmd/slicer/default.pgo is committed only when the step 5 rule held; a note on S133 records the measured numbers, binary sizes, the decision and the top hot paths.\n\n- `go test ./cmd/slicer -run '^$' -bench BenchmarkCommands -benchtime 1x` passes (the benchmark skips without the env var).\n- `SLICER_BENCH_ROOT=/home/jon/code/squalor-xyz/ork go test ./cmd/slicer -run '^$' -bench BenchmarkCommands -benchtime 1x` passes.\n- `go build ./cmd/slicer` succeeds.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing.\n- `slicer show S133 --root .` shows the findings note with the measured numbers."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S133: benchmark the read commands and evaluate PGO` (name `default.pgo` in the message if it is kept). Do not commit `slicer.test` or the comparison binaries."
     }
   ],
   "notes": []
