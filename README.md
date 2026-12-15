@@ -30,8 +30,9 @@ see [RELEASING.md](RELEASING.md).
 slicer-go is a port of the Python [slicer](https://github.com/squalor-xyz/slicer)
 (`pip install squalor-slicer`). It matches the Python slicer's text, JSON, error
 codes and file bytes, and the [parity harness](parity/README.md) compares the two
-byte for byte. A release's version number is the Python slicer version it was
-checked against. Some Python commands and options are not ported; see
+byte for byte. The comparison is against Python slicer 1.24.0; slicer-go
+releases have their own version numbers, starting at 1.25.0. Some Python
+commands and options are not ported; see
 [the differences](docs/commands.md#differences-from-the-python-slicer).
 
 ## Build from source

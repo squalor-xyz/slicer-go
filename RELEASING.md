@@ -1,9 +1,9 @@
 # Releasing
 
 A release is a version tag `vX.Y.Z`. The tag's version is the version stamped
-into the binary, and it matches the Python slicer version that the parity
-sign-off compared against (`slicer.__version__` in the Python repository's
-`src/slicer/__init__.py`). Tagging, creating the GitHub Release and uploading
+into the binary. Versions are slicer-go's own, starting at 1.25.0: parity is
+pinned to Python slicer 1.24.0, and a Python wrapper release takes the version
+of the Go binary it bundles. Tagging, creating the GitHub Release and uploading
 its files are owner actions. The build workflow only builds artifacts; publishing
 the GitHub Release also starts the Python repo's publish (see below).
 
