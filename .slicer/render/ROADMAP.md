@@ -83,7 +83,7 @@
 | 50 | [S131](slices/S131.md) | parity drift: accept check --summary (S124) so CI drift-check passes |  | - |  |  | done |
 | 51 | [S132](slices/S132.md) | parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes | S | 1 |  |  | done |
 | 52 | [S133](slices/S133.md) | Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary | S | - |  |  | — |
-| 53 | [S134](slices/S134.md) | Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix) |  | - |  |  | — |
+| 53 | [S134](slices/S134.md) | Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix) |  | 1 |  |  | — |
 
 ---
 

@@ -1566,3 +1566,4 @@
 {"when": "2026-12-15T04:47:15Z", "item": "S134", "action": "add", "from": "", "to": "open", "note": "Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix)"}
 {"when": "2026-12-15T04:47:15Z", "item": "S134", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-15T04:47:15Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T04:49:11Z", "item": "S134", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→1"}
