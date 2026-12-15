@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 134,
+  "next_id": 135,
   "preamble": "",
   "passes": [],
   "items": [
@@ -7410,6 +7410,34 @@
       "claim": null,
       "fields": {
         "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S134",
+      "title": "Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix)",
+      "short_title": "Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
         "flags": [],
         "trees": [],
         "trees_literal": false,

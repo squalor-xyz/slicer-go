@@ -1563,3 +1563,6 @@
 {"when": "2026-12-14T21:03:14Z", "item": "relay-roles.u4", "action": "relay-roles", "from": "4", "to": "3", "note": "rule-move"}
 {"when": "2026-12-14T21:03:14Z", "item": "relay-roles.u5", "action": "relay-roles", "from": "5", "to": "4", "note": "rule-move"}
 {"when": "2026-12-14T21:03:20Z", "item": "relay-roles.r18", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-15T04:47:15Z", "item": "S134", "action": "add", "from": "", "to": "open", "note": "Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix)"}
+{"when": "2026-12-15T04:47:15Z", "item": "S134", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:47:15Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Why"}
