@@ -76,3 +76,46 @@ go build -trimpath -ldflags "-X github.com/squalor-xyz/slicer-go/internal/cli.Ve
 ```
 
 Without the `-ldflags` option the binary prints `slicer 0.0.0-dev`.
+
+## Profile-guided optimization
+
+`BenchmarkCommands` (`cmd/slicer/bench_test.go`) runs six read commands in
+process: `check`, `plan-parallel --json`, `list --json --lean`,
+`status --json --lean`, `next --ready --json --lean` and `relay-roles show`.
+It runs them against a copy of the `.slicer/` directory of the project named
+by the `SLICER_BENCH_ROOT` environment variable, so that project is never
+written. Exit status 2 is accepted; the benchmark skips when the variable is
+unset. Run every command below from the module root, with `SLICER_BENCH_ROOT`
+set to a project directory, for example `/path/to/project`.
+
+1. Baseline without a profile, 10 runs for the median:
+
+   ```sh
+   SLICER_BENCH_ROOT=/path/to/project go test ./cmd/slicer -run '^$' -bench BenchmarkCommands -count 10 -pgo off
+   ```
+
+2. Collect the profile into `cmd/slicer/default.pgo`:
+
+   ```sh
+   SLICER_BENCH_ROOT=/path/to/project go test ./cmd/slicer -run '^$' -bench BenchmarkCommands -benchtime 20x -pgo off -cpuprofile cmd/slicer/default.pgo
+   ```
+
+   `go test` leaves a `slicer.test` binary in the module root; delete it and
+   never commit it.
+
+3. Measure with the profile: the command of step 1 with `-pgo auto` in place
+   of `-pgo off`. Compare the binary size with and without the profile:
+
+   ```sh
+   go build -pgo off -o slicer.nopgo ./cmd/slicer
+   go build -o slicer.pgo ./cmd/slicer
+   ls -l slicer.nopgo slicer.pgo
+   ```
+
+   Delete both binaries afterwards.
+
+The profile is kept only if the sum of the median ns/op over the six
+sub-benchmarks is at least 3% lower with the profile and no sub-benchmark is
+more than 2% slower.
+
+Outcome: not adopted. Measured on 2026-12-15 on the ork roadmap, 10 runs per sub-benchmark: the sum of the median ns/op was 4.65% higher with the profile (829 ms without, 867 ms with), so it misses the 3% bar; `plan-parallel` was 28.11% slower and `next` 26.24% slower, both over the 2% limit; the binary grew from 12171042 to 12362211 bytes (+1.57%). Run-to-run swings of 13-30% were seen. No profile is committed.

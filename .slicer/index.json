@@ -7403,10 +7403,95 @@
       "id": "S133",
       "title": "Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary",
       "short_title": "Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "169deb61-7b62-4ff4-8950-b3de440f5f07",
+          "kind": "",
+          "text": "**2026-12-15** — Review FAIL: Diff under review: the S133 worktree against `5960efd33c958f28a6954eaa2aa90079f59f32d89ce1a64aa1e3b2bb3dab7f1e` (`RELEASING.md` and the new `cmd/slicer/bench_test.go`). - **Earlier blockers resolved: not met.** The round 1 `[fix]` is still open. `RELEASING.md:121` still reads \"Outcome: not yet measured. No profile is committed.\", and `slicer show S133 --json --lean --root .` shows no findings note. The implementer confirms the finding and reports it blocked by the sandbox. - **No `[fix]` finding: not met.** One remains, below. - **No blocker owner finding: met.** The owner answered option 2 (a...",
+          "created_at": "2026-12-15T12:29:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "60eefa91-4fc1-4515-99a4-d7a128e2087d",
+          "kind": "",
+          "text": "**2026-12-15** — Review FAIL: Diff under review: the S133 worktree against `5960efd33c958f28a6954eaa2aa90079f59f32d89ce1a64aa1e3b2bb3dab7f1e` (`RELEASING.md` and the new `cmd/slicer/bench_test.go`). Both files read the same as in gate round 2. - **Earlier blockers resolved: not met.** `RELEASING.md:121` still reads \"Outcome: not yet measured. No profile is committed.\" The only note on S133 is the round 2 gate failure, so the measured findings are still missing. The implementer confirms this and reports it blocked. - **No `[fix]` finding: not met.** The same one remains, below. - **No blocker owner finding: met.** The owner...",
+          "created_at": "2026-12-15T12:34:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "79c84098-7f27-499e-bad3-8232d458f4c1",
+          "kind": "",
+          "text": "**2026-12-15** — Review FAIL: Diff under review: the S133 worktree against `5960efd33c958f28a6954eaa2aa90079f59f32d89ce1a64aa1e3b2bb3dab7f1e` (`RELEASING.md` and the new `cmd/slicer/bench_test.go`). Both files read the same as in gate rounds 2 and 3. - **Earlier blockers resolved: not met.** `RELEASING.md:121` still reads \"Outcome: not yet measured. No profile is committed.\" S133 has only the two gate-failure notes, with no measured findings. The implementer confirms this and reports it blocked. - **No `[fix]` finding: not met.** The same one remains, below. - **No blocker owner finding: met.** The owner's answer (option 2...",
+          "created_at": "2026-12-15T12:37:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f680fb67-e384-445d-85f7-1c605a988dc8",
+          "kind": "",
+          "text": "**2026-12-15** — Review FAIL: Diff under review: the S133 worktree against `5960efd33c958f28a6954eaa2aa90079f59f32d89ce1a64aa1e3b2bb3dab7f1e` (`RELEASING.md` and the new `cmd/slicer/bench_test.go`). No fix round has run since my last report, so the owner's measurements are not in the tree yet. - **Earlier blockers resolved: not met.** The owner's answer settles the question of how to measure, and that blocker is dropped. The documentation defect remains: `RELEASING.md:121` still reads \"Outcome: not yet measured. No profile is committed.\" - **No `[fix]` finding: not met.** One remains, below. It is now a one-line edit with ...",
+          "created_at": "2026-12-15T13:11:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "23ad9efb-b29a-4911-b2ed-aba445f0d4c1",
+          "kind": "",
+          "text": "**2026-12-15** — PGO: baseline sum 828577513 ns, with profile 867132864 ns (+4.65%); binary 12171042 -> 12362211 bytes (+1.57%); not adopted (rule needs 3% lower, no sub-benchmark more than 2% slower; plan-parallel +28.11%, next +26.24%); noise is high (swings of 13-30% both ways, 10 runs per sub-benchmark on ork roadmap, measured 2026-12-15); top hot paths by cumulative time: graph.Pending 51.1%, graph.BlockedBy 51.1%, graph.lookup 46.7% (mapassign_faststr 37.3%), queries.rankedPool 35.5%. graph.lookup looks worth its own slice; not filed.",
+          "created_at": "2026-12-15T13:53:07Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "46d88378-753f-41d1-b796-d40c202cd3fa",
+          "kind": "",
+          "text": "**2026-12-15** — PGO was measured outside the sandbox and is not adopted (sum of medians +4.65% with the profile, rule fails); RELEASING.md records the outcome, no default.pgo is committed, and the findings note is recorded on S133.",
+          "created_at": "2026-12-15T13:57:53Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -7424,7 +7509,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
