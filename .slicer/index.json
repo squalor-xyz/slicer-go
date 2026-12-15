@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 135,
+  "next_id": 136,
   "preamble": "",
   "passes": [],
   "items": [
@@ -7452,6 +7452,34 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S135",
+      "title": "Hot path: graph.lookup rebuilds a map on every BlockedBy call (51% of CPU in S133's profile); build it once",
+      "short_title": "Hot path: graph.lookup rebuilds a map on every BlockedBy call (51% of CPU in S133's profile); build it once",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

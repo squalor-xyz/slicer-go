@@ -1,0 +1,39 @@
+{
+  "id": "S135",
+  "title": "Hot path: graph.lookup rebuilds a map on every BlockedBy call (51% of CPU in S133's profile); build it once",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S133's PGO profile (2026-12-15, ork's .slicer, 20x run) shows graph.Pending -> graph.BlockedBy -> graph.lookup at ~51% of CPU, with runtime.mapassign_faststr at 37% cumulative under lookup: it appears to build a map on every call. queries.rankedPool is ~35%. Build the lookup map once per graph (or per command) and measure with S133's BenchmarkCommands. Raw profile output: ork/.scratch/s133-measure/prof.txt."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
