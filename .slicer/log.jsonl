@@ -1584,3 +1584,15 @@
 {"when": "2026-12-15T13:53:07Z", "item": "S133", "action": "note", "from": "", "to": "", "note": "PGO: baseline sum 828577513 ns, with profile 867132864 ns (+", "by": "Jon Robbins"}
 {"when": "2026-12-15T13:57:53Z", "item": "S133", "action": "note", "from": "", "to": "", "note": "PGO was measured outside the sandbox and is not adopted (sum", "by": "Jon Robbins"}
 {"when": "2026-12-15T13:57:53Z", "item": "S133", "action": "status", "from": "started", "to": "done", "note": "PGO was measured outside the sandbox and is not adopted (sum of medians +4.65% with the profile, rule fails); RELEASING.md records the outcome, no default.pgo is committed, and the findings note is recorded on S133.", "by": "Jon Robbins"}
+{"when": "2026-12-15T12:22:28Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T12:22:28Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T12:22:28Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-15T12:22:28Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T12:22:28Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T12:22:28Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-15T12:22:38Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T12:22:38Z", "item": "S134", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T12:23:04Z", "item": "S134", "action": "set", "from": "", "to": "", "note": "size -→M; effort 1→2"}
+{"when": "2026-12-15T13:10:57Z", "item": "S135", "action": "add", "from": "", "to": "open", "note": "Hot path: graph.lookup rebuilds a map on every BlockedBy call (51% of CPU in S133's profile); build it once"}
+{"when": "2026-12-15T13:10:57Z", "item": "S135", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T13:10:57Z", "item": "S135", "action": "edit", "from": "", "to": "", "note": "Why"}
