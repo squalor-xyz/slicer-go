@@ -7516,14 +7516,11 @@
       "id": "S134",
       "title": "Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix)",
       "short_title": "Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix)",
-      "status": "started",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
-      "claim": {
-        "owner": "Jon Robbins",
-        "at": "2026-12-16T18:31:56Z"
-      },
+      "claim": null,
       "fields": {
         "size": "M",
         "flags": [],

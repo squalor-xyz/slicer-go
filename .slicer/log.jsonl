@@ -1626,3 +1626,4 @@
 {"when": "2026-12-16T19:49:00Z", "item": "S139", "action": "add", "from": "", "to": "open", "note": "Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python)"}
 {"when": "2026-12-16T19:49:00Z", "item": "S139", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-16T19:49:00Z", "item": "S139", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T19:49:21Z", "item": "S134", "action": "status", "from": "started", "to": "done", "note": "Landed 2026-12-16 in both repos: the default role matrix has 16 rows and 11 rules, haiku first and no Grok, byte-identical in slicer-go and the Python slicer (Python commit 7db3cc67). Gate PASS; full Go, parity and Python suites green on the merged code. Follow-up: S139.", "by": "Jon Robbins"}
