@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 137,
+  "next_id": 139,
   "preamble": "",
   "passes": [],
   "items": [
@@ -7623,6 +7623,92 @@
         "urgency": 3,
         "effort": 2,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S137",
+      "title": "CI failed: CI on a99a42c",
+      "short_title": "CI failed: CI on a99a42c",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "04ea923e-dc2c-497e-ab9f-b74e252a7c1a",
+          "kind": "",
+          "text": "**2026-12-16** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/49839973205 failed on a99a42c9c5e41df426313532bea36cd0d17d5fac0cab8d6e32292e79257b87e0.\n\n```\n\n```",
+          "created_at": "2026-12-16T16:14:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-49839973205",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S138",
+      "title": "CI failed: CI on ea12c49",
+      "short_title": "CI failed: CI on ea12c49",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "2f61b6dd-884d-4fe8-b2d0-429fe2eb65b4",
+          "kind": "",
+          "text": "**2026-12-16** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/49840953610 failed on ea12c496393a6bcb3db8f4686f6d05611d125e394c989cd57b04703cc25f435b.\n\n```\n\n```",
+          "created_at": "2026-12-16T16:19:14Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-49840953610",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],

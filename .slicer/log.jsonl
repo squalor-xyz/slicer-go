@@ -1616,3 +1616,7 @@
 {"when": "2026-12-16T16:02:58Z", "item": "S135", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-16T16:03:49Z", "item": "S135", "action": "note", "from": "", "to": "", "note": "BlockedBy and Pending take a graph.Lookup built once per loo", "by": "Jon Robbins"}
 {"when": "2026-12-16T16:03:49Z", "item": "S135", "action": "status", "from": "started", "to": "done", "note": "BlockedBy and Pending take a graph.Lookup built once per loop by NewLookup; both new tests and the full suite pass (1194 passed); the benchmark is no longer a Check row, per the owner's answer, and its before and after medians are not yet recorded because the sandbox cannot set SLICER_BENCH_ROOT.", "by": "Jon Robbins"}
+{"when": "2026-12-16T16:14:54Z", "item": "S137", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on a99a42c"}
+{"when": "2026-12-16T16:14:54Z", "item": "S137", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}
+{"when": "2026-12-16T16:19:14Z", "item": "S138", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on ea12c49"}
+{"when": "2026-12-16T16:19:14Z", "item": "S138", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}
