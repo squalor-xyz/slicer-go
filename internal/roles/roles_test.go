@@ -140,13 +140,18 @@ func TestWhen_Describe(t *testing.T) {
 // replaced matrix never issues an id twice.
 func TestSkeleton_Numbering(t *testing.T) {
 	m := Skeleton(3, 2)
-	if len(m.Rows) != 20 || len(m.Rules) != 9 || m.NextRow != 23 || m.NextRule != 11 || m.Version != Version {
+	if len(m.Rows) != 16 || len(m.Rules) != 11 || m.NextRow != 19 || m.NextRule != 13 || m.Version != Version {
 		t.Fatalf("Skeleton(3, 2): %d rows, %d rules, next %d/%d, version %d", len(m.Rows), len(m.Rules),
 			m.NextRow, m.NextRule, m.Version)
 	}
-	if m.Rows[0].ID != "r11" || m.Rows[len(m.Rows)-1].ID != "r13" || m.Rules[0].ID != "u2" || m.Rules[8].ID != "u10" {
+	if m.Rows[0].ID != "r3" || m.Rows[len(m.Rows)-1].ID != "r18" || m.Rules[0].ID != "u2" || m.Rules[10].ID != "u12" {
 		t.Errorf("ids: first row %s, last row %s, rules %s..%s", m.Rows[0].ID, m.Rows[len(m.Rows)-1].ID,
-			m.Rules[0].ID, m.Rules[8].ID)
+			m.Rules[0].ID, m.Rules[10].ID)
+	}
+	for _, r := range Skeleton(1, 1).Rows {
+		if r.Agent == "Grok" || r.Vendor == "xAI" || strings.HasPrefix(r.Model, "grok") {
+			t.Errorf("row %s is a Grok row: %+v", r.ID, r)
+		}
 	}
 	if got := Revision(Skeleton(1, 1)); got != Revision(Skeleton(1, 1)) || got == Revision(m) || len(got) != 12 {
 		t.Errorf("Revision = %q", got)
@@ -166,8 +171,8 @@ func lineup(picks []Pick) string {
 func TestResolve(t *testing.T) {
 	m := Skeleton(1, 1)
 	item := &model.Item{ID: "S01", Size: jsonio.String("S"), Effort: intp(1), Importance: 2, Urgency: 2}
-	prefer := " claude CODE "
-	sel, err := ParseSelectors([]string{" reviewer = r18 "})
+	prefer := " codeX "
+	sel, err := ParseSelectors([]string{" reviewer = r11 "})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -175,23 +180,22 @@ func TestResolve(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "implementer  r1  Claude Code  Claude  haiku  xhigh  [preferred_agent]\n" +
-		"  alternative  r9  Codex  OpenAI  gpt-6.1-sol  medium\n" +
-		"  alternative  r13  Codex  OpenAI  gpt-6.1-terra  high\n" +
-		"  alternative  r3  Claude Code  Claude  sonnet  high\n" +
-		"reviewer  r18  Grok  xAI  grok-4.7  medium  [override]\n" +
-		"  alternative  r5  Claude Code  Claude  opus  medium\n" +
-		"gate  r6  Claude Code  Claude  opus  medium  [preferred_agent]\n" +
-		"  alternative  r19  Grok  xAI  grok-4.7  medium\n" +
+	want := "implementer  r8  Codex  OpenAI  gpt-6.1-terra  high  [preferred_agent]\n" +
+		"  alternative  r7  Claude Code  Claude  haiku  high\n" +
+		"  alternative  r9  Claude Code  Claude  sonnet  high\n" +
+		"reviewer  r11  Claude Code  Claude  opus  medium  [override]\n" +
+		"  alternative  r10  Claude Code  Claude  opus  medium\n" +
+		"  alternative  r12  Claude Code  Claude  sonnet  medium\n" +
+		"gate  r13  Claude Code  Claude  opus  medium  [matrix_order]\n" +
 		"architect  (no matching row)\n" +
-		"orchestrator  r10  Claude Code  Claude  opus  high  [preferred_agent]\n" +
-		"  alternative  r11  Codex  OpenAI  gpt-6.1-sol  high"
+		"orchestrator  r16  Codex  OpenAI  gpt-6.1-sol  high  [preferred_agent]\n" +
+		"  alternative  r15  Claude Code  Claude  opus  high"
 	if got := lineup(picks); got != want {
 		t.Errorf("lineup =\n%s\nwant\n%s", got, want)
 	}
 	nobody := "Nobody"
 	picks, err = Resolve(m, item, true, false, &nobody, nil)
-	if err != nil || picks[0].Row.ID != "r9" || picks[0].SelectedBy != "matrix_order" ||
+	if err != nil || picks[0].Row.ID != "r7" || picks[0].SelectedBy != "matrix_order" ||
 		picks[3].SelectedBy != "unmatched" {
 		t.Errorf("an agent no row names falls back to matrix order: %+v, %v", picks, err)
 	}
@@ -200,8 +204,8 @@ func TestResolve(t *testing.T) {
 		t.Errorf("blank prefer = %v", err)
 	}
 	for _, c := range []struct{ sel, message string }{
-		{"gate=r5", "row r5 has role reviewer, not gate; the gate rows that match this slice are r19, r6"},
-		{"architect=r7", "architect row r7 does not match this slice (it applies to size L); no architect row matches this slice"},
+		{"gate=r10", "row r10 has role reviewer, not gate; the gate rows that match this slice are r13"},
+		{"architect=r14", "architect row r14 does not match this slice (it applies to size L); no architect row matches this slice"},
 		{"gate=r99", "no such relay role row: r99; `slicer relay-roles show` lists them"},
 	} {
 		sel, err := ParseSelectors([]string{c.sel})
@@ -295,7 +299,7 @@ func TestReplaceSteps(t *testing.T) {
 	want.Rows = []*Row{want.Rows[2], want.Rows[0]}
 	want.Rules = want.Rules[1:2]
 	got := stepList(ReplaceSteps(m, replaceOf(t, want)))
-	if !strings.HasPrefix(got, "remove r12; remove r14; ") || !strings.Contains(got, "move r13") ||
+	if !strings.HasPrefix(got, "remove r2; remove r4; ") || !strings.Contains(got, "move r3") ||
 		!strings.Contains(got, "rule-remove u1; ") || strings.Contains(got, "rule-remove u2") || strings.Contains(got, "set ") {
 		t.Errorf("steps = %s", got)
 	}

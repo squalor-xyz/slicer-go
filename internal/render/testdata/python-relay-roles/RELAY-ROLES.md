@@ -6,26 +6,22 @@
 
 | ID | Role | When | Agent | Vendor | Model | Reasoning | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| r9 | Implementer | every slice | Codex | OpenAI | gpt-6.1-sol | medium | sol medium, any slice, split part or sliver: first choice; terra rows follow and the Claude rows are the fallback |
-| r12 | Implementer | whole slice, not a sliver, effort 2, size M | Codex | OpenAI | gpt-6.1-terra | xhigh | terra xhigh, size M at effort 2, ahead of terra high; Claude rows are the fallback |
-| r13 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-terra | high | terra high, size S or M at effort 1 or 2, after sol; Claude rows are the fallback |
-| r14 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | medium | terra medium per sliver: Haiku-class Codex model; Claude rows are the fallback |
-| r15 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | terra high per sliver: Haiku-class Codex model; Claude rows are the fallback |
-| r16 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | medium | terra medium per part of a split slice; Claude rows are the fallback |
-| r17 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | high | terra high per part of a split slice; Claude rows are the fallback |
-| r8 | Implementer | sliver | Claude Code | Claude | haiku | xhigh | per sliver; fallback when Codex is out |
-| r1 | Implementer | well specified, whole slice, effort 1, size S or M | Claude Code | Claude | haiku | xhigh | fallback when Codex is out |
-| r2 | Implementer | well specified, whole slice, effort 2, size S | Claude Code | Claude | haiku | xhigh | fallback when Codex is out |
-| r3 | Implementer | whole slice | Claude Code | Claude | sonnet | high | anything the rows above do not match; fallback when Codex is out |
-| r4 | Implementer | split part | Claude Code | Claude | haiku | xhigh | per part of a split slice; fallback when Codex is out |
-| r18 | Reviewer | every slice | Grok | xAI | grok-4.7 | medium | Grok reviewer, first choice; Claude opus (r5) is the fallback |
-| r5 | Reviewer | every slice | Claude Code | Claude | opus | medium | fallback when Grok is out |
-| r19 | Gate | every slice | Grok | xAI | grok-4.7 | medium | Grok gate, first choice; Claude opus (r6) is the fallback |
-| r6 | Gate | every slice | Claude Code | Claude | opus | medium | fallback when Grok is out |
-| r20 | Architect | size L | Grok | xAI | grok-4.7 | high | Grok architect, size L, first choice; Claude opus (r7) is the fallback |
-| r7 | Architect | size L | Claude Code | Claude | opus | high | fallback when Grok is out |
-| r10 | Orchestrator | every slice | Claude Code | Claude | opus | high | default orchestrator |
-| r11 | Orchestrator | every slice | Codex | OpenAI | gpt-6.1-sol | high | alternate orchestrator |
+| r1 | Implementer | sliver | Claude Code | Claude | haiku | high | per sliver, first choice |
+| r2 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | per sliver, second choice |
+| r3 | Implementer | sliver | Claude Code | Claude | sonnet | high | per sliver, fallback |
+| r4 | Implementer | split part | Claude Code | Claude | haiku | high | per part of a split slice, first choice |
+| r5 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | high | per part of a split slice, second choice |
+| r6 | Implementer | split part | Claude Code | Claude | sonnet | high | per part of a split slice, fallback |
+| r7 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | well-specified whole slice, first choice |
+| r8 | Implementer | whole slice, not a sliver | Codex | OpenAI | gpt-6.1-terra | high | whole slice, second choice |
+| r9 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | whole slice, fallback |
+| r10 | Reviewer | every slice | Claude Code | Claude | opus | medium | reviewer, every slice |
+| r11 | Reviewer | every slice | Claude Code | Claude | opus | medium | UI pass, only for a slice that touches the UI (u10) |
+| r12 | Reviewer | every slice | Claude Code | Claude | sonnet | medium | spec check (u11); not a reviewer fallback |
+| r13 | Gate | every slice | Claude Code | Claude | opus | medium | gate, every slice |
+| r14 | Architect | size L | Claude Code | Claude | opus | high | size L only |
+| r15 | Orchestrator | every slice | Claude Code | Claude | opus | high | default orchestrator |
+| r16 | Orchestrator | every slice | Codex | OpenAI | gpt-6.1-sol | high | alternate orchestrator |
 
 ## Rules
 
@@ -36,5 +32,7 @@
 - u5: Split a slice only into parts with disjoint files and their own tests; a slice too big for one implementer is two slices or a slivered slice.
 - u6: Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3.
 - u7: Slivers with disjoint files and their own tests may run in parallel, at most 3 at once; the rest run in order.
-- u8: A sliver that fails its gate twice, or whose diff falls short of the orchestrator's check, moves to the next model up (haiku to sonnet high).
+- u8: A sliver, split part or whole slice that fails its gate twice, or whose diff falls short of the orchestrator's check, moves to the next implementer row that matches it (haiku high, then terra high, then sonnet high); it never moves down.
 - u9: A row whose agent is not installed is skipped; the role takes its next matching row.
+- u10: A slice that touches the project's user interface (its UI code, its UI documentation, or the golden views of either) also runs the UI pass row as its own role, in parallel with the reviewer and not instead of it. The UI pass edits nothing; it sends suggested design edits to the orchestrator for the implementer, and the gate still decides.
+- u11: The spec check before a slice or a wave runs the spec-check row: one read-only pass over each slice's spec. The UI-pass and spec-check rows are reviewer rows with notes, never a fallback of the reviewer or the gate; u1 does not bind the spec check, which writes no code.

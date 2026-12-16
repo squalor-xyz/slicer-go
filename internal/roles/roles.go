@@ -399,12 +399,17 @@ func RenderMarkdown(m *Matrix, level int) string {
 func yes() *bool { b := true; return &b }
 func no() *bool  { b := false; return &b }
 
-// Skeleton is the example matrix `relay-roles init` writes: Codex sol first
-// for every slice, Codex terra for small, low-effort work, the Claude rows
-// as the fallback; Grok first for reviewer, gate and architect (size L only)
-// with Claude opus after it; the Claude orchestrator with Codex as the
-// alternate. Rows and rules are numbered from firstRow and firstRule, so a
-// replaced matrix never hands an issued id out again.
+// Skeleton is the example matrix `relay-roles init` writes: the default lineup, with no Grok
+// row. Implementers come in three kinds of row: slivers (r1-r3), parts of a split slice (r4-r6)
+// and whole slices (r7-r9). Each kind runs Claude haiku high first, then Codex terra high, then
+// Claude sonnet high as the fallback. For a whole slice, haiku (r7) runs first only when the
+// slice is well specified; otherwise terra (r8) leads. Reviewer: Claude opus medium for every
+// slice (r10), the UI pass (r11) for a slice that touches the UI, and the spec check on sonnet
+// medium (r12). Gate: Claude opus medium (r13). Architect: Claude opus high, size L only (r14).
+// Orchestrator: Claude opus high (r15), with Codex sol as the alternate (r16). Nothing here
+// assumes a vendor is installed: every row is written, and rule u9 sends a role to its next
+// matching row when a row's agent is missing. Rows and rules are numbered from firstRow and
+// firstRule, so a replaced matrix never hands an id out again.
 func Skeleton(firstRow, firstRule int) *Matrix {
 	row := func(n int, role, model, reasoning string, when When, note, agent, vendor string) *Row {
 		return &Row{ID: "r" + strconv.Itoa(firstRow+n-1), Role: role, When: when, Agent: agent, Vendor: vendor,
@@ -416,45 +421,24 @@ func Skeleton(firstRow, firstRule int) *Matrix {
 	terra := func(n int, reasoning string, when When, note string) *Row {
 		return row(n, "implementer", "gpt-6.1-terra", reasoning, when, note, "Codex", "OpenAI")
 	}
-	grok := func(n int, role, reasoning, note string, when When) *Row {
-		return row(n, role, "grok-4.7", reasoning, when, note, "Grok", "xAI")
-	}
 	rows := []*Row{
-		row(9, "implementer", "gpt-6.1-sol", "medium", When{},
-			"sol medium, any slice, split part or sliver: first choice; terra rows follow "+
-				"and the Claude rows are the fallback", "Codex", "OpenAI"),
-		terra(12, "xhigh", When{Size: []string{"M"}, Effort: []int{2}, Split: no(), Sliver: no()},
-			"terra xhigh, size M at effort 2, ahead of terra high; Claude rows are the fallback"),
-		terra(13, "high", When{Size: []string{"S", "M"}, Effort: []int{1, 2}, Split: no(), Sliver: no()},
-			"terra high, size S or M at effort 1 or 2, after sol; Claude rows are the fallback"),
-		terra(14, "medium", When{Sliver: yes()},
-			"terra medium per sliver: Haiku-class Codex model; Claude rows are the fallback"),
-		terra(15, "high", When{Sliver: yes()},
-			"terra high per sliver: Haiku-class Codex model; Claude rows are the fallback"),
-		terra(16, "medium", When{Split: yes()},
-			"terra medium per part of a split slice; Claude rows are the fallback"),
-		terra(17, "high", When{Split: yes()},
-			"terra high per part of a split slice; Claude rows are the fallback"),
-		claude(8, "implementer", "haiku", "xhigh", When{Sliver: yes()}, "per sliver; fallback when Codex is out"),
-		claude(1, "implementer", "haiku", "xhigh",
-			When{Size: []string{"S", "M"}, Effort: []int{1}, WellSpecified: yes(), Split: no()},
-			"fallback when Codex is out"),
-		claude(2, "implementer", "haiku", "xhigh",
-			When{Size: []string{"S"}, Effort: []int{2}, WellSpecified: yes(), Split: no()},
-			"fallback when Codex is out"),
-		claude(3, "implementer", "sonnet", "high", When{Split: no()},
-			"anything the rows above do not match; fallback when Codex is out"),
-		claude(4, "implementer", "haiku", "xhigh", When{Split: yes()},
-			"per part of a split slice; fallback when Codex is out"),
-		grok(18, "reviewer", "medium", "Grok reviewer, first choice; Claude opus (r5) is the fallback", When{}),
-		claude(5, "reviewer", "opus", "medium", When{}, "fallback when Grok is out"),
-		grok(19, "gate", "medium", "Grok gate, first choice; Claude opus (r6) is the fallback", When{}),
-		claude(6, "gate", "opus", "medium", When{}, "fallback when Grok is out"),
-		grok(20, "architect", "high", "Grok architect, size L, first choice; Claude opus (r7) is the fallback",
-			When{Size: []string{"L"}}),
-		claude(7, "architect", "opus", "high", When{Size: []string{"L"}}, "fallback when Grok is out"),
-		claude(10, "orchestrator", "opus", "high", When{}, "default orchestrator"),
-		row(11, "orchestrator", "gpt-6.1-sol", "high", When{}, "alternate orchestrator", "Codex", "OpenAI"),
+		claude(1, "implementer", "haiku", "high", When{Sliver: yes()}, "per sliver, first choice"),
+		terra(2, "high", When{Sliver: yes()}, "per sliver, second choice"),
+		claude(3, "implementer", "sonnet", "high", When{Sliver: yes()}, "per sliver, fallback"),
+		claude(4, "implementer", "haiku", "high", When{Split: yes()}, "per part of a split slice, first choice"),
+		terra(5, "high", When{Split: yes()}, "per part of a split slice, second choice"),
+		claude(6, "implementer", "sonnet", "high", When{Split: yes()}, "per part of a split slice, fallback"),
+		claude(7, "implementer", "haiku", "high", When{WellSpecified: yes(), Split: no(), Sliver: no()},
+			"well-specified whole slice, first choice"),
+		terra(8, "high", When{Split: no(), Sliver: no()}, "whole slice, second choice"),
+		claude(9, "implementer", "sonnet", "high", When{Split: no(), Sliver: no()}, "whole slice, fallback"),
+		claude(10, "reviewer", "opus", "medium", When{}, "reviewer, every slice"),
+		claude(11, "reviewer", "opus", "medium", When{}, "UI pass, only for a slice that touches the UI (u10)"),
+		claude(12, "reviewer", "sonnet", "medium", When{}, "spec check (u11); not a reviewer fallback"),
+		claude(13, "gate", "opus", "medium", When{}, "gate, every slice"),
+		claude(14, "architect", "opus", "high", When{Size: []string{"L"}}, "size L only"),
+		claude(15, "orchestrator", "opus", "high", When{}, "default orchestrator"),
+		row(16, "orchestrator", "gpt-6.1-sol", "high", When{}, "alternate orchestrator", "Codex", "OpenAI"),
 	}
 	texts := []string{
 		"A reviewer never wrote code in the slice it reviews.",
@@ -470,9 +454,17 @@ func Skeleton(firstRow, firstRule int) *Matrix {
 			"never at effort 3.",
 		"Slivers with disjoint files and their own tests may run in parallel, at most 3 at " +
 			"once; the rest run in order.",
-		"A sliver that fails its gate twice, or whose diff falls short of the orchestrator's " +
-			"check, moves to the next model up (haiku to sonnet high).",
+		"A sliver, split part or whole slice that fails its gate twice, or whose diff falls short of " +
+			"the orchestrator's check, moves to the next implementer row that matches it (haiku high, then " +
+			"terra high, then sonnet high); it never moves down.",
 		"A row whose agent is not installed is skipped; the role takes its next matching row.",
+		"A slice that touches the project's user interface (its UI code, its UI documentation, or the " +
+			"golden views of either) also runs the UI pass row as its own role, in parallel with the " +
+			"reviewer and not instead of it. The UI pass edits nothing; it sends suggested design edits to " +
+			"the orchestrator for the implementer, and the gate still decides.",
+		"The spec check before a slice or a wave runs the spec-check row: one read-only pass over each " +
+			"slice's spec. The UI-pass and spec-check rows are reviewer rows with notes, never a fallback of " +
+			"the reviewer or the gate; u1 does not bind the spec check, which writes no code.",
 	}
 	m := &Matrix{Rows: rows, NextRow: firstRow + len(rows), NextRule: firstRule + len(texts), Version: Version}
 	for i, text := range texts {

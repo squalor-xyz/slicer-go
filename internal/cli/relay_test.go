@@ -118,17 +118,16 @@ func TestRecommend_IgnoresEnvironment(t *testing.T) {
 		t.Setenv(name, "Codex")
 	}
 	t.Setenv("SLICER_SELECT", "implementer=r3")
-	want := "implementer  r9  Codex  OpenAI  gpt-6.1-sol  medium  [matrix_order]\n" +
-		"  alternative  r13  Codex  OpenAI  gpt-6.1-terra  high\n" +
-		"  alternative  r1  Claude Code  Claude  haiku  xhigh\n" +
-		"  alternative  r3  Claude Code  Claude  sonnet  high\n" +
-		"reviewer  r18  Grok  xAI  grok-4.7  medium  [matrix_order]\n" +
-		"  alternative  r5  Claude Code  Claude  opus  medium\n" +
-		"gate  r19  Grok  xAI  grok-4.7  medium  [matrix_order]\n" +
-		"  alternative  r6  Claude Code  Claude  opus  medium\n" +
+	want := "implementer  r7  Claude Code  Claude  haiku  high  [matrix_order]\n" +
+		"  alternative  r8  Codex  OpenAI  gpt-6.1-terra  high\n" +
+		"  alternative  r9  Claude Code  Claude  sonnet  high\n" +
+		"reviewer  r10  Claude Code  Claude  opus  medium  [matrix_order]\n" +
+		"  alternative  r11  Claude Code  Claude  opus  medium\n" +
+		"  alternative  r12  Claude Code  Claude  sonnet  medium\n" +
+		"gate  r13  Claude Code  Claude  opus  medium  [matrix_order]\n" +
 		"architect  (no matching row)\n" +
-		"orchestrator  r10  Claude Code  Claude  opus  high  [matrix_order]\n" +
-		"  alternative  r11  Codex  OpenAI  gpt-6.1-sol  high\n"
+		"orchestrator  r15  Claude Code  Claude  opus  high  [matrix_order]\n" +
+		"  alternative  r16  Codex  OpenAI  gpt-6.1-sol  high\n"
 	code, out, errOut := run(t, "relay-roles", "recommend", "S01", "--well-specified", "yes", "--split", "no", "--root", root)
 	if code != 0 || out != want || errOut != "" {
 		t.Errorf("recommend with harness variables set = %d, %q, %q; want %q", code, out, errOut, want)
@@ -155,19 +154,19 @@ func TestApply_AllOrNothing(t *testing.T) {
 		t.Fatalf("apply = %d, %q; want %q", code, out, want)
 	}
 	unchangedTree(t, root, before, "a refused change set")
-	writeFile(t, cs, `{"ops": [{"op": "rule-add", "text": "New."}, {"op": "remove", "id": "r20"}]}`)
+	writeFile(t, cs, `{"ops": [{"op": "rule-add", "text": "New."}, {"op": "remove", "id": "r16"}]}`)
 	code, out, errOut := run(t, "relay-roles", "apply", "--file", "cs.json", "--root", root)
-	if code != 0 || !strings.HasPrefix(out, "added u10\nremoved r20\nrevision ") || errOut != "" {
+	if code != 0 || !strings.HasPrefix(out, "added u12\nremoved r16\nrevision ") || errOut != "" {
 		t.Fatalf("apply = %d, %q, %q", code, out, errOut)
 	}
 	matrix := readFile(t, rolesPath(root))
-	if strings.Contains(matrix, `"id": "r20"`) || !strings.Contains(matrix, `"text": "New."`) {
+	if strings.Contains(matrix, `"id": "r16"`) || !strings.Contains(matrix, `"text": "New."`) {
 		t.Errorf("relay-roles.json after apply:\n%s", matrix)
 	}
 	h := history(t, root)
 	for _, line := range []string{
-		`"item": "relay-roles.u10", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}`,
-		`"item": "relay-roles.r20", "action": "relay-roles", "from": "", "to": "architect", "note": "remove"}`,
+		`"item": "relay-roles.u12", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}`,
+		`"item": "relay-roles.r16", "action": "relay-roles", "from": "", "to": "orchestrator", "note": "remove"}`,
 	} {
 		if !strings.Contains(h, line) {
 			t.Errorf("history = %q; want %s", h, line)
@@ -238,16 +237,16 @@ func TestRoleSet_AnyClears_RendersPythonRow(t *testing.T) {
 		"--importance", "2,3", "--urgency", "1", "--well-specified", "yes", "--split", "no", "--sliver", "no",
 		"--agent", "Codex CLI", "--vendor", "OpenAI", "--model", "m1", "--reasoning", "high",
 		"--note", "second | opinion", "--render", "--root", root)
-	if code != 0 || !strings.HasPrefix(out, "added r21  ") {
+	if code != 0 || !strings.HasPrefix(out, "added r17  ") {
 		t.Fatalf("add = %d, %q, %q", code, out, errOut)
 	}
-	code, out, errOut = run(t, "relay-roles", "set", "r21", "--model", "opus", "--effort", "any", "--sliver", "any",
+	code, out, errOut = run(t, "relay-roles", "set", "r17", "--model", "opus", "--effort", "any", "--sliver", "any",
 		"--render", "--root", root)
-	if want := "set r21  reviewer  well specified, whole slice, size S, M or XL, importance 2 or 3, urgency 1  " +
+	if want := "set r17  reviewer  well specified, whole slice, size S, M or XL, importance 2 or 3, urgency 1  " +
 		"Codex CLI  opus  high\nrendered 1 file(s)\n"; code != 0 || out != want || errOut != "" {
 		t.Fatalf("set = %d, %q, %q; want %q", code, out, errOut, want)
 	}
-	row := "| r21 | Reviewer | well specified, whole slice, size S, M or XL, importance 2 or 3, urgency 1 | " +
+	row := "| r17 | Reviewer | well specified, whole slice, size S, M or XL, importance 2 or 3, urgency 1 | " +
 		"Codex CLI | OpenAI | opus | high | second \\| opinion |\n"
 	if got := readFile(t, filepath.Join(root, store.DirName, "render", "RELAY-ROLES.md")); !strings.Contains(got, row) {
 		t.Errorf("RELAY-ROLES.md has no row %q:\n%s", row, got)
@@ -351,8 +350,8 @@ func TestInit_RelayRoles_WritesMatrix(t *testing.T) {
 		t.Fatalf("init --relay-roles = %d, %q, %q", code, out, errOut)
 	}
 	matrix := readFile(t, path)
-	if !strings.HasPrefix(matrix, "{\n  \"version\": 3,\n  \"rows\": [\n    {\n      \"id\": \"r9\",") ||
-		!strings.HasSuffix(matrix, "\"next_row\": 21,\n  \"next_rule\": 10\n}\n") {
+	if !strings.HasPrefix(matrix, "{\n  \"version\": 3,\n  \"rows\": [\n    {\n      \"id\": \"r1\",") ||
+		!strings.HasSuffix(matrix, "\"next_row\": 17,\n  \"next_rule\": 12\n}\n") {
 		t.Errorf("relay-roles.json:\n%s", matrix)
 	}
 	want, err := os.ReadFile(filepath.Join("..", "render", "testdata", "python-relay-roles", "RELAY-ROLES.md"))
