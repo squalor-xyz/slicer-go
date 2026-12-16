@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "S133's PGO profile (2026-12-15, ork's .slicer, 20x run) shows graph.Pending -> graph.BlockedBy -> graph.lookup at ~51% of CPU, with runtime.mapassign_faststr at 37% cumulative under lookup: it appears to build a map on every call. queries.rankedPool is ~35%. Build the lookup map once per graph (or per command) and measure with S133's BenchmarkCommands. Raw profile output: ork/.scratch/s133-measure/prof.txt."
+      "body": "S133's PGO profile (2026-12-15, ork's .slicer, 20x run) shows `graph.Pending` -> `graph.BlockedBy` -> `graph.lookup` at about 51% of CPU, with `runtime.mapassign_faststr` at 37% cumulative under `lookup`. The cause is that `BlockedBy` builds an id map of the whole index on every call, and the read commands and the TUI call it once per item, often in several passes. The work therefore grows with the square of the roadmap size.\n\nThe fix is the `lookup-value` choice (adj 1, `autopilot.s135-draft`): each looping caller builds a lookup value once and passes it in. Nothing is cached on the index, so nothing can go stale. Command output does not change."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/graph/graph.go`\n- `internal/graph/graph_test.go`\n- `internal/queries/rank.go`\n- `internal/queries/next.go`\n- `internal/queries/parallel.go`\n- `internal/cli/queue.go`\n- `internal/tui/panel.go`\n- `internal/tui/rows.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "Both tests go in `internal/graph/graph_test.go` and fail to compile until `NewLookup` exists and `BlockedBy` takes its result.\n\n- TestBlockedBy_DuplicateID_FirstItemAnswers: an index holds two items with id D, the first open and the second done, and an item P that depends on D. With a lookup from `NewLookup`, `BlockedBy` for P returns D, because the first item of a duplicate id answers.\n- TestBlockedBy_BuiltLookup_AllocsIndependentOfIndexSize: with the lookup and the status sets built beforehand, `testing.AllocsPerRun` of `BlockedBy` for one item gives the same count on a 10-item index as on a 1000-item index. This fails if `BlockedBy` builds the map itself again.\n\nThe existing `BlockedBy` and `Pending` tests in the same file move to the new signature with the same expected results."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Before changing any code, take the baseline from the worktree: run `go test ./cmd/slicer -run NONE -bench BenchmarkCommands -count 10 -pgo off` with `SLICER_BENCH_ROOT=../..` (the test runs in `cmd/slicer`, so this names the worktree's own roadmap). Keep the output. If a sub-benchmark fails on that roadmap, report it instead of changing the benchmark.\n2. Write the two tests in `internal/graph/graph_test.go` and move the existing `BlockedBy` and `Pending` calls to the new signature.\n3. In `internal/graph/graph.go`, replace the private `lookup` function with an exported type `Lookup` (a map from id to `*model.Item`) and a constructor `NewLookup(ix *model.Index) Lookup`. It keeps the first item of a duplicate id. `knownEdges`, `Dangling`, `Mermaid` and `WaveConflicts` use `NewLookup`.\n4. In the same file, `BlockedBy` and `Pending` take a `Lookup` argument after the index and build no map. They still take the index, which `OpenSlivers` reads. The caller must pass a lookup built from that same index; say so in the doc comment.\n5. In `internal/queries/rank.go`, `Tier` takes a `graph.Lookup` and hands it to `Pending`. `RankedOrder` keeps its signature and builds one lookup before its loop over the items.\n6. In `internal/queries/next.go`, `rankedPool` builds one lookup before its item loop and uses it for both `Pending` and the `Tier` call in the ready-first grouping. `NextBatch` builds one before its pick loop.\n7. In `internal/queries/parallel.go`, `PlanParallel` builds one lookup before the placement loop.\n8. In `internal/cli/queue.go`, `itemRows` and `blockedLegend` each build one lookup before their loop. `runDeps` builds one for the single-item branch or before its unblocked loop.\n9. In `internal/tui/rows.go`, `itemRows` builds one lookup before its loop. In `internal/tui/panel.go`, `detailLines` and `depsLines` build one for their single call.\n10. Do not store a lookup on `model.Index`, on the store state or in the TUI model (adj 1).\n11. Run the step 1 command again after the change. Compare the median ns/op of each sub-benchmark and record both sets with `slicer note S135 --text \"...\"`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance: the read commands and the TUI give the same output as before, the blocked query builds no id map of its own, and a note on S135 records the benchmark medians before and after the change.\n\n- `go -C DIR test -run TestBlockedBy_DuplicateID_FirstItemAnswers ./internal/graph`\n- `go -C DIR test -run TestBlockedBy_BuiltLookup_AllocsIndependentOfIndexSize ./internal/graph`\n- `go -C DIR test -run NONE -bench BenchmarkCommands -benchtime 1x ./cmd/slicer` passes; the benchmark skips when SLICER_BENCH_ROOT is unset.\n- `slicer show S135 --root .` shows the note with the medians before and after, with the list, next and plan-parallel sub-benchmarks lower after the change.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
