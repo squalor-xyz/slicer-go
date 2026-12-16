@@ -1621,3 +1621,5 @@
 {"when": "2026-12-16T16:19:14Z", "item": "S138", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on ea12c49"}
 {"when": "2026-12-16T16:19:14Z", "item": "S138", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}
 {"when": "2026-12-16T18:31:56Z", "item": "S134", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T19:23:23Z", "item": "S134", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T19:44:25Z", "item": "S134", "action": "release", "from": "Jon Robbins", "to": "", "note": "", "by": "Jon Robbins"}
