@@ -9,10 +9,14 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/model"
 )
 
-// lookup maps each id to its first item, as Python Index.get answers for a
-// duplicate id.
-func lookup(ix *model.Index) map[string]*model.Item {
-	out := map[string]*model.Item{}
+// Lookup maps each id to its first item, as Python Index.get answers for a
+// duplicate id. Its pointers point into the index it was built from.
+type Lookup map[string]*model.Item
+
+// NewLookup builds the Lookup of ix. A caller that loops over items builds it
+// once and passes it to BlockedBy and Pending; nothing stores it.
+func NewLookup(ix *model.Index) Lookup {
+	out := Lookup{}
 	for n := range ix.Items {
 		if _, ok := out[ix.Items[n].ID]; !ok {
 			out[ix.Items[n].ID] = &ix.Items[n]
@@ -26,7 +30,7 @@ func lookup(ix *model.Index) map[string]*model.Item {
 // earlier one's edges but keeps the first one's position, as Python's dict
 // comprehension does.
 func knownEdges(ix *model.Index) ([]string, map[string][]string) {
-	known := lookup(ix)
+	known := NewLookup(ix)
 	order := []string{}
 	edges := map[string][]string{}
 	for _, it := range ix.Items {
@@ -68,7 +72,7 @@ func Reaches(ix *model.Index, from, to string) bool {
 
 // Dangling returns (item, missing dependency) pairs, in item order.
 func Dangling(ix *model.Index) [][2]string {
-	known := lookup(ix)
+	known := NewLookup(ix)
 	out := [][2]string{}
 	for _, it := range ix.Items {
 		for _, d := range it.DependsOn {
@@ -170,9 +174,9 @@ func OpenSlivers(ix *model.Index, it *model.Item, settled map[string]bool) []str
 // order, then open slivers. A dependency that is not in the index is never
 // satisfied. A sliver is not written into depends_on; it holds its parent
 // here, in index order, until it reaches a settled status. A nil settled
-// means satisfying.
-func BlockedBy(ix *model.Index, it *model.Item, satisfying, settled map[string]bool) []string {
-	known := lookup(ix)
+// means satisfying. known must be NewLookup of the same ix: BlockedBy builds
+// no lookup itself, and ix is read for the open slivers.
+func BlockedBy(ix *model.Index, known Lookup, it *model.Item, satisfying, settled map[string]bool) []string {
 	out := []string{}
 	for _, d := range it.DependsOn {
 		if other := known[d]; other == nil || !satisfying[other.Status] {
@@ -186,9 +190,9 @@ func BlockedBy(ix *model.Index, it *model.Item, satisfying, settled map[string]b
 }
 
 // Pending is BlockedBy with the project's own satisfying and settled
-// statuses.
-func Pending(ix *model.Index, it *model.Item, cfg *config.Config) []string {
-	return BlockedBy(ix, it, cfg.SatisfyingStatuses(), cfg.SettledStatuses())
+// statuses. known is as for BlockedBy.
+func Pending(ix *model.Index, known Lookup, it *model.Item, cfg *config.Config) []string {
+	return BlockedBy(ix, known, it, cfg.SatisfyingStatuses(), cfg.SettledStatuses())
 }
 
 // Dependents returns, for each id, the ids that declare it as a dependency:
@@ -213,7 +217,7 @@ func Dependents(ix *model.Index) map[string][]string {
 // label is its id and display title, with double quotes turned into single
 // quotes and newlines into spaces.
 func Mermaid(ix *model.Index, focus *string) string {
-	known := lookup(ix)
+	known := NewLookup(ix)
 	var edges [][2]string
 	for _, it := range ix.Items {
 		for _, d := range it.DependsOn {
@@ -298,7 +302,7 @@ func (w WaveConflict) ToDict() jsonio.Object {
 // labels, so a conflict is reported, never resolved.
 func WaveConflicts(ix *model.Index, cfg *config.Config) []WaveConflict {
 	finished := cfg.FinishedStatuses()
-	known := lookup(ix)
+	known := NewLookup(ix)
 	out := []WaveConflict{}
 	for _, it := range ix.Items {
 		if it.Wave == nil || finished[it.Status] {

@@ -124,6 +124,7 @@ func tableHeader(w rowWidths) string {
 func itemRows(st *store.State, items []*model.Item, elsewhere map[string][]queries.Sibling, w rowWidths) []string {
 	cfg := st.Config
 	eff := graph.EffectiveScores(st.Index)
+	known := graph.NewLookup(st.Index)
 	rows := []string{}
 	for n, it := range items {
 		score := strconv.Itoa(eff[it.ID])
@@ -142,7 +143,7 @@ func itemRows(st *store.State, items []*model.Item, elsewhere map[string][]queri
 			passCell += ljust(waveText(it), w.wave) + " "
 		}
 		mark := " "
-		if len(graph.Pending(st.Index, it, cfg)) > 0 {
+		if len(graph.Pending(st.Index, known, it, cfg)) > 0 {
 			mark = "!"
 		}
 		label := cfg.StatusLabel(queries.DisplayedStatus(cfg, it, elsewhere[it.ID]))
@@ -157,8 +158,9 @@ func itemRows(st *store.State, items []*model.Item, elsewhere map[string][]queri
 // still waits on, or nothing when no row carries it.
 func blockedLegend(st *store.State, items []*model.Item) []string {
 	var waits []string
+	known := graph.NewLookup(st.Index)
 	for _, it := range items {
-		if pending := graph.Pending(st.Index, it, st.Config); len(pending) > 0 {
+		if pending := graph.Pending(st.Index, known, it, st.Config); len(pending) > 0 {
 			waits = append(waits, it.ID+" ("+strings.Join(pending, ", ")+")")
 		}
 	}
@@ -538,7 +540,8 @@ func runDeps(ctx *Context) (int, error) {
 			{Key: "graph", Value: jsonio.String(diagram)}}, diagram)
 	}
 	if hasID {
-		blocked := graph.Pending(ix, it, cfg)
+		known := graph.NewLookup(ix)
+		blocked := graph.Pending(ix, known, it, cfg)
 		dependents := graph.Dependents(ix)[id]
 		payload := jsonio.Object{
 			{Key: "id", Value: jsonio.String(id)}, {Key: "waits_on", Value: stringArray(it.DependsOn)},
@@ -560,9 +563,10 @@ func runDeps(ctx *Context) (int, error) {
 		return emit(ctx, payload, strings.Join(lines, "\n"))
 	}
 	eff := graph.EffectiveScores(ix)
+	known := graph.NewLookup(ix)
 	var unblocked []*model.Item
 	for n := range ix.Items {
-		if it := &ix.Items[n]; it.Status == cfg.OpenStatus && len(graph.Pending(ix, it, cfg)) == 0 {
+		if it := &ix.Items[n]; it.Status == cfg.OpenStatus && len(graph.Pending(ix, known, it, cfg)) == 0 {
 			unblocked = append(unblocked, it)
 		}
 	}

@@ -15,11 +15,11 @@ import (
 
 // Tier is the group RankedOrder files an item under: 0 in work, 1 open, 2
 // blocked or any other status, 3 parked.
-func Tier(ix *model.Index, cfg *config.Config, it *model.Item) int {
+func Tier(ix *model.Index, known graph.Lookup, cfg *config.Config, it *model.Item) int {
 	switch {
 	case cfg.ParkedStatus != "" && it.Status == cfg.ParkedStatus:
 		return 3
-	case len(graph.Pending(ix, it, cfg)) > 0:
+	case len(graph.Pending(ix, known, it, cfg)) > 0:
 		return 2
 	case cfg.InWork()[it.Status]:
 		return 0
@@ -104,8 +104,9 @@ func RankedOrder(ix *model.Index, cfg *config.Config, items []*model.Item, desce
 	}
 	tiers := map[*model.Item]int{}
 	var groups []int
+	known := graph.NewLookup(ix)
 	for _, it := range items {
-		t := Tier(ix, cfg, it)
+		t := Tier(ix, known, cfg, it)
 		tiers[it] = t
 		if !slices.Contains(groups, t) {
 			groups = append(groups, t)

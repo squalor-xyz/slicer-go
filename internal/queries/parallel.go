@@ -95,6 +95,7 @@ func PlanParallel(st *store.State, width int, o Options) (*ParallelPlan, error) 
 	}
 
 	heldBack := map[string]string{}
+	known := graph.NewLookup(st.Index)
 	for first := true; len(remaining) > 0; first = false {
 		taken := map[string]string{}
 		if first {
@@ -103,7 +104,7 @@ func PlanParallel(st *store.State, width int, o Options) (*ParallelPlan, error) 
 		var placed, later []*model.Item
 		for _, it := range remaining {
 			reason := ""
-			for _, dep := range graph.Pending(st.Index, it, cfg) {
+			for _, dep := range graph.Pending(st.Index, known, it, cfg) {
 				if _, ok := waveOf[dep]; !ok {
 					reason = "after: " + dep
 					break

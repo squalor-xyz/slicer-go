@@ -190,6 +190,7 @@ func detailLines(st *store.State, target string, elsewhere map[string][]queries.
 		return []panelLine{plain("(no such item)")}
 	}
 	cfg := st.Config
+	known := graph.NewLookup(st.Index)
 	status := queries.DisplayedStatus(cfg, it, elsewhere[it.ID])
 	orDash := func(text string) string {
 		if text == "" {
@@ -201,7 +202,7 @@ func detailLines(st *store.State, target string, elsewhere map[string][]queries.
 		styled(it.ID+"  "+it.Title, "heading"),
 		plain(""),
 		styled(labelled("status", cfg.StatusLabel(status)),
-			statusRole(status, len(graph.Pending(st.Index, it, cfg)) > 0, cfg)),
+			statusRole(status, len(graph.Pending(st.Index, known, it, cfg)) > 0, cfg)),
 		plain(labelled("claim", orDash(it.ClaimOwner))),
 	}
 	for n, f := range fields {
@@ -283,7 +284,8 @@ func depsLines(st *store.State, target string) []panelLine {
 	if it == nil {
 		return []panelLine{plain("(no such item)")}
 	}
-	blocked := graph.Pending(st.Index, it, st.Config)
+	known := graph.NewLookup(st.Index)
+	blocked := graph.Pending(st.Index, known, it, st.Config)
 	waiting := map[string]bool{}
 	for _, id := range blocked {
 		waiting[id] = true

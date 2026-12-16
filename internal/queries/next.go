@@ -304,6 +304,7 @@ func rankedPool(st *store.State, o Options, includeBlocked bool, holder string, 
 	}
 	var started, candidates []*model.Item
 	eligible := map[string]bool{}
+	known := graph.NewLookup(ix)
 	for n := range ix.Items {
 		it := &ix.Items[n]
 		if !active[it.Status] {
@@ -325,7 +326,7 @@ func rankedPool(st *store.State, o Options, includeBlocked bool, holder string, 
 			sk.Held = append(sk.Held, Held{ID: it.ID, Title: it.Title, Flags: holding})
 			continue
 		}
-		pending := graph.Pending(ix, it, cfg)
+		pending := graph.Pending(ix, known, it, cfg)
 		if len(pending) > 0 {
 			sk.Blocked = append(sk.Blocked, Blocked{ID: it.ID, WaitingOn: pending})
 		}
@@ -400,7 +401,7 @@ func rankedPool(st *store.State, o Options, includeBlocked bool, holder string, 
 				}
 				return [3]int{1, 0, 0}
 			}
-			return [3]int{Tier(ix, cfg, it), PassRank(ix, it), WaveRank(ix, it)}
+			return [3]int{Tier(ix, known, cfg, it), PassRank(ix, it), WaveRank(ix, it)}
 		}
 		var err error
 		if ranked, err = readyFirst(st, ranked, group); err != nil {
@@ -522,6 +523,7 @@ func NextBatch(st *store.State, count int, o Options) (*BatchResult, error) {
 	chosenIDs := map[string]bool{}
 	taken := map[string]bool{}
 	unknown := []string{}
+	known := graph.NewLookup(st.Index)
 	for len(chosen) < count {
 		var pick *model.Item
 		for _, it := range pool {
@@ -529,7 +531,7 @@ func NextBatch(st *store.State, count int, o Options) (*BatchResult, error) {
 				continue
 			}
 			unmet := false
-			for _, dep := range graph.Pending(st.Index, it, cfg) {
+			for _, dep := range graph.Pending(st.Index, known, it, cfg) {
 				if o.Disjoint || !chosenIDs[dep] {
 					unmet = true
 				}

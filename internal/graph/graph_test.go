@@ -1,6 +1,7 @@
 package graph
 
 import (
+	"fmt"
 	"reflect"
 	"testing"
 	"time"
@@ -96,17 +97,46 @@ func TestBlockedBy_ParentSlivers_Listed(t *testing.T) {
 		sliver("S4", "open", "Q"),
 	}}
 	p := &ix.Items[1]
+	known := NewLookup(ix)
 	equal(t, OpenSlivers(ix, p, set("done")), []string{"S1", "S3"})
 	// Unsatisfied dependencies in declared order (a missing one never
 	// satisfies), then open slivers in index order; settled defaults to the
 	// satisfying statuses.
-	equal(t, BlockedBy(ix, p, set("done"), nil), []string{"D", "Gone", "S1", "S3"})
-	equal(t, BlockedBy(ix, p, set("done"), set("done", "review")), []string{"D", "Gone", "S1"})
+	equal(t, BlockedBy(ix, known, p, set("done"), nil), []string{"D", "Gone", "S1", "S3"})
+	equal(t, BlockedBy(ix, known, p, set("done"), set("done", "review")), []string{"D", "Gone", "S1"})
 }
 
 func TestBlockedBy_SatisfiedDependencyDropped(t *testing.T) {
 	ix := &model.Index{Items: []model.Item{item("D", "done"), item("P", "open", "D")}}
-	equal(t, BlockedBy(ix, &ix.Items[1], set("done"), nil), []string{})
+	equal(t, BlockedBy(ix, NewLookup(ix), &ix.Items[1], set("done"), nil), []string{})
+}
+
+// The lookup keeps the first item of a duplicate id, so the later done D does
+// not satisfy P.
+func TestBlockedBy_DuplicateID_FirstItemAnswers(t *testing.T) {
+	ix := &model.Index{Items: []model.Item{item("D", "open"), item("D", "done"), item("P", "open", "D")}}
+	equal(t, BlockedBy(ix, NewLookup(ix), &ix.Items[2], set("done"), nil), []string{"D"})
+}
+
+// With the lookup and the status sets built beforehand, BlockedBy allocates the
+// same on a 10-item index as on a 1000-item index, so it builds no id map.
+func TestBlockedBy_BuiltLookup_AllocsIndependentOfIndexSize(t *testing.T) {
+	allocs := func(n int) float64 {
+		items := []model.Item{item("D", "open"), item("P", "open", "D")}
+		for i := 2; i < n; i++ {
+			items = append(items, item(fmt.Sprintf("X%d", i), "open"))
+		}
+		ix := &model.Index{Items: items}
+		known, satisfying := NewLookup(ix), set("done")
+		p := &ix.Items[1]
+		var got []string
+		allocs := testing.AllocsPerRun(100, func() {
+			got = BlockedBy(ix, known, p, satisfying, nil)
+		})
+		equal(t, got, []string{"D"})
+		return allocs
+	}
+	equal(t, allocs(1000), allocs(10))
 }
 
 func TestPending_UsesConfigStatuses(t *testing.T) {
@@ -116,12 +146,13 @@ func TestPending_UsesConfigStatuses(t *testing.T) {
 		sliver("S", "review", "P"),
 	}}
 	p := &ix.Items[1]
+	known := NewLookup(ix)
 	cfg := config.New()
-	equal(t, Pending(ix, p, cfg), []string{"D", "S"})
+	equal(t, Pending(ix, known, p, cfg), []string{"D", "S"})
 	cfg.SatisfiesDependencies = []string{"done", "review"}
-	equal(t, Pending(ix, p, cfg), []string{"S"})
+	equal(t, Pending(ix, known, p, cfg), []string{"S"})
 	cfg.ImplementFinish = "handoff"
-	equal(t, Pending(ix, p, cfg), []string{})
+	equal(t, Pending(ix, known, p, cfg), []string{})
 }
 
 func TestDangling_ItemOrder(t *testing.T) {

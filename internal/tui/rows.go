@@ -346,9 +346,10 @@ func itemRows(st *store.State, items []*model.Item, elsewhere map[string][]queri
 		}
 	}
 	numbers := numberWidth(len(items))
+	known := graph.NewLookup(st.Index)
 	var out []row
 	for n, it := range items {
-		blocked := len(graph.Pending(st.Index, it, cfg)) > 0
+		blocked := len(graph.Pending(st.Index, known, it, cfg)) > 0
 		marker := " "
 		if blocked {
 			marker = "!"
