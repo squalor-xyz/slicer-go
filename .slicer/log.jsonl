@@ -1623,3 +1623,6 @@
 {"when": "2026-12-16T18:31:56Z", "item": "S134", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-16T19:23:23Z", "item": "S134", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-16T19:44:25Z", "item": "S134", "action": "release", "from": "Jon Robbins", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T19:49:00Z", "item": "S139", "action": "add", "from": "", "to": "open", "note": "Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python)"}
+{"when": "2026-12-16T19:49:00Z", "item": "S139", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T19:49:00Z", "item": "S139", "action": "edit", "from": "", "to": "", "note": "Why"}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 139,
+  "next_id": 140,
   "preamble": "",
   "passes": [],
   "items": [
@@ -7711,6 +7711,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S139",
+      "title": "Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python)",
+      "short_title": "Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S134",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

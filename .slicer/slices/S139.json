@@ -1,0 +1,39 @@
+{
+  "id": "S139",
+  "title": "Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Found by the S134 review and gate, 2026-12-16. `relay-roles init --force` over an existing matrix numbers the new rows and rules after the old ones, but several default notes and rules name a rule id as literal text. After a forced init the UI-pass note still says \"(u10)\" and the spec-check note \"(u11)\", and those ids are then other rules or none. This is the path an existing project takes to adopt the new default. Both programs print the same text (`internal/roles/roles.go`, `Skeleton`; `src/slicer/roles.py`, `skeleton`), so both change together and stay byte-identical.\n\nAlso from the S134 gate, documentation only: the example `--prefer-agent Codex --select reviewer=r4` in the Python `docs/commands.md` names an implementer row and is refused on a fresh matrix; `reviewer=r11` works. Two lines near `docs/agents.md:340` are not wrapped."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
