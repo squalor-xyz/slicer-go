@@ -4,14 +4,14 @@ A release is a version tag `vX.Y.Z`. The tag's version is the version stamped
 into the binary. Versions are slicer-go's own, starting at 1.25.0: parity is
 pinned to Python slicer 1.24.0, and a Python wrapper release takes the version
 of the Go binary it bundles. Tagging, creating the GitHub Release and uploading
-its files are owner actions. The build workflow only builds artifacts; publishing
-the GitHub Release also starts the Python repo's publish (see below).
+its files are owner actions. The build workflow only builds artifacts. The
+Python wrapper is released from its own repository, `squalor-xyz/slicer`, by a
+version tag there; nothing here triggers it.
 
 ## What the workflow does
 
 `.github/workflows/release.yml` runs when a `v*` tag is pushed, or by hand from
-the Actions tab with a version. The build job does not run when a GitHub Release
-is published. It:
+the Actions tab with a version. It:
 
 1. refuses a version that is not `X.Y.Z`;
 2. runs `go vet ./...` and `go test ./...`;
@@ -26,18 +26,6 @@ is published. It:
    `slicer-X.Y.Z`.
 
 It creates no GitHub Release and pushes nothing.
-
-When a GitHub Release is published (see the checklist), its `dispatch` job sends
-one `repository_dispatch` (event type `slicer-go-release`, with the bare version
-in `client_payload.version`) to `squalor-xyz/slicer`. That starts the Python
-repo's Publish workflow, which publishes `squalor-slicer` from the release's
-files. The job fails if the secret is missing or the tag is not `vX.Y.Z`.
-
-Manual prerequisite (owner, by hand, once): create a fine-grained personal access
-token with access to the `squalor-xyz/slicer` repository only, with Contents set
-to read and write, and save it as the repository secret
-`SLICER_PY_DISPATCH_TOKEN` in slicer-go. Without it the dispatch job fails and
-the Python repo does not publish.
 
 ## Checklist
 
@@ -62,10 +50,6 @@ Watch the Release build workflow. When it is green, download the
 `slicer-X.Y.Z` artifact, create the GitHub Release for the tag and attach every
 file in it, including `SHA256SUMS`. The install script reads the files by those
 names from the release.
-
-Publishing the release runs the `dispatch` job, which triggers the Python repo's
-publish. Watch the Publish workflow in `squalor-xyz/slicer` until it is green;
-the dispatch job's own run only shows that the dispatch was sent.
 
 ## Try a build locally
 
