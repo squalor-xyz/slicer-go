@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -14,6 +15,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/ops"
 	"github.com/squalor-xyz/slicer-go/internal/pytext"
 	"github.com/squalor-xyz/slicer-go/internal/queries"
+	"github.com/squalor-xyz/slicer-go/internal/render"
 	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
@@ -53,10 +55,6 @@ func preparePack(a *Args) (*queries.PackOptions, error) {
 	return pack, nil
 }
 
-func notImplemented(what string) error {
-	return &serr.SlicerError{Code: "not_implemented", Message: "slicer-go does not implement " + what + " yet"}
-}
-
 // runNext is Python cli_queue.cmd_next: the flag checks, then one pickup,
 // a batch, or the null item with what was skipped (exit 2).
 func runNext(ctx *Context) (int, error) {
@@ -90,16 +88,12 @@ func runNext(ctx *Context) (int, error) {
 		return 0, usageError("--render on next requires --start")
 	case a.Bool("strict") && !a.Bool("render"):
 		return 0, usageError("--strict has no effect without --render")
-	case a.Has("start_to"):
-		return 0, notImplemented("`slicer next --start-to`")
-	case a.Bool("show"):
-		return 0, notImplemented("`slicer next --show`")
 	}
 	return selectNext(ctx, pack)
 }
 
-// selectNext loads the project and answers the pickup (Python _select_next
-// without the claim).
+// selectNext loads the project and answers the pickup, started under --start
+// (Python _select_next).
 func selectNext(ctx *Context, pack *queries.PackOptions) (int, error) {
 	a := ctx.Args
 	st, err := store.Load(a.String("root"))
@@ -116,9 +110,17 @@ func selectNext(ctx *Context, pack *queries.PackOptions) (int, error) {
 			return 0, err
 		}
 	}
+	if a.Has("start_to") && queue == nil {
+		return 0, usageError("--start-to on next requires a custom --status, not the review status")
+	}
+	var startTo *string
+	if a.Has("start_to") {
+		to := a.String("start_to")
+		startTo = &to
+	}
 	elsewhere, _ := queries.SiblingWork(st)
 	o := queries.Options{
-		Elsewhere: elsewhere, Review: review, Queue: queue, Owner: a.String("owner"),
+		Elsewhere: elsewhere, Review: review, Queue: queue, Owner: a.String("owner"), StartTo: startTo,
 		Flags: a.Strings("flag"), NoFlags: a.Strings("no_flag"), PreferReady: a.Bool("ready"),
 	}
 	if a.Has("tree") {
@@ -170,7 +172,7 @@ func selectNext(ctx *Context, pack *queries.PackOptions) (int, error) {
 	if err := rejectUnknownSections(a, pack, st, []*model.Item{res.Item}); err != nil {
 		return 0, err
 	}
-	if err := startPicks(ctx, st, []*model.Item{res.Item}); err != nil {
+	if err := startPicks(ctx, st, []*model.Item{res.Item}, o); err != nil {
 		return 0, err
 	}
 	var payload jsonio.Object
@@ -186,7 +188,37 @@ func selectNext(ctx *Context, pack *queries.PackOptions) (int, error) {
 		return 0, err
 	}
 	noteSkips(&payload, &lines, res.Skips, nil)
+	if a.Bool("show") {
+		if err := showPick(st, res.Item, &payload, &lines); err != nil {
+			return 0, err
+		}
+	}
 	return emit(ctx, payload, strings.Join(lines, "\n"))
+}
+
+// showPick is next --show: it adds the item's slice to the payload and its
+// markdown, without the generated banner, to the text. An item with no slice
+// gets a line that names promote.
+func showPick(st *store.State, it *model.Item, payload *jsonio.Object, lines *[]string) error {
+	sl, found, err := st.Slices.Get(it.ID)
+	if err != nil {
+		return err
+	}
+	if !found {
+		*lines = append(*lines, "     (no slice yet; run `slicer promote "+it.ID+"`)")
+		return nil
+	}
+	template, err := render.Template(st, "slice.md")
+	if err != nil {
+		return err
+	}
+	body, err := render.SliceBody(sl, template, it.RenderedNotes(), "")
+	if err != nil {
+		return err
+	}
+	*payload = append(*payload, jsonio.Member{Key: "slice", Value: sl.ToDict()})
+	*lines = append(*lines, body)
+	return nil
 }
 
 // nextBatch answers `next --batch K` (Python _cmd_next_batch without the
@@ -223,7 +255,7 @@ func nextBatch(ctx *Context, st *store.State, count int, o queries.Options, pack
 	if err := rejectUnknownSections(a, pack, st, res.Items); err != nil {
 		return 0, err
 	}
-	if err := startPicks(ctx, st, res.Items); err != nil {
+	if err := startPicks(ctx, st, res.Items, o); err != nil {
 		return 0, err
 	}
 	entries := jsonio.Array{}
@@ -248,21 +280,46 @@ func nextBatch(ctx *Context, st *store.State, count int, o queries.Options, pack
 	return emit(ctx, payload, strings.Join(lines, "\n"))
 }
 
-// startPicks is next --start: it starts the picked items for --owner, as
-// `slicer start` does, before they are printed. Without --start it does
-// nothing.
-func startPicks(ctx *Context, st *store.State, picks []*model.Item) error {
+// errNoChange stops a Mutate whose pickup changed nothing, before the render.
+var errNoChange = errors.New("no change")
+
+// startPicks is next --start: before the picked items are printed it starts
+// them for --owner, as `slicer start` does, or claims the pick of a custom
+// --status queue (ops.ClaimInQueue). When that changes no status and no claim,
+// nothing is rendered either. Without --start it does nothing.
+func startPicks(ctx *Context, st *store.State, picks []*model.Item, o queries.Options) error {
 	if !ctx.Args.Bool("start") {
 		return nil
 	}
-	ids := make([]string, len(picks))
+	type mark struct{ status, owner string }
+	ids, before := make([]string, len(picks)), make([]mark, len(picks))
 	for n, it := range picks {
-		ids[n] = it.ID
+		ids[n], before[n] = it.ID, mark{it.Status, it.ClaimOwner}
 	}
-	return ctx.Mutate(st, func() error {
-		_, err := ops.Start(st, ids, ctx.Args.String("owner"), "")
-		return err
+	err := ctx.Mutate(st, func() error {
+		var started []*model.Item
+		var err error
+		if o.Queue != nil {
+			var it *model.Item
+			it, err = ops.ClaimInQueue(st, ids[0], *o.Queue, o.StartTo, o.Owner)
+			started = []*model.Item{it}
+		} else {
+			started, err = ops.Start(st, ids, o.Owner, "")
+		}
+		if err != nil {
+			return err
+		}
+		for n, it := range started {
+			if before[n] != (mark{it.Status, it.ClaimOwner}) {
+				return nil
+			}
+		}
+		return errNoChange
 	})
+	if errors.Is(err, errNoChange) {
+		return nil
+	}
+	return err
 }
 
 func blockedValue(blocked []queries.Blocked) jsonio.Array {

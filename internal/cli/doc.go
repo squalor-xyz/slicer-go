@@ -221,8 +221,11 @@
 // starts the pick, or every item of a batch, for --owner with ops.Start
 // before printing it, and renders as a wrapped command for --render and
 // --strict. Python's next is not wrapped, so its handler sets OwnFlagChecks
-// and runNext's own --strict check runs in Python's order. --start-to and
-// --show are code not_implemented after the usage checks.
+// and runNext's own --strict check runs in Python's order. With a
+// custom --status, --start claims the pick in place with ops.ClaimInQueue, and
+// --start-to moves it to that status as well. A pickup that changes no status
+// and no claim renders nothing. --show adds the pick's slice to the payload
+// and its markdown, without the banner, to the text.
 //
 // Note packs (S65): --min-trust or --notes-budget, on next with --ready or on
 // show, picks each item's notes with queries.SelectNotes (Python

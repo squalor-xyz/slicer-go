@@ -51,10 +51,6 @@ should match the `code`: messages may change.
 
 - Help wording is not carried over. `-h` prints the usage line and the bare
   names of the arguments and options.
-- These commands parse but fail with code `not_implemented`:
-  `slicer template list`, `slicer prose add-pass` and
-  `slicer prose drop-pass`.
-- These options fail the same way: `next --start-to` and `next --show`.
 - Of all the commands, only `slicer snapshot` prints the warning about where
   slicer's own code runs from.
 - The [TUI](tui.md#writing) takes the project lock for each write.
@@ -109,10 +105,11 @@ ours; see [merging](how-it-works.md#merging-branches).
   custom status).
 - Batch: `--batch K`, with `--disjoint` for items whose files do not overlap.
 - Content: `--ready` (a bounded pickup with `--section NAME` and
-  `--notes-kind`), `--path`.
+  `--notes-kind`), `--path`, or `--show` (the pick with its whole slice).
 - Note packs: `--min-trust` and `--notes-budget N`, with `--ready`.
 - Claim: `--start` starts the pick for `--owner`; `--render` and `--strict`
-  apply to that start.
+  apply to that start. With a custom `--status`, `--start` claims the pick and
+  leaves its status alone; `--start-to KEY` also moves it to that status.
 
 The output names what was skipped and why: held, capped, unknown files,
 unspecified, in work in another worktree, and, with `--status`, claimed by
@@ -317,8 +314,8 @@ See [check, sync and verify](how-it-works.md#check-sync-and-verify).
 | `slicer prose list` | List the prose blocks. |
 | `slicer prose show` | Print one block. |
 | `slicer prose edit` | Replace one block. |
-| `slicer prose add-pass` | Not ported. |
-| `slicer prose drop-pass` | Not ported. |
+| `slicer prose add-pass` | Declare a release target: `--heading TEXT`, `--after KEY` (default: last). |
+| `slicer prose drop-pass` | Remove a release target that no item uses. |
 | `slicer catalog` | Group: records of kind `goal`, `non_goal`, `requirement`, `constraint`, `decision` or `assumption`. |
 | `slicer catalog add` | Add a record: `--kind` and a title. |
 | `slicer catalog list` | List records, by `--kind`; `--retired` includes retired ones. |
@@ -329,7 +326,7 @@ See [check, sync and verify](how-it-works.md#check-sync-and-verify).
 | `slicer catalog cite` | Make an item cite records. |
 | `slicer catalog uncite` | Remove citations. |
 | `slicer template` | Group: the render templates. |
-| `slicer template list` | Not ported. |
+| `slicer template list` | List the templates: `default`, `customized` or `missing`. |
 | `slicer template show` | Print a template; `--default` prints the built-in one. |
 | `slicer template set` | Override a template from `--file` or `--stdin`. |
 | `slicer template reset` | Restore the built-in template. |

@@ -33,10 +33,11 @@ func init() {
 	handlers["catalog/show"] = Handler{Run: runCatalogShow}
 	handlers["config"] = Handler{Run: runConfig, Locks: configWrites, Mutating: true, ChangesState: configWrites, LockFirst: true, OwnFlagChecks: true}
 	handlers["recommended-workflow"] = Handler{Run: runRecommendedWorkflow}
+	handlers["template/list"] = Handler{Run: runTemplateList}
 	handlers["template/show"] = Handler{Run: runTemplateShow}
 	handlers["ai/show"] = Handler{Run: runAiShow}
 	for name, run := range map[string]func(*Context) (int, error){
-		"prose/edit": runProseEdit, "catalog/add": runCatalogAdd, "catalog/edit": runCatalogEdit,
+		"prose/edit": runProseEdit, "prose/add-pass": runProseAddPass, "prose/drop-pass": runProseDropPass, "catalog/add": runCatalogAdd, "catalog/edit": runCatalogEdit,
 		"catalog/retire": runCatalogRetire, "catalog/move": runCatalogMove, "catalog/cite": runCatalogCite,
 		"catalog/uncite": runCatalogUncite, "template/set": runTemplateSet, "template/reset": runTemplateReset,
 		"ai/set": runAiSet, "ai/reset": runAiReset,
@@ -410,6 +411,54 @@ func runProseEdit(ctx *Context) (int, error) {
 	return emit(ctx, payload, hinted(a, "updated "+ref))
 }
 
+// runProseAddPass declares a release target (Python cmd_prose_add_pass).
+func runProseAddPass(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	var after *string
+	if a.Has("after") {
+		value := a.String("after")
+		after = &value
+	}
+	var info *model.PassInfo
+	if err := ctx.Mutate(st, func() error {
+		info, err = ops.AddPass(st, a.String("key"), a.String("heading"), after)
+		return err
+	}); err != nil {
+		return 0, err
+	}
+	count := 0
+	for n := range st.Index.Items {
+		if st.Index.Items[n].PassKey == info.Key {
+			count++
+		}
+	}
+	text := fmt.Sprintf("created pass %s for %d existing item(s)", info.Key, count)
+	if count == 0 {
+		text = fmt.Sprintf("created pass %s (no items yet); file items with `slicer add --release-target %s`", info.Key, info.Key)
+	}
+	return emit(ctx, info.ToDict(), text)
+}
+
+// runProseDropPass removes an empty release target (Python
+// cmd_prose_drop_pass).
+func runProseDropPass(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	key := a.String("key")
+	if err := ctx.Mutate(st, func() error { return ops.DropPass(st, key) }); err != nil {
+		return 0, err
+	}
+	return emit(ctx, jsonio.Object{{Key: "key", Value: jsonio.String(key)}, {Key: "dropped", Value: jsonio.Bool(true)}},
+		"dropped pass "+key)
+}
+
 // catalogBody is a record body from at most one of --body, --file and
 // --stdin, with trailing newlines stripped from a file or stdin; none is an
 // empty body.
@@ -637,6 +686,42 @@ func emitRaw(ctx *Context, payload jsonio.Value, text string) (int, error) {
 		return 0, err
 	}
 	return emit(ctx, payload, "")
+}
+
+// runTemplateList lists each template and whether the project's copy is
+// missing or differs from the built-in one (Python cmd_template_list). It does
+// not load the project's state.
+func runTemplateList(ctx *Context) (int, error) {
+	root, err := store.Discover(ctx.Args.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	width := 0
+	for _, name := range render.TemplateNames {
+		width = max(width, len(name))
+	}
+	payload := jsonio.Array{}
+	var lines []string
+	for _, name := range render.TemplateNames {
+		text, err := store.ReadTemplateExact(root, name)
+		if err != nil {
+			return 0, err
+		}
+		customized, word := render.IsCustomized(name, text), "default"
+		switch {
+		case text == nil:
+			word = "missing"
+		case customized:
+			word = "customized"
+		}
+		payload = append(payload, jsonio.Object{
+			{Key: "name", Value: jsonio.String(name)},
+			{Key: "customized", Value: jsonio.Bool(customized)},
+			{Key: "missing", Value: jsonio.Bool(text == nil)},
+		})
+		lines = append(lines, fmt.Sprintf("%-*s  %s", width, name, word))
+	}
+	return emit(ctx, payload, strings.Join(lines, "\n"))
 }
 
 // runTemplateShow prints a template byte for byte: the project's copy, or

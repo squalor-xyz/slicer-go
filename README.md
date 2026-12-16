@@ -31,8 +31,7 @@ slicer-go is a port of the Python [slicer](https://github.com/squalor-xyz/slicer
 (`pip install squalor-slicer`). It matches the Python slicer's text, JSON, error
 codes and file bytes, and the [parity harness](parity/README.md) compares the two
 byte for byte. The comparison is against Python slicer 1.24.0; slicer-go
-releases have their own version numbers, starting at 1.25.0. Some Python
-commands and options are not ported; see
+releases have their own version numbers, starting at 1.25.0. See
 [the differences](docs/commands.md#differences-from-the-python-slicer).
 
 ## Build from source
@@ -62,8 +61,8 @@ binary prints `0.0.0-dev`.
 | [Import and migrate](docs/import.md) | The outline format and legacy slice trees |
 | [Agents and relays](docs/agents.md) | Agent instructions, the role matrix, relay runs |
 
-Some Python commands and options are not ported yet; see
-[the differences](docs/commands.md#differences-from-the-python-slicer).
+The commands page lists
+[the differences from the Python slicer](docs/commands.md#differences-from-the-python-slicer).
 
 ## Development
 

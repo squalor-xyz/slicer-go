@@ -58,42 +58,6 @@ func TestNext_NoItem_ExitTwoBlocked(t *testing.T) {
 	}
 }
 
-// The flags whose support is not ported, --start-to among them, are each code
-// not_implemented after the usage checks, and nothing is written.
-func TestNext_Unported_NotImplemented(t *testing.T) {
-	root := nextProject(t, model.Item{ID: "S01", Title: "One", Status: "open", Importance: 2, Urgency: 2})
-	before, err := os.ReadFile(filepath.Join(root, store.DirName, store.IndexName))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, tc := range []struct {
-		args []string
-		what string
-	}{
-		{[]string{"--status", "later", "--start", "--start-to", "started"}, "`slicer next --start-to`"},
-		{[]string{"--status", "later", "--start", "--start-to", "started", "--render"}, "`slicer next --start-to`"},
-		{[]string{"--show"}, "`slicer next --show`"},
-	} {
-		code, stdout, stderr := runSlicer(append([]string{"next", "--root", root}, tc.args...)...)
-		want := "slicer: slicer-go does not implement " + tc.what + " yet\n"
-		if code != 2 || stdout != "" || stderr != want {
-			t.Errorf("next %v: exit %d, stdout %q, stderr %q; want 2 and %q", tc.args, code, stdout, stderr, want)
-		}
-	}
-	after, err := os.ReadFile(filepath.Join(root, store.DirName, store.IndexName))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(before, after) {
-		t.Fatalf("index changed")
-	}
-	// The usage checks come first, as in Python.
-	code, _, stderr := runSlicer("next", "--root", root, "--min-trust", "unverified")
-	if code != 2 || stderr != "slicer: --min-trust and --notes-budget on next require --ready\n" {
-		t.Fatalf("--min-trust without --ready: exit %d, stderr %q", code, stderr)
-	}
-}
-
 // TestNext_OwnFlagChecks_BeforeStrict: next runs its own flag checks in
 // Python's order, so --strict without --render does not win over an earlier
 // check; Python's next is not a wrapped command.
@@ -105,6 +69,7 @@ func TestNext_OwnFlagChecks_BeforeStrict(t *testing.T) {
 	}{
 		{[]string{"--strict", "--notes-kind", "x"}, "slicer: --notes-kind on next requires --ready\n"},
 		{[]string{"--strict", "--owner", "x"}, "slicer: --owner on next requires --start\n"},
+		{[]string{"--strict", "--min-trust", "unverified"}, "slicer: --min-trust and --notes-budget on next require --ready\n"},
 		{[]string{"--start", "--strict"}, "slicer: --strict has no effect without --render\n"},
 	} {
 		code, stdout, stderr := runSlicer(append([]string{"next", "--root", root}, tc.args...)...)

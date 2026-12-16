@@ -269,8 +269,8 @@ func sliceHeader(sl *model.Slice, itemNotes []string, cites string) string {
 	return joinPresent("\n\n", blocks...)
 }
 
-// sliceBody is a slice as markdown without the banner.
-func sliceBody(sl *model.Slice, template string, itemNotes []string, cites string) (string, error) {
+// SliceBody is a slice as markdown without the banner.
+func SliceBody(sl *model.Slice, template string, itemNotes []string, cites string) (string, error) {
 	sections := make([]string, 0, len(sl.Sections))
 	for _, s := range sl.Sections {
 		if s.Body != "" {
@@ -292,7 +292,7 @@ func sliceBody(sl *model.Slice, template string, itemNotes []string, cites strin
 // RenderSlice is a slice's generated markdown, banner included: what render
 // writes and `slicer show` prints.
 func RenderSlice(sl *model.Slice, template string, itemNotes []string, cites string) ([]byte, error) {
-	body, err := sliceBody(sl, template, itemNotes, cites)
+	body, err := SliceBody(sl, template, itemNotes, cites)
 	if err != nil {
 		return nil, err
 	}
@@ -833,7 +833,7 @@ func ValidateTemplate(name, text string, cfg *config.Config, ix *model.Index) er
 	var err error
 	switch name {
 	case "slice.md":
-		_, err = sliceBody(&model.Slice{ID: "S00", Title: "stand-in"}, text, nil, "")
+		_, err = SliceBody(&model.Slice{ID: "S00", Title: "stand-in"}, text, nil, "")
 	case "row.md":
 		withStandIn := *ix
 		withStandIn.Items = append(slices.Clone(ix.Items), model.Item{ID: "S00", Title: "stand-in", Status: cfg.OpenStatus})
