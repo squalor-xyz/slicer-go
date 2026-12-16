@@ -1,0 +1,39 @@
+{
+  "id": "S136",
+  "title": "Port the last unported commands: template list, prose add-pass, prose drop-pass, next --start-to and next --show",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "squalor-slicer on PyPI becomes a wrapper around this binary (Python s627). These commands work in Python 1.24.0 and answer not_implemented here, so the upgrade would lose them. Also, next --status QUEUE --start moves the item to started and counts an attempt, where Python claims it in place. Jon, 2026-12-16: \"yes, port first\"."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/next.go`\n- `internal/cli/prose.go`\n- `internal/cli/doc.go`\n- `internal/cli/common.go`\n- `internal/cli/next_test.go`\n- `internal/ops/lifecycle.go`\n- `internal/ops/text.go`\n- `internal/render/render.go`\n- `parity/scenarios/next-queue.json`\n- `parity/scenarios/passes-templates.json`\n- `docs/commands.md`\n- `README.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `parity/scenarios/next-queue.json`: a queue claim in place, `--start-to`, refusals, `--show`\n- `parity/scenarios/passes-templates.json`: `template list`, `add-pass`, `drop-pass`"
+    },
+    {
+      "heading": "Implement",
+      "body": "Match Python 1.24.0 byte for byte. Add `ops.ClaimInQueue`, `ops.AddPass` and `ops.DropPass`. `next --status QUEUE --start` claims in place through `ops.ClaimInQueue`, with or without `--start-to`. Remove the docs that call these unported."
+    },
+    {
+      "heading": "Check",
+      "body": "Run `go vet ./... && go test ./...`; the parity suite must not skip."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

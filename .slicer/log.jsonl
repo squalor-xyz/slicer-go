@@ -1596,3 +1596,10 @@
 {"when": "2026-12-15T13:10:57Z", "item": "S135", "action": "add", "from": "", "to": "open", "note": "Hot path: graph.lookup rebuilds a map on every BlockedBy call (51% of CPU in S133's profile); build it once"}
 {"when": "2026-12-15T13:10:57Z", "item": "S135", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-15T13:10:57Z", "item": "S135", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T13:49:27Z", "item": "S136", "action": "add", "from": "", "to": "open", "note": "Port the last unported commands: template list, prose add-pass, prose drop-pass, next --start-to and next --show"}
+{"when": "2026-12-16T13:49:27Z", "item": "S136", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:49:27Z", "item": "S136", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T13:49:27Z", "item": "S136", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T13:49:27Z", "item": "S136", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T13:49:27Z", "item": "S136", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T13:49:27Z", "item": "S136", "action": "edit", "from": "", "to": "", "note": "Check"}
