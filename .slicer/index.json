@@ -7572,14 +7572,11 @@
       "id": "S136",
       "title": "Port the last unported commands: template list, prose add-pass, prose drop-pass, next --start-to and next --show",
       "short_title": "Port the last commands",
-      "status": "started",
+      "status": "review",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
-      "claim": {
-        "owner": "claude-code",
-        "at": "2026-12-16T13:49:34Z"
-      },
+      "claim": null,
       "fields": {
         "size": "M",
         "flags": [],

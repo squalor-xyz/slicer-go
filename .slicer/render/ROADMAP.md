@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-133 items · — 5 · done 106 · retired 21 · started 1
+133 items · — 5 · done 106 · retired 21 · review 1
 
 ## v1.25
 
@@ -85,7 +85,7 @@
 | 52 | [S133](slices/S133.md) | Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary | S | - |  |  | done |
 | 53 | [S134](slices/S134.md) | Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix) | M | 2 |  |  | — |
 | 54 | [S135](slices/S135.md) | Hot path: graph.lookup rebuilds a map on every BlockedBy call (51% of CPU in S133's profile); build it once |  | - |  |  | — |
-| 55 | [S136](slices/S136.md) | Port the last commands | M | 2 |  |  | started |
+| 55 | [S136](slices/S136.md) | Port the last commands | M | 2 |  |  | review |
 
 ---
 
