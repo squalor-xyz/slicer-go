@@ -7572,7 +7572,7 @@
       "id": "S136",
       "title": "Port the last unported commands: template list, prose add-pass, prose drop-pass, next --start-to and next --show",
       "short_title": "Port the last commands",
-      "status": "review",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
