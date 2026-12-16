@@ -55,6 +55,69 @@ func EditProse(st *store.State, ref, text string) error {
 	return Record(st, ref, "prose", "", "", "edit", "")
 }
 
+// declaredPasses lists the release targets in order for a refusal, or "none".
+func declaredPasses(ix *model.Index) string {
+	if len(ix.Passes) == 0 {
+		return "none"
+	}
+	keys := make([]string, len(ix.Passes))
+	for n, p := range ix.Passes {
+		keys[n] = p.Key
+	}
+	return strings.Join(keys, ", ")
+}
+
+// AddPass declares release target key, last or just after the target after
+// names, as Python add_pass. A key already declared or an unknown after is
+// refused with code state.
+func AddPass(st *store.State, key, heading string, after *string) (*model.PassInfo, error) {
+	ix := st.Index
+	if ix.PassInfo(key) != nil {
+		return nil, stateErr("state", "pass %s already exists", pytext.Repr(key))
+	}
+	at := len(ix.Passes)
+	if after != nil {
+		at = slices.IndexFunc(ix.Passes, func(p model.PassInfo) bool { return p.Key == *after }) + 1
+		if at == 0 {
+			return nil, stateErr("state", "no pass %s to insert after; declared passes: %s", pytext.Repr(*after), declaredPasses(ix))
+		}
+	}
+	info := model.PassInfo{Key: key, Heading: heading}
+	ix.Passes = slices.Insert(ix.Passes, at, info)
+	if err := st.SaveIndex(); err != nil {
+		return nil, err
+	}
+	return &info, Record(st, "pass."+key, "prose", "", key, "add-pass", "")
+}
+
+// DropPass removes release target key, as Python drop_pass. An undeclared
+// key, or one an item still names, is refused with code state.
+func DropPass(st *store.State, key string) error {
+	ix := st.Index
+	if ix.PassInfo(key) == nil {
+		return stateErr("state", "no pass %s; declared passes: %s", pytext.Repr(key), declaredPasses(ix))
+	}
+	var members []string
+	for n := range ix.Items {
+		if ix.Items[n].PassKey == key {
+			members = append(members, ix.Items[n].ID)
+		}
+	}
+	if len(members) > 0 {
+		shown := strings.Join(members[:min(5, len(members))], ", ")
+		if len(members) > 5 {
+			shown += "…"
+		}
+		return stateErr("state", "pass %s still has %d item(s): %s. Move them first with `slicer set <id> --release-target <other>`.",
+			pytext.Repr(key), len(members), shown)
+	}
+	ix.Passes = slices.DeleteFunc(ix.Passes, func(p model.PassInfo) bool { return p.Key == key })
+	if err := st.SaveIndex(); err != nil {
+		return err
+	}
+	return Record(st, "pass."+key, "prose", key, "", "drop-pass", "")
+}
+
 // CatalogIDFloor is the highest catalog counter a sibling worktree whose
 // catalog prefix matches this one's without case has reached, as Python
 // _catalog_floor, so a new catalog id clears it.

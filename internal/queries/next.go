@@ -102,7 +102,8 @@ type Options struct {
 	// Owner names the queue holder (default: the usual actor); StartTo is a
 	// claim's target status, which decides whether the attempt cap applies
 	// to the queue.
-	Owner, StartTo string
+	Owner   string
+	StartTo *string
 	// PreferReady moves ready items ahead within their group.
 	PreferReady bool
 	// Disjoint, for a batch, skips items whose files overlap a chosen one.
@@ -157,11 +158,12 @@ func CustomQueue(cfg *config.Config, key string) error {
 }
 
 // CheckStartTo checks a claim's target status: any configured status except
-// a finished, parked or review one. "" is no target.
-func CheckStartTo(cfg *config.Config, to string) error {
-	if to == "" {
+// a finished, parked or review one. nil is no target.
+func CheckStartTo(cfg *config.Config, target *string) error {
+	if target == nil {
 		return nil
 	}
+	to := *target
 	barred := map[string]bool{}
 	for _, s := range []string{cfg.DoneStatus, cfg.RetiredStatus, cfg.ParkedStatus, cfg.ReviewStatus, cfg.ReviewingStatus} {
 		if s != "" {
@@ -475,7 +477,7 @@ func NextItem(st *store.State, offset int, o Options) (*NextResult, error) {
 		if holder, err = vcs.Identity(st.Root, st.Config.ClaimOwner, o.Owner); err != nil {
 			return nil, err
 		}
-		capQueue = o.StartTo != "" && o.StartTo == st.Config.StartedStatus
+		capQueue = o.StartTo != nil && *o.StartTo == st.Config.StartedStatus
 	}
 	pool, sk, err := rankedPool(st, o, false, holder, capQueue)
 	if err != nil {

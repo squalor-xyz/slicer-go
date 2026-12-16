@@ -154,6 +154,54 @@ func Start(st *store.State, ids []string, owner, note string) ([]*model.Item, er
 	return items, commit(st, changes, actor)
 }
 
+// ClaimInQueue claims an item of the custom queue for the actor in place, or
+// moves it to the status to as well when to is not nil, as Python
+// claim_in_queue. A claim alone keeps the status and the attempt count; a move
+// counts a new attempt when it starts one. An item the actor already holds,
+// with nothing to move, is returned and nothing is written. An item outside the
+// queue, or claimed by someone else, is refused with code state.
+func ClaimInQueue(st *store.State, id, queue string, to *string, owner string) (*model.Item, error) {
+	cfg := st.Config
+	if err := queries.CustomQueue(cfg, queue); err != nil {
+		return nil, err
+	}
+	if err := queries.CheckStartTo(cfg, to); err != nil {
+		return nil, err
+	}
+	it, err := requireItem(st.Index, id)
+	if err != nil {
+		return nil, err
+	}
+	actor, err := Actor(st, owner)
+	if err != nil {
+		return nil, err
+	}
+	if it.Status != queue {
+		return nil, stateErr("state", "%s is %s, not in %s", it.ID, statusRepr(st, it), pytext.Repr(queue))
+	}
+	if it.ClaimOwner != "" && it.ClaimOwner != actor {
+		return nil, stateErr("state", "%s is claimed by %s", it.ID, it.ClaimOwner)
+	}
+	var changes []change
+	claimed := it.ClaimOwner == ""
+	if claimed {
+		claim(it, actor, Timestamp())
+	}
+	switch {
+	case to != nil && *to != queue:
+		if *to == cfg.StartedStatus && freshStart(cfg, queue) {
+			it.Attempts++
+		}
+		if err := moveTo(st, it, *to); err != nil {
+			return nil, err
+		}
+		changes = append(changes, change{it.ID, "status", queue, *to, ""})
+	case claimed:
+		changes = append(changes, change{it.ID, "claim", "", actor, ""})
+	}
+	return it, commit(st, changes, actor)
+}
+
 // Release is `slicer release`: it clears each item's claim without changing
 // its status, recording whose it was.
 func Release(st *store.State, ids []string, owner string) ([]*model.Item, error) {
