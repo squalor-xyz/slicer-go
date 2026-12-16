@@ -56,6 +56,28 @@ corresponding features arrive:
 - Error codes are the contract; human-readable messages may change, codes change
   only when their meaning changes.
 
+## Decisions (adj)
+
+This repo logs decisions with `adj`. Agents ask, check and read; only the owner decides, so never run `adj decide`, `adj reject`, `adj supersede` or `adj narrow`.
+
+**Exception: the owner states the decision.** If the owner states a decision in the session, either in a chat reply or in answer to an interactive question, the agent records it on the owner's behalf:
+- Run `adj ask` first if the question is not recorded yet.
+- Then run `adj decide`, and `adj supersede` or `adj reject` if the owner's decision calls for it.
+- Pass `--by` with the owner's name, `--recorded-by` with the agent's name, and `--via` with how and where the owner said it (for example "interactive question, Claude Code session ID, date").
+- Quote the owner's words in `--why`.
+
+Anything the owner did not decide stays an open question.
+
+- Before you ask, check: `adj check "storage.engine"`. The query is one quoted substring of a title, key, tag, ref or decision. Line 1 is `decided`, `open`, `closed` or `not found`; the exit code is 0 for all four. If `decided`, follow it. If `open`, the question is already waiting: do not ask again. If `closed` (rejected, withdrawn or superseded), read its Rationale (`adj show ID`) before asking, and do not re-ask a rejected question. If `not found`, ask.
+- Read decisions in force: `adj context --key-prefix storage`. One record: `adj show ID`.
+- Ask once: `adj ask "Title" --option "a:Summary" --option "b:Summary" --recommend a --reasoning "Why" --key area.topic --context "Why it matters"`. Repeat `--ref ID` for slice or catalog references. No option fits? Use `--recommend-text "Text"`. Set `ADJ_ASKED_BY` to your name (or pass `--by NAME`).
+- Withdraw your own question when you no longer need it: `adj withdraw ID --why "Reason" --by NAME` (never another agent's or the owner's).
+- The owner answers from `adj inbox` (oldest first).
+- Fix the title, context or option text of an open question: `adj amend ID --title "New"`, also `--context`, `--summary a:Text`, `--tradeoffs a:Text`. Only the owner amends a decided record.
+- JSON: `adj show ID --json`, `adj list --json`, `adj inbox --json`, `adj check "QUERY" --json`, `adj context --format json`.
+- Exit codes: 0 success, 1 failed (no repo, unknown ID, record not open), 2 usage error.
+- If a command reports no repo, tell the owner; do not run `adj init`. Likewise for a duplicate ID: tell the owner; do not run `adj renumber`.
+
 ## Slice workflow
 
 Add a test only when it guards a behavior that no test at another level already
