@@ -7772,7 +7772,7 @@
       "id": "S140",
       "title": "Reflow the example-matrix paragraph in the Python docs/agents.md, and assert the UI-pass rule id directly in the skeleton numbering tests",
       "short_title": "Reflow the example-matrix paragraph in the Python docs/agents.md, and assert the UI-pass rule id directly in the skeleton numbering tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -7793,7 +7793,7 @@
         "importance": 1,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

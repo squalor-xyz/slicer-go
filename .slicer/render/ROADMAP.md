@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-137 items · — 6 · done 110 · retired 21
+137 items · — 5 · done 111 · retired 21
 
 ## v1.25
 
@@ -89,7 +89,7 @@
 | 56 | S137 | CI failed: CI on a99a42c |  | - |  |  | — |
 | 57 | S138 | CI failed: CI on ea12c49 |  | - |  |  | — |
 | 58 | [S139](slices/S139.md) | Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python) |  | 1 |  | discovered from S134 | done |
-| 59 | [S140](slices/S140.md) | Reflow the example-matrix paragraph in the Python docs/agents.md, and assert the UI-pass rule id directly in the skeleton numbering tests | S | 1 |  | discovered from S139 | — |
+| 59 | [S140](slices/S140.md) | Reflow the example-matrix paragraph in the Python docs/agents.md, and assert the UI-pass rule id directly in the skeleton numbering tests | S | 1 |  | discovered from S139 | done |
 
 ---
 

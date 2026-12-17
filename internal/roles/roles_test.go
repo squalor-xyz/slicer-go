@@ -157,6 +157,9 @@ func TestSkeleton_Numbering(t *testing.T) {
 	if !strings.Contains(m.Rules[1].Text, "u2 still holds") || !strings.Contains(m.Rules[10].Text, "u2 does not bind") {
 		t.Errorf("rule texts do not name u2: %q / %q", m.Rules[1].Text, m.Rules[10].Text)
 	}
+	if m.Rules[9].ID != "u11" || !strings.Contains(m.Rules[9].Text, "runs the UI pass row") {
+		t.Errorf("rule 9 = %s %q, want the UI-pass rule u11", m.Rules[9].ID, m.Rules[9].Text)
+	}
 	for _, r := range Skeleton(1, 1).Rows {
 		if r.Agent == "Grok" || r.Vendor == "xAI" || strings.HasPrefix(r.Model, "grok") {
 			t.Errorf("row %s is a Grok row: %+v", r.ID, r)
