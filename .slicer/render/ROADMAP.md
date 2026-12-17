@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-136 items · — 6 · done 109 · retired 21
+137 items · — 6 · done 110 · retired 21
 
 ## v1.25
 
@@ -88,102 +88,103 @@
 | 55 | [S136](slices/S136.md) | Port the last commands | M | 2 |  |  | done |
 | 56 | S137 | CI failed: CI on a99a42c |  | - |  |  | — |
 | 57 | S138 | CI failed: CI on ea12c49 |  | - |  |  | — |
-| 58 | [S139](slices/S139.md) | Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python) |  | 1 |  | discovered from S134 | — |
+| 58 | [S139](slices/S139.md) | Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python) |  | 1 |  | discovered from S134 | done |
+| 59 | [S140](slices/S140.md) | Reflow the example-matrix paragraph in the Python docs/agents.md, and assert the UI-pass rule id directly in the skeleton numbering tests | S | 1 |  | discovered from S139 | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 59 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
-| 60 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
-| 61 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
-| 62 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S10 | retired |
-| 63 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | ork tool feedback, not port work; moved to ork S1327 (owner, 2026-12-05) · discovered from S10 | retired |
-| 64 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S45 | retired |
-| 65 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | ork tool feedback, not port work; moved to ork S1269 (owner, 2026-12-05) · discovered from S08 | retired |
-| 66 | [S51](slices/S51.md) | adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this) |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S13 | retired |
-| 67 | [S53](slices/S53.md) | adj: say in the spec-check brief when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S17 | retired |
-| 68 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21 | retired |
-| 69 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
-| 70 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
-| 71 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work. · discovered from S56 | retired |
-| 72 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | Moved to ork as S1635 (owner 2026-12-10) · discovered from S36 | retired |
-| 73 | [S104](slices/S104.md) | Cut duplicate tests in internal/ai | S | 1 |  | Jon 2026-12-11: S81's audit continues as standalone slices; moved to S108 · sliver of S81 | retired |
+| 60 | [S41](slices/S41.md) | adj: have the spec-check brief say when the project has no adj repo, so the role skips adj check |  | - |  | Tool feedback about ork/adj, not the Go port; refiled as ork S1106 (owner, 2026-12-04) · discovered from S01 | retired |
+| 61 | [S42](slices/S42.md) | adj: have ork skip the adj lookup step, and drop Decision key lines from the spec-check contract, when the project has no .adjudicate.json |  | - |  | ork/adj tool feedback, merged into ork S1106 (owner rule for S41, 2026-12-04) · discovered from S02 | retired |
+| 62 | [S43](slices/S43.md) | adj: say in the brief when the project has no adj repo so spec-check skips the adj check step |  | - |  | Duplicate of ork S1106 (adj brief friction), owner rule for S41, 2026-12-04 · discovered from S03 | retired |
+| 63 | [S47](slices/S47.md) | adj: the spec-check brief should say when a project has no adj repo, so the role skips `adj check` and knows decision keys cannot be reused |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S10 | retired |
+| 64 | [S48](slices/S48.md) | bash: sandbox denied `grep -rn` on internal/ |  | - |  | ork tool feedback, not port work; moved to ork S1327 (owner, 2026-12-05) · discovered from S10 | retired |
+| 65 | [S49](slices/S49.md) | adj: the spec-check prompt should say when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S45 | retired |
+| 66 | [S50](slices/S50.md) | grep: have the spec-check brief warn that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so a doc search should pass both globs or a narrower path |  | - |  | ork tool feedback, not port work; moved to ork S1269 (owner, 2026-12-05) · discovered from S08 | retired |
+| 67 | [S51](slices/S51.md) | adj: say in the spec-check brief when the project has no adj repo, so the role skips adj check and knows a decision key cannot be reused (S47 and S49 already track this) |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S13 | retired |
+| 68 | [S53](slices/S53.md) | adj: say in the spec-check brief when the project has no adj repo so the role skips adj check |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S17 | retired |
+| 69 | [S57](slices/S57.md) | adj: have the spec-check prompt say when the project has no adj store, so the agent skips the adj check step |  | - |  | ork tool feedback, not port work; moved to ork S1106 (owner, 2026-12-05) · discovered from S21 | retired |
+| 70 | [S58](slices/S58.md) | adj: the brief should say when the project has no adj repo, so the spec check does not try adj check |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S55 | retired |
+| 71 | [S63](slices/S63.md) | adj: have the brief say when the project has no adj repo, so spec-check doesn't try `adj check` |  | - |  | ork tool feedback, misfiled here (ork S1331); tracked in ork as S1106 · discovered from S26 | retired |
+| 72 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work. · discovered from S56 | retired |
+| 73 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | Moved to ork as S1635 (owner 2026-12-10) · discovered from S36 | retired |
+| 74 | [S104](slices/S104.md) | Cut duplicate tests in internal/ai | S | 1 |  | Jon 2026-12-11: S81's audit continues as standalone slices; moved to S108 · sliver of S81 | retired |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 74 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 75 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 76 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 77 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 78 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 79 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 80 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
-| 81 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
-| 82 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
-| 83 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 84 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
+| 75 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 76 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 77 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 78 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 79 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 80 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 81 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
+| 82 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
+| 83 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
+| 84 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
+| 85 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
 | Phase 1 — Read path | | | | | | | |
-| 85 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
-| 86 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
-| 87 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
-| 88 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
-| 89 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | done |
-| 90 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
+| 86 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
+| 87 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
+| 88 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
+| 89 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
+| 90 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | done |
+| 91 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
 | Phase 2 — Mutations | | | | | | | |
-| 91 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
-| 92 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
-| 93 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | done |
-| 94 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | done |
-| 95 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | done |
-| 96 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | done |
-| 97 | [S24](slices/S24.md) | import | L | 3 | ops |  | done |
-| 98 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | done |
+| 92 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
+| 93 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
+| 94 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | done |
+| 95 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | done |
+| 96 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | done |
+| 97 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | done |
+| 98 | [S24](slices/S24.md) | import | L | 3 | ops |  | done |
+| 99 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | done |
 | Phase 3 — The gate | | | | | | | |
-| 99 | [S26](slices/S26.md) | sync | M | 2 | gate |  | done |
-| 100 | [S27](slices/S27.md) | verify | M | 2 | gate |  | done |
-| 101 | [S28](slices/S28.md) | check | M | 2 | gate |  | done |
+| 100 | [S26](slices/S26.md) | sync | M | 2 | gate |  | done |
+| 101 | [S27](slices/S27.md) | verify | M | 2 | gate |  | done |
+| 102 | [S28](slices/S28.md) | check | M | 2 | gate |  | done |
 | Phase 5 — Agent surface | | | | | | | |
-| 102 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | done |
+| 103 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | done |
 | Phase 4 — Git integration | | | | | | | |
-| 103 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | done |
-| 104 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | done |
+| 104 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | done |
+| 105 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | done |
 | Phase 5 — Agent surface | | | | | | | |
-| 105 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | done |
-| 106 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | done |
-| 107 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | done |
-| 108 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | done |
-| 109 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | done |
+| 106 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | done |
+| 107 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | done |
+| 108 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | done |
+| 109 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | done |
+| 110 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | done |
 | Phase 6 — TUI | | | | | | | |
-| 110 | [S37](slices/S37.md) | TUI core | L | 3 | tui |  | done |
-| 111 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | done |
+| 111 | [S37](slices/S37.md) | TUI core | L | 3 | tui |  | done |
+| 112 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | done |
 | Phase 7 — Release | | | | | | | |
-| 112 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | done |
-| 113 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | done |
-| 114 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
-| 115 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
-| 116 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | done |
-| 117 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | done |
-| 118 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
-| 119 | [S56](slices/S56.md) | Refuse writes during a git merge and heal stale renders before every locked write | S | 2 |  |  | done |
-| 120 | [S59](slices/S59.md) | status command | S | 1 |  |  | done |
-| 121 | [S60](slices/S60.md) | stats command | S | 1 |  |  | done |
-| 122 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  |  | done |
-| 123 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
-| 124 | [S64](slices/S64.md) | sync: report Python is_file ignored stat errors as file not found; others stay io | S | 1 |  |  | done |
-| 125 | [S65](slices/S65.md) | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 | queries |  | done |
-| 126 | [S67](slices/S67.md) | Port the .slicer/.gitignore lock line that Python's project_lock writes | S | 1 |  |  | done |
-| 127 | [S68](slices/S68.md) | Cover healReport failure branches and match Python's silent StateError heal | S | 2 |  |  | done |
+| 113 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | done |
+| 114 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | done |
+| 115 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 116 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
+| 117 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | done |
+| 118 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | done |
+| 119 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
+| 120 | [S56](slices/S56.md) | Refuse writes during a git merge and heal stale renders before every locked write | S | 2 |  |  | done |
+| 121 | [S59](slices/S59.md) | status command | S | 1 |  |  | done |
+| 122 | [S60](slices/S60.md) | stats command | S | 1 |  |  | done |
+| 123 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  |  | done |
+| 124 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
+| 125 | [S64](slices/S64.md) | sync: report Python is_file ignored stat errors as file not found; others stay io | S | 1 |  |  | done |
+| 126 | [S65](slices/S65.md) | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 | queries |  | done |
+| 127 | [S67](slices/S67.md) | Port the .slicer/.gitignore lock line that Python's project_lock writes | S | 1 |  |  | done |
+| 128 | [S68](slices/S68.md) | Cover healReport failure branches and match Python's silent StateError heal | S | 2 |  |  | done |
 | Phase 0 — Foundation | | | | | | | |
-| 128 | [S69](slices/S69.md) | parity claim-at flake | S | 1 | parity |  | done |
-| 129 | [S70](slices/S70.md) | ids casefold parity | S | 1 | core |  | done |
-| 130 | [S72](slices/S72.md) | Resolve the existing prefix of a missing path, as Python's `Path.resolve` does |  | 1 |  | discovered from S36 | done |
-| 131 | [S73](slices/S73.md) | Rewrite ARCHITECTURE.md by topic and add docs/ pages | M | 2 | docs |  | done |
-| 132 | [S76](slices/S76.md) | Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository |  | 1 |  | discovered from S73 | done |
-| 133 | [S77](slices/S77.md) | Wire schema versions and error codes into the drift check | M | 2 | parity |  | done |
-| 134 | [S78](slices/S78.md) | Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does | S | 2 |  | discovered from S72 | done |
-| 135 | [S79](slices/S79.md) | Check that the minimal example in `docs/migrate-format.md` migrates | S | 1 |  | discovered from S76 | done |
-| 136 | [S108](slices/S108.md) | Cut duplicate tests in internal/ai |  | 1 |  |  | done |
+| 129 | [S69](slices/S69.md) | parity claim-at flake | S | 1 | parity |  | done |
+| 130 | [S70](slices/S70.md) | ids casefold parity | S | 1 | core |  | done |
+| 131 | [S72](slices/S72.md) | Resolve the existing prefix of a missing path, as Python's `Path.resolve` does |  | 1 |  | discovered from S36 | done |
+| 132 | [S73](slices/S73.md) | Rewrite ARCHITECTURE.md by topic and add docs/ pages | M | 2 | docs |  | done |
+| 133 | [S76](slices/S76.md) | Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository |  | 1 |  | discovered from S73 | done |
+| 134 | [S77](slices/S77.md) | Wire schema versions and error codes into the drift check | M | 2 | parity |  | done |
+| 135 | [S78](slices/S78.md) | Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does | S | 2 |  | discovered from S72 | done |
+| 136 | [S79](slices/S79.md) | Check that the minimal example in `docs/migrate-format.md` migrates | S | 1 |  | discovered from S76 | done |
+| 137 | [S108](slices/S108.md) | Cut duplicate tests in internal/ai |  | 1 |  |  | done |

@@ -411,6 +411,8 @@ func no() *bool  { b := false; return &b }
 // matching row when a row's agent is missing. Rows and rules are numbered from firstRow and
 // firstRule, so a replaced matrix never hands an id out again.
 func Skeleton(firstRow, firstRule int) *Matrix {
+	// ruleID names the rule at index i of texts, as the Rules loop numbers it.
+	ruleID := func(i int) string { return "u" + strconv.Itoa(firstRule+i) }
 	row := func(n int, role, model, reasoning string, when When, note, agent, vendor string) *Row {
 		return &Row{ID: "r" + strconv.Itoa(firstRow+n-1), Role: role, When: when, Agent: agent, Vendor: vendor,
 			Model: model, Reasoning: reasoning, Note: note}
@@ -433,8 +435,8 @@ func Skeleton(firstRow, firstRule int) *Matrix {
 		terra(8, "high", When{Split: no(), Sliver: no()}, "whole slice, second choice"),
 		claude(9, "implementer", "sonnet", "high", When{Split: no(), Sliver: no()}, "whole slice, fallback"),
 		claude(10, "reviewer", "opus", "medium", When{}, "reviewer, every slice"),
-		claude(11, "reviewer", "opus", "medium", When{}, "UI pass, only for a slice that touches the UI (u10)"),
-		claude(12, "reviewer", "sonnet", "medium", When{}, "spec check (u11); not a reviewer fallback"),
+		claude(11, "reviewer", "opus", "medium", When{}, "UI pass, only for a slice that touches the UI ("+ruleID(9)+")"),
+		claude(12, "reviewer", "sonnet", "medium", When{}, "spec check ("+ruleID(10)+"); not a reviewer fallback"),
 		claude(13, "gate", "opus", "medium", When{}, "gate, every slice"),
 		claude(14, "architect", "opus", "high", When{Size: []string{"L"}}, "size L only"),
 		claude(15, "orchestrator", "opus", "high", When{}, "default orchestrator"),
@@ -443,7 +445,7 @@ func Skeleton(firstRow, firstRule int) *Matrix {
 	texts := []string{
 		"A reviewer never wrote code in the slice it reviews.",
 		"Rows for any role may be selected across vendors, automatically or by the owner; " +
-			"u1 still holds, so nobody who wrote code in a slice reviews or gates it.",
+			ruleID(0) + " still holds, so nobody who wrote code in a slice reviews or gates it.",
 		"Roles on the orchestrator's own agent run as subagents; a role on another agent " +
 			"runs headless in the slice worktree with the same brief.",
 		"\"well specified\" means the slice names its files, failing tests, implementation " +
@@ -464,7 +466,7 @@ func Skeleton(firstRow, firstRule int) *Matrix {
 			"the orchestrator for the implementer, and the gate still decides.",
 		"The spec check before a slice or a wave runs the spec-check row: one read-only pass over each " +
 			"slice's spec. The UI-pass and spec-check rows are reviewer rows with notes, never a fallback of " +
-			"the reviewer or the gate; u1 does not bind the spec check, which writes no code.",
+			"the reviewer or the gate; " + ruleID(0) + " does not bind the spec check, which writes no code.",
 	}
 	m := &Matrix{Rows: rows, NextRow: firstRow + len(rows), NextRule: firstRule + len(texts), Version: Version}
 	for i, text := range texts {

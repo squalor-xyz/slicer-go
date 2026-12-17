@@ -148,6 +148,15 @@ func TestSkeleton_Numbering(t *testing.T) {
 		t.Errorf("ids: first row %s, last row %s, rules %s..%s", m.Rows[0].ID, m.Rows[len(m.Rows)-1].ID,
 			m.Rules[0].ID, m.Rules[10].ID)
 	}
+	if got := m.Rows[10].Note; got != "UI pass, only for a slice that touches the UI (u11)" {
+		t.Errorf("UI-pass note = %q", got)
+	}
+	if got := m.Rows[11].Note; got != "spec check (u12); not a reviewer fallback" {
+		t.Errorf("spec-check note = %q", got)
+	}
+	if !strings.Contains(m.Rules[1].Text, "u2 still holds") || !strings.Contains(m.Rules[10].Text, "u2 does not bind") {
+		t.Errorf("rule texts do not name u2: %q / %q", m.Rules[1].Text, m.Rules[10].Text)
+	}
 	for _, r := range Skeleton(1, 1).Rows {
 		if r.Agent == "Grok" || r.Vendor == "xAI" || strings.HasPrefix(r.Model, "grok") {
 			t.Errorf("row %s is a Grok row: %+v", r.ID, r)

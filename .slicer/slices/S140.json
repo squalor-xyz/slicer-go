@@ -1,0 +1,39 @@
+{
+  "id": "S140",
+  "title": "Reflow the example-matrix paragraph in the Python docs/agents.md, and assert the UI-pass rule id directly in the skeleton numbering tests",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Two optional items from the S139 review and gate, 2026-12-16: the rewrap left short lines mid-paragraph near docs/agents.md:342 and :347 in the Python repository, and neither numbering test asserts directly that index 9 is the UI-pass rule."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
