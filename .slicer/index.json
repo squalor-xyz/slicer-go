@@ -7732,6 +7732,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "5c5ef673-f381-4a72-a23e-ceacc164714b",
+          "kind": "",
+          "text": "**2026-12-17** — Human check: Jon confirmed both docs fixes on 2026-12-17 (the reviewer=r11 example and the two wrapped lines in agents.md).",
+          "created_at": "2026-12-17T12:09:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
