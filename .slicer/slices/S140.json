@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestSkeleton_Numbering (Go, existing test in `internal/roles/roles_test.go`, extended): for `Skeleton(3, 2)`, the rule at index 9 has id u11 and its text contains \"runs the UI pass row\", so the id in the UI-pass note is the id of the UI-pass rule.\n- test_Skeleton_FirstRowAndFirstRule_NumberTheExampleFromThere (Python, existing test in `tests/test_relay_roles.py`, extended): for `skeleton(first_row=8, first_rule=6)`, the rule at index 9 has id u15 and its text contains \"runs the UI pass row\".\n\nBoth assertions pass on the current code; they guard against a later reorder of the rules. Prove each one by moving the index to 8 for one run and seeing it fail."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Create the Python worktree (adj 6): `git -C ../slicer worktree add .worktrees/S140 -b S140`, run from the slicer-go main checkout. Write nothing to the Python main checkout.\n2. Go: extend `TestSkeleton_Numbering` in `internal/roles/roles_test.go` as under Failing tests, next to the existing rule assertions.\n3. Python: extend `test_Skeleton_FirstRowAndFirstRule_NumberTheExampleFromThere` in `tests/test_relay_roles.py` of the Python worktree the same way.\n4. Python `docs/agents.md` in the Python worktree: rewrap the example-matrix paragraph so no short line is left mid-paragraph (the lines now reading \"worktree with the same brief. The\", \"`recommend` infers the\" and \"machine; rule `u9` tells the orchestrator that a\"), to the width of the surrounding lines. Change no words and no other paragraph.\n\nNo product code changes in either repository."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: both numbering tests fail if the rule at index 9 stops being the UI-pass rule, and the docs paragraph has the same words as before with no short line mid-paragraph.\n\n- `go -C DIR test -run TestSkeleton_Numbering ./internal/roles` passes.\n- `python3 -m unittest discover -s ../../../slicer/.worktrees/S140/tests -t ../../../slicer/.worktrees/S140/tests` prints OK.\n- `git -C ../../../slicer/.worktrees/S140 diff --word-diff=porcelain main -- docs/agents.md` shows no added or removed words.\n- `SLICER_PY_SRC=../../../slicer/.worktrees/S140/src go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
