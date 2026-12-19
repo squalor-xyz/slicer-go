@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 141,
+  "next_id": 142,
   "preamble": "",
   "passes": [],
   "items": [
@@ -6850,13 +6850,30 @@
       "title": "Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627)",
       "short_title": "Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "49a87b94-0ed2-43dd-8588-bef0b3ba2930",
+          "kind": "",
+          "text": "**2026-12-19** — Held for adj 7 (parity.retire-scenarios): the spec follows recommendation a. Clear the hold with slicer decide once adj 7 is decided; re-spec if b. Python s628 waits on this slice.",
+          "created_at": "2026-12-19T03:52:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -6869,7 +6886,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -6990,13 +7007,15 @@
       "title": "Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat)",
       "short_title": "Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
         "size": "L",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -7009,7 +7028,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
-        "effort": null,
+        "effort": 3,
         "attempts": 0
       }
     },
@@ -7218,10 +7237,10 @@
     },
     {
       "id": "S130",
-      "title": "Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash",
-      "short_title": "Local ids: add assigns a provisional local id; pull/push (or a slicer sync step) reconciles to the next free official id and rewrites references, so parallel branches never clash",
+      "title": "Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles)",
+      "short_title": "Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -7269,8 +7288,10 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [],
+        "size": "M",
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -7283,7 +7304,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -7646,6 +7667,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "5a304bc9-9fbc-4d56-b716-b7354bd54d70",
+          "kind": "",
+          "text": "**2026-12-19** — Infra, not code (checked 2026-12-18 with gh run view 49839973205): only test (macos-latest) failed, after 15m2s, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu, windows and drift-check passed, and --log-failed has no log. The same happened on run 50057400390 (2026-12-17); later main runs are green. Recommend retire: nothing to fix in slicer-go. The empty log block above comes from ork's CI watcher (ork S1900) filing a never-acquired job as a failure.",
+          "created_at": "2026-12-19T03:53:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -7681,6 +7716,20 @@
           "kind": "",
           "text": "**2026-12-16** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/49840953610 failed on ea12c496393a6bcb3db8f4686f6d05611d125e394c989cd57b04703cc25f435b.\n\n```\n\n```",
           "created_at": "2026-12-16T16:19:14Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f0a28d31-6726-46fa-9fac-bb3f65b75231",
+          "kind": "",
+          "text": "**2026-12-19** — Infra, not code (checked 2026-12-18 with gh run view 49840953610): only test (macos-latest) failed, after 15m2s, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu, windows and drift-check passed, and --log-failed has no log. The same happened on run 50057400390 (2026-12-17); later main runs are green. Recommend retire: nothing to fix in slicer-go. The empty log block above comes from ork's CI watcher (ork S1900) filing a never-acquired job as a failure.",
+          "created_at": "2026-12-19T03:53:03Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -7794,6 +7843,53 @@
         "urgency": 2,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S141",
+      "title": "Reconcile provisional ids: give each the next free official id and rewrite every reference inside .slicer/ (S130 part 2)",
+      "short_title": "Reconcile provisional ids: give each the next free official id and rewrite every reference inside .slicer/ (S130 part 2)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S130"
+      ],
+      "note_records": [
+        {
+          "id": "5fb33fe2-56b3-49d1-bfe5-af9b6a2c6b11",
+          "kind": "",
+          "text": "**2026-12-19** — Split from S130 per Jon's 2026-12-13 call (S130 note: split in two, provisional ids at add time first, then renumber-and-rewrite on sync). Held until adj 8 (project.goals-after-wrapper) and adj 11 (ids.reconcile-trigger) are decided; then spec Files, Implement and Check.",
+          "created_at": "2026-12-19T03:52:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [
+          "needs-owner"
+        ],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S130",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.25",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 3,
+        "attempts": 0
       }
     }
   ],

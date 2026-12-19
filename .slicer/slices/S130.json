@@ -1,0 +1,43 @@
+{
+  "id": "S130",
+  "title": "Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles)",
+  "lead": [
+    "Part 1 of 2 (owner split, 2026-12-13): `add`, `import` and the other filing paths give a new item a provisional id that cannot clash with another branch's. Part 2 (S141) renumbers provisional ids to official ones and rewrites references."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** the renumber and reference rewrite (S141); any change to ork.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner calls (Jon Robbins, notes on this item, 2026-12-13): slicer sync assigns the official id; provisional ids are renumbered on pull/push with references rewritten; not CI-assigned; split in two, provisional ids at add time first. Today a new id is the next number above the index's next_id and the sibling-worktree floor (`internal/ops/items.go:306` IDFloor, `:419` ids.Allocate), and an explicit id a sibling filed is refused (`internal/ops/items.go:317` refuseIDTakenElsewhere), so two branches can still take the same next number.\n\nHeld until adj 8 (`project.goals-after-wrapper`, the current non-goal forbids a new storage format) and adj 10 (`ids.provisional-format`) are decided. Implement and Check are written after those answers."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/ids/ids.go`\n- `internal/ids/ids_test.go`\n- `internal/ops/items.go`\n- `internal/cli/track.go`\n- `docs/commands.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
