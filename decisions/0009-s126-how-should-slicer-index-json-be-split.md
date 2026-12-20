@@ -2,10 +2,13 @@
 {
   "id": 9,
   "title": "S126: how should .slicer/index.json be split?",
-  "status": "open",
+  "status": "decided",
   "key": "storage.index-split",
   "asked_by": "Claude",
+  "decided_by": "Jon",
+  "via": "interactive question, ork session 2026-12-19",
   "created": "2026-12-18",
+  "decided_at": "2026-12-19",
   "context": "ork's .slicer/index.json is 3,668,318 bytes (ls, 2026-12-18); slicer-go's is 307,950. Load and save are internal/store/store.go:257 Load and :373 SaveIndex; the row type is model.Item (internal/model/model.go:37), which carries NoteRecords. A layout call is needed before S126 can be specced; S126 is size L and likely splits into schema+migrate, load/save, and merge driver slices.",
   "options": [
     {
@@ -28,6 +31,8 @@
     "label": "a",
     "reasoning": "The S126 title targets one edit rewriting the whole index (759 of the last 1003 ork commits touch it). Per-item files remove that for status, claim, note and field edits; the merge-index driver then only has to merge the id list and header. Depends on project.goals-after-wrapper (the current non-goal forbids a new storage format)."
   },
+  "decision": "a",
+  "rationale": "Jon took the recommendation (option a).",
   "refs": [
     "S126"
   ],
@@ -35,6 +40,10 @@
     {
       "date": "2026-12-18",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-19",
+      "event": "decide"
     }
   ]
 }

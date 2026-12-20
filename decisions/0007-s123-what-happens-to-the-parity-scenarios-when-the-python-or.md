@@ -2,10 +2,13 @@
 {
   "id": 7,
   "title": "S123: what happens to the parity scenarios when the Python oracle is retired?",
-  "status": "open",
+  "status": "decided",
   "key": "parity.retire-scenarios",
   "asked_by": "Claude",
+  "decided_by": "Jon",
+  "via": "interactive question, ork session 2026-12-19",
   "created": "2026-12-18",
+  "decided_at": "2026-12-19",
   "context": "S123 retires the Python comparison now that pip installs slicer-go (Python v1.26.0, s627 done). The scenarios in parity/scenarios/ only compare against Python today; internal/cli/track_test.go:545 and :854 read two of them as fixtures. Python s628 (delete the Python implementation) waits on S123.",
   "options": [
     {
@@ -23,6 +26,8 @@
     "label": "a",
     "reasoning": "Owner call 2026-12-13 (Python s627 notes) says the parity harness is retired when the wrapper ships; the wrapper shipped in squalor-slicer v1.26.0 (2026-12-16). internal/cli already has per-command tests and goldens, and AGENTS.md keeps suites lean. Pick b if the e2e .slicer byte checks are worth keeping."
   },
+  "decision": "a",
+  "rationale": "Jon took the recommendation (option a).",
   "refs": [
     "S123"
   ],
@@ -30,6 +35,10 @@
     {
       "date": "2026-12-18",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-19",
+      "event": "decide"
     }
   ]
 }

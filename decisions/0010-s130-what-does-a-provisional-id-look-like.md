@@ -2,10 +2,13 @@
 {
   "id": 10,
   "title": "S130: what does a provisional id look like?",
-  "status": "open",
+  "status": "decided",
   "key": "ids.provisional-format",
   "asked_by": "Claude",
+  "decided_by": "Jon",
+  "via": "interactive question, ork session 2026-12-19",
   "created": "2026-12-18",
+  "decided_at": "2026-12-19",
   "context": "Owner calls on S130 (notes 2026-12-13): slicer sync assigns the official id; provisional ids are renumbered on pull/push with references rewritten; not CI-assigned; split in two, provisional ids at add time first. The format is needed before part 1 can be specced.",
   "options": [
     {
@@ -28,6 +31,8 @@
     "label": "a",
     "reasoning": "Ids must match ids.IsValid (internal/ids/ids.go:20, letters, digits, . _ -), so a marker like ~ is out. A random hex tail needs no coordination between branches, and the underscore keeps ids.ParseID from reading it as a number of the scheme, so next_id is untouched until reconcile."
   },
+  "decision": "a",
+  "rationale": "Jon took the recommendation (option a).",
   "refs": [
     "S130"
   ],
@@ -35,6 +40,10 @@
     {
       "date": "2026-12-18",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-19",
+      "event": "decide"
     }
   ]
 }

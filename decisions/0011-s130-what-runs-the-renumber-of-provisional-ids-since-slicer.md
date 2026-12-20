@@ -2,10 +2,13 @@
 {
   "id": 11,
   "title": "S130: what runs the renumber of provisional ids, since slicer never pulls or pushes?",
-  "status": "open",
+  "status": "decided",
   "key": "ids.reconcile-trigger",
   "asked_by": "Claude",
+  "decided_by": "Jon",
+  "via": "interactive question, ork session 2026-12-19",
   "created": "2026-12-18",
+  "decided_at": "2026-12-19",
   "context": "Second half of S130 per the owner's 2026-12-13 split. internal/ops/items.go:311 refuseIDTakenElsewhere already refuses an explicit id a sibling worktree filed; ops.IDFloor (items.go:304) keeps new ids clear of siblings.",
   "options": [
     {
@@ -28,6 +31,8 @@
     "label": "a",
     "reasoning": "AGENTS.md: the VCS allowlist stays closed and slicer does not commit or push, so slicer cannot act on pull/push itself. The owner's call names slicer sync; today slicer sync only rewrites derived doc lines (internal/sync/doc.go), so the renumber needs its own flag or command that a lander runs."
   },
+  "decision": "a",
+  "rationale": "Jon took the recommendation (option a).",
   "refs": [
     "S130"
   ],
@@ -35,6 +40,10 @@
     {
       "date": "2026-12-18",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-19",
+      "event": "decide"
     }
   ]
 }

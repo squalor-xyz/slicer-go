@@ -2,10 +2,13 @@
 {
   "id": 8,
   "title": "Revise slicer-go goals now that the Python slicer is a passthrough wrapper?",
-  "status": "open",
+  "status": "decided",
   "key": "project.goals-after-wrapper",
   "asked_by": "Claude",
+  "decided_by": "Jon",
+  "via": "interactive question, ork session 2026-12-19",
   "created": "2026-12-18",
+  "decided_at": "2026-12-19",
   "context": "slicer goals --json still reads: feature parity with Python main, byte-compatible state, prove parity by a differential harness and drift check; non-goal: no new storage format and no behaviour that deliberately diverges from Python. Python v1.26.0 (2026-12-16) wraps slicer-go; its release note says platforms without wheels stay on 1.24.0. S126 (split index.json) and S130 (provisional ids) both change the stored format.",
   "options": [
     {
@@ -28,6 +31,8 @@
     "label": "a",
     "reasoning": "Owner calls 2026-12-13 (Python s627 notes): the Python implementation is deleted and the parity harness retired; squalor-slicer v1.26.0 ships slicer-go. S126 and S130 are owner-filed and need a new state format, which the current non-goal forbids."
   },
+  "decision": "a",
+  "rationale": "Jon chose 'Rewrite goals (Recommended)'.",
   "refs": [
     "S123",
     "S126",
@@ -37,6 +42,10 @@
     {
       "date": "2026-12-18",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-19",
+      "event": "decide"
     }
   ]
 }
