@@ -7929,7 +7929,7 @@
       "title": "Reconcile provisional ids: give each the next free official id and rewrite every reference inside .slicer/ (S130 part 2)",
       "short_title": "Reconcile provisional ids: give each the next free official id and rewrite every reference inside .slicer/ (S130 part 2)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S130"
       ],
