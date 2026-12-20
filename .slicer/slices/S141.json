@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": ""
+      "body": "\n\nDecided (adj 23 and adj 24, 2026-12-20): the command is a new top-level `slicer renumber` (not `slicer sync --ids` or an `id-prefix` mode). It takes the project lock and the staged write like other mutations. When an item's readiness digest matched its spec before the rewrite, the renumber re-stamps it so the item stays ready. Do not ask these again."
     },
     {
       "heading": "Files",
