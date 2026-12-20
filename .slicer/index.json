@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 158,
+  "next_id": 159,
   "preamble": "",
   "passes": [],
   "items": [
@@ -8439,6 +8439,49 @@
         "parent": "S81",
         "cites": [],
         "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S158",
+      "title": "CI failed: CI on 59765a3",
+      "short_title": "CI failed: CI on 59765a3",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "5840759e-1fc0-4dce-8614-3de8a4c3a056",
+          "kind": "",
+          "text": "**2026-12-20** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/50585427902 failed on 59765a352d7133f2a15dee9ee238b6d07f9df6804155108a205dade1c5c8bf42.\n\n```\ntest (macos-latest)\tCheck out (SHA-256)\t﻿2026-12-20T05:20:51.4547150Z ##[group]Run git init --object-format=sha256 -q .\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:51.4548180Z ^[[36;1mgit init --object-format=sha256 -q .^[[0m\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:51.4548990Z ^[[36;1mgit config core.autocrlf false^[[0m\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:51.4549680Z ^[[36;1mgit remote add origin \"https://github.com/${GITHUB_REPOSITORY}.git\"^[[0m\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:51.4550620Z ^[[36;1mgit fetch --depth=1 -q origin \"$GITHUB_SHA\" || git fetch --depth=1 -q origin \"$GITHUB_REF\"^[[0m\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:51.4551440Z ^[[36;1mgit checkout -q --detach FETCH_HEAD^[[0m\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:51.4609430Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:51.4610360Z ##[endgroup]\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:52.1385530Z fatal: could not read Username for 'https://github.com': Device not configured\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:52.1555390Z fatal: expected flush after ref listing\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:52.4898100Z fatal: could not read Username for 'https://github.com': Device not configured\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:52.5001410Z fatal: expected flush after ref listing\ntest (macos-latest)\tCheck out (SHA-256)\t2026-12-20T05:20:52.5112090Z ##[error]Process completed with exit code 128.\n```",
+          "created_at": "2026-12-20T05:30:53Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-50585427902",
         "pass": "",
         "group": "",
         "reason": "",
