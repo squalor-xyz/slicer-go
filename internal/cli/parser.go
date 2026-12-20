@@ -1021,10 +1021,9 @@ func helpText(c *Command, prog string, width int) string {
 	return b.String()
 }
 
-// Surface maps each command path to its sorted option strings, the shape the
-// drift check compares: "__top__" holds the root's options, a nested
-// command's path joins the names with "/", and an alias is its own path.
-// -h/--help is left out, as extract.py leaves it out.
+// Surface maps each command path to its sorted option strings: "__top__" holds
+// the root's options, a nested command's path joins the names with "/", and an
+// alias is its own path. -h/--help is left out.
 func Surface() map[string][]string {
 	out := map[string][]string{}
 	var walk func(c *Command, path string)

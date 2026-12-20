@@ -271,41 +271,6 @@ func TestLogEntry_OrderedSerialization(t *testing.T) {
 	equal(t, encoded(t, l.ToDict()), encoded(t, value(t, `{"when":"now","item":"S","action":"start","from":"","to":"","note":"","by":"Ada"}`)))
 }
 
-func TestRoundTrip_PythonCheckoutState(t *testing.T) {
-	src := os.Getenv("SLICER_PY_SRC")
-	if src == "" {
-		t.Skip("SLICER_PY_SRC not set")
-	}
-	if !filepath.IsAbs(src) {
-		src = filepath.Join("..", "..", src)
-	}
-	indexes, slices, decoded := roundTripState(t, filepath.Join(filepath.Dir(src), ".slicer"))
-	t.Logf("compared %d index files and %d slice files; decoded %d legacy slice files only", indexes, slices, decoded)
-	if e := comparedEnough(indexes, slices); e != nil {
-		t.Fatal(e)
-	}
-}
-
-// comparedEnough requires the byte comparison to have covered at least one
-// index file and one slice file, so an all-legacy checkout cannot pass.
-func comparedEnough(indexes, slices int) error {
-	if indexes < 1 || slices < 1 {
-		return fmt.Errorf("compared %d index and %d slice files; want at least 1 each", indexes, slices)
-	}
-	return nil
-}
-
-func TestRoundTrip_CheckoutNeedsComparedFiles(t *testing.T) {
-	for _, tc := range []struct{ indexes, slices int }{{0, 1}, {1, 0}, {0, 0}} {
-		if comparedEnough(tc.indexes, tc.slices) == nil {
-			t.Fatalf("compared %d index and %d slice files accepted", tc.indexes, tc.slices)
-		}
-	}
-	if e := comparedEnough(1, 1); e != nil {
-		t.Fatal(e)
-	}
-}
-
 // testdata/python/slices/done/S01.json was written by Python `slicer done`;
 // slices/retired/S90.json is a hand-written legacy slice with no boundary key.
 func TestRoundTrip_PythonFixtureState(t *testing.T) {

@@ -4,7 +4,7 @@
 // commands.go holds every subcommand and flag of Python's build_parser():
 // option strings, nargs, choices, required flags, mutually exclusive groups
 // and argparse-level integer checks. Help wording is not carried. Surface
-// exposes the names to the drift check in parity/drift.
+// exposes the option strings to the docs tests.
 //
 // parser.go follows argparse's parse_args: options and positionals mix in any
 // order, "--x v" and "--x=v" are the same, an unambiguous long-option prefix

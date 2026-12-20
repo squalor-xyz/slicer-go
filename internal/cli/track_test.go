@@ -526,23 +526,21 @@ func TestMutating_DuringMerge_ConfigWriteTakesLockFirst(t *testing.T) {
 	}
 }
 
-// TestBeginWriteScenarios_IndependentOfDirectoryName: the parity harness runs
-// each implementation in its own directory ("a" for Python, "b" for Go), and
-// an unnamed claim owner falls back to the directory name. A scenario that
-// claims without --owner would differ between the two sides whatever the
-// code does, so running the begin-write scenarios in two directories with
-// different names must leave the same state (timestamps aside).
+// TestBeginWriteScenarios_IndependentOfDirectoryName: an unnamed claim owner
+// falls back to the directory name. A fixture that claims without --owner
+// would differ between two directories whatever the code does, so running the
+// begin-write fixtures in two directories with different names must leave the
+// same state (timestamps aside).
 func TestBeginWriteScenarios_IndependentOfDirectoryName(t *testing.T) {
-	// The owner must come from the scenario, not from the environment.
+	// The owner must come from the fixture, not from the environment.
 	t.Setenv("SLICER_CLAIM_OWNER", "")
-	// ... and not from a git identity either, as in the harness, whose HOME
-	// is the working directory.
+	// ... and not from a git identity either, so HOME is a fresh directory.
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "none"))
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	stamp := regexp.MustCompile(`"(at|when)": "[0-9T:Z-]+"`)
 	for _, name := range []string{"begin-write", "begin-write-heal"} {
-		data, err := os.ReadFile(filepath.Join("..", "..", "parity", "scenarios", name+".json"))
+		data, err := os.ReadFile(filepath.Join("testdata", name+".json"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -845,13 +843,12 @@ func TestMutate_SecondMergeCheckUnderLock_Refuses(t *testing.T) {
 	}
 }
 
-// TestMutating_HealScenarioFixture_Heals: the parity fixture
-// begin-write-heal.json is a project with its templates and no .gitignore
-// yet, so its first write heals the stale
-// render, prints the heal line, and the project lock adds the lock line to a
-// new .slicer/.gitignore, as Python's does.
+// TestMutating_HealScenarioFixture_Heals: the fixture begin-write-heal.json is a
+// project with its templates and no .gitignore yet, so its first write heals the
+// stale render, prints the heal line, and the project lock adds the lock line to
+// a new .slicer/.gitignore, as Python's does.
 func TestMutating_HealScenarioFixture_Heals(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("..", "..", "parity", "scenarios", "begin-write-heal.json"))
+	data, err := os.ReadFile(filepath.Join("testdata", "begin-write-heal.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

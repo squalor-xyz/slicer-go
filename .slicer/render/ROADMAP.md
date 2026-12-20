@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-154 items · — 20 · done 111 · retired 23
+154 items · — 19 · done 112 · retired 23
 
 ## v1.25
 
@@ -72,7 +72,7 @@
 | 39 | [S120](slices/S120.md) | in slicer check, skip a backticked JS or Go identifier in a Check prose line (not a Commands bullet) instead of warning that it is not a command |  | - |  | already covered: slicer-go skips acceptance-criteria lines | retired |
 | 40 | [S121](slices/S121.md) | allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status |  | - |  | not slicer's: ork spec-check allowlist; ork brief offers ork api config | retired |
 | 41 | [S122](slices/S122.md) | Release workflow: send a repository_dispatch with the version to the Python slicer repo so it publishes squalor-slicer (Jon 2026-12-13; pairs with Python s627) | S | 1 |  |  | done |
-| 42 | [S123](slices/S123.md) | Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627) | S | 1 |  |  | — |
+| 42 | [S123](slices/S123.md) | Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627) | S | 1 |  |  | done |
 | 43 | [S124](slices/S124.md) | slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item | S | 1 |  |  | done |
 | 44 | [S125](slices/S125.md) | Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI | M | 2 |  |  | done |
 | 45 | [S126](slices/S126.md) | Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat) | L | 3 |  |  | — |

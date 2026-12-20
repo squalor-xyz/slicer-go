@@ -1,31 +1,24 @@
 package ai
 
 import (
-	"errors"
-	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/prose"
-	"github.com/squalor-xyz/slicer-go/parity"
 )
 
 // The golden files under testdata/python/ are what the Python slicer's ai.py
-// prints for fixed arguments. generate.py writes them, next to the constants it
-// dumps into prompts/; TestPrompts_RegenerateMatchesCommitted fails when
-// either directory differs from a fresh run of the script, apart from the
-// divergences prompts/README.md records.
+// printed for fixed arguments when they were captured. They, like the files
+// under prompts/, are committed and edited by hand.
 func golden(t *testing.T, name string) string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("testdata", "python", name))
 	if err != nil {
-		t.Fatalf("Python golden %s: %v; run generate.py (see TestPrompts_RegenerateMatchesCommitted)", name, err)
+		t.Fatalf("Python golden %s: %v; the file is committed under testdata/python/", name, err)
 	}
 	return string(data)
 }
@@ -154,75 +147,4 @@ func TestContractVersion_MatchesProse(t *testing.T) {
 	}
 	pinned := 12
 	sameText(t, "pin-mismatch.txt", prose.PinMismatch(&pinned), golden(t, "pin-mismatch.txt"))
-}
-
-// TestPrompts_RegenerateMatchesCommitted runs generate.py as `python3 -I -B`
-// into a temporary directory and compares what it writes with the committed
-// prompts/ and testdata/python/ files. It skips without the Python checkout
-// (SLICER_PY_SRC) or python3.
-func TestPrompts_RegenerateMatchesCommitted(t *testing.T) {
-	root, err := parity.ModuleRoot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	impl := parity.RequirePython(t, root)
-	src := strings.TrimPrefix(impl.Env[0], "PYTHONPATH=")
-	script, err := filepath.Abs("generate.py")
-	if err != nil {
-		t.Fatal(err)
-	}
-	out := t.TempDir()
-	cmd := exec.Command(impl.Argv[0], "-I", "-B", script, "--py-src", src, "--out", out)
-	cmd.Dir = out
-	cmd.Env = append(os.Environ(), "PYTHONDONTWRITEBYTECODE=1")
-	if combined, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("generate.py: %v\n%s", err, combined)
-	}
-	// The files besides README.md diverge from Python by owner decision (S89).
-	compareTree(t, filepath.Join(out, "prompts"), "prompts",
-		map[string]bool{"README.md": true, "INSTRUCTIONS.txt": true, "PLAN.txt": true})
-	compareTree(t, filepath.Join(out, "golden"), filepath.Join("testdata", "python"), map[string]bool{
-		"instructions.txt": true, "instructions-kind.txt": true, "instructions-handoff.txt": true,
-		"instructions-handoff-kind.txt": true, "rest.txt": true,
-	})
-}
-
-// compareTree fails t for each file under generated that is missing from, or
-// differs in, committed, and for each committed file generated lacks.
-func compareTree(t *testing.T, generated, committed string, ignore map[string]bool) {
-	t.Helper()
-	names := func(dir string) []string {
-		var out []string
-		entries, err := os.ReadDir(dir)
-		if err != nil && !os.IsNotExist(err) {
-			t.Fatal(err)
-		}
-		for _, e := range entries {
-			if !e.IsDir() && !ignore[e.Name()] {
-				out = append(out, e.Name())
-			}
-		}
-		return out
-	}
-	gen, com := names(generated), names(committed)
-	for _, name := range gen {
-		want, err := os.ReadFile(filepath.Join(generated, name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		got, err := os.ReadFile(filepath.Join(committed, name))
-		switch {
-		case errors.Is(err, fs.ErrNotExist):
-			t.Errorf("%s/%s is not committed; run generate.py", committed, name)
-		case err != nil:
-			t.Fatal(err)
-		default:
-			sameText(t, committed+"/"+name, string(got), string(want))
-		}
-	}
-	for _, name := range com {
-		if !slices.Contains(gen, name) {
-			t.Errorf("%s/%s is committed but generate.py no longer writes it", committed, name)
-		}
-	}
 }

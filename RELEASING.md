@@ -1,9 +1,8 @@
 # Releasing
 
 A release is a version tag `vX.Y.Z`. The tag's version is the version stamped
-into the binary. Versions are slicer-go's own, starting at 1.25.0: parity is
-pinned to Python slicer 1.24.0, and a Python wrapper release takes the version
-of the Go binary it bundles. Tagging, creating the GitHub Release and uploading
+into the binary. Versions are slicer-go's own, starting at 1.25.0, and a Python
+wrapper release takes the version of the Go binary it bundles. Tagging, creating the GitHub Release and uploading
 its files are owner actions. The build workflow only builds artifacts. The
 Python wrapper is released from its own repository, `squalor-xyz/slicer`, by a
 version tag there; nothing here triggers it.
@@ -34,7 +33,6 @@ From a clean `main`:
 ```sh
 go vet ./...
 go test ./...
-SLICER_PY_SRC=/path/to/slicer/src go test ./parity/...
 GOOS=windows go build ./cmd/slicer
 GOOS=darwin go build ./cmd/slicer
 ```

@@ -1,8 +1,8 @@
 // Package ai is the agent surface of slicer: the quick start, the slice relay
 // and orchestrator contracts, the agent skill, the Claude Code hooks snippet
 // and the guard that judges a PreToolUse payload (Python ai.py). The texts are
-// the constants of ai.py, dumped by generate.py into prompts/ and embedded
-// here; the package ports only the assembly around them. It reads no project
+// the constants of ai.py, committed under prompts/ and embedded here; the
+// package ports only the assembly around them. It reads no project
 // state, except that the guard looks for .slicer/config.json.
 package ai
 
@@ -14,17 +14,17 @@ import (
 )
 
 // promptFiles is prompts/: NAME.txt for a text constant of ai.py, NAME.json
-// for a number, tuple, list or dict. generate.py writes them.
+// for a number, tuple, list or dict. The files are committed and edited by hand.
 //
 //go:embed prompts
 var promptFiles embed.FS
 
-// text returns the text constant name. A name generate.py did not write is a
+// text returns the text constant name. A name with no file under prompts/ is a
 // build defect, so it panics.
 func text(name string) string {
 	data, err := promptFiles.ReadFile("prompts/" + name + ".txt")
 	if err != nil {
-		panic(fmt.Sprintf("ai: text constant %s is not embedded (run generate.py): %v", name, err))
+		panic(fmt.Sprintf("ai: text constant %s is not embedded: %v", name, err))
 	}
 	return string(data)
 }
@@ -33,7 +33,7 @@ func text(name string) string {
 func decode(name string, v any) {
 	data, err := promptFiles.ReadFile("prompts/" + name + ".json")
 	if err != nil {
-		panic(fmt.Sprintf("ai: JSON constant %s is not embedded (run generate.py): %v", name, err))
+		panic(fmt.Sprintf("ai: JSON constant %s is not embedded: %v", name, err))
 	}
 	if err := json.Unmarshal(data, v); err != nil {
 		panic(fmt.Sprintf("ai: JSON constant %s: %v", name, err))

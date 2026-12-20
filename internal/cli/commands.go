@@ -4,7 +4,7 @@ package cli
 // src/slicer/cli_parser.py build_parser(), in its order. Names, option
 // strings, nargs, choices, required flags, mutually exclusive groups and
 // argparse-level type checks match Python; help wording is not carried.
-// The drift check (parity/drift) reads this table through Surface.
+// Surface maps the table to its option strings for the docs tests.
 
 func cmd(name string, flags []Flag, positionals ...Positional) *Command {
 	return &Command{Name: name, Flags: flags, Positionals: positionals}
