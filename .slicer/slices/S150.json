@@ -1,0 +1,39 @@
+{
+  "id": "S150",
+  "title": "check: warn when Implement names a file to edit that the slice's boundary or Files section excludes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s667 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s667:\n\nThe gate reported this as tool feedback (deterministic-check) on slicer in ork run ork-20261216-144726-d5fef65f, project adjudicate, item S58:\n\nWarn when a slice's Implement names a file to edit that its boundary or Files section excludes\n\nEvidence: S62 limits edits to internal/commands but orders merges into internal/cli/check_test.go and narrow_test.go; slicer check reported ok"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

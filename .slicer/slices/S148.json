@@ -1,0 +1,39 @@
+{
+  "id": "S148",
+  "title": "refs: resolve ../REPO/PATH and sibling-repo anchors, or report them as outside the root instead of missing_file or out_of_range",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s657, s659, s660, s680 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s657:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S134, project slicer-go, item S134:\n\nhave `slicer refs` resolve `../REPO/PATH` file references, or report them as outside the project rather than missing\n\nEvidence: `slicer refs S134` reported `../slicer/src/slicer/roles.py:848-934  missing_file` although the file exists and has those lines\n\nRepeat (2026-12-15): repeat tool feedback (friction) from spec-check in spec check of S134, project slicer-go, item S134: have `slicer refs` resolve `../REPO/PATH` references against the sibling checkout, or report them as outside the root rather than missing. Evidence: `slicer refs S134` reported `../slicer/src/slicer/roles.py:848-934  missing_file`, but that file exists and was read at those lines\n\nRepeat (2026-12-16): repeat tool feedback (friction) from spec-check in spec check of S134, project slicer-go, item S134: have `slicer refs` resolve ../REPO anchors, or report them as outside the root instead of missing. Evidence: `slicer refs S134` reported ../slicer/src/slicer/roles.py:848-934 as missing_file, but the file exists and was read.\n\nFrom s659:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S134, project slicer-go, item S134:\n\nhave `slicer refs` resolve a file reference in a cross-repo step against the sibling repo named in Files, or mark it as not checked\n\nEvidence: `slicer refs S134` reported `docs/agents.md:340-362 out_of_range` for a step about the Python repo, and `missing_file` for the `../slicer/...` entries\n\nFrom s660:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S134, project slicer-go, item S134:\n\nhave `slicer refs` resolve `../REPO/PATH` references, or report them as outside the root instead of `missing_file`\n\nEvidence: `slicer refs S134` reported `../slicer/src/slicer/roles.py:848-934 missing_file`, but the file exists and was read at that path\n\nRepeat (2026-12-16): repeat tool feedback (friction) from spec-check in spec check of S134, project slicer-go, item S134: have `slicer refs` report paths outside the root as outside the root instead of missing. Evidence: `slicer refs S134` marked `../slicer/...` references `missing_file`\n\nRepeat (2026-12-16): repeat tool feedback (friction) from spec-check in spec check of S134, project slicer-go, item S134: have `slicer refs` mark paths outside the root as outside_root instead of missing_file. Evidence: `slicer refs S134` reported ../slicer/src/slicer/roles.py:848-934 as missing_file, but the file exists and was readable.\n\nFrom s680:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S139, project slicer-go, item S139:\n\nlet slicer refs resolve or mark anchors that belong to a sibling repository the slice cites, instead of reporting them out_of_range\n\nEvidence: `slicer refs S139` reported `section Why:5 docs/agents.md:340 out_of_range`, but the Why text places that line in the Python repository"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

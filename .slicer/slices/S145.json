@@ -1,0 +1,39 @@
+{
+  "id": "S145",
+  "title": "check: warn when a Check line names a slicer subcommand that does not exist, such as slicer changelog check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s632, s635 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s632:\n\nThe reviewer reported this as tool feedback (friction) on slicer in ork run ork-20261213-204843-fed64f52, project ork, item S1880:\n\neither add a `slicer changelog check ID` subcommand or stop spec templates from listing it as a Check line\n\nEvidence: S1880 Check lists `slicer changelog check S1880`; the implementer got `invalid choice: 'check' (choose from 'add', 'assemble', 'import')`\n\nFrom s635:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261214-050448-4afdecee, project ork, item S1898:\n\nthe slice Check line names `slicer changelog check`, which does not exist here (changelog subcommands are add, assemble, import); name a real command or drop the line\n\nEvidence: `slicer changelog check S1898` exits 2 with \"invalid choice: 'check'\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

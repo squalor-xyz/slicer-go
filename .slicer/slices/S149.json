@@ -1,0 +1,39 @@
+{
+  "id": "S149",
+  "title": "flag a slice whose changelog step is missing or says no entry while changelog_path is set",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s666, s674 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s666:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261216-143457-2c5b41f0, project ork, item S2001:\n\nhave `slicer start` or the brief flag a slice with no changelog step, so the implementer does not have to write its own entry text\n\nEvidence: S2001 spec has no changelog section, but the brief asked for the spec's changelog text.\n\nFrom s674:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261216-213253-95730d1e, project ork, item S1991:\n\nhave the spec-check or start step flag when a spec says no changelog entry while `changelog_path` is set\n\nEvidence: S1991 Implement 4 says no changelog entry, the project config sets changelog_path, and the brief asks for an entry"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

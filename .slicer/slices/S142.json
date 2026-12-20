@@ -1,0 +1,39 @@
+{
+  "id": "S142",
+  "title": "start: report or avoid the .slicer/index.json and log.jsonl rewrites in a fresh slice worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s637, s706, s654, s688 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nSlicer-go S101 (done) keeps unrelated roadmap renders out of a slice branch, which covers the render part of s654 and s688. What is left: `slicer start` in a fresh worktree also rewrites `.slicer/index.json` and `.slicer/log.jsonl`, so the worktree is dirty before any work; avoid that or report those files as expected tracking changes.\n\nFrom s637:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261215-044143-85470e80, project ork, item S1886:\n\n`slicer start` regenerates render files and rewrites `.slicer/index.json` and `.slicer/log.jsonl` in the worktree; report those as expected tracking changes in the diff stat\n\nEvidence: `slicer start S1886 --render --strict` printed \"regenerated stale render files before this write: slices/S1886.md\" and `git status` then listed `.slicer/index.json`, `.slicer/log.jsonl`, `.slicer/render/*`\n\nFrom s706:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261219-044623-8cef32cd, project ainal, item S53:\n\n`slicer start` rewrites `.slicer/index.json`, `.slicer/log.jsonl` and the render files in the worktree, so the worktree is dirty before any work\n\nEvidence: git status after `slicer start S53` listed four `.slicer/` files as modified\n\nFrom s654:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261215-185020-928f4090, project ainal, item S26:\n\n`slicer start` should not regenerate unrelated render files such as slices/S27.md, or should list them in its output\n\nEvidence: `slicer start S26` printed \"regenerated stale render files before this write: slices/S27.md\" and S27.md changed in the working tree.\n\nFrom s688:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261217-065745-0f92a1c0, project ork, item S1151:\n\nslicer start should write only the started slice's render, not regenerate unrelated stale renders\n\nEvidence: slicer start S1151 reported it regenerated stale render files (ROADMAP.html, ROADMAP.md, slices/S1157.md), leaving three unrelated tracking diffs in the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

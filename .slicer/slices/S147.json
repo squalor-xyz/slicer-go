@@ -1,0 +1,39 @@
+{
+  "id": "S147",
+  "title": "refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s656, s658, s661, s663, s701, s707, s708 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s656:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S27, project ainal, item S27:\n\nhave `slicer refs` not report a correct line anchor as moved or gone because a nearby backticked name is absent from the cited lines\n\nEvidence: it reported S27 `proto/GRAMMAR.md:184-187` as moved to 135-138, but Grep shows E0017, E0018 and E0020 at lines 184, 185 and 187; it also reported `:120` as symbol_gone, but line 120 holds the cited `get` rule\n\nFrom s658:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S27, project ainal, item S27:\n\n`slicer refs` should not bind a nearby backticked name to a file anchor when the text does not say the name is in that file\n\nEvidence: `slicer refs S27` reported `run::runtime_error_json` as symbol_gone at proto/GRAMMAR.md:120 and said 184-187 moved to 135-138; lines 120 and 184-187 hold the text S27 describes\n\nFrom s661:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S1963, project ork, item S1963:\n\nin `slicer refs`, do not report an anchor as moved only because nearby backticked text also appears elsewhere in the file\n\nEvidence: `slicer refs S1963` reports \"`out_of_order` apimoved.go:151-165  moved -> apimoved.go:57-71\", but lines 151-165 of internal/cli/apimoved.go still hold the unmatched and order code in movedReport that the slice means; 57-71 holds the struct field and section constants\n\nFrom s663:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S1963, project ork, item S1963:\n\nin `slicer refs`, do not report a line anchor as moved to a struct field just because a nearby backticked word matches its JSON tag\n\nEvidence: `slicer refs S1963` reported \"`out_of_order` apimoved.go:151-165 moved -> apimoved.go:57-71\", but the Why text cites the code that builds the order rows, not the movedDoc field.\n\nFrom s701:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S36, project ainal, item S36:\n\nIn `slicer refs`, do not report an anchor as moved when the cited lines still hold the code the sentence describes\n\nEvidence: `slicer refs S36` said `eval/ainal_eval/sandbox.py:110-118` moved to `:73-81`, but lines 110-118 are still the `subprocess.run` call with `text=True` that the Why section describes\n\nFrom s707:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S59, project ainal, item S59:\n\ndo not report a `path:line` anchor as moved because a short backticked word next to it appears on another line\n\nEvidence: `slicer refs S59` reported \"`go` docs/ainal-report.md:416 moved -> docs/ainal-report.md:401\"; line 416 still holds the cited \"If (b) wins, pivot\" text, and line 401 is the P0 heading containing \"go/no-go\"\n\nFrom s708:\n\nThe spec-check reported this as tool feedback (friction) on slicer in spec check of S31, project ainal, item S31:\n\nhave `slicer refs` not flag a symbol the slice creates, or a module-doc line anchor paired with a nearby symbol name\n\nEvidence: `slicer refs S31` exited 1 with `recursion_limit run.rs:1-2 symbol_gone` (a new test) and `main eval.rs:1-4 moved -> eval.rs:82-85` (the anchor is the module doc and is correct)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

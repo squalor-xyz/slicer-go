@@ -1,0 +1,39 @@
+{
+  "id": "S144",
+  "title": "check: warn when a Check line's go test -run pattern matches no test in the tree or named in the slice",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s631, s636 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s631:\n\nThe spec-check reported this as tool feedback (deterministic-check) on slicer in spec check of S132, project slicer-go, item S132:\n\nwarn when a Check line's go test -run pattern matches no test in the tree and none named in the slice\n\nEvidence: S132 Check has -run TestPySrc, while the only matching function is TestHarness_PySrc at parity/e2e_test.go:102\n\nFrom s636:\n\nThe reviewer reported this as tool feedback (deterministic-check) on slicer in ork run ork-20261214-050448-4afdecee, project ork, item S1898:\n\nwarn when a slice Check `-run` pattern matches no test that the slice names or changes\n\nEvidence: the pattern 'TestAutoPass|TestSpecAhead|TestProjectSet' misses every TestProjectsSet* test; the cli package ran in 0.006s"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

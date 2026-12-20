@@ -1,0 +1,39 @@
+{
+  "id": "S153",
+  "title": "check: name a missing .cache/ (or other gitignored) Check path in a fresh worktree as a setup gap, not a stale spec",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Ported from Python slicer s679 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s679:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261217-001917-b3cfeff0, project adjudicate, item S65:\n\nslicer check could resolve Check paths against the main checkout, or name a fresh worktree's missing .cache/ directory as a sandbox gap rather than a stale spec\n\nEvidence: slicer check warned that S65 .cache/cover-before.out and .cache/cover-after.out do not exist in the tree; go test -coverprofile does not create the directory"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

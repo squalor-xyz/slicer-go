@@ -1665,3 +1665,47 @@
 {"when": "2026-12-20T04:30:31Z", "item": "S141", "action": "decide", "from": "", "to": "", "note": "Jon decided adj 8 a, adj 11 a on 2026-12-19 (interactive que", "by": "Jon Robbins"}
 {"when": "2026-12-20T04:33:53Z", "item": "S137", "action": "retire", "from": "open", "to": "retired", "note": "CI job never acquired by a runner (infra, not code); later main runs green. Jon 2026-12-19 interactive question."}
 {"when": "2026-12-20T04:33:53Z", "item": "S138", "action": "retire", "from": "open", "to": "retired", "note": "CI job never acquired by a runner (infra, not code); later main runs green. Jon 2026-12-19 interactive question."}
+{"when": "2026-12-20T04:37:19Z", "item": "S142", "action": "add", "from": "", "to": "open", "note": "start: report or avoid the .slicer/index.json and log.jsonl rewrites in a fresh slice worktree"}
+{"when": "2026-12-20T04:37:19Z", "item": "S142", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:19Z", "item": "S142", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:29Z", "item": "S143", "action": "add", "from": "", "to": "open", "note": "check: end with a summary line (error and warning counts, exit status) and offer a summary-only or errors-only mode"}
+{"when": "2026-12-20T04:37:29Z", "item": "S143", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:29Z", "item": "S143", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:29Z", "item": "S144", "action": "add", "from": "", "to": "open", "note": "check: warn when a Check line's go test -run pattern matches no test in the tree or named in the slice"}
+{"when": "2026-12-20T04:37:29Z", "item": "S144", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:29Z", "item": "S144", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:29Z", "item": "S145", "action": "add", "from": "", "to": "open", "note": "check: warn when a Check line names a slicer subcommand that does not exist, such as slicer changelog check"}
+{"when": "2026-12-20T04:37:29Z", "item": "S145", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:29Z", "item": "S145", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S146", "action": "add", "from": "", "to": "open", "note": "check: do not judge [HUMAN CHECK] tags, env var names or flag spans such as -I -B in Check text as commands"}
+{"when": "2026-12-20T04:37:30Z", "item": "S146", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S146", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S147", "action": "add", "from": "", "to": "open", "note": "refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all"}
+{"when": "2026-12-20T04:37:30Z", "item": "S147", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S147", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S148", "action": "add", "from": "", "to": "open", "note": "refs: resolve ../REPO/PATH and sibling-repo anchors, or report them as outside the root instead of missing_file or out_of_range"}
+{"when": "2026-12-20T04:37:30Z", "item": "S148", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S148", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S149", "action": "add", "from": "", "to": "open", "note": "flag a slice whose changelog step is missing or says no entry while changelog_path is set"}
+{"when": "2026-12-20T04:37:30Z", "item": "S149", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S149", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S150", "action": "add", "from": "", "to": "open", "note": "check: warn when Implement names a file to edit that the slice's boundary or Files section excludes"}
+{"when": "2026-12-20T04:37:30Z", "item": "S150", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S150", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S151", "action": "add", "from": "", "to": "open", "note": "show: accept --render, or make the error name the form to use"}
+{"when": "2026-12-20T04:37:30Z", "item": "S151", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S151", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S152", "action": "add", "from": "", "to": "open", "note": "config: print an explicit not-set line, or exit non-zero, when a key is unset"}
+{"when": "2026-12-20T04:37:30Z", "item": "S152", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S153", "action": "add", "from": "", "to": "open", "note": "check: name a missing .cache/ (or other gitignored) Check path in a fresh worktree as a setup gap, not a stale spec"}
+{"when": "2026-12-20T04:37:30Z", "item": "S153", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S154", "action": "add", "from": "", "to": "open", "note": "check: name the text the apostrophe warning points at"}
+{"when": "2026-12-20T04:37:30Z", "item": "S154", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:37:30Z", "item": "S155", "action": "add", "from": "", "to": "open", "note": "check: warn when a Failing tests name already exists as a test in the tree"}
+{"when": "2026-12-20T04:37:30Z", "item": "S155", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T04:37:30Z", "item": "S155", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:38:01Z", "item": "S143", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T04:38:01Z", "item": "S151", "action": "edit", "from": "", "to": "", "note": "Why"}
