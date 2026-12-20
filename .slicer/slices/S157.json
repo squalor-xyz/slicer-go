@@ -1,0 +1,39 @@
+{
+  "id": "S157",
+  "title": "Cut duplicate tests in internal/cli",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": "\n- `internal/cli/feedback_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "\nNone new; `internal/errors/errors_test.go:TestError_OtherCodes` and the rest of `go test ./internal/cli/` must still pass."
+    },
+    {
+      "heading": "Implement",
+      "body": "\nDelete `TestErrorsAreExternalNotInternal` in `internal/cli/feedback_test.go`. Its first assertion (external exits 2) is covered by `internal/errors/errors_test.go:TestError_OtherCodes`, which loops over every known code including external. Its second assertion (`errors.As` on a value already typed `*SlicerError`) cannot fail. Drop the `errors` import from feedback_test.go; the `serr` import stays in use by the merge_in_progress test."
+    },
+    {
+      "heading": "Check",
+      "body": "\n```sh\ngo vet ./...\ngo test ./...\ntest -z \"$(gofmt -l internal cmd parity)\"\n```"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

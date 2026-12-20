@@ -1,0 +1,39 @@
+{
+  "id": "S156",
+  "title": "Cut duplicate tests in cmd/slicer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": "\n- `cmd/slicer/main_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "\nNone new; `TestVersion_LdflagsStamp_Printed` and the rest of `go test ./cmd/slicer/` must still pass."
+    },
+    {
+      "heading": "Implement",
+      "body": "\nDelete `TestMain_Version_PrintsVersion` in `cmd/slicer/main_test.go`. `main_test.go:TestVersion_LdflagsStamp_Printed` runs the built binary with `--version` and checks the printed text, so it covers `main()` wiring end to end; `internal/cli/dispatch_test.go:TestDispatch_VersionAndAbout` covers the dispatcher output. Helper `buildStamped` stays in use. After the delete, drop the `io` import if nothing else uses it."
+    },
+    {
+      "heading": "Check",
+      "body": "\n```\ngo vet ./...\ngo test ./...\ntest -z \"$(gofmt -l internal cmd parity)\"\n```"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
