@@ -34,9 +34,6 @@
   },
   "decision": "lookup-value",
   "rationale": "Jon chose \"Pass a lookup value (Recommended)\": built once by each looping caller, nothing can go stale",
-  "supersedes": [
-    17
-  ],
   "refs": [
     "S135"
   ],
@@ -48,11 +45,6 @@
     {
       "date": "2026-12-16",
       "event": "decide"
-    },
-    {
-      "date": "2026-12-20",
-      "event": "supersede",
-      "note": "supersedes 17"
     }
   ]
 }
