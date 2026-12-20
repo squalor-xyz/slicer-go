@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s671 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s671:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261216-202202-e3032016, project ork, item S1932:\n\naccept --render on show, or make the error say which form to use\n\nEvidence: slicer show S1932 --render exited 2 with \"--render and --strict belong on commands that change state\""
+      "body": "Ported from Python slicer s671 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s671, the implementer reported this as tool feedback (friction) on slicer in ork run ork-20261216-202202-e3032016, project ork, item S1932: \"accept --render on show, or make the error say which form to use\". Evidence: `slicer show S1932 --render` exited 2 with \"--render and --strict belong on commands that change state\".\n\nThe error names example commands that change state, but not what to run instead of the command that was typed. The owner chose the better error over accepting the flag (option 1, adj 21): every read-only command keeps exit 2, and the message says to drop the flag and names the command to run."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/common.go:285-330`\n- `internal/cli/parser_test.go:97-114`\n- `internal/cli/doc.go:21-24`\n- `docs/commands.md:29`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "All in `TestParser_ReadOnlyRenderFlag_Hint` (`internal/cli/parser_test.go`), which is rewritten for the new message:\n\n- `show S01 --render` exits 2 and stderr ends with: slicer: error: unrecognized arguments: --render; this command only reads and does not render: drop --render and run \\`slicer show S01\\`\n- `find \"a b\" --render --strict --json` exits 2, and both stderr and the JSON error envelope on stdout contain: drop --render and --strict and run \\`slicer find 'a b' --json\\`. This covers both flags, shell quoting of an argument, and keeping the other options.\n- `render --render` still gets the bare \"unrecognized arguments: --render\" message with no hint (existing assertion, kept)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/common.go`, replace the constant `readOnlyFlagHint` with a small function that takes `argv` and returns the hint (adj 21).\n   - Walk the tokens before any `--`. Drop each token that is `--render` or `--strict`, or starts with `--render=` or `--strict=`. Remember each dropped flag name once, in order, without any `=value`.\n   - Keep every other token, including `--` and what follows it, in its original order.\n   - If nothing was dropped, return an empty string.\n   - Otherwise return \"; this command only reads and does not render: drop FLAGS and run \\`slicer ARGS\\`\". FLAGS is the dropped names joined with \" and \". ARGS is the kept tokens, each quoted with `pytext.ShlexQuote` and joined with spaces.\n2. In `Dispatcher.Run`, keep the existing condition (an \"unrecognized arguments:\" error on a command whose `Command.ReadsOnly` is set) and append the function's result. This replaces the loop over the message's fields. The exit status stays 2, the error code stays `usage`, and the set of read-only commands does not change.\n3. Update the package comment in `internal/cli/doc.go`: the hint now says to drop the flag and names the command to run.\n4. In `docs/commands.md`, after the common options table, add that a command that only reads refuses `--render` and `--strict` with a usage error that names the command to run without them."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: giving a read-only command the render or strict flag still fails with exit status 2, and the error says which flag to drop and shows the command to run without it.\n\n- `go -C DIR test -run TestParser_ReadOnlyRenderFlag_Hint ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
