@@ -1663,3 +1663,5 @@
 {"when": "2026-12-20T04:30:31Z", "item": "S126", "action": "decide", "from": "", "to": "", "note": "Jon decided adj 8 a, adj 9 a on 2026-12-19 (interactive ques", "by": "Jon Robbins"}
 {"when": "2026-12-20T04:30:31Z", "item": "S130", "action": "decide", "from": "", "to": "", "note": "Jon decided adj 8 a, adj 10 a, adj 11 a on 2026-12-19 (inter", "by": "Jon Robbins"}
 {"when": "2026-12-20T04:30:31Z", "item": "S141", "action": "decide", "from": "", "to": "", "note": "Jon decided adj 8 a, adj 11 a on 2026-12-19 (interactive que", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:33:53Z", "item": "S137", "action": "retire", "from": "open", "to": "retired", "note": "CI job never acquired by a runner (infra, not code); later main runs green. Jon 2026-12-19 interactive question."}
+{"when": "2026-12-20T04:33:53Z", "item": "S138", "action": "retire", "from": "open", "to": "retired", "note": "CI job never acquired by a runner (infra, not code); later main runs green. Jon 2026-12-19 interactive question."}

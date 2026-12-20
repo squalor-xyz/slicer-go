@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-138 items · — 6 · done 111 · retired 21
+138 items · — 5 · done 111 · retired 22
 
 ## v1.25
 
@@ -86,11 +86,11 @@
 | 53 | [S134](slices/S134.md) | Update the built-in default role matrix: drop Grok, haiku first (match ork's 2026-12-14 matrix) | M | 2 |  |  | done |
 | 54 | [S135](slices/S135.md) | Hot path: graph.lookup rebuilds a map on every BlockedBy call (51% of CPU in S133's profile); build it once |  | - |  |  | done |
 | 55 | [S136](slices/S136.md) | Port the last commands | M | 2 |  |  | done |
-| 56 | S137 | CI failed: CI on a99a42c |  | - |  |  | — |
+| 56 | S137 | CI failed: CI on a99a42c |  | - |  | CI job never acquired by a runner (infra, not code); later main runs green. Jon 2026-12-19 interactive question. | retired |
 | 57 | S138 | CI failed: CI on ea12c49 |  | - |  |  | — |
 | 58 | [S139](slices/S139.md) | Default role matrix: notes and rules that name other rules point at the wrong ids after relay-roles init --force; build the ids from first_row and first_rule (Go and Python) |  | 1 |  | discovered from S134 | done |
 | 59 | [S140](slices/S140.md) | Reflow the example-matrix paragraph in the Python docs/agents.md, and assert the UI-pass rule id directly in the skeleton numbering tests | S | 1 |  | discovered from S139 | done |
-| 60 | S141 | Reconcile provisional ids: give each the next free official id and rewrite every reference inside .slicer/ (S130 part 2) | M `[needs-owner]` | 3 |  | discovered from S130 | — |
+| 60 | S141 | Reconcile provisional ids: give each the next free official id and rewrite every reference inside .slicer/ (S130 part 2) | M | 3 |  | discovered from S130 | — |
 
 ---
 
