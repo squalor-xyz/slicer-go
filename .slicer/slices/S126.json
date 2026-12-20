@@ -14,23 +14,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "ork's `.slicer/index.json` is 3,668,318 bytes (2026-12-18) for 2110 items; measured through `slicer list --json --all`, note text is about 2.25 MB of ~4.0 MB of row JSON. The index is read whole by `ReadIndex` and written whole by `SaveIndex` (`internal/store/store.go:220`, `:373`); `model.Item` carries the notes (`internal/model/model.go:37`). The title's hold is met: squalor-slicer v1.26.0 (2026-12-16) wraps slicer-go, so the Python implementation no longer writes this file.\n\nHeld until adj 8 (`project.goals-after-wrapper`; the goals' non-goal forbids a new storage format) and adj 9 (`storage.index-split`, the layout) are decided. Size L: expect to split it after the layout call (schema bump and migrate, load and save, merge-index driver, verify)."
+      "body": "`.slicer/index.json` holds every item, the catalog, the prose and the queue order, and each item carries its notes (`internal/model/model.go:37`). `ReadIndex` reads the file whole and `SaveIndex` writes it whole (`internal/store/store.go:220`, `:373`). In ork the file is 3,668,318 bytes for 2110 items (2026-12-18), and about 2.25 MB of the ~4.0 MB of row JSON is note text. So a status, claim, field or note edit on one item rewrites the whole index, and 759 of the last 1003 commits did so.\n\nThe hold is cleared. squalor-slicer v1.26.0 (2026-12-16) wraps slicer-go, so the Python implementation no longer writes this file. Jon decided adj 8 option a (`project.goals-after-wrapper`) and adj 9 option a (`storage.index-split`, the layout) on 2026-12-19, as the slice note records. This slice changes the state layout as adj 9 option a decides. The model's `SchemaVersion` increases (it is 11 now) and existing projects migrate to the new layout."
     },
     {
       "heading": "Files",
-      "body": "- `internal/store/store.go`\n- `internal/model/model.go`\n- `internal/merge/index.go`\n- `internal/migrator`\n- `internal/verify`\n- `docs/how-it-works.md`"
+      "body": "- `internal/store/store.go`\n- `internal/store/store_test.go`\n- `internal/model/model.go`\n- `internal/model/decode.go`\n- `internal/model/model_test.go`\n- `internal/merge/index.go`\n- `internal/merge/tree.go`\n- `internal/migrator/migrator.go`\n- `internal/migrator/migrator_test.go`\n- `internal/verify/verify.go`\n- `internal/verify/verify_test.go`\n- `internal/ops/migrate.go`\n- `internal/cli/migrate.go`\n- `internal/snapshot/snapshot.go`\n- `internal/ops/ops.go`\n- `internal/check/advice.go`\n- `docs/how-it-works.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestSaveIndexLeavesUntouchedItemsUnwritten (`internal/store/store_test.go`, new): after a note edit on one item, only that item's stored file changes; the other stored files are byte-identical.\n- TestReadIndexRoundTripsSplitLayout (`internal/store/store_test.go`, new): an index saved in the split layout reads back equal, with item order and the counters preserved.\n- TestMigrateToSplitLayout (`internal/migrator/migrator_test.go`, new): a schema-11 `index.json` migrates to the split layout and reads back with no item lost. A second run changes nothing.\n- TestMergeIndexSplitLayout (`internal/merge/` test, new): the merge driver merges two branches that edit different items without a conflict. Two edits to one item merge by the existing rules.\n- TestVerifySplitLayout (`internal/verify/verify_test.go`, new): verify reads the committed split layout and reports no false difference."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Read adj 9 option a for the exact layout. This draft was not given its text, so the steps below name the places that change and not the file shapes.\n2. In `internal/model/model.go` and `decode.go`, bump `SchemaVersion` and add the encode and decode for the split layout. Keep the key order and bytes deterministic.\n3. In `internal/store/store.go`, change `ReadIndex`, `SaveIndex` and `CommitStage` (`:496`) to read and write the split layout. Write only the files whose content changed.\n4. In `internal/migrator/migrator.go`, add the step that migrates a schema-11 index to the new layout. Update `internal/ops/migrate.go` and `internal/cli/migrate.go` where they write `index.json` directly.\n5. In `internal/merge/index.go` and `tree.go`, make the merge driver follow the new layout.\n6. In `internal/verify/verify.go`, make the committed-index read (`:559`) follow the new layout. Update `internal/snapshot/snapshot.go`, `internal/ops/ops.go` (`:202`, `:262`) and `internal/check/advice.go` (`:527`) where they name or write `index.json`.\n7. Update `docs/how-it-works.md` (lines 12 and 158) and the migration notes in the same diff."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a note edit on one item changes only that item's stored file, existing projects migrate to the new layout, and merge and verify work on it.\n\n- `go -C DIR test -v -run TestSaveIndexLeavesUntouchedItemsUnwritten ./internal/store`\n- `go -C DIR test -v -run TestReadIndexRoundTripsSplitLayout ./internal/store`\n- `go -C DIR test -v -run TestMigrateToSplitLayout ./internal/migrator`\n- `go -C DIR test -v -run TestMergeIndexSplitLayout ./internal/merge`\n- `go -C DIR test -v -run TestVerifySplitLayout ./internal/verify`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
