@@ -7,9 +7,7 @@
   "depends_note": null,
   "findings_note": "",
   "size": "M",
-  "flags": [
-    "needs-owner"
-  ],
+  "flags": [],
   "trees_note": "",
   "trees_plural": false,
   "boundary": "**Not in this slice:** the renumber and reference rewrite (S141); any change to ork.",

@@ -72,14 +72,14 @@
 | 39 | [S120](slices/S120.md) | in slicer check, skip a backticked JS or Go identifier in a Check prose line (not a Commands bullet) instead of warning that it is not a command |  | - |  | already covered: slicer-go skips acceptance-criteria lines | retired |
 | 40 | [S121](slices/S121.md) | allow read-only slicer config KEY and slicer show ID --json --lean in the spec-check shell allowlist so a checker can confirm changelog_path and a cited slice's status |  | - |  | not slicer's: ork spec-check allowlist; ork brief offers ork api config | retired |
 | 41 | [S122](slices/S122.md) | Release workflow: send a repository_dispatch with the version to the Python slicer repo so it publishes squalor-slicer (Jon 2026-12-13; pairs with Python s627) | S | 1 |  |  | done |
-| 42 | [S123](slices/S123.md) | Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627) | S `[needs-owner]` | 1 |  |  | — |
+| 42 | [S123](slices/S123.md) | Retire the parity harness and drift check once the Python slicer becomes a passthrough wrapper (Jon 2026-12-13; Python s627) | S | 1 |  |  | — |
 | 43 | [S124](slices/S124.md) | slicer check: quiet or summary mode (errors only, or one line of warning counts per slice); from Python s606/s608/s617/s622/s624/s626, not covered by S75 --item | S | 1 |  |  | done |
 | 44 | [S125](slices/S125.md) | Config setting to stop committing .slicer/render/ (default stays on: the rendered roadmap is viewed on GitHub); when off, render on demand or in CI | M | 2 |  |  | done |
-| 45 | [S126](slices/S126.md) | Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat) | L `[needs-owner]` | 3 |  |  | — |
+| 45 | [S126](slices/S126.md) | Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat) | L | 3 |  |  | — |
 | 46 | [S127](slices/S127.md) | check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files) | S | 1 |  |  | done |
 | 47 | [S128](slices/S128.md) | check: lint a Check bullet that holds more than one backticked command (only the first runs) | S | 1 |  |  | done |
 | 48 | [S129](slices/S129.md) | Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time | S | 1 |  |  | done |
-| 49 | [S130](slices/S130.md) | Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles) | M `[needs-owner]` | 2 |  |  | — |
+| 49 | [S130](slices/S130.md) | Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles) | M | 2 |  |  | — |
 | 50 | [S131](slices/S131.md) | parity drift: accept check --summary (S124) so CI drift-check passes |  | - |  |  | done |
 | 51 | [S132](slices/S132.md) | parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes | S | 1 |  |  | done |
 | 52 | [S133](slices/S133.md) | Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary | S | - |  |  | done |

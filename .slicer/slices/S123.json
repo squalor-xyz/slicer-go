@@ -7,9 +7,7 @@
   "depends_note": null,
   "findings_note": "",
   "size": "S",
-  "flags": [
-    "needs-owner"
-  ],
+  "flags": [],
   "trees_note": "",
   "trees_plural": false,
   "boundary": "**Not in this slice:** the `internal/jsonio` tests that compare with CPython's `json` module (`internal/jsonio/golden_test.go:259`, `internal/jsonio/read_test.go:204`; they need only `python3`, not the Python slicer); the committed goldens under `internal/ai/testdata/python/` and `internal/cli/testdata/python/`, which stay as Go test data; `docs/commands.md` \"Differences from the Python slicer\"; the project goals (adj 8); deleting the Python implementation (Python s628, which waits on this slice).",

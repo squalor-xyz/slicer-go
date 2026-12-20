@@ -6866,14 +6866,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7174ee80-2946-4dab-b512-7e25cbb4bfd3",
+          "kind": "decision",
+          "text": "**2026-12-20** — Jon decided adj 7 a on 2026-12-19 (interactive question); hold cleared.",
+          "created_at": "2026-12-20T04:30:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -7009,13 +7021,26 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6a2ce4f8-a116-4e76-a022-c47400acb0c6",
+          "kind": "decision",
+          "text": "**2026-12-20** — Jon decided adj 8 a, adj 9 a on 2026-12-19 (interactive question); hold cleared.",
+          "created_at": "2026-12-20T04:30:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -7284,14 +7309,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "b1bf9f12-25f4-4416-aa7f-248a03211bae",
+          "kind": "decision",
+          "text": "**2026-12-20** — Jon decided adj 8 a, adj 10 a, adj 11 a on 2026-12-19 (interactive question); hold cleared.",
+          "created_at": "2026-12-20T04:30:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -7868,14 +7905,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "5a409ec8-e4a1-4afb-982d-ac18f09cba4d",
+          "kind": "decision",
+          "text": "**2026-12-20** — Jon decided adj 8 a, adj 11 a on 2026-12-19 (interactive question); hold cleared.",
+          "created_at": "2026-12-20T04:30:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",

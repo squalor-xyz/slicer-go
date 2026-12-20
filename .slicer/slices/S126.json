@@ -7,9 +7,7 @@
   "depends_note": null,
   "findings_note": "",
   "size": "L",
-  "flags": [
-    "needs-owner"
-  ],
+  "flags": [],
   "trees_note": "",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
