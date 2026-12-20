@@ -196,8 +196,10 @@ no-op.
 `ids` checks ids and allocates them from the `next_id` high-water mark. It
 refuses a reused id, a case-only clash and a lowered `next_id`, and allows a
 prefix change only in letter case. `next-id` includes sibling worktrees'
-counters. `ops.SetIDPrefix` writes the index, `id.prefix` in `config.json` and
-one history line.
+counters. In a linked worktree, `add` and `import` draw a provisional id
+instead (`ids.Provisional`: the prefix, an underscore and 6 hex digits), which
+`next_id` does not count. `ops.SetIDPrefix` writes the index, `id.prefix` in
+`config.json` and one history line.
 
 ### Render
 

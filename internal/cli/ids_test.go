@@ -78,7 +78,7 @@ func siblingCounter(t *testing.T) string {
 	return main
 }
 
-// next-id prints the bare id the next add would take, and takes no lock.
+// next-id prints the bare next official id, and takes no lock.
 func TestNextID_Fresh_PrintsBareID(t *testing.T) {
 	root := nextProject(t)
 	before := stateFiles(t, root, true)

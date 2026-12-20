@@ -428,7 +428,8 @@ func runSort(ctx *Context) (int, error) {
 	return emit(ctx, payload, text)
 }
 
-// runNextID prints the id the next add would take, as Python cmd_next_id.
+// runNextID prints the next official id, as Python cmd_next_id. In a linked
+// worktree add files a provisional id instead, so it does not take this one.
 func runNextID(ctx *Context) (int, error) {
 	st, err := store.Load(ctx.Args.String("root"))
 	if err != nil {

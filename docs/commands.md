@@ -85,7 +85,7 @@ ours; see [merging](how-it-works.md#merging-branches).
 | --- | --- |
 | `slicer next` | The next item to work on. |
 | `slicer plan-parallel` | Sets of items that can run at the same time. |
-| `slicer next-id` | The id the next `add` would take. |
+| `slicer next-id` | The next official id. In a linked worktree `add` files a provisional id instead. |
 | `slicer list` | The queue, in priority order. |
 | `slicer show` | One item with its slice. |
 | `slicer find` | Items matching a pattern. |
@@ -202,6 +202,14 @@ for a project that failed. The exit status is the worst one. `next -r` refuses
 - `--print-id` prints only the id.
 - `--id` is refused with `id_taken_elsewhere` when another git worktree has
   filed that id, or `case_collision` when only the letter case differs.
+
+In a linked git worktree, `add` and `import` give a new item a provisional id
+when `--id` is left out: the id prefix, an underscore and 6 random lowercase hex
+digits, such as `S_3f9a2c`, so two worktrees cannot file the same number. The
+main checkout, a project that is not in git and a directory below a worktree's
+top keep numbered ids. `--id` is taken as given in every checkout.
+`import --dry-run` shows `S_??????` for each new entry. A provisional id stays
+until a later renumber gives it its official number.
 
 `set ID...` takes the same fields plus `--title`, `--group`, `--attempts`,
 `--flag`, `--add-flag`, `--remove-flag`, `--no-flags` and `--no-effort`. The id

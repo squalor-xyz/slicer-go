@@ -1,6 +1,7 @@
 package ops
 
 import (
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -213,8 +214,9 @@ func resolveOutlineDepends(raw []string, known map[string]bool, ix *model.Index)
 
 // ReportOutline is what specs would do to st and everything wrong with them,
 // as Python outline_report. It writes nothing and leaves st unchanged; an id
-// allocation failure comes back as the error. ApplyOutline runs it first, so
-// a dry run and an import show the same census.
+// allocation failure comes back as the error. In a linked worktree each new
+// entry's id is the placeholder PREFIX_?????? until ApplyOutline draws it.
+// ApplyOutline runs it first, so a dry run and an import show the same census.
 func ReportOutline(st *store.State, specs []*outline.ItemSpec, o OutlineOptions) (*OutlineReport, error) {
 	cfg, ix := st.Config, st.Index
 	r := &OutlineReport{Items: len(specs), Entries: []OutlineEntry{}, IDs: []string{}, Warnings: []string{},
@@ -341,12 +343,17 @@ func ReportOutline(st *store.State, specs []*outline.ItemSpec, o OutlineOptions)
 	if len(problems) > 0 {
 		return r, nil
 	}
-	// The ids an apply would hand out, against a copy of the counter.
+	// The ids an apply would hand out, against a copy of the counter. In a
+	// linked worktree a new entry gets a placeholder instead: ApplyOutline draws
+	// the provisional id, and no counter is used here.
+	provisional := provisionalIDs(st)
 	draft := *ix
 	for _, spec := range specs {
 		id := ""
 		if it := reused[spec]; it != nil {
 			id = it.ID
+		} else if provisional {
+			id = ix.IDPrefix + "_??????"
 		} else {
 			var err error
 			if id, err = ids.Allocate(&draft, nil, o.IDFloor); err != nil {
@@ -356,16 +363,25 @@ func ReportOutline(st *store.State, specs []*outline.ItemSpec, o OutlineOptions)
 		r.IDs = append(r.IDs, id)
 		r.Entries = append(r.Entries, OutlineEntry{Title: spec.Title, ID: id, Existing: reused[spec] != nil})
 	}
+	r.parents = outlineParents(ix, specs, r.IDs)
+	return r, nil
+}
+
+// outlineParents maps each spec with a parent: to the id it names. A value
+// that is a title in specs, or of the roadmap, names the id idOf gives that
+// spec (lookupOr); any other value is taken as the id itself.
+func outlineParents(ix *model.Index, specs []*outline.ItemSpec, idOf []string) map[*outline.ItemSpec]string {
 	byTitle := existingTitles(ix)
 	for n, spec := range specs {
-		byTitle[spec.Title] = r.IDs[n]
+		byTitle[spec.Title] = idOf[n]
 	}
-	for _, spec := range newSpecs {
+	parents := map[*outline.ItemSpec]string{}
+	for _, spec := range specs {
 		if spec.Parent != "" {
-			r.parents[spec] = lookupOr(byTitle, spec.Parent)
+			parents[spec] = lookupOr(byTitle, spec.Parent)
 		}
 	}
-	return r, nil
+	return parents
 }
 
 // checkSpecText is Python's _reject_bad_text and _valid_score over a new
@@ -416,9 +432,28 @@ func ApplyOutline(st *store.State, specs []*outline.ItemSpec, o OutlineOptions) 
 	}
 	// Titles resolve to ids once every entry has one, so allocate first.
 	byTitle := existingTitles(&draft)
-	for n := 0; n < report.Created; n++ {
-		if _, err := ids.Allocate(&draft, nil, o.IDFloor); err != nil {
-			return nil, err
+	if provisionalIDs(st) {
+		// Draw a provisional id for each new entry, replacing the census
+		// placeholders, so no placeholder reaches an item, a slice or history.
+		var drawn []string
+		for n := range specs {
+			if report.Entries[n].Existing {
+				continue
+			}
+			id, err := ids.Provisional(&draft, drawn, rand.Reader)
+			if err != nil {
+				return nil, err
+			}
+			drawn = append(drawn, id)
+			report.IDs[n] = id
+			report.Entries[n].ID = id
+		}
+		report.parents = outlineParents(original, specs, report.IDs)
+	} else {
+		for n := 0; n < report.Created; n++ {
+			if _, err := ids.Allocate(&draft, nil, o.IDFloor); err != nil {
+				return nil, err
+			}
 		}
 	}
 	for n, spec := range specs {

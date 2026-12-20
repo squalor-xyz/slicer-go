@@ -27,7 +27,8 @@
 // nested (parent_nested) is refused; dependencies are checked for unknown
 // ids (no_such_item), self-dependency, a retired dependency and new cycles,
 // every problem in one error. An omitted release target inherits the
-// previous item's. An explicit id goes through ids.Allocate above the
+// previous item's. An id left out is provisional (ids.Provisional) in a
+// linked git worktree and otherwise goes through ids.Allocate above the
 // sibling worktrees' floor; an explicit id a sibling worktree filed itself
 // is code id_taken_elsewhere (case_collision when only the case differs),
 // while one both inherited from their merge base (verify.InheritedIDs) is

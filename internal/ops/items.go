@@ -1,6 +1,7 @@
 package ops
 
 import (
+	"crypto/rand"
 	"fmt"
 	"path/filepath"
 	"slices"
@@ -355,6 +356,14 @@ func refuseIDTakenElsewhere(st *store.State, id string) error {
 	return nil
 }
 
+// provisionalIDs reports whether st's checkout files provisional ids: only the
+// top of a linked git worktree does (adj 12), so the main checkout, a non-git
+// project and a directory below a worktree's top keep the official numbers.
+func provisionalIDs(st *store.State) bool {
+	_, linked := vcs.LinkedWorktreeCommonDir(st.Root)
+	return linked
+}
+
 // AddOptions are the fields `add` files an item with. A nil pointer was not
 // given: a nil PassKey inherits the previous item's release target, a nil
 // Status is the open status, nil scores are 2, 2 and unset.
@@ -416,7 +425,12 @@ func Add(st *store.State, title string, o AddOptions) (*model.Item, error) {
 		}
 	}
 	nextID := st.Index.NextID
-	newID, err := ids.Allocate(st.Index, o.ID, o.IDFloor)
+	var newID string
+	if o.ID == nil && provisionalIDs(st) {
+		newID, err = ids.Provisional(st.Index, nil, rand.Reader)
+	} else {
+		newID, err = ids.Allocate(st.Index, o.ID, o.IDFloor)
+	}
 	if err != nil {
 		return nil, err
 	}

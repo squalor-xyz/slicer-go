@@ -143,9 +143,10 @@
 // and render only when something was fixed.
 //
 // track.go also registers next-id and id-prefix (S54). next-id takes no lock
-// and prints the id the next add would take, or {id}: this checkout's
-// counter, raised to clear sibling worktrees' (ops.IDFloor), with codes
-// bad_id, corrupt and case_collision when there is none to hand out.
+// and prints the next official id, or {id}: this checkout's counter, raised
+// to clear sibling worktrees' (ops.IDFloor), with codes bad_id, corrupt and
+// case_collision when there is none to hand out. In a linked worktree `add`
+// files a provisional id instead, so it does not take this one.
 // id-prefix is wrapped and runs under the project lock in every form, but is a
 // state change only with a prefix and no --dry-run, so only then does a merge
 // in progress refuse it and a stale render heal. With no argument it prints

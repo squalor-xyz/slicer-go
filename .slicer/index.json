@@ -7278,7 +7278,7 @@
       "id": "S130",
       "title": "Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles)",
       "short_title": "Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -7351,6 +7351,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "b5b7f76f-60e8-4475-8611-78610a1721be",
+          "kind": "",
+          "text": "**2026-12-20** — In a linked git worktree, add and import file new items under provisional ids (prefix, underscore, 6 lowercase hex digits); the main checkout and next-id keep official numbers; full Go suite passes (1135 tests), vet and gofmt clean.",
+          "created_at": "2026-12-20T08:50:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -7370,7 +7384,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

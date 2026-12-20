@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -241,5 +242,62 @@ func TestAdd_ExplicitIDTakenElsewhere(t *testing.T) {
 	id := "S06"
 	if added, err := Add(load(t, main), "Mine", AddOptions{ID: &id}); err != nil || added.ID != "S06" {
 		t.Fatalf("add --id S06 = %v, %v; want the free id taken", added, err)
+	}
+}
+
+// linkedWorktrees makes a git repository at main whose index holds items, and
+// a linked worktree of it at linked, and returns both roots.
+func linkedWorktrees(t *testing.T, items ...model.Item) (main, linked string) {
+	t.Helper()
+	parent, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	main = filepath.Join(parent, "main")
+	if err := os.MkdirAll(main, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	gitT(t, main, "init", "-q", "-b", "main")
+	writeIndex(t, main, items...)
+	gitT(t, main, "add", "-A")
+	gitT(t, main, "commit", "-q", "-m", "base")
+	linked = filepath.Join(parent, "wt-a")
+	gitT(t, main, "worktree", "add", "-q", "-b", "a", linked)
+	return main, linked
+}
+
+// TestAdd_LinkedWorktree_ProvisionalID: in a linked worktree, Add without an id
+// files an item under S_ and 6 lowercase hex digits and saves its slice under
+// that id, and next_id stays put; an explicit id is taken as given; the main
+// checkout still files the next official number.
+func TestAdd_LinkedWorktree_ProvisionalID(t *testing.T) {
+	main, linked := linkedWorktrees(t, item("S01", "One"))
+	provisional := regexp.MustCompile(`\AS_[0-9a-f]{6}\z`)
+
+	section := "Why"
+	added, err := Add(load(t, linked), "Mine", AddOptions{Section: &section, Body: "Because."})
+	if err != nil {
+		t.Fatalf("add in the linked worktree: %v", err)
+	}
+	if !provisional.MatchString(added.ID) {
+		t.Fatalf("id = %q; want S_ and 6 lowercase hex digits", added.ID)
+	}
+	st := load(t, linked)
+	if st.Index.NextID != 10 {
+		t.Errorf("next_id = %d; want 10", st.Index.NextID)
+	}
+	if _, ok, err := st.Slices.Get(added.ID); err != nil || !ok {
+		t.Errorf("slice %s: found %v, %v; want it saved", added.ID, ok, err)
+	}
+
+	id := "S06"
+	if explicit, err := Add(load(t, linked), "Mine", AddOptions{ID: &id}); err != nil || explicit.ID != "S06" {
+		t.Errorf("add --id S06 in the linked worktree = %v, %v; want S06 as given", explicit, err)
+	}
+
+	if mainItem, err := Add(load(t, main), "Mine", AddOptions{}); err != nil {
+		t.Errorf("add in the main checkout: %v", err)
+	} else if mainItem.ID != "S10" {
+		t.Errorf("add in the main checkout = %s; want S10", mainItem.ID)
 	}
 }

@@ -1,7 +1,9 @@
 package ids
 
 import (
+	"bytes"
 	"errors"
+	"io"
 	"strings"
 	"testing"
 
@@ -223,6 +225,58 @@ func TestIds_PrefixCase_MatchesPython(t *testing.T) {
 	}
 	if got := FloorFrom(nil, "S"); got != 0 {
 		t.Errorf("FloorFrom(nil, \"S\") = %d, want 0", got)
+	}
+}
+
+// TestIds_Provisional_PrefixHexSkipsTaken covers a provisional id: the prefix,
+// an underscore and 3 bytes as 6 lowercase hex digits. A draw an item holds,
+// also in another case, or one already drawn is skipped. The index is not
+// changed, and ParseID does not count the id.
+func TestIds_Provisional_PrefixHexSkipsTaken(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		items []string
+		drawn []string
+		draws []byte
+		want  string
+	}{
+		{"first draw", nil, nil, []byte{0x3f, 0x9a, 0x2c}, "S_3f9a2c"},
+		{"item holds draw in another case", []string{"S_3F9A2C"}, nil,
+			[]byte{0x3f, 0x9a, 0x2c, 0x00, 0x00, 0x01}, "S_000001"},
+		{"draw already drawn", nil, []string{"S_3f9a2c"},
+			[]byte{0x3f, 0x9a, 0x2c, 0x00, 0x00, 0x02}, "S_000002"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ix := index("S", 7, tc.items...)
+			got, err := Provisional(ix, tc.drawn, bytes.NewReader(tc.draws))
+			if err != nil || got != tc.want {
+				t.Fatalf("Provisional = %q, %v; want %q, nil", got, err, tc.want)
+			}
+			if ix.NextID != 7 || len(ix.Items) != len(tc.items) {
+				t.Errorf("index changed: next_id %d, %d items; want 7, %d", ix.NextID, len(ix.Items), len(tc.items))
+			}
+			if _, ok := ParseID(got, "S"); ok {
+				t.Errorf("ParseID(%q) counted the provisional id", got)
+			}
+		})
+	}
+}
+
+// TestIds_Provisional_Refusals: an unusable prefix is refused as RequireValid
+// refuses it, and a read that runs short is code io; neither draws an id.
+func TestIds_Provisional_Refusals(t *testing.T) {
+	if _, err := Provisional(index("", 7), nil, bytes.NewReader([]byte{1, 2, 3})); err == nil {
+		t.Fatal("Provisional with an empty prefix succeeded")
+	} else {
+		var se *serr.SlicerError
+		if !errors.As(err, &se) || se.Code != "bad_id" {
+			t.Errorf("empty prefix: error = %v, want code bad_id", err)
+		}
+	}
+	_, err := Provisional(index("S", 7), nil, io.LimitReader(bytes.NewReader([]byte{1, 2, 3}), 2))
+	var se *serr.SlicerError
+	if !errors.As(err, &se) || se.Code != "io" {
+		t.Errorf("short read: error = %v, want code io", err)
 	}
 }
 

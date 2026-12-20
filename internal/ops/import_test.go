@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -356,6 +357,53 @@ func TestReportOutline_WritesNothing(t *testing.T) {
 	}
 	if diff := changed(before, snapshot(t, filepath.Join(root, store.DirName))); len(diff) != 0 {
 		t.Errorf("the census wrote %v", diff)
+	}
+}
+
+// TestApplyOutline_LinkedWorktree_ProvisionalIDs: in a linked worktree the
+// census maps each new entry to S_?????? and the reused one to its real id,
+// and writes nothing. Applying draws distinct provisional ids, and the report's
+// ids are the saved items' ids. Each saved depends and parent names the drawn
+// id of its target, and next_id stays put.
+func TestApplyOutline_LinkedWorktree_ProvisionalIDs(t *testing.T) {
+	existing := item("S01", "Existing")
+	existing.Key = "K"
+	_, linked := linkedWorktrees(t, existing)
+	text := "## Anchor\n\n## Child\ndepends: Anchor\nparent: Anchor\n\n## Reused\nkey: K\n"
+	dir := filepath.Join(linked, store.DirName)
+	before := snapshot(t, dir)
+
+	census, err := ReportOutline(load(t, linked), parseOutline(t, text).Items, OutlineOptions{})
+	if err != nil || len(census.Problems) != 0 {
+		t.Fatalf("report: %v, problems %q", err, census.Problems)
+	}
+	wantEntries := []OutlineEntry{{Title: "Anchor", ID: "S_??????"}, {Title: "Child", ID: "S_??????"},
+		{Title: "Reused", ID: "S01", Existing: true}}
+	if !reflect.DeepEqual(census.Entries, wantEntries) || !reflect.DeepEqual(census.IDs, []string{"S_??????", "S_??????", "S01"}) {
+		t.Fatalf("entries %+v, ids %q; want %+v", census.Entries, census.IDs, wantEntries)
+	}
+	if diff := changed(before, snapshot(t, dir)); len(diff) != 0 {
+		t.Errorf("the census wrote %v", diff)
+	}
+
+	report, err := applyOutline(t, linked, text, OutlineOptions{})
+	if err != nil || len(report.Problems) != 0 {
+		t.Fatalf("apply: %v, problems %q", err, report.Problems)
+	}
+	st := load(t, linked)
+	if st.Index.NextID != 10 || len(st.Index.Items) != 3 {
+		t.Fatalf("next_id %d, %d items; want 10, 3", st.Index.NextID, len(st.Index.Items))
+	}
+	anchor, child := st.Index.Items[1], st.Index.Items[2]
+	provisional := regexp.MustCompile(`\AS_[0-9a-f]{6}\z`)
+	if !provisional.MatchString(anchor.ID) || !provisional.MatchString(child.ID) || anchor.ID == child.ID {
+		t.Fatalf("new ids %q, %q; want two distinct provisional ids", anchor.ID, child.ID)
+	}
+	if !reflect.DeepEqual(report.IDs, []string{anchor.ID, child.ID, "S01"}) {
+		t.Errorf("report ids %q; want the saved ids %q, %q, S01", report.IDs, anchor.ID, child.ID)
+	}
+	if !reflect.DeepEqual(child.DependsOn, []string{anchor.ID}) || child.Parent != anchor.ID {
+		t.Errorf("child depends %q, parent %q; want %q for both", child.DependsOn, child.Parent, anchor.ID)
 	}
 }
 

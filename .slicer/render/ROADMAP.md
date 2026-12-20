@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-155 items · — 20 · done 112 · retired 23
+155 items · — 19 · done 113 · retired 23
 
 ## v1.25
 
@@ -79,7 +79,7 @@
 | 46 | [S127](slices/S127.md) | check: Go and Python disagree on s627-style specs (Go misses a flag-only backticked span in Check; Go reports an existing directory path with trailing slash as missing in Files) | S | 1 |  |  | done |
 | 47 | [S128](slices/S128.md) | check: lint a Check bullet that holds more than one backticked command (only the first runs) | S | 1 |  |  | done |
 | 48 | [S129](slices/S129.md) | Size and effort on every spec: warn when a ready slice has none, and offer an estimate at add time | S | 1 |  |  | done |
-| 49 | [S130](slices/S130.md) | Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles) | M | 2 |  |  | — |
+| 49 | [S130](slices/S130.md) | Local ids, part 1: add and import file a new item under a provisional id that cannot clash with another branch's (S141 reconciles) | M | 2 |  |  | done |
 | 50 | [S131](slices/S131.md) | parity drift: accept check --summary (S124) so CI drift-check passes |  | - |  |  | done |
 | 51 | [S132](slices/S132.md) | parity: drop the Go-only multi-command Check warning (S128) so CI drift-check passes | S | 1 |  |  | done |
 | 52 | [S133](slices/S133.md) | Evaluate profile-guided optimization (PGO) and other build-time efficiency gains for the slicer binary | S | - |  |  | done |

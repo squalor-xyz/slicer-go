@@ -1,7 +1,9 @@
 package ids
 
 import (
+	"encoding/hex"
 	"fmt"
+	"io"
 	"regexp"
 	"strconv"
 	"strings"
@@ -210,6 +212,45 @@ func Allocate(index *model.Index, explicit *string, floor int) (string, error) {
 	}
 	index.NextID = max(index.NextID, floor) + 1
 	return newID, nil
+}
+
+// Provisional returns a provisional id for a new item, as adj 10 defines it: the
+// index's prefix, an underscore and 3 bytes read from random as 6 lowercase
+// hex digits, so S_3f9a2c. It draws again while an item's id or an entry of
+// drawn equals the result without case. An unusable prefix is refused as
+// RequireValid refuses it, and a failed read is code io. It changes nothing
+// in index: ParseID never counts the result, so next_id does not move.
+func Provisional(index *model.Index, drawn []string, random io.Reader) (string, error) {
+	if err := RequireValid(index.IDPrefix + "_000000"); err != nil {
+		return "", err
+	}
+	for {
+		var b [3]byte
+		if _, err := io.ReadFull(random, b[:]); err != nil {
+			return "", &serr.SlicerError{Code: "io", Message: "cannot draw a provisional id: " + err.Error()}
+		}
+		id := index.IDPrefix + "_" + hex.EncodeToString(b[:])
+		if !provisionalTaken(index, drawn, id) {
+			return id, nil
+		}
+	}
+}
+
+// provisionalTaken reports whether id equals an item's id or an entry of drawn
+// without case.
+func provisionalTaken(index *model.Index, drawn []string, id string) bool {
+	folded := pytext.Casefold(id)
+	for i := range index.Items {
+		if pytext.Casefold(index.Items[i].ID) == folded {
+			return true
+		}
+	}
+	for _, d := range drawn {
+		if pytext.Casefold(d) == folded {
+			return true
+		}
+	}
+	return false
 }
 
 // CheckPrefixChange refuses a new id prefix unless it only changes the case

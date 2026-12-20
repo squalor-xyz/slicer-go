@@ -10,8 +10,11 @@
 // Ids are never reused, so allocation reads the index's next_id high-water
 // mark rather than counting the items that exist now. FormatID, ParseID,
 // FloorFrom, FormatNext, Allocate and CheckPrefixChange port format_id,
-// parse_id, floor_from, format_next, allocate and check_prefix_change. A
-// prefix compares without case, so S07 and s07 are one scheme, and a prefix
+// parse_id, floor_from, format_next, allocate and check_prefix_change.
+// Provisional has no Python counterpart: it draws the id a linked git worktree
+// files for a new item, the prefix, an underscore and 6 hex digits (adj 10),
+// which ParseID does not count, so next_id does not move. A prefix compares
+// without case, so S07 and s07 are one scheme, and a prefix
 // may only change its case. Comparisons without case use Go's simple Unicode
 // case folding where Python uses str.casefold, and ParseID reads ASCII digits
 // that fit in an int where Python's \d and int() take any decimal digits of
