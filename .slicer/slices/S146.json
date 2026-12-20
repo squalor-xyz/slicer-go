@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/check/lines.go:450-507`\n- `internal/check/lines_test.go:226-301`\n- `internal/cli/check_test.go:222-244`\n- `docs/commands.md:284`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCheckLineCommandsSkipsQuotedSpans` (new, `internal/check/lines_test.go`): these backticked spans raise no \"is not a command\" line: the tag [HUMAN CHECK], the lone name AINAL_LOCAL_MODEL_URL, the flag span -I -B and the lone flag --oops. A span holding profile.py on a line that starts with [HUMAN CHECK] still raises its line. A fenced code line that starts with a dash, and one that is a lone all-caps name with an underscore, still raise theirs. The test compares the whole list of warnings, in order.\n- `TestCheckLineCommands` (changed): the lone spans RELEASE_KEY and --flag no longer raise a line. The lines for notes.md, BAR_BAZ, TARGET_X after &&, and SOME_KEY with an argument stay.\n- `TestCheckLineCommandsSkipsAcceptance` and `TestCheckLineCommandsAcceptanceEndsAtBlank` (adjusted): their lone all-caps keys (BAD_KEY, AFTER_BLANK, MID_KEY) become names that are still warned about, such as lowercase names with an underscore. They then keep testing where the Acceptance block ends. These two guard existing behaviour and are not expected to fail first.\n- `TestPromote_ChangelogAndCountLines` (adjusted, `internal/cli/check_test.go`): the lone flag --oops becomes a span that is still warned about, such as notes.md, and the expected warning line changes with it. The test keeps asserting the order of changelog, command and test-count lines. It is not expected to fail first."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the tests above first. Update the expectations in `internal/check/lines_test.go` and `internal/cli/check_test.go`.\n2. In `internal/check/lines.go`, add a small predicate for a quoted span that is not judged (adj 16). It takes the span's stripped text and is true when any of these holds:\n   - the text is exactly the `humanCheck` constant (tag only);\n   - the whole text is one all-caps name containing an underscore, made of capital letters, digits and underscores, with at least one letter and not starting with a digit (lone span only);\n   - the text starts with a dash (every flag span, lone flags included).\n3. In `CheckLineCommands`, skip a command for which the predicate is true, for backticked spans only. Fenced code lines stay judged as they are today. The function already collects the fenced comment lines in one pass over `FenceLines`; collect the stripped code lines in that pass too, and do not apply the predicate to a command whose text is one of them.\n4. Leave `checkCommands`, `notACommand`, `CheckLineTargets`, `CheckLineMainBase` and `VagueAcceptance` as they are. Leave `CheckLineMultiCommand` as it is too: tags, env var names and flag spans still count as backticked spans on a line (adj 16).\n5. Update the doc comment of `CheckLineCommands` to name the three kinds of span it does not judge. It now says that [HUMAN CHECK] lines are read; they still are, and only the tag span itself is left out.\n6. In the `slicer check` row of `docs/commands.md`, add a sentence for the \"is not a command\" warning. Say that it covers backticked spans and fenced code lines of Check, and that a span is not judged when it is the [HUMAN CHECK] tag, a lone all-caps name with an underscore, or starts with a dash. Say that other spans on a [HUMAN CHECK] line are still judged."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: checking a slice no longer says that a quoted human-check tag, a lone env var name or a flag span is not a command, while other mistaken spans are still reported.\n\n- `go -C DIR test -run TestCheckLineCommandsSkipsQuotedSpans ./internal/check -v`\n- `go -C DIR test -run TestCheckLineCommands ./internal/check -v`\n- `go -C DIR test -run TestCheckLineCommandsSkipsAcceptance ./internal/check -v`\n- `go -C DIR test -run TestCheckLineCommandsAcceptanceEndsAtBlank ./internal/check -v`\n- `go -C DIR test -run TestCheckLineMultiCommand ./internal/check -v`\n- `go -C DIR test -run TestPromote_ChangelogAndCountLines ./internal/cli -v`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
