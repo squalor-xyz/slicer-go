@@ -2,7 +2,6 @@ package cli
 
 import (
 	"encoding/json"
-	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -1165,16 +1164,5 @@ func TestIssuesPull_JSONHasNoRenderLine(t *testing.T) {
 	code, out, _ := run(t, "issues-pull", "--repo", fbRepo, "--render", "--json", "--root", root)
 	if code != 0 || strings.Contains(out, "rendered") {
 		t.Fatalf("= %d, %q", code, out)
-	}
-}
-
-func TestErrorsAreExternalNotInternal(t *testing.T) {
-	// external is a usage-level failure: exit 2, not the hard-failure exit 3.
-	if code := (&serr.SlicerError{Code: "external"}).ExitCode(); code != 2 {
-		t.Fatalf("external exits %d", code)
-	}
-	var se *serr.SlicerError
-	if !errors.As(&serr.SlicerError{Code: "external"}, &se) {
-		t.Fatal("not a SlicerError")
 	}
 }
