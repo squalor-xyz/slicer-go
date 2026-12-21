@@ -20,24 +20,6 @@
       "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
     },
     {
-      "id": "r23",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": true
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-terra",
-      "reasoning": "high",
-      "note": "2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14)"
-    },
-    {
       "id": "r24",
       "role": "implementer",
       "when": {
@@ -90,24 +72,6 @@
       "model": "haiku",
       "reasoning": "high",
       "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
-    },
-    {
-      "id": "r27",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-terra",
-      "reasoning": "high",
-      "note": "2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r28",
@@ -209,143 +173,6 @@
       "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
-      "id": "r34",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "S",
-          "M"
-        ],
-        "effort": [
-          1,
-          2
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-terra",
-      "reasoning": "high",
-      "note": "S or M, effort 1-2; ahead of sol (owner 2026-12-14)"
-    },
-    {
-      "id": "r35",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "S",
-          "M"
-        ],
-        "effort": [
-          1,
-          2
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "medium",
-      "note": "S/M, effort 1-2; after terra; Codex sandbox cannot bind Unix sockets, rerun socket tests outside it (owner 2026-12-14)"
-    },
-    {
-      "id": "r36",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "S"
-        ],
-        "effort": [
-          3
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "medium",
-      "note": "S, effort 3 (owner 2026-12-14)"
-    },
-    {
-      "id": "r37",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "M"
-        ],
-        "effort": [
-          3
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "note": "M, effort 3 (owner 2026-12-14)"
-    },
-    {
-      "id": "r38",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "L"
-        ],
-        "effort": [
-          1,
-          2
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "medium",
-      "note": "L, effort 1-2 (owner 2026-12-14)"
-    },
-    {
-      "id": "r39",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "L"
-        ],
-        "effort": [
-          3
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "note": "L, effort 3 (owner 2026-12-14)"
-    },
-    {
       "id": "r40",
       "role": "implementer",
       "when": {
@@ -384,6 +211,179 @@
       "note": "effort 3 last resort, after sonnet high (owner 2026-12-14)"
     },
     {
+      "id": "r23",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": true
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "reasoning": "high",
+      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+    },
+    {
+      "id": "r27",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": true,
+        "sliver": null
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "reasoning": "high",
+      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+    },
+    {
+      "id": "r34",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S",
+          "M"
+        ],
+        "effort": [
+          1,
+          2
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "reasoning": "high",
+      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+    },
+    {
+      "id": "r35",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S",
+          "M"
+        ],
+        "effort": [
+          1,
+          2
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-sol",
+      "reasoning": "medium",
+      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21); Codex sandbox cannot bind Unix sockets, rerun socket tests outside it"
+    },
+    {
+      "id": "r36",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [
+          3
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-sol",
+      "reasoning": "medium",
+      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+    },
+    {
+      "id": "r37",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "M"
+        ],
+        "effort": [
+          3
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-sol",
+      "reasoning": "high",
+      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+    },
+    {
+      "id": "r38",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "L"
+        ],
+        "effort": [
+          1,
+          2
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-sol",
+      "reasoning": "medium",
+      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+    },
+    {
+      "id": "r39",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "L"
+        ],
+        "effort": [
+          3
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-sol",
+      "reasoning": "high",
+      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+    },
+    {
       "id": "r42",
       "role": "reviewer",
       "when": {
@@ -420,24 +420,6 @@
       "note": "spec check (u10); not a reviewer fallback (owner 2026-12-14)"
     },
     {
-      "id": "r43",
-      "role": "gate",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": null
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "opus",
-      "reasoning": "low",
-      "note": "1st choice (owner 2026-12-14)"
-    },
-    {
       "id": "r44",
       "role": "gate",
       "when": {
@@ -453,7 +435,25 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "fallback (owner 2026-12-14)"
+      "note": "1st choice, trial over about 10 slices; read-only, so it judges from the diff and the check log (owner 2026-12-21)"
+    },
+    {
+      "id": "r43",
+      "role": "gate",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "opus",
+      "reasoning": "low",
+      "note": "fallback when codex is out (owner 2026-12-21)"
     },
     {
       "id": "r45",
@@ -525,7 +525,7 @@
     },
     {
       "id": "u13",
-      "text": "Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to terra medium to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed)."
+      "text": "Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed); codex implements only when every Claude row is out (owner 2026-12-21)."
     },
     {
       "id": "u14",

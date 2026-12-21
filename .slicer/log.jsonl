@@ -1942,3 +1942,23 @@
 {"when": "2026-12-21T16:18:59Z", "item": "S165", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on e6341e5"}
 {"when": "2026-12-21T16:18:59Z", "item": "S165", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}
 {"when": "2026-12-21T17:47:23Z", "item": "S156", "action": "retire", "from": "open", "to": "retired", "note": "Already in the tree: TestMain_Version_PrintsVersion and the io import are gone (adj 45)"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r23", "action": "relay-roles", "from": "2", "to": "19", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r23", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "5", "to": "19", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r34", "action": "relay-roles", "from": "10", "to": "19", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r34", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r35", "action": "relay-roles", "from": "10", "to": "19", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r35", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r36", "action": "relay-roles", "from": "10", "to": "19", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r36", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r37", "action": "relay-roles", "from": "10", "to": "19", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r37", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r38", "action": "relay-roles", "from": "10", "to": "19", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r38", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r39", "action": "relay-roles", "from": "10", "to": "19", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r39", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r44", "action": "relay-roles", "from": "23", "to": "22", "note": "move"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r44", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-21T18:47:31Z", "item": "relay-roles.u13", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
