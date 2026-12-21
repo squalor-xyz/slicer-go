@@ -284,6 +284,8 @@ func TestPromote_ChangelogAndCountLines(t *testing.T) {
 	want := "promoted S01 -> " + path + "\n" +
 		"warn: S01 / Implement: a line starts with CHANGELOG.md as a file to edit; this project writes changelog entries " +
 		"one file per slice, so name landed-changed/S01.md (written by slicer changelog add S01) instead\n" +
+		"warn: S01 / Implement: no `slicer changelog add S01` line, but changelog_path is set; this project needs " +
+		"landed-changed/S01.md, so add that line with the entry text\n" +
 		"warn: S01 / Check: --oops is not a command (in `--oops`); each backticked span and code line in Check is run as a " +
 		"command, so write keys, flags and file names in plain words\n" +
 		"warn: S01 / Check: -k beta selects 1 tests (1 in the tree, 0 more named in Failing tests), not the 4 this line states " +

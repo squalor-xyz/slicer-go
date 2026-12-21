@@ -133,11 +133,14 @@ findings are:
   has it, unless its line is marked `[AFTER LAND]`),
   a directory named in
   Files that does not exist (unless its line says `(new)` or another Files path
-  lies below it), a spec that says it
-  needs no changelog entry while `changelog_require_entry` is on, an Implement
-  section that names another live slice's id (whole word) while the slice does
-  not depend on it, directly or through other slices (the warning gives the
-  `slicer set ID --depends-on OTHER` fix), an Implement line that holds one of
+  lies below it), a spec that says it needs no changelog entry while
+  `changelog_path` is set, a slice whose Implement has no
+  `slicer changelog add ID` line for its own id while `changelog_path` is set
+  (the warning names the entry file to write; `start` prints both of these on
+  stderr), an Implement section that names another live slice's id (whole
+  word) while the slice does not depend on it, directly or through other
+  slices (the warning gives the `slicer set ID --depends-on OTHER` fix), an
+  Implement line that holds one of
   the eleven edit verbs (add, change, edit, update, delete, remove, rename, move,
   merge, write, replace; in any case, as a whole word, on the same line as the
   path) and backticks a path that the Not in this slice boundary backticks, or

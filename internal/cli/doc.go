@@ -69,7 +69,11 @@
 // item JSON (an array for a batch). After a successful start, each id that
 // another worktree or branch names (vcs.Elsewhere) gets the stderr line
 // "slicer: ID is also named by NAME[, NAME]"; it never refuses the start and
-// is held with the rest of the output under --strict. done --render is
+// is held with the rest of the output under --strict. While changelog_path is
+// set, start then writes each started id's changelog step lines
+// (check.ChangelogStepWarnings) to stderr as "warn: " lines, once per id; a
+// step check that cannot read the slices is one "warn: changelog step not
+// checked" line, and the start still exits as it did. done --render is
 // always render-first (Context.MutateIn), as Python's done uses
 // render_gated. done and land resolve the actor (--owner) before looking up
 // ids or checking git, as Python does. land is not wrapped: it checks the

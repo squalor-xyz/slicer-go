@@ -130,11 +130,11 @@ does not rank, and does not skip blocked or held items as `slicer next` does.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `changelog_path` | empty | The changelog file; empty turns the feature off. |
+| `changelog_path` | empty | The changelog file; empty turns the feature off. While it is set, `check` and `promote` warn about a live slice whose spec says it needs no changelog entry, or whose Implement has no `slicer changelog add` line for its own id, and `start` warns on stderr about the same two. |
 | `changelog_entries_dir` | `landed-changed` | Where the entry files are. |
 | `changelog_unreleased_heading` | `## [Unreleased]` | The section `assemble` fills. |
 | `changelog_categories` | `[]` | The allowed categories. |
-| `changelog_require_entry` | `false` | `handoff` and `land` warn about a missing entry; `slicer check` warns about a live slice whose spec says it needs no changelog entry. |
+| `changelog_require_entry` | `false` | `handoff` and `land` warn about a missing entry file. The spec warnings of `changelog_path` do not depend on it. |
 
 ## Other
 

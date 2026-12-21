@@ -260,7 +260,8 @@ stderr to stage the moved slice file.
 - `promote ID` seeds the configured sections, or reads a one-item
   [outline](import.md#outline-format) from `--file` or `--stdin`. `--boundary`
   sets the scope boundary and `--force` promotes again. It prints `warn:` lines
-  for a weak spec.
+  for a weak spec, including, while `changelog_path` is set, a changelog step
+  that is missing from Implement or opted out in the spec.
 - `edit ID` needs exactly one of `--section NAME`, `--lead` or `--boundary`.
   `--append` adds to a section.
 - `edit`, `decide` and `note` read `--text`, `--file` or `--stdin`, and
@@ -301,7 +302,11 @@ All but `land` take one or more ids, or `-` to read ids from stdin. `--owner`
 names who acts; see [claims](how-it-works.md#claims-and-actors).
 
 - `start` warns when another worktree or branch also names the id, and keeps an
-  existing claim.
+  existing claim. While `changelog_path` is set, it also writes a `warn:` line
+  to stderr for each started slice whose Implement has no `slicer changelog add
+  ID` line, or whose spec says it needs no changelog entry. If the slices
+  cannot be read, it writes one `warn: changelog step not checked` line
+  instead. The start is not refused, and stdout is unchanged.
 - A command that needs a status the project does not declare is refused.
 - `done` is refused with `slivers_open` while a sliver is unfinished.
 - `done --render` always renders before it saves.

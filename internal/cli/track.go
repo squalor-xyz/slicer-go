@@ -1141,9 +1141,12 @@ func movedLine(st *store.State, it *model.Item) string {
 func unclaimedLine(st *store.State, it *model.Item) string { return movedLine(st, it) + ", unclaimed" }
 
 // runStart claims items, as Python cmd_start, then warns on stderr for each
-// id another worktree or branch already names. The warning never refuses the
-// start, a failed start does not warn, and under --strict it is held with
-// the rest of the output.
+// id another worktree or branch already names, and for each started id whose
+// changelog step is missing or opted out while changelog_path is set. The ids
+// are batchIDs, so a repeated id warns once. The warnings never refuse the
+// start, a failed start does not warn, a step check that cannot read the slices
+// is a warn line too, and under --strict they are held with the rest of the
+// output.
 func runStart(ctx *Context) (int, error) {
 	a := ctx.Args
 	var root string
@@ -1160,7 +1163,30 @@ func runStart(ctx *Context) (int, error) {
 			fmt.Fprintf(ctx.Stderr, "slicer: %s is also named by %s\n", id, strings.Join(names, ", "))
 		}
 	}
+	// The items are already claimed, so a failure to check the step is a warn
+	// line and the start still exits as it did.
+	if err := writeChangelogStepWarnings(ctx, root, started); err != nil {
+		fmt.Fprintf(ctx.Stderr, "warn: changelog step not checked: %v\n", err)
+	}
 	return code, nil
+}
+
+// writeChangelogStepWarnings loads the state again, since the start moved a
+// done item's slice back to the open folder, and writes the changelog step
+// warnings for ids to stderr as warn lines.
+func writeChangelogStepWarnings(ctx *Context, root string, ids []string) error {
+	st, err := store.Load(root)
+	if err != nil {
+		return err
+	}
+	warnings, err := check.ChangelogStepWarnings(st, ids)
+	if err != nil {
+		return err
+	}
+	for _, w := range warnings {
+		fmt.Fprintf(ctx.Stderr, "warn: %s\n", w)
+	}
+	return nil
 }
 
 // runRelease clears claims, as Python cmd_release.

@@ -91,6 +91,8 @@ func TestChangelogSpecWarnings(t *testing.T) {
 		"S01 / Why: a line starts with docs/CHANGES.md as a file to edit; this project writes changelog entries one file per " +
 			"slice, so name notes/log/S01.md (written by slicer changelog add S01) instead",
 		"S01 / Files: docs/changelog/x.md is not the changelog entries directory; entries live in notes/log/, so name notes/log/S01.md",
+		"S01 / Implement: no `slicer changelog add S01` line, but changelog_path is set; this project needs notes/log/S01.md, " +
+			"so add that line with the entry text",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("custom directory:\n%q\nwant:\n%q", got, want)
@@ -103,8 +105,9 @@ func TestChangelogSpecWarnings(t *testing.T) {
 }
 
 // TestChangelogSpecWarningsNoEntry: a live slice whose spec says it needs no
-// changelog entry is advised once per section while changelog_path is set and
-// changelog_require_entry is on, after the other kinds for that section.
+// changelog entry is advised once per section while changelog_path is set,
+// whatever changelog_require_entry says, after the other kinds for that
+// section. Such a slice gets no missing-step line.
 func TestChangelogSpecWarningsNoEntry(t *testing.T) {
 	const on = `{"files_section": "Files", "changelog_path": "CHANGELOG.md", "changelog_require_entry": true}` + "\n"
 	st, _ := specProject(t, on,
@@ -124,7 +127,7 @@ func TestChangelogSpecWarningsNoEntry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tail := ": the spec says it has no changelog entry, but changelog_require_entry is on; this project needs " +
+	tail := ": the spec says it has no changelog entry, but changelog_path is set; this project needs " +
 		"landed-changed/S01.md (written by slicer changelog add S01)"
 	want := []string{
 		"S01 / Why" + tail,
@@ -141,14 +144,22 @@ func TestChangelogSpecWarningsNoEntry(t *testing.T) {
 	}
 
 	for name, config := range map[string]string{
-		"unset":      `{"files_section": "Files", "changelog_path": "CHANGELOG.md"}` + "\n",
-		"false":      `{"files_section": "Files", "changelog_path": "CHANGELOG.md", "changelog_require_entry": false}` + "\n",
 		"no path":    `{"files_section": "Files", "changelog_require_entry": true}` + "\n",
 		"empty path": `{"files_section": "Files", "changelog_path": "", "changelog_require_entry": true}` + "\n",
 	} {
 		p, _ := specProject(t, config, spec{id: "S01", sections: [][2]string{{"Why", "no changelog entry"}}})
 		if got, err := ChangelogSpecWarnings(p, ids(p)); err != nil || len(got) != 0 {
 			t.Errorf("%s: %q, %v; want none", name, got, err)
+		}
+	}
+	for name, config := range map[string]string{
+		"unset": `{"files_section": "Files", "changelog_path": "CHANGELOG.md"}` + "\n",
+		"false": `{"files_section": "Files", "changelog_path": "CHANGELOG.md", "changelog_require_entry": false}` + "\n",
+	} {
+		p, _ := specProject(t, config, spec{id: "S01", sections: [][2]string{{"Why", "no changelog entry"}}})
+		got, err := ChangelogSpecWarnings(p, ids(p))
+		if err != nil || !slices.Equal(got, []string{"S01 / Why" + tail}) {
+			t.Errorf("%s: %q, %v; want the opt-out line", name, got, err)
 		}
 	}
 
@@ -158,10 +169,45 @@ func TestChangelogSpecWarningsNoEntry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want = []string{"S01 / Why: the spec says it has no changelog entry, but changelog_require_entry is on; this project needs " +
+	want = []string{"S01 / Why: the spec says it has no changelog entry, but changelog_path is set; this project needs " +
 		"notes/log/S01.md (written by slicer changelog add S01)"}
 	if !slices.Equal(got, want) {
 		t.Errorf("custom directory:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestChangelogSpecWarningsMissingStep: with changelog_path set, a live slice
+// whose Implement lacks its own `changelog add` line gets one missing-step line
+// after its section lines, naming its entry. A step in prose or a code block,
+// in any case, counts. Done slices and a project without changelog_path get
+// none.
+func TestChangelogSpecWarningsMissingStep(t *testing.T) {
+	const config = `{"files_section": "Files", "changelog_path": "CHANGELOG.md"}` + "\n"
+	missing := "S01 / Implement: no `slicer changelog add S01` line, but changelog_path is set; this project needs " +
+		"landed-changed/S01.md, so add that line with the entry text"
+	cases := []struct {
+		name     string
+		config   string
+		status   string
+		sections [][2]string
+		want     []string
+	}{
+		{"no Implement", config, "", [][2]string{{"Why", "x"}}, []string{missing}},
+		{"empty Implement", config, "", [][2]string{{"Implement", " \n"}}, []string{missing}},
+		{"another id only", config, "", [][2]string{{"Implement", "slicer changelog add S02 --text 'x'"}}, []string{missing}},
+		{"own id outside Implement", config, "", [][2]string{{"Check", "slicer changelog add S01 --text 'x'"}, {"Implement", "do"}}, []string{missing}},
+		{"entry path only", config, "", [][2]string{{"Implement", "write `landed-changed/S01.md`"}}, []string{missing}},
+		{"prose, any case", config, "", [][2]string{{"Implement", "Run `slicer changelog add s01 --text 'x'`."}}, nil},
+		{"code block", config, "", [][2]string{{"Implement", "```sh\nslicer changelog add S01 --stdin\n```"}}, nil},
+		{"done", config, "done", [][2]string{{"Why", "x"}}, nil},
+		{"no changelog_path", `{"files_section": "Files"}` + "\n", "", [][2]string{{"Why", "x"}}, nil},
+	}
+	for _, c := range cases {
+		st, _ := specProject(t, c.config, spec{id: "S01", status: c.status, sections: c.sections})
+		got, err := ChangelogSpecWarnings(st, ids(st))
+		if err != nil || !slices.Equal(got, c.want) {
+			t.Errorf("%s: %q, %v; want %q", c.name, got, err, c.want)
+		}
 	}
 }
 
