@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/track.go:1098-1119`\n- `internal/cli/lifecycle_test.go:146-440`\n- `docs/commands.md:267-268`"
+      "body": "- `internal/cli/track.go:1146-1187` (runStart)\n- `internal/cli/lifecycle_test.go:146-466` (start tests)\n- `docs/commands.md:292-296` (Lifecycle notes)"
     },
     {
       "heading": "Failing tests",

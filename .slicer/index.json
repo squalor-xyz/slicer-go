@@ -8029,7 +8029,7 @@
       "id": "S142",
       "title": "start: report or avoid the .slicer/index.json and log.jsonl rewrites in a fresh slice worktree",
       "short_title": "start: report or avoid the .slicer/index.json and log.jsonl rewrites in a fresh slice worktree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8039,6 +8039,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T08:27:56Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "55b088f8-495a-4eb2-8433-2b4a3496c868",
+          "kind": "",
+          "text": "**2026-12-21** — `slicer start` that changes a status or claim prints one stderr line naming the tracking files it wrote, in write order with `.slicer/log.jsonl` last; a start that changes nothing prints nothing; stdout and JSON are unchanged.",
+          "created_at": "2026-12-21T14:15:30Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8065,7 +8079,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

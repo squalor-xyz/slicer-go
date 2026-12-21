@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -61,6 +62,11 @@ func exists(path string) bool {
 func started(id string) model.Item {
 	return model.Item{ID: id, Title: "T" + id, Status: "started", HasSlice: true, ClaimOwner: "kim",
 		ClaimAt: "2026-01-01T00:00:00Z", Importance: 2, Urgency: 2, Attempts: 1}
+}
+
+// trackingNotice is the stderr line start prints for the files it wrote.
+func trackingNotice(files ...string) string {
+	return "slicer: expected tracking changes: " + strings.Join(files, ", ") + "\n"
 }
 
 // TestDone_MovesSliceToDoneDir: after `done S01` on a started item,
@@ -143,11 +149,57 @@ func TestHandoff_MissingReportNote_Refused(t *testing.T) {
 	}
 }
 
+// TestStart_ReportsTrackingRewrites: a start that only claims a started item
+// writes that item's file and the history, so it prints the tracking line once
+// on stderr, naming those two files and not the header, and stdout stays the
+// item's JSON object. Repeating the start changes nothing and prints nothing.
+func TestStart_ReportsTrackingRewrites(t *testing.T) {
+	it := started("S01")
+	it.ClaimOwner, it.ClaimAt = "", ""
+	root := lifecycleProject(t, it)
+	code, out, errOut := run(t, "start", "S01", "--owner", "lee", "--json", "--lean", "--root", root)
+	if want := trackingNotice(".slicer/items/S01.json", ".slicer/log.jsonl"); code != 0 || errOut != want {
+		t.Fatalf("start = %d, %q; want 0 and stderr %q", code, errOut, want)
+	}
+	var obj map[string]any
+	if err := json.Unmarshal([]byte(out), &obj); err != nil || obj["id"] != "S01" {
+		t.Errorf("stdout = %q; want only the JSON object of S01", out)
+	}
+	if code, _, errOut := run(t, "start", "S01", "--owner", "lee", "--root", root); code != 0 || errOut != "" {
+		t.Errorf("repeated start = %d, %q; want no stderr", code, errOut)
+	}
+}
+
+// TestStart_RenderStrict_ReportsStagedWrites: a start with --render --strict
+// holds its writes until they commit, and the notice still names the item file
+// and the history that the commit wrote.
+func TestStart_RenderStrict_ReportsStagedWrites(t *testing.T) {
+	it := started("S01")
+	it.ClaimOwner, it.ClaimAt = "", ""
+	root := lifecycleProject(t, it)
+	code, _, errOut := run(t, "start", "S01", "--owner", "lee", "--render", "--strict", "--root", root)
+	if want := trackingNotice(".slicer/items/S01.json", ".slicer/log.jsonl"); code != 0 || errOut != want {
+		t.Errorf("start --render --strict = %d, %q; want 0 and stderr %q", code, errOut, want)
+	}
+}
+
+// TestStart_RenderStrict_NamesSliceMove: a staged start that moves a done
+// item's slice file back to the open folder names that file first, then the
+// item file and the history that the commit wrote.
+func TestStart_RenderStrict_NamesSliceMove(t *testing.T) {
+	done := model.Item{ID: "S01", Title: "TS01", Status: "done", HasSlice: true, Importance: 2, Urgency: 2}
+	root := lifecycleProject(t, done)
+	code, _, errOut := run(t, "start", "S01", "--owner", "lee", "--render", "--strict", "--root", root)
+	if want := trackingNotice(".slicer/slices/S01.json", ".slicer/items/S01.json", ".slicer/log.jsonl"); code != 0 || errOut != want {
+		t.Errorf("start --render --strict of a done item = %d, %q; want 0 and stderr %q", code, errOut, want)
+	}
+}
+
 // TestStart_ClaimsAndCountsAttempts: start moves open, later, parked and done
 // items to started and claims them; only an open or later item counts a new
 // attempt, and a done item's slice moves back to the open folder. A review
 // item moves to reviewing. A started item without a claim is claimed; one
-// with a claim is left as it is.
+// with a claim is left as it is. Several ids print the tracking line once.
 func TestStart_ClaimsAndCountsAttempts(t *testing.T) {
 	item := func(id, status string) model.Item {
 		return model.Item{ID: id, Title: "T" + id, Status: status, HasSlice: true, Importance: 2, Urgency: 2}
@@ -158,7 +210,10 @@ func TestStart_ClaimsAndCountsAttempts(t *testing.T) {
 	code, out, errOut := run(t, "start", "S01", "S02", "S03", "S04", "S05", "S06", "S07", "S01",
 		"--owner", "lee", "--note", "go", "--root", root)
 	want := "S01 -> started\nS02 -> started\nS03 -> started\nS04 -> started\nS05 -> reviewing\nS06 -> started\nS07 -> started\n"
-	if code != 0 || out != want || errOut != "" {
+	wantNotice := trackingNotice(".slicer/slices/S04.json", ".slicer/items/S01.json", ".slicer/items/S02.json",
+		".slicer/items/S03.json", ".slicer/items/S04.json", ".slicer/items/S05.json", ".slicer/items/S06.json",
+		".slicer/log.jsonl")
+	if code != 0 || out != want || errOut != wantNotice {
 		t.Fatalf("start = %d, %q, %q; want %q", code, out, errOut, want)
 	}
 	ix := readIndex(t, root)
@@ -204,7 +259,8 @@ func TestStart_ClaimsAndCountsAttempts(t *testing.T) {
 
 // TestStart_SiblingClaim_WarnsOnStderr: start still claims locally when a
 // sibling worktree or branch names the id, and warns on stderr with every
-// such name, sorted; an id nothing else names gets no warning.
+// such name, sorted, after the tracking line; an id nothing else names gets
+// only the tracking line.
 func TestStart_SiblingClaim_WarnsOnStderr(t *testing.T) {
 	parent, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
@@ -223,7 +279,8 @@ func TestStart_SiblingClaim_WarnsOnStderr(t *testing.T) {
 		model.Item{ID: "S02", Title: "Two", Status: "open", Importance: 2, Urgency: 2})
 
 	code, out, errOut := run(t, "start", "S01", "--owner", "lee", "--root", main)
-	want := "slicer: S01 is also named by branch S01, worktree " + sibling + "\n"
+	want := trackingNotice(".slicer/items/S01.json", ".slicer/log.jsonl") +
+		"slicer: S01 is also named by branch S01, worktree " + sibling + "\n"
 	if code != 0 || out != "S01 -> started\n" || errOut != want {
 		t.Errorf("start S01 = %d, %q, %q; want 0, %q, %q", code, out, errOut, "S01 -> started\n", want)
 	}
@@ -231,8 +288,8 @@ func TestStart_SiblingClaim_WarnsOnStderr(t *testing.T) {
 		t.Errorf("S01 = %q claimed by %q; want started claimed by lee", it.Status, it.ClaimOwner)
 	}
 	if code, out, errOut := run(t, "start", "S02", "--owner", "lee", "--root", main); code != 0 ||
-		out != "S02 -> started\n" || errOut != "" {
-		t.Errorf("start S02 = %d, %q, %q; want no warning", code, out, errOut)
+		out != "S02 -> started\n" || errOut != trackingNotice(".slicer/items/S02.json", ".slicer/log.jsonl") {
+		t.Errorf("start S02 = %d, %q, %q; want only the tracking line", code, out, errOut)
 	}
 }
 
@@ -393,7 +450,7 @@ func TestPark_Unpark(t *testing.T) {
 // TestStart_KeepsExistingClaim: start claims only an unclaimed item. A
 // parked item claimed by kim moves to started and stays kim's; a claimed
 // review item moves to reviewing and stays kim's. Both record the status
-// change by the actor.
+// change by the actor, and the tracking line is printed.
 func TestStart_KeepsExistingClaim(t *testing.T) {
 	parked := started("S01")
 	parked.Status = "parked"
@@ -401,7 +458,8 @@ func TestStart_KeepsExistingClaim(t *testing.T) {
 	review.Status = "review"
 	root := lifecycleProject(t, parked, review)
 	code, out, errOut := run(t, "start", "S01", "S02", "--owner", "lee", "--note", "go", "--root", root)
-	if code != 0 || out != "S01 -> started\nS02 -> reviewing\n" || errOut != "" {
+	if code != 0 || out != "S01 -> started\nS02 -> reviewing\n" ||
+		errOut != trackingNotice(".slicer/items/S01.json", ".slicer/items/S02.json", ".slicer/log.jsonl") {
 		t.Fatalf("start = %d, %q, %q", code, out, errOut)
 	}
 	ix := readIndex(t, root)
@@ -431,7 +489,7 @@ func TestStart_FromReview_NoReviewingStatus_CountsNoAttempt(t *testing.T) {
 	root := lifecycleProject(t, review)
 	writeFile(t, filepath.Join(root, store.DirName, store.ConfigName), `{"reviewing_status": ""}`+"\n")
 	code, out, errOut := run(t, "start", "S01", "--owner", "lee", "--root", root)
-	if code != 0 || out != "S01 -> started\n" || errOut != "" {
+	if code != 0 || out != "S01 -> started\n" || errOut != trackingNotice(".slicer/items/S01.json", ".slicer/log.jsonl") {
 		t.Fatalf("start = %d, %q, %q", code, out, errOut)
 	}
 	if it := readIndex(t, root).Get("S01"); it.Status != "started" || it.Attempts != 1 || it.ClaimOwner != "lee" {

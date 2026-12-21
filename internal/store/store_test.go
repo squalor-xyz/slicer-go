@@ -596,6 +596,33 @@ func TestSaveIndexDeletesOnlyItemsItListed(t *testing.T) {
 	}
 }
 
+// TestWriteIndex_ReportsWrittenFiles: WriteIndex reports each file it wrote, the
+// item files in index order and then the header, and reports nothing for a save
+// that changed no bytes. An inline index is written whole, as one file. The
+// first split save of an inline project writes every item file and the header.
+func TestWriteIndex_ReportsWrittenFiles(t *testing.T) {
+	root := newProject(t, row("S01", "open", false), row("S02", "open", false))
+	index := load(t, root).Index
+	got, err := WriteIndex(root, index)
+	if err != nil || !slices.Equal(got, []string{".slicer/index.json"}) {
+		t.Fatalf("inline save = %v, %v; want the header alone", got, err)
+	}
+	index.Version = model.SchemaVersion
+	got, err = WriteIndex(root, index)
+	if want := []string{".slicer/items/S01.json", ".slicer/items/S02.json", ".slicer/index.json"}; err != nil || !slices.Equal(got, want) {
+		t.Fatalf("first split save = %v, %v; want %v", got, err, want)
+	}
+	index.Items[1].Status = "started"
+	got, err = WriteIndex(root, index)
+	if err != nil || !slices.Equal(got, []string{".slicer/items/S02.json"}) {
+		t.Fatalf("save of one changed item = %v, %v; want its file alone", got, err)
+	}
+	got, err = WriteIndex(root, index)
+	if err != nil || len(got) != 0 {
+		t.Fatalf("save that changed nothing = %v, %v; want no files", got, err)
+	}
+}
+
 // TestWriteIndexRefusesDuplicateIDs: one file per id means a second copy would
 // overwrite the first, so the write is refused before any file changes.
 func TestWriteIndexRefusesDuplicateIDs(t *testing.T) {

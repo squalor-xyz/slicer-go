@@ -31,8 +31,8 @@ func Migrate(root string, cfg *config.Config, index *model.Index, specs []model.
 	if err := write(filepath.Join(base, store.ConfigName), cfg.ToDict()); err != nil {
 		return 0, err
 	}
-	n, err := store.WriteIndex(root, index)
-	written += n
+	files, err := store.WriteIndex(root, index)
+	written += len(files)
 	if err != nil {
 		return 0, err
 	}

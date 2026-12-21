@@ -310,28 +310,30 @@ func CheckIndexIDs(root string, index *model.Index) error {
 	return nil
 }
 
-// WriteIndex saves index under root in its layout and returns how many files
-// it wrote. A split index writes each item's row to its own file, and the
-// header with the ids in order; a file whose bytes would not change is left
-// alone, so one edit rewrites only what it touched. Item files of ids the index
-// no longer names are removed. An inline index is written whole.
-func WriteIndex(root string, index *model.Index) (int, error) {
+// WriteIndex saves index under root in its layout and returns the files it
+// wrote, as paths relative to root with forward slashes, in write order. A split
+// index writes each item's row to its own file, and the header with the ids in
+// order; a file whose bytes would not change is left alone, so one edit rewrites
+// only what it touched. Item files of ids the index no longer names are removed.
+// An inline index is written whole, as the header alone.
+func WriteIndex(root string, index *model.Index) ([]string, error) {
 	path := filepath.Join(root, DirName, IndexName)
+	header := DirName + "/" + IndexName
 	if !index.Split() {
 		if err := jsonio.WriteJSON(path, index.ToDict()); err != nil {
-			return 0, err
+			return nil, err
 		}
-		return 1, nil
+		return []string{header}, nil
 	}
 	if err := CheckIndexIDs(root, index); err != nil {
-		return 0, err
+		return nil, err
 	}
 	listed := map[string]bool{}
 	for _, it := range index.Items {
 		listed[it.ID] = true
 	}
 	previous := listedBefore(root)
-	written := 0
+	var written []string
 	for n := range index.Items {
 		it := &index.Items[n]
 		file, err := ItemPath(root, it.ID)
@@ -347,7 +349,7 @@ func WriteIndex(root string, index *model.Index) (int, error) {
 			return written, err
 		}
 		if changed {
-			written++
+			written = append(written, DirName+"/"+ItemsDirName+"/"+it.ID+".json")
 		}
 	}
 	data, err := jsonio.Encode(index.ToDict())
@@ -359,7 +361,7 @@ func WriteIndex(root string, index *model.Index) (int, error) {
 		return written, err
 	}
 	if changed {
-		written++
+		written = append(written, header)
 	}
 	return written, removeUnlistedItems(root, listed, previous)
 }
@@ -464,6 +466,9 @@ type State struct {
 	Index  *model.Index
 	Slices *Slices
 	stage  *stage
+	// written is the tracking files this State's index saves and slice moves
+	// have written, in order.
+	written []string
 
 	roles       *roles.Matrix
 	rolesLoaded bool
@@ -594,9 +599,15 @@ func (s *State) SaveIndex() error {
 		s.stage.index = true
 		return nil
 	}
-	_, err := WriteIndex(s.Root, s.Index)
+	files, err := WriteIndex(s.Root, s.Index)
+	s.written = append(s.written, files...)
 	return err
 }
+
+// WrittenFiles returns the tracking files this State's index saves and slice
+// moves wrote, relative to the project root with forward slashes, in write
+// order. A staged write is counted once its commit writes it.
+func (s *State) WrittenFiles() []string { return s.written }
 
 // SaveSlice records sl and writes it at its SlicePath, or holds the write
 // for the staged commit. It returns the path.
@@ -638,6 +649,16 @@ func relocate(src, dst string) error {
 	return err
 }
 
+// wroteSlice records a slice file that a move wrote, as a path relative to the
+// project root with forward slashes.
+func (s *State) wroteSlice(dst string) {
+	rel, err := filepath.Rel(s.Root, dst)
+	if err != nil {
+		rel = dst
+	}
+	s.written = append(s.written, filepath.ToSlash(rel))
+}
+
 // MoveSlice renames a slice file to follow its item's status, or holds the
 // rename for the staged commit. The git index is left untouched.
 func (s *State) MoveSlice(src, dst string) error {
@@ -652,6 +673,7 @@ func (s *State) MoveSlice(src, dst string) error {
 		return err
 	}
 	s.Slices.relocated(src, dst)
+	s.wroteSlice(dst)
 	return nil
 }
 
@@ -709,6 +731,7 @@ func (s *State) CommitStage() error {
 			return err
 		}
 		s.Slices.relocated(m[0], m[1])
+		s.wroteSlice(m[1])
 	}
 	for _, id := range st.slices.keys {
 		sl, _ := st.slices.get(id)
@@ -721,7 +744,9 @@ func (s *State) CommitStage() error {
 		}
 	}
 	if st.index {
-		if _, err := WriteIndex(s.Root, s.Index); err != nil {
+		files, err := WriteIndex(s.Root, s.Index)
+		s.written = append(s.written, files...)
+		if err != nil {
 			return err
 		}
 	}

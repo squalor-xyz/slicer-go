@@ -291,6 +291,11 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
 
 - `start` warns when another worktree or branch also names the id, and keeps an
   existing claim.
+- `start`, when it changes a status or a claim, prints one stderr line naming
+  the tracking files it wrote, in write order, as expected tracking changes: a
+  slice file it moved, such as `.slicer/slices/S04.json`, then each item file,
+  such as `.slicer/items/S01.json`, then the index header only when its bytes
+  change, and `.slicer/log.jsonl` last. It prints none when it changes nothing.
 - A command that needs a status the project does not declare is refused.
 - `done` is refused with `slivers_open` while a sliver is unfinished.
 - `done --render` always renders before it saves.

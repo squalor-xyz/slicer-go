@@ -1140,20 +1140,46 @@ func movedLine(st *store.State, it *model.Item) string {
 // unclaimedLine is "ID -> LABEL, unclaimed".
 func unclaimedLine(st *store.State, it *model.Item) string { return movedLine(st, it) + ", unclaimed" }
 
+// claimState is an item's status and claim owner.
+type claimState struct{ status, owner string }
+
 // runStart claims items, as Python cmd_start, then warns on stderr for each
 // id another worktree or branch already names. The warning never refuses the
 // start, a failed start does not warn, and under --strict it is held with
-// the rest of the output.
+// the rest of the output. A start that changes a status or a claim writes the
+// index and history, and moves a slice file when its status crosses a folder,
+// so it first says on stderr which tracking files it wrote, in write order and
+// with the history last, as expected tracking changes; a start that changes
+// nothing says nothing.
 func runStart(ctx *Context) (int, error) {
 	a := ctx.Args
 	var root string
 	var started []string
+	var wrote bool
+	var saved *store.State
 	code, err := runLifecycle(ctx, ctx.RenderMode(), func(st *store.State, ids []string) ([]*model.Item, error) {
-		root, started = st.Root, ids
-		return ops.Start(st, ids, a.String("owner"), a.String("note"))
+		root, started, saved = st.Root, ids, st
+		before := map[string]claimState{}
+		for _, id := range ids {
+			if it := st.Index.Get(id); it != nil {
+				before[id] = claimState{it.Status, it.ClaimOwner}
+			}
+		}
+		items, err := ops.Start(st, ids, a.String("owner"), a.String("note"))
+		for _, it := range items {
+			if was, ok := before[it.ID]; ok && (was.status != it.Status || was.owner != it.ClaimOwner) {
+				wrote = true
+			}
+		}
+		return items, err
 	}, movedLine)
 	if err != nil {
 		return code, err
+	}
+	if wrote {
+		names := append([]string{}, saved.WrittenFiles()...)
+		names = append(names, store.DirName+"/"+store.LogName)
+		fmt.Fprintf(ctx.Stderr, "slicer: expected tracking changes: %s\n", strings.Join(names, ", "))
 	}
 	for _, id := range started {
 		if names := vcs.Elsewhere(root, id); len(names) > 0 {
