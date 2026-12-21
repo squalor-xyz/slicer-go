@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 160,
+  "next_id": 161,
   "preamble": "",
   "passes": [],
   "items": [
@@ -8715,6 +8715,49 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S160",
+      "title": "CI failed: CI on 3a414be",
+      "short_title": "CI failed: CI on 3a414be",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "ed3c65ca-4588-4736-8ff3-019a7490d317",
+          "kind": "",
+          "text": "**2026-12-21** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/50729927203 failed on 3a414be5fd5270e4028753026f793fc18bf9b1124a2e85fd6b829099af6eba39.\n\n```\ntest (windows-latest)\tRun go test ./...\t﻿2026-12-21T04:43:02.6936373Z ##[group]Run go test ./...\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:43:02.6936715Z ^[[36;1mgo test ./...^[[0m\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:43:02.7007493Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:43:02.7007865Z ##[endgroup]\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:43:36.0506968Z ok  \tgithub.com/squalor-xyz/slicer-go/cmd/slicer\t26.630s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:43:36.0507813Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/ai\t0.196s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:43:36.0508625Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/changelog\t0.061s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:44:16.4508607Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/check\t50.541s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8679902Z --- FAIL: TestMergeIndexDriver_RealMerge (6.92s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8680831Z     --- FAIL: TestMergeIndexDriver_RealMerge/project_at_the_top (1.35s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8684743Z         setup_git_test.go:222: git merge -q --no-edit theirs: exit status 1: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestMergeIndexDriver_RealMerge3796081246\\001\\slicer merge-index .merge_file_LJteQK .merge_file_1dMvd9 .merge_file_q6XpUq '.slicer/index.json': line 1: C:UsersRUNNER~1AppDataLocalTempTestMergeIndexDriver_RealMerge3796081246001slicer: command not found\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8686785Z             Auto-merging .slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8687339Z             CONFLICT (content): Merge conflict in .slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8687993Z             Automatic merge failed; fix conflicts and then commit the result.\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8688681Z     --- FAIL: TestMergeIndexDriver_RealMerge/project_in_a_directory_with_a_space (1.26s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8690878Z         setup_git_test.go:222: git merge -q --no-edit theirs: exit status 1: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestMergeIndexDriver_RealMerge3796081246\\001\\slicer merge-index .merge_file_zaEM3w .merge_file_ew0RYl .merge_file_f2Zg5R 'my proj/.slicer/index.json': line 1: C:UsersRUNNER~1AppDataLocalTempTestMergeIndexDriver_RealMerge3796081246001slicer: command not found\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8692573Z             Auto-merging my proj/.slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8693175Z             CONFLICT (content): Merge conflict in my proj/.slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8693840Z             Automatic merge failed; fix conflicts and then commit the result.\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8694480Z     --- FAIL: TestMergeIndexDriver_RealMerge/a_directory_name_the_shell_would_run (1.30s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8697084Z         setup_git_test.go:222: git merge -q --no-edit theirs: exit status 1: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestMergeIndexDriver_RealMerge3796081246\\001\\slicer merge-index .merge_file_itGaEu .merge_file_IYbuA6 .merge_file_uM5GsH 'a$(touch marker)b/.slicer/index.json': line 1: C:UsersRUNNER~1AppDataLocalTempTestMergeIndexDriver_RealMerge3796081246001slicer: command not found\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8699108Z             Auto-merging a$(touch marker)b/.slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8699764Z             CONFLICT (content): Merge conflict in a$(touch marker)b/.slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8700462Z             Automatic merge failed; fix conflicts and then commit the result.\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8701136Z     --- FAIL: TestMergeIndexDriver_RealMerge/clone_with_the_driver_line_from_before_%P (1.23s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8703196Z         setup_git_test.go:222: git merge -q --no-edit theirs: exit status 1: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestMergeIndexDriver_RealMerge3796081246\\001\\slicer merge-index .merge_file_UO0M1r .merge_file_8YADLb .merge_file_RsyFUg: line 1: C:UsersRUNNER~1AppDataLocalTempTestMergeIndexDriver_RealMerge3796081246001slicer: command not found\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8704650Z             Auto-merging .slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8705181Z             CONFLICT (content): Merge conflict in .slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8705807Z             Automatic merge failed; fix conflicts and then commit the result.\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8706232Z FAIL\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8706559Z FAIL\tgithub.com/squalor-xyz/slicer-go/internal/cli\t174.767s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8707031Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/config\t0.065s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8709813Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/errors\t0.057s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8710308Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/feedback\t3.226s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8710816Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/github\t0.041s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8711272Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/graph\t0.054s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8711711Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/ids\t0.078s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8712149Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/jsonio\t2.157s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8712603Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/legacy\t0.041s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8713056Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/merge\t16.361s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8713503Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/migrator\t1.295s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8713952Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/model\t0.093s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8714417Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/ops\t18.627s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8714867Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/outline\t0.048s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8715567Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/output\t0.029s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8716222Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/paths\t0.047s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8716662Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/prose\t0.029s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8717095Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/pytext\t0.037s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8717537Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/queries\t3.144s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8717971Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/refs\t0.213s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8718418Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/relayrun\t36.386s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8718905Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/render\t0.374s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8719334Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/roles\t0.034s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8719773Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/snapshot\t3.752s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8720207Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/store\t2.402s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:46:07.8720624Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/sync\t1.091s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:51:37.9722301Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/tui\t223.614s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:51:37.9723464Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/unittestscan\t0.221s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:51:37.9725211Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/vcs\t33.465s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:51:37.9725991Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/verify\t10.527s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:51:37.9726517Z FAIL\ntest (windows-latest)\tRun go test ./...\t2026-12-21T04:51:38.3059136Z ##[error]Process completed with exit code 1.\n```",
+          "created_at": "2026-12-21T04:52:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-50729927203",
         "pass": "",
         "group": "",
         "reason": "",

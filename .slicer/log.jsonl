@@ -1819,3 +1819,5 @@
 {"when": "2026-12-21T04:11:39Z", "item": "S126", "action": "note", "from": "", "to": "", "note": "Review FAIL: Diff under review: the worktree against merge b", "by": "Jon Robbins"}
 {"when": "2026-12-21T04:41:58Z", "item": "S126", "action": "note", "from": "", "to": "", "note": "Fixed the cross-item clean-header case (merge writes the who", "by": "Jon Robbins"}
 {"when": "2026-12-21T04:41:58Z", "item": "S126", "action": "status", "from": "started", "to": "done", "note": "Fixed the cross-item clean-header case (merge writes the whole index with markers when the driver reports a problem), with a red-then-green cycle subtest; corrected the conflict contract in ARCHITECTURE.md, docs/how-it-works.md and the IndexResult comment; full suite 1157 passed, 0 failed; vet and gofmt clean; slicer check passes with warnings.", "by": "Jon Robbins"}
+{"when": "2026-12-21T04:52:17Z", "item": "S160", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 3a414be"}
+{"when": "2026-12-21T04:52:17Z", "item": "S160", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}
