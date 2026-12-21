@@ -276,6 +276,10 @@ func targets(words, topLevel []string) []target {
 			}
 			continue
 		}
+		// A -flag=PATH word names its path after the equals sign.
+		if name, value, eq := strings.Cut(word, "="); eq && strings.HasPrefix(name, "-") {
+			word = value
+		}
 		// PathToken refuses ~, :, $ and = already; the rule says so outright.
 		if strings.HasPrefix(word, "-") || strings.HasPrefix(word, "/") || strings.HasPrefix(word, "~") ||
 			strings.HasPrefix(word, "..") || strings.Contains(word, "://") || strings.Contains(word, "$") ||
@@ -424,7 +428,9 @@ func heldInTree(root string, names map[string]bool) map[string]bool {
 // its Failing tests section holds are what the slice will create, so they are
 // exempt, as is a go test name that some declared function name contains. Commands
 // are parsed, never run; a line marked [AFTER LAND] is skipped, and a regex or
-// spaced test pattern is not judged. Lines come in item order, then word
+// spaced test pattern is not judged. A missing path the root .gitignore ignores
+// (see ignoredByRoot) is a setup gap, not a wrong path: it gets the setup-gap
+// line, unless a trailing-slash pattern ignores the directory that holds it and that directory exists. Lines come in item order, then word
 // order, once per item, kind and word. The tree is walked at most once for the
 // names a file holds and at most once for the declared test functions.
 func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
@@ -503,6 +509,13 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 	var lines []string
 	for _, f := range found {
 		switch {
+		case f.kind == "path" && ignoredByRoot(root, f.detail):
+			if dir := path.Dir(path.Clean(f.detail)); !strings.HasSuffix(f.detail, "/") && dir != "." &&
+				ignoredDirByRoot(root, dir) && exists(root, dir) {
+				continue // a directory pattern ignores the directory that holds it and it exists, so the command writes it
+			}
+			lines = append(lines, f.id+" / Check: "+f.word+" is ignored by the root .gitignore and does not exist yet (in `"+f.command+"`); "+
+				"this is a setup gap, so create the directory before the command runs")
 		case f.kind == "path":
 			tail := ""
 			if cfg.FilesSection != "" {
@@ -841,6 +854,46 @@ func goTestNames(body string) []string {
 		}
 	}
 	return names
+}
+
+// FailingTestExistsWarnings returns one advisory line per Go test name that an
+// open slice's Failing tests names and a _test.go file under the root already
+// declares, in item order, then order of appearance in Failing tests. Only open
+// slices are judged; the other statuses keep their history (adj 34). The
+// declared names are read once, and only when some open slice names a Go test.
+func FailingTestExistsWarnings(st *store.State) ([]string, error) {
+	var declared map[string]bool
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if item.Status != st.Config.OpenStatus {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || sl.Section("Failing tests") == nil {
+			continue
+		}
+		names := goTestNames(sl.Section("Failing tests").Body)
+		if len(names) == 0 {
+			continue
+		}
+		if declared == nil {
+			declared = map[string]bool{}
+			for _, name := range declaredTests(resolve(st.Root)) {
+				declared[name] = true
+			}
+		}
+		for _, name := range names {
+			if declared[name] {
+				lines = append(lines, item.ID+" / Failing tests: "+name+
+					" already exists as a test in the tree; name a new test or drop it from Failing tests")
+			}
+		}
+	}
+	return lines, nil
 }
 
 // FailingTestFileWarnings returns advisory lines for live slices whose Failing

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 164,
+  "next_id": 165,
   "preamble": "",
   "passes": [],
   "items": [
@@ -8628,10 +8628,25 @@
       "id": "S153",
       "title": "check: name a missing .cache/ (or other gitignored) Check path in a fresh worktree as a setup gap, not a stale spec",
       "short_title": "check: name a missing .cache/ (or other gitignored) Check path in a fresh worktree as a setup gap, not a stale spec",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e946e6da-2fc1-4cf6-bb4c-8fc12d98fc5a",
+          "kind": "",
+          "text": "**2026-12-21** — a missing Check path under a directory is silenced only when a trailing-slash pattern in the root .gitignore ignores that directory and it exists (owner answer adj 44); a /* style match such as web/typo.go now gets the setup-gap line; the full suite is 1176 passed, 0 failed.",
+          "created_at": "2026-12-21T14:35:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8649,7 +8664,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -8727,10 +8742,25 @@
       "id": "S155",
       "title": "check: warn when a Failing tests name already exists as a test in the tree",
       "short_title": "check: warn when a Failing tests name already exists as a test in the tree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4d7bebf5-f23e-4142-9d2e-6a45e52d9728",
+          "kind": "",
+          "text": "**2026-12-21** — S155 warns on open slices whose Failing tests names an existing Go test; the spec's fixture names are unbackticked as the owner chose, and the suite, vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-12-21T14:20:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8748,7 +8778,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -9114,6 +9144,49 @@
         "parent": "",
         "cites": [],
         "key": "ci-50770099825",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S164",
+      "title": "CI failed: CI on 5431c82",
+      "short_title": "CI failed: CI on 5431c82",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "92f286e6-7f4a-439b-8a3b-8798bcc94669",
+          "kind": "",
+          "text": "**2026-12-21** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/50819182124 failed on 5431c82736cb7a533b9b97cc1eac60148d381b1075abf8c57612e8e9f9db6133.\n\n```\n\n```",
+          "created_at": "2026-12-21T14:27:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-50819182124",
         "pass": "",
         "group": "",
         "reason": "",

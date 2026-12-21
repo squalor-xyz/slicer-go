@@ -158,6 +158,16 @@ findings are:
   in Implement whose literal copy sits in a same-package test file that Files
   does not name, or an id that collides with another worktree's.
 
+A missing Check path that the root `.gitignore` ignores is reported as a setup
+gap, not a wrong path: the line says to create the directory before the command
+runs, and no line is given once the directory that holds it exists and a trailing-slash pattern in the root `.gitignore` ignores that directory. `check` reads only
+the root `.gitignore`, and only plain names (at any depth), a trailing `/` for a
+directory, a leading `/` anchored at the root and `*` within one segment.
+A pattern without a trailing slash, such as `/*`, does not silence the paths under
+the directories it matches. Nested `.gitignore` files, `!` negations and
+`.git/info/exclude` are not read.
+A path after `-flag=` in a Check command is read as a path.
+
 A Check line is read as a command for these warnings, except in an Acceptance
 block: a line starting with `Acceptance` (after an optional list marker) and
 the lines after it up to a blank line are prose, and their backticked spans
