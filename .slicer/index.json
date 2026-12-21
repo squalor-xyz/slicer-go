@@ -8158,10 +8158,25 @@
       "id": "S145",
       "title": "check: warn when a Check line names a slicer subcommand that does not exist, such as slicer changelog check",
       "short_title": "check: warn when a Check line names a slicer subcommand that does not exist, such as slicer changelog check",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1dadd868-86ef-4d33-9fa7-79f1b055cadc",
+          "kind": "",
+          "text": "**2026-12-21** — slicer check warns, without failing, on a live slice's Check line that names a slicer subcommand the command table lacks; the warning names the item, the command and what exists instead, and it now ignores file-descriptor redirections such as 2>&1.",
+          "created_at": "2026-12-21T05:54:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8179,7 +8194,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

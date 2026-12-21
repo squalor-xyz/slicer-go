@@ -126,6 +126,11 @@ findings are:
   sections, missing paths or tests named in a Check line, a `git diff` in a
   Check line against `main`, `master`, `origin/main` or `origin/master` by name
   (it picks up commits main gains after the branch point; use `main...HEAD`),
+  a `slicer` command in a live slice's Check that names a subcommand the
+  running slicer lacks (the warning names the item, the command and, for a
+  nested command, the subcommands its parent takes; for a top-level command, it
+  points to `slicer --help`; a subcommand a slice adds warns until this slicer
+  has it, unless its line is marked `[AFTER LAND]`),
   a directory named in
   Files that does not exist (unless its line says `(new)` or another Files path
   lies below it), a spec that says it

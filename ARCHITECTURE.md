@@ -368,6 +368,10 @@ Warnings, in no case failures:
 - A leftover `relay-roles.md`, and prompt files.
 - Vague Check and Failing tests sections.
 - Paths, test names and commands in Check lines that do not hold up.
+- `slicer` commands in a live slice's Check that name a subcommand the command
+  table lacks (`sliceSubcommandWarnings`, which parses each with `parseKnown`
+  and reads `UsageError.BadSubcommand` and `UsageError.Choices`; the command
+  lines come from `check.CommandsNow`).
 - A `.slicer/.gitignore` that lacks lines (`ops.MissingGitignoreLines`).
 - Changelog spec lines that add an entry by hand or quote `--text` wrongly.
 - Check-line unittest counts that the tree's tests contradict.

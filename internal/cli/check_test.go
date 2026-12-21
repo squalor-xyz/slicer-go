@@ -120,6 +120,52 @@ func TestCheck_SliceFlagProblem(t *testing.T) {
 	}
 }
 
+// TestCheck_SliceUnknownSubcommand: a Check span or code line of a live slice
+// that names a slicer subcommand the command table lacks is a warning, once per
+// item, parent and unknown name. Valid nested commands, placeholders, Acceptance
+// spans, [AFTER LAND] lines, other sections and done slices add none. The
+// warning does not fail check.
+func TestCheck_SliceUnknownSubcommand(t *testing.T) {
+	live := model.Item{ID: "S01", Title: "One", Status: "open", HasSlice: true, Importance: 2, Urgency: 2}
+	done := model.Item{ID: "S02", Title: "Two", Status: "done", HasSlice: true, Importance: 2, Urgency: 2}
+	root := lifecycleProject(t, live, done)
+	// Each exclusion case names its own unknown subcommand: the dedupe would
+	// otherwise hide a wrongly judged line behind the first warning.
+	check := "- `slicer changelog check S01` and `slicer changelog check S02`\n" +
+		"- `slicer changelog add S01` and `slicer changelog <subcommand>`\n" +
+		"```sh\nslicer nosuchcommand\nslicer changelog 2>&1\n```\n" +
+		"Acceptance: `slicer nosuchacceptance` prints nothing\n\n" +
+		"- `slicer nosuchafterland` [AFTER LAND]"
+	implement := "- `slicer nosuchsection`"
+	for id, folder := range map[string]string{"S01": "", "S02": "done"} {
+		b, err := jsonio.Encode((&model.Slice{ID: id, Title: id, Lead: []string{}, Notes: []string{},
+			Sections: []model.Section{{Heading: "Check", Body: check}, {Heading: "Implement", Body: implement}}}).ToDict())
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, filepath.Join(root, store.DirName, store.SlicesDirName, folder, id+".json"), string(b))
+	}
+	run(t, "render", "--root", root)
+	code, out, _ := run(t, "check", "--root", root)
+	warnings, _ := splitWarnings(out)
+	var unknown []string
+	for _, w := range warnings {
+		if strings.Contains(w, "is not a slicer command") {
+			unknown = append(unknown, w)
+		}
+	}
+	want := []string{
+		"S01 / Check: slicer changelog check is not a slicer command (in `slicer changelog check S01`); slicer changelog takes add, assemble, import",
+		"S01 / Check: slicer nosuchcommand is not a slicer command (in `slicer nosuchcommand`); slicer --help lists the commands",
+	}
+	if !slices.Equal(unknown, want) {
+		t.Errorf("unknown-subcommand warnings = %q; want %q\n%s", unknown, want, out)
+	}
+	if code != 0 || !strings.HasSuffix(out, "\ncheck passed with warnings\n") {
+		t.Errorf("check = %d, %q; want 0 ending with the passed-with-warnings line", code, out)
+	}
+}
+
 // failingProject has an open item that depends on an id nothing has, which
 // verify reports as a problem, so check fails.
 func failingProject(t *testing.T) string {

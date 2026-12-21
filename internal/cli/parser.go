@@ -124,6 +124,11 @@ type UsageError struct {
 	Message string
 	Command *string
 	Path    []string
+	// BadSubcommand is the word that named no subcommand, and Choices the
+	// subcommand names its parent takes. Both are set only when a subcommand
+	// choice is rejected.
+	BadSubcommand string
+	Choices       []string
 }
 
 func (e *UsageError) Error() string { return e.Message }
@@ -687,8 +692,10 @@ func (st *state) values(c *Command, prog string, act action, args []string) (any
 	if act.parser {
 		names := c.subcommandNames()
 		if c.subcommand(args[0]) == nil {
-			return nil, false, st.errorf(c, prog, "argument %s: invalid choice: %s (choose from %s)",
+			e := st.errorf(c, prog, "argument %s: invalid choice: %s (choose from %s)",
 				c.actionName(act), pytext.Repr(args[0]), reprList(names))
+			e.BadSubcommand, e.Choices = args[0], names
+			return nil, false, e
 		}
 		return args[0], true, nil
 	}

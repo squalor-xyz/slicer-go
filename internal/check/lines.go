@@ -191,6 +191,12 @@ func acceptanceBlock(lines []Line) []bool {
 	return in
 }
 
+// CommandsNow returns the command texts of a Check body that are run now, as
+// checkCommands reads them: a [AFTER LAND] line is left out.
+func CommandsNow(body string) []string {
+	return checkCommands(body, false)
+}
+
 // checkCommands returns the command texts in a Check body: each backticked
 // span on a text line, each code line. The spans of an Acceptance block are
 // prose and are left out, as ork's Check lint reads them. A line marked
