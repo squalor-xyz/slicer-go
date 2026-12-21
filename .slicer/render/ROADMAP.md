@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-162 items · — 7 · done 132 · retired 23
+162 items · — 6 · done 132 · retired 24
 
 ## v1.25
 
@@ -111,7 +111,7 @@
 | 73 | [S66](slices/S66.md) | claude-code: allow Write to a .git path under the spec-check temp directory, so a checker can test whether a fixture-only .git with MERGE_HEAD makes `git rev-parse -q --verify MERGE_HEAD` succeed (this decides whether the begin-write parity scenario can cover the merge case) |  | - |  | Owner 2026-12-07: out of scope for slicer-go; it is claude-code tool feedback from the S56 spec check, not port work. · discovered from S56 | retired |
 | 74 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | Moved to ork as S1635 (owner 2026-12-10) · discovered from S36 | retired |
 | 75 | [S104](slices/S104.md) | Cut duplicate tests in internal/ai | S | 1 |  | Jon 2026-12-11: S81's audit continues as standalone slices; moved to S108 · sliver of S81 | retired |
-| 76 | [S156](slices/S156.md) | Cut duplicate tests in cmd/slicer | S | - |  | sliver of S81 | — |
+| 76 | [S156](slices/S156.md) | Cut duplicate tests in cmd/slicer | S | - |  | Already in the tree: TestMain_Version_PrintsVersion and the io import are gone (adj 45) · sliver of S81 | retired |
 | 77 | S158 | CI failed: CI on 59765a3 |  | - |  |  | — |
 | 78 | S160 | CI failed: CI on 3a414be |  | - |  |  | — |
 | 79 | S162 | CI failed: CI on 9f29dcc |  | - |  |  | — |
