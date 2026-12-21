@@ -204,12 +204,12 @@ instead (`ids.Provisional`: the prefix, an underscore and 6 hex digits), which
 `config.json` and one history line. `ops.Renumber` (`slicer renumber`) gives
 each provisional id (`ids.IsProvisional`) the next official id and rewrites
 the references to it that `docs/commands.md` lists, inside `.slicer/`
-as whole ids (`ids.RewriteMentions`): index links and texts (findings and trees
-included), slice ids, files and text, and readiness digests of the rewritten
-specs. It appends one `renumber` history line per item. Goals, non-goals, the
-preamble, epilogue, catalog, release target headings, intros and outros, item
-reasons, readiness notes, retraction reasons and old history lines keep the old
-id.
+as whole ids (`ids.RewriteMentions`): index links and texts (findings, trees,
+item reasons, readiness notes and note retraction reasons included), slice ids,
+files and text, and readiness digests of the rewritten specs. It appends one
+`renumber` history line per item. Goals, non-goals, the preamble, epilogue,
+catalog, release target headings, intros and outros, and old history lines keep
+the old id.
 
 ### Render
 
@@ -368,6 +368,10 @@ Warnings, in no case failures:
 - A leftover `relay-roles.md`, and prompt files.
 - Vague Check and Failing tests sections.
 - Paths, test names and commands in Check lines that do not hold up.
+- `slicer` commands in a live slice's Check that name a subcommand the command
+  table lacks (`sliceSubcommandWarnings`, which parses each with `parseKnown`
+  and reads `UsageError.BadSubcommand` and `UsageError.Choices`; the command
+  lines come from `check.CommandsNow`).
 - A `.slicer/.gitignore` that lacks lines (`ops.MissingGitignoreLines`).
 - Changelog spec lines that add an entry by hand or quote `--text` wrongly.
 - Check-line unittest counts that the tree's tests contradict.

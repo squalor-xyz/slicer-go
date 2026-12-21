@@ -293,6 +293,70 @@ func TestStart_SiblingClaim_WarnsOnStderr(t *testing.T) {
 	}
 }
 
+// TestStart_ChangelogStep_WarnsOnStderr: with changelog_path set, start claims
+// an item whose slice lacks its own changelog add step, or opts out of the
+// entry, and warns on stderr with that one line, once per id. A slice with the
+// step writes nothing, and so does a refused start.
+func TestStart_ChangelogStep_WarnsOnStderr(t *testing.T) {
+	const missing = "warn: S01 / Implement: no `slicer changelog add S01` line, but changelog_path is set; this project needs " +
+		"landed-changed/S01.md, so add that line with the entry text\n"
+	const optOut = "warn: S01 / Why: the spec says it has no changelog entry, but changelog_path is set; this project needs " +
+		"landed-changed/S01.md (written by slicer changelog add S01)\n"
+	project := func(sections ...model.Section) string {
+		root := trackProject(t, model.Item{ID: "S01", Title: "One", Status: "open", HasSlice: true, Importance: 2, Urgency: 2})
+		writeFile(t, filepath.Join(root, store.DirName, store.ConfigName), `{"changelog_path": "CHANGELOG.md"}`+"\n")
+		b, err := jsonio.Encode((&model.Slice{ID: "S01", Title: "One", Lead: []string{}, Notes: []string{}, Sections: sections}).ToDict())
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, filepath.Join(root, store.DirName, store.SlicesDirName, "S01.json"), string(b))
+		return root
+	}
+
+	root := project(model.Section{Heading: "Implement", Body: "do"})
+	code, out, errOut := run(t, "start", "S01", "--owner", "lee", "--root", root)
+	if code != 0 || out != "S01 -> started\n" || errOut != missing {
+		t.Errorf("start without the step = %d, %q, %q; want 0, the started line, %q", code, out, errOut, missing)
+	}
+	if it := readIndex(t, root).Get("S01"); it.Status != "started" || it.ClaimOwner != "lee" {
+		t.Errorf("S01 = %q claimed by %q; want started, claimed by lee", it.Status, it.ClaimOwner)
+	}
+
+	root = project(model.Section{Heading: "Implement", Body: "do"})
+	if code, out, errOut := run(t, "start", "S01", "S01", "--owner", "lee", "--root", root); code != 0 ||
+		out != "S01 -> started\n" || errOut != missing {
+		t.Errorf("start S01 twice = %d, %q, %q; want the warning once", code, out, errOut)
+	}
+
+	root = project(model.Section{Heading: "Why", Body: "This slice needs no changelog entry."}, model.Section{Heading: "Implement", Body: "do"})
+	if code, _, errOut := run(t, "start", "S01", "--owner", "lee", "--root", root); code != 0 || errOut != optOut {
+		t.Errorf("start that opts out = %d, %q; want %q", code, errOut, optOut)
+	}
+
+	root = project(model.Section{Heading: "Implement", Body: "- CHANGELOG.md: add a line\nslicer changelog add S01 --text 'x'"})
+	if code, out, errOut := run(t, "start", "S01", "--owner", "lee", "--root", root); code != 0 ||
+		out != "S01 -> started\n" || errOut != "" {
+		t.Errorf("start with the step = %d, %q, %q; want no warning", code, out, errOut)
+	}
+
+	root = project(model.Section{Heading: "Implement", Body: "do"})
+	if code, out, errOut := run(t, "start", "S01", "S99", "--owner", "lee", "--root", root); code != 2 ||
+		out != "" || errOut != "slicer: no such item: S99\n" {
+		t.Errorf("start S01 S99 = %d, %q, %q; want the refusal and no warning", code, out, errOut)
+	}
+
+	// A slice the step check cannot read is a warn line: the start has already claimed the item.
+	root = project(model.Section{Heading: "Implement", Body: "do"})
+	writeFile(t, filepath.Join(root, store.DirName, store.SlicesDirName, "S01.json"), "{bad")
+	if code, out, errOut := run(t, "start", "S01", "--owner", "lee", "--root", root); code != 0 ||
+		out != "S01 -> started\n" || !strings.HasPrefix(errOut, "warn: changelog step not checked: ") {
+		t.Errorf("start with an unreadable slice = %d, %q, %q; want 0, the started line and a warn line", code, out, errOut)
+	}
+	if it := readIndex(t, root).Get("S01"); it.Status != "started" || it.ClaimOwner != "lee" {
+		t.Errorf("S01 = %q claimed by %q; want started, claimed by lee", it.Status, it.ClaimOwner)
+	}
+}
+
 // TestRelease_ClearsClaim: release clears a claim without changing status and
 // records who it was; an unclaimed item is left alone. JSON is one object
 // for one id and an array for several.

@@ -6,7 +6,9 @@
 // example "`OpenAsync` (`Open.cs:60`)": if the cited line still names that
 // identifier the reference is fine, and if not, a search of the file can
 // usually say where it went. A reference inside a fenced code block, or on a
-// line marked `<!-- example -->`, is an example and is not checked.
+// line marked `<!-- example -->`, is an example and is not checked. A path
+// that leaves the project root is never read: it is reported as outside_root,
+// which needs no attention (adj 18).
 //
 // Find is the pure half, text in and references out, like the outline
 // parser. Checker is the half that reads the project's files. Neither
@@ -45,15 +47,19 @@ const (
 	Moved           = "moved"
 	AmbiguousSymbol = "ambiguous_symbol"
 	SymbolGone      = "symbol_gone"
+	OutsideRoot     = "outside_root"
 )
 
 // Statuses is every status in a fixed order: the key order of a report's
 // counts.
-var Statuses = []string{OK, Unanchored, MissingFile, AmbiguousPath, OutOfRange, Moved, AmbiguousSymbol, SymbolGone}
+var Statuses = []string{OK, Unanchored, MissingFile, AmbiguousPath, OutOfRange, Moved, AmbiguousSymbol, SymbolGone, OutsideRoot}
 
 // Clean reports whether a reference in status needs no attention; every
-// other status is drift.
-func Clean(status string) bool { return status == OK || status == Unanchored }
+// other status is drift. A reference that leaves the root is not checked, so
+// it needs no attention either (adj 18).
+func Clean(status string) bool {
+	return status == OK || status == Unanchored || status == OutsideRoot
+}
 
 // example marks a line whose references are examples, not references.
 const example = "<!-- example -->"
@@ -65,6 +71,9 @@ var (
 	// identifier is Python's _IDENTIFIER with \w as a Unicode word character.
 	identifier = regexp.MustCompile(`^[A-Za-z_][\p{L}\p{N}_]*(?:(?:\.|::|#)[A-Za-z_][\p{L}\p{N}_]*)*(?:\(\))?$`)
 	component  = regexp.MustCompile(`\.|::|#`)
+	// joinedGap is the text that joins a backticked name to a reference: spaces,
+	// parentheses, commas and colons, with at most one whole word at or in.
+	joinedGap = regexp.MustCompile(`^[ (),:]*(?:(?:at|in)[ (),:]*)?$`)
 	// fileExtensions end a dotted span that is a file name, not a qualified
 	// symbol; a bare multi-dot name must end in one of them to be a path.
 	fileExtensions = strings.Fields("c cc cpp cs css csv go h hpp html java js json jsx kt md php py rb rs sh sql swift toml " +
@@ -338,11 +347,15 @@ func fenceClose(line string) string {
 // has.
 //
 // The anchor is the nearest backticked identifier before the reference on
-// the same line that the reference is the first to follow: an identifier
-// sits between the previous reference on the line (or the line start) and
-// this one. So "`Box` (`a.py:1`) and `b.py:9`" anchors only `a.py:1`, and
-// `b.py:9` has no anchor. A reference written inside backticks never anchors
-// itself: its span holds a `:` and so is not an identifier.
+// the same line, when the text between them is joined: once the one backtick
+// that opens the reference's own code span is dropped, that text holds only
+// spaces, parentheses, commas and colons, plus at most one whole word that is
+// at or in. An empty gap is joined. So "`Box` (`a.py:1`)" anchors a.py:1 to
+// Box, while "`Box` then `--flag` `a.py:1`" and "`Box` is a.py:1" leave the
+// reference without an anchor. A joined name is always checked, so an author
+// who does not mean a backticked name as an anchor drops its backticks or
+// marks the line as an example. A reference written inside backticks never
+// anchors itself: its span holds a `:` and so is not an identifier.
 //
 // An example is not a reference, so it is not returned. A fenced code block
 // is skipped whole: it opens on a run of three or more backticks or tildes
@@ -377,20 +390,22 @@ func Find(text string) []Ref {
 				spans = append(spans, loc)
 			}
 		}
-		previous := 0
 		for _, m := range refMatches(line) {
 			path := line[m.start:m.pathEnd]
 			if !isPath(path) {
 				continue
 			}
-			var anchor *string
+			var nearest []int
 			for _, s := range spans {
-				if previous <= s[0] && s[1] <= m.start {
-					a := line[s[2]:s[3]]
-					anchor = &a
+				if s[1] <= m.start {
+					nearest = s
 				}
 			}
-			previous = m.stop
+			var anchor *string
+			if nearest != nil && joinedGap.MatchString(strings.TrimSuffix(line[nearest[1]:m.start], "`")) {
+				a := line[nearest[2]:nearest[3]]
+				anchor = &a
+			}
 			ref := Ref{Path: path, Start: number(line[m.digits:m.digitsEnd]), Approx: m.tilde >= 0, Anchor: anchor,
 				Line: number0 + 1, Begin: lineStart + m.digits, Stop: lineStart + m.stop}
 			if m.tilde >= 0 {
@@ -488,18 +503,24 @@ func NewChecker(root string) *Checker {
 
 // Resolve returns the file a path names: relative to the root, else by
 // unique basename. With nothing matched, or several, the file is ""; the
-// several come back as candidates.
-func (c *Checker) Resolve(path string) (string, []string) {
-	full := resolvePath(filepath.Join(c.root, filepath.FromSlash(path)))
-	rel, err := filepath.Rel(c.root, full)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return "", nil
+// several come back as candidates. A path that leaves the root, joined
+// lexically or once its symlinks are resolved, names no file and reports
+// outside; nothing beyond the root is read.
+func (c *Checker) Resolve(path string) (file string, candidates []string, outside bool) {
+	joined := filepath.Join(c.root, filepath.FromSlash(path))
+	if _, ok := relWithin(c.root, joined); !ok {
+		return "", nil, true
+	}
+	full := resolvePath(joined)
+	rel, ok := relWithin(c.root, full)
+	if !ok {
+		return "", nil, true
 	}
 	if info, err := os.Stat(full); err == nil && info.Mode().IsRegular() {
-		return filepath.ToSlash(rel), nil
+		return rel, nil, false
 	}
 	if strings.Contains(path, "/") {
-		return "", nil
+		return "", nil, false
 	}
 	if c.basenames == nil {
 		c.basenames = map[string][]string{}
@@ -510,12 +531,22 @@ func (c *Checker) Resolve(path string) (string, []string) {
 	}
 	matches := c.basenames[path]
 	if len(matches) == 1 {
-		return matches[0], nil
+		return matches[0], nil, false
 	}
 	if len(matches) > 1 {
-		return "", slices.Clone(matches)
+		return "", slices.Clone(matches), false
 	}
-	return "", nil
+	return "", nil, false
+}
+
+// relWithin returns the slash-separated path of p under root, and whether p
+// is root or lies under it. It judges by the text of the two paths alone.
+func relWithin(root, p string) (string, bool) {
+	rel, err := filepath.Rel(root, p)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", false
+	}
+	return filepath.ToSlash(rel), true
 }
 
 // lines reads a file's lines once: invalid UTF-8 replaced, split on "\n"
@@ -566,7 +597,10 @@ func hasWord(line, word string) bool {
 
 // Check resolves a reference and says whether it still holds.
 func (c *Checker) Check(ref *Ref) Finding {
-	file, candidates := c.Resolve(ref.Path)
+	file, candidates, outside := c.Resolve(ref.Path)
+	if outside {
+		return Finding{Status: OutsideRoot}
+	}
 	if len(candidates) > 0 {
 		return Finding{Status: AmbiguousPath, Paths: candidates}
 	}

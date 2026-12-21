@@ -282,10 +282,36 @@ func Run(argv []string, stdout, stderr io.Writer) int {
 const passAliasNote = "slicer: --pass is deprecated; use --release-target (same value). " +
 	"The `pass` JSON field and `by_pass` stay as aliases of `release_target` and `by_release_target`."
 
-// readOnlyFlagHint follows an "unrecognized arguments" error naming --render
-// or --strict on a command that only reads.
-const readOnlyFlagHint = "; this command only reads and does not render: --render and --strict belong on commands" +
-	" that change state, such as `slicer start` and `slicer edit`"
+// readOnlyFlagHint follows an "unrecognized arguments" error on a command that
+// only reads, naming the --render and --strict flags typed in argv: it says to
+// drop them and gives the command to run without them. Tokens after "--" are
+// data and are kept as typed. It returns "" when argv holds neither flag.
+func readOnlyFlagHint(argv []string) string {
+	var dropped, kept []string
+	for i, tok := range argv {
+		if tok == "--" {
+			kept = append(kept, argv[i:]...)
+			break
+		}
+		name := strings.SplitN(tok, "=", 2)[0]
+		if name == "--render" || name == "--strict" {
+			if !slices.Contains(dropped, name) {
+				dropped = append(dropped, name)
+			}
+			continue
+		}
+		kept = append(kept, tok)
+	}
+	if len(dropped) == 0 {
+		return ""
+	}
+	quoted := make([]string, len(kept))
+	for i, tok := range kept {
+		quoted[i] = pytext.ShlexQuote(tok)
+	}
+	return "; this command only reads and does not render: drop " + strings.Join(dropped, " and ") +
+		" and run `slicer " + strings.Join(quoted, " ") + "`"
+}
 
 // aboutCommand is the parser Python builds for a command line holding --about.
 func aboutCommand() *Command {
@@ -321,12 +347,7 @@ func (d *Dispatcher) Run(argv []string, stdout, stderr io.Writer) int {
 		}
 		message := ue.Message
 		if strings.HasPrefix(message, "unrecognized arguments:") && root.at(ue.Path) != nil && root.at(ue.Path).ReadsOnly {
-			for _, tok := range strings.Fields(strings.TrimPrefix(message, "unrecognized arguments:")) {
-				if tok == "--render" || tok == "--strict" || strings.HasPrefix(tok, "--render=") || strings.HasPrefix(tok, "--strict=") {
-					message += readOnlyFlagHint
-					break
-				}
-			}
+			message += readOnlyFlagHint(argv)
 		}
 		if jsonOption {
 			writeEnvelope(stdout, &serr.SlicerError{Code: "usage", Message: message, Command: ue.Command})

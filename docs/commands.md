@@ -26,6 +26,12 @@ Other pages: [configuration](configuration.md), [how it works](how-it-works.md),
 | `--check` | On a command that changes state, with `--render`: run `slicer check` on the result. |
 | `-r`, `--recursive` | On `list`, `next`, `status`, `stats`, `check` and `snapshot`, run in every project below the start directory. |
 
+`plan-parallel`, `list`, `deps`, `find`, `show`, `sections`, `stats`, `status` and
+`log` only read: they refuse `--render` and `--strict` with a usage error (exit
+status 2) that names the flag to drop and the command to run without it. Other
+commands that only read, such as `check` and `goals`, refuse them with the usage
+error alone.
+
 Not every command takes every option. `--pass` is the deprecated name of
 `--release-target`. An unambiguous prefix of a long option is accepted.
 
@@ -223,11 +229,11 @@ until a later renumber gives it its official number.
 official id, in index order. Inside `.slicer/` it rewrites the references to the
 old id listed here, as whole ids only (`S_3f9a2c` is not inside `S_3f9a2cd`):
 the item's id, dependencies, parent and discovered-from links; the item's
-titles, short titles, findings, trees and note texts; and each slice's id, file
-name, title, lead, section headings and bodies, notes, boundary, and depends,
-findings and trees notes. Everything else keeps the old id: goals, non-goals,
-the preamble, the epilogue, the catalog, the release target headings, intros
-and outros, an item's reason, a readiness note and a note's retraction reason.
+titles, short titles, reason, readiness note, findings, trees, note texts and
+note retraction reasons; and each slice's id, file name, title, lead, section
+headings and bodies, notes, boundary, and depends, findings and trees notes.
+Everything else keeps the old id: goals, non-goals, the preamble, the epilogue,
+the catalog, the release target headings, intros and outros.
 `log.jsonl` is append-only: old lines stay, and each renumbered item gains one
 `renumber` line from the old id to the new. An item whose spec was ready stays
 ready: its readiness digest is re-stamped to the rewritten spec. Ids outside
@@ -260,7 +266,8 @@ stderr to stage the moved slice file.
 - `promote ID` seeds the configured sections, or reads a one-item
   [outline](import.md#outline-format) from `--file` or `--stdin`. `--boundary`
   sets the scope boundary and `--force` promotes again. It prints `warn:` lines
-  for a weak spec.
+  for a weak spec, including, while `changelog_path` is set, a changelog step
+  that is missing from Implement or opted out in the spec.
 - `edit ID` needs exactly one of `--section NAME`, `--lead` or `--boundary`.
   `--append` adds to a section.
 - `edit`, `decide` and `note` read `--text`, `--file` or `--stdin`, and
@@ -272,6 +279,17 @@ stderr to stage the moved slice file.
   `note-attest` needs `--owner`, and `note-retract` needs `--reason`.
 - `refs [ID...]` checks every unfinished item when no id is given. It exits 1
   while a reference needs attention. `--fix` rewrites references that moved.
+  A reference is anchored by the nearest backticked name before it on the same
+  line, but only when the text between them is joined: spaces, parentheses,
+  commas, colons, and at most one word `at` or `in`. For example
+  "`OpenAsync` (`Open.cs:60`)" is anchored, while "`Pen` then `a.py:1`" is not.
+  A reference with no anchor is unanchored and needs no attention. A joined
+  name is always checked, so when a backticked name is not meant as an anchor,
+  drop its backticks or mark the line with `<!-- example -->`.
+  A path that leaves the project root is reported as `outside_root`: it is not
+  read, and it does not make `refs` exit 1. A sibling repository is written as
+  `../REPO/PATH`, as in `../slicer/docs/commands.md`; a bare path always means a
+  file of this project.
 
 ## Lifecycle
 
@@ -290,7 +308,11 @@ All but `land` take one or more ids, or `-` to read ids from stdin. `--owner`
 names who acts; see [claims](how-it-works.md#claims-and-actors).
 
 - `start` warns when another worktree or branch also names the id, and keeps an
-  existing claim.
+  existing claim. While `changelog_path` is set, it also writes a `warn:` line
+  to stderr for each started slice whose Implement has no `slicer changelog add
+  ID` line, or whose spec says it needs no changelog entry. If the slices
+  cannot be read, it writes one `warn: changelog step not checked` line
+  instead. The start is not refused, and stdout is unchanged.
 - `start`, when it changes a status or a claim, prints one stderr line naming
   the tracking files it wrote, in write order, as expected tracking changes: a
   slice file it moved, such as `.slicer/slices/S04.json`, then each item file,
@@ -311,7 +333,7 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
 | `slicer render` | Write `.slicer/render/`. |
 | `slicer sync` | Update the derived lines in the configured documents. |
 | `slicer verify` | Check the integrity of the state and its history in git. |
-| `slicer check` | Report stale renders, stale sync targets, problems and warnings. `--item ID` keeps only that item's warnings. `--summary` prints one count line per item in place of each warning. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. With `files_section` set, also warns about a live slice whose Failing tests and Files sections disagree on test files: before review, a `_test.go` path that Failing tests names and Files does not, or else a named Go test while Files names no `_test.go` path; at review, a named Go test that no `_test.go` file listed in Files defines. Warns when a live slice's Check text line, outside fences and the Acceptance block, holds two or more backticked commands, since a runner such as ork runs only the first. Warns when a live item is ready but has no size or no effort, naming the missing fields and the `slicer set` command that sets them. |
+| `slicer check` | Report stale renders, stale sync targets, problems and warnings. `--item ID` keeps only that item's warnings. `--summary` prints one count line per item in place of each warning. `--errors-only` drops the warning lines. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. With `files_section` set, also warns about a live slice whose Failing tests and Files sections disagree on test files: before review, a `_test.go` path that Failing tests names and Files does not, or else a named Go test while Files names no `_test.go` path; at review, a named Go test that no `_test.go` file listed in Files defines. Warns when a live slice's Check text line, outside fences and the Acceptance block, holds two or more backticked commands, since a runner such as ork runs only the first. Warns when a live slice's Check command names a literal test name that its Failing tests section does not list: for `go test -run` with no `-bench` word, when no test, fuzz or example function in a `_test.go` file contains it; for `-k`, other `-run` commands and `-bench` runs, when no file in the tree holds it. Warns "is not a command" when a backticked span outside the Acceptance block, or a fenced code line that is not a `#` comment, of a live slice's Check starts with a word shaped like a key, flag or file name that is not on PATH. A backticked span is not judged when it is the `[HUMAN CHECK]` tag, a lone all-caps name with an underscore, or starts with a dash; these three exceptions do not apply to fenced code lines, and the other spans on a `[HUMAN CHECK]` line still are. Warns when a live item is ready but has no size or no effort, naming the missing fields and the `slicer set` command that sets them. |
 
 - `sync --check` writes nothing and exits 1 when a target is stale.
 - `verify --landed ID` reports whether the item is done and committed on
@@ -327,9 +349,22 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
   warnings, `warn: ID: 2 warnings` (or `1 warning`), in index order, with
   warnings that name no item counted last as `warn: other: N warnings`. The
   problem, stale render, orphan render and stale sync lines, the closing line and
-  the exit status are unchanged. With `--json`, `warnings` is empty and a
-  `warning_counts` object maps each ID to its count. It works with `--item`,
-  which filters the warnings before they are counted.
+  the exit status are unchanged, and the counts line counts warnings, not these
+  count lines. With `--json`, `warnings` is empty and a `warning_counts` object
+  maps each ID to its count. It works with `--item`, which filters the warnings
+  before they are counted.
+- Every check run that prints a report ends with a counts line after the closing
+  line: `check: E errors, W warnings, exit C`. E counts the stale render, orphan
+  render, stale sync and problem lines of the whole project. W counts the
+  warnings left after any `--item` filter, including those that `--summary` or
+  `--errors-only` does not print, and C is the exit status. Each count reads
+  singular at one, as in
+  `check: 1 error, 0 warnings, exit 1`. `--json` prints no counts line.
+- `check --errors-only` drops every `warn:` line, including `--summary`'s count
+  lines. The other lines stay, with the closing line, the counts line and the
+  exit status. A passing check with warnings still ends with the
+  `check passed with warnings` line. With `--json`, `warnings` is empty and
+  every other member is as it is without the flag.
 - With `files_section` set, `check` warns when the Failing tests and Files
   sections of a live slice disagree on test files (see the row above). The
   warning is advisory and does not change the exit code.

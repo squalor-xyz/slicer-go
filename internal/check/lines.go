@@ -39,6 +39,8 @@ var (
 	assignment   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 	commandChars = regexp.MustCompile(`^[A-Za-z0-9._+-]+$`)
 	testName     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	// lonelyKey is a name made of capitals, digits and underscores, not starting with a digit.
+	lonelyKey = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
 	// idRun is a run of the characters an item id may hold.
 	idRun = regexp.MustCompile(`[A-Za-z0-9._-]+`)
 	// quoted is one "..." quote on a line.
@@ -191,12 +193,35 @@ func acceptanceBlock(lines []Line) []bool {
 	return in
 }
 
+// CommandsNow returns the command texts of a Check body that are run now, as
+// checkCommands reads them: a [AFTER LAND] line is left out.
+func CommandsNow(body string) []string {
+	return checkCommands(body, false)
+}
+
+// checkCommand is one command text of a Check body. span is true when it is a
+// backticked span of a text line, false when it is a code line of a fence.
+type checkCommand struct {
+	text string
+	span bool
+}
+
 // checkCommands returns the command texts in a Check body: each backticked
 // span on a text line, each code line. The spans of an Acceptance block are
 // prose and are left out, as ork's Check lint reads them. A line marked
 // [AFTER LAND] is left out unless withAfterLand is true.
 func checkCommands(body string, withAfterLand bool) []string {
 	var out []string
+	for _, c := range checkCommandSpans(body, withAfterLand) {
+		out = append(out, c.text)
+	}
+	return out
+}
+
+// checkCommandSpans is checkCommands with each command marked as a span or as
+// a code line.
+func checkCommandSpans(body string, withAfterLand bool) []checkCommand {
+	var out []checkCommand
 	lines := FenceLines(body)
 	acceptance := acceptanceBlock(lines)
 	for n, l := range lines {
@@ -205,10 +230,10 @@ func checkCommands(body string, withAfterLand bool) []string {
 		}
 		switch {
 		case l.Kind == "code" && pytext.Strip(l.Text) != "":
-			out = append(out, pytext.Strip(l.Text))
+			out = append(out, checkCommand{text: pytext.Strip(l.Text)})
 		case l.Kind == "text" && !acceptance[n]:
 			for _, span := range backtickSpan.FindAllString(l.Text, -1) {
-				out = append(out, span[1:len(span)-1])
+				out = append(out, checkCommand{text: span[1 : len(span)-1], span: true})
 			}
 		}
 	}
@@ -220,7 +245,8 @@ type target struct{ kind, word, detail string }
 // targets returns each path argument and literal test name of one command's
 // words, in word order. A path has the word as written and, as detail, the
 // path PathToken reads from it; a test has one piece of a filter's value and,
-// as detail, the flag.
+// as detail, the flag. A -run piece of a go test run with no -bench word is a
+// gotest rather than a test: go test -run matches only declared test functions.
 func targets(words, topLevel []string) []target {
 	var out []target
 	at := 0
@@ -241,8 +267,12 @@ func targets(words, topLevel []string) []target {
 			flag = ""
 		}
 		if flag != "" {
+			kind := "test"
+			if flag == "-run" && goTestRun(words) {
+				kind = "gotest"
+			}
 			for _, piece := range testNamePieces(value) {
-				out = append(out, target{"test", piece, flag})
+				out = append(out, target{kind, piece, flag})
 			}
 			continue
 		}
@@ -284,6 +314,32 @@ func testNamePieces(value string) []string {
 		pieces = append(pieces, piece)
 	}
 	return pieces
+}
+
+// declaredTests returns the names of the Test, Fuzz and Example functions, methods
+// included, that the _test.go files under root declare. A file that does not
+// parse declares none, as stringLists reads it.
+func declaredTests(root string) []string {
+	var names []string
+	for _, rel := range refs.WalkFiles(root) {
+		if !strings.HasSuffix(rel, "_test.go") {
+			continue
+		}
+		parsed, err := parser.ParseFile(token.NewFileSet(), filepath.Join(root, filepath.FromSlash(rel)), nil, parser.SkipObjectResolution)
+		if err != nil {
+			continue
+		}
+		for _, decl := range parsed.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok {
+				continue
+			}
+			if name := fn.Name.Name; strings.HasPrefix(name, "Test") || strings.HasPrefix(name, "Fuzz") || strings.HasPrefix(name, "Example") {
+				names = append(names, name)
+			}
+		}
+	}
+	return names
 }
 
 // resolve makes path absolute and resolves the symlinks of the part of it that
@@ -357,15 +413,20 @@ func heldInTree(root string, names map[string]bool) map[string]bool {
 }
 
 // CheckLineTargets returns the advisory lines for live slices whose Check
-// commands name what the tree does not hold. Two kinds, both of which exit 0
-// or fail for the wrong reason before round 1: a project path argument that
-// does not exist under the root, and a literal -run or -k test name that no
-// file in the tree holds. A path the slice's files_section names (or a
-// directory above or below one it names) and a name its Failing tests section
-// holds are what the slice will create, so they are exempt. Commands are
-// parsed, never run; a line marked [AFTER LAND] is skipped, and a regex or
+// commands name what the tree does not hold. Three kinds, each of which exits 0
+// or fails for the wrong reason before round 1: a project path argument that
+// does not exist under the root; a -run name of a go test run with no -bench
+// word that no test, fuzz or example function in a _test.go file under the root
+// contains (go test -run matches only those functions, so a file that merely
+// mentions the name does not count); and a literal -run or -k test name of any
+// other command that no file in the tree holds. A path the slice's
+// files_section names (or a directory above or below one it names) and a name
+// its Failing tests section holds are what the slice will create, so they are
+// exempt, as is a go test name that some declared function name contains. Commands
+// are parsed, never run; a line marked [AFTER LAND] is skipped, and a regex or
 // spaced test pattern is not judged. Lines come in item order, then word
-// order, once per item and word or test name. The tree is walked at most once.
+// order, once per item, kind and word. The tree is walked at most once for the
+// names a file holds and at most once for the declared test functions.
 func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 	cfg := st.Config
 	skip := skipStatuses(st)
@@ -375,6 +436,8 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 	type finding struct{ id, kind, word, detail, command string }
 	var found []finding
 	unresolved := map[string]bool{}
+	var declared []string
+	haveDeclared := false
 	for _, id := range itemIDs {
 		item, sl, check, err := checkSection(st, id, skip)
 		if err != nil {
@@ -418,6 +481,13 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 						}
 					} else if strings.Contains(failingBody, t.word) {
 						continue
+					} else if t.kind == "gotest" {
+						if !haveDeclared {
+							declared, haveDeclared = declaredTests(root), true
+						}
+						if slices.ContainsFunc(declared, func(name string) bool { return strings.Contains(name, t.word) }) {
+							continue
+						}
 					} else {
 						unresolved[t.word] = true
 					}
@@ -439,6 +509,9 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 				tail = ", or name it in " + cfg.FilesSection + " if the slice creates it"
 			}
 			lines = append(lines, f.id+" / Check: "+f.word+" does not exist in the tree (in `"+f.command+"`); fix the path"+tail)
+		case f.kind == "gotest":
+			lines = append(lines, f.id+" / Check: no test function in a _test.go file matches "+f.word+" for -run (in `"+f.command+"`); "+
+				"a runner that matches no test exits 0, so fix the name or name the test in Failing tests")
 		case !held[f.word]:
 			lines = append(lines, f.id+" / Check: no file in the tree holds "+f.word+" for "+f.detail+" (in `"+f.command+"`); "+
 				"a runner that matches no test exits 0, so fix the name or name the test in Failing tests")
@@ -447,17 +520,33 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 	return lines, nil
 }
 
+// unjudgedSpan reports whether a backticked span of Check text is not read as
+// a command (adj 16): the [HUMAN CHECK] tag alone, a lone all-caps name with an
+// underscore (an env var name), or a text starting with a dash (a flag span
+// such as -I -B). text is the span's stripped text.
+func unjudgedSpan(text string) bool {
+	if text == humanCheck || strings.HasPrefix(text, "-") {
+		return true
+	}
+	return lonelyKey.MatchString(text) && strings.Contains(text, "_") &&
+		strings.ContainsFunc(text, func(r rune) bool { return r >= 'A' && r <= 'Z' })
+}
+
 // CheckLineCommands returns the advisory lines for live slices whose Check
 // commands start with something no shell runs. A relay runs each backticked
 // span and each code line of Check as a command, so a span that quotes a key,
-// flag, file name or placeholder holds or fails the run. The spans of an
-// Acceptance block (a line starting with an Acceptance label and the lines
-// after it up to a blank line) are prose and are not judged. Every other line
-// is read, [HUMAN CHECK] and [AFTER LAND] included; a code line starting with # is a
-// shell comment and is skipped, and a text with unbalanced quotes is not
-// judged. Leading NAME=value words are skipped; the next word is judged by
-// notACommand. Lines come in item order, then command and word order, once per
-// item and word.
+// flag, file name or placeholder holds or fails the run. A backticked span is
+// not judged when it is the [HUMAN CHECK] tag alone, a lone all-caps name with
+// an underscore, or starts with a dash (unjudgedSpan); a fenced code line is
+// judged all the same, even when its text repeats such a span. The spans of an
+// Acceptance block (a line starting with
+// an Acceptance label and the lines after it up to a blank line) are prose and
+// are not judged. Every other line is read, [HUMAN CHECK] and [AFTER LAND]
+// included, so the other spans on a [HUMAN CHECK] line are judged; a code line
+// starting with # is a shell comment and is skipped, and a text with unbalanced
+// quotes is not judged. Leading NAME=value words are skipped; the next word is
+// judged by notACommand. Lines come in item order, then command and word order,
+// once per item and word.
 func CheckLineCommands(st *store.State, itemIDs []string) ([]string, error) {
 	skip := skipStatuses(st)
 	var lines []string
@@ -476,8 +565,12 @@ func CheckLineCommands(st *store.State, itemIDs []string) ([]string, error) {
 			}
 		}
 		seen := map[string]bool{}
-		for _, command := range checkCommands(check.Body, true) {
+		for _, c := range checkCommandSpans(check.Body, true) {
+			command := c.text
 			if comments[command] {
+				continue
+			}
+			if c.span && unjudgedSpan(pytext.Strip(command)) {
 				continue
 			}
 			commands, err := ShellCommands(command)
@@ -619,6 +712,33 @@ func mainBaseName(words []string) string {
 		}
 	}
 	return ""
+}
+
+// goTestRun reports whether words are a go test run with no -bench word (-bench
+// or -bench=...). A -bench run commonly names a -run pattern meant to match
+// nothing, so it is not judged as one. The words are read as mainBaseName reads
+// a git command.
+func goTestRun(words []string) bool {
+	at := 0
+	for at < len(words) && assignment.MatchString(words[at]) {
+		at++
+	}
+	if at == len(words) || words[at] != "go" {
+		return false
+	}
+	at++
+	for at < len(words) && words[at] == "-C" {
+		at += 2
+	}
+	if at >= len(words) || words[at] != "test" {
+		return false
+	}
+	for _, word := range words[at+1:] {
+		if word == "-bench" || strings.HasPrefix(word, "-bench=") {
+			return false
+		}
+	}
+	return true
 }
 
 // notACommand reports whether word, the first word of a command, is shaped
@@ -885,6 +1005,102 @@ func ImplementDependencyWarnings(st *store.State) ([]string, error) {
 		}
 	}
 	return lines, nil
+}
+
+// implementEditVerbs are the eleven verbs that make a backticked path in an
+// Implement line a file the step edits (adj 20).
+var implementEditVerbs = []string{"add", "change", "edit", "update", "delete", "remove", "rename", "move", "merge", "write", "replace"}
+
+// ImplementEditWarnings returns advisory lines for live slices whose Implement
+// section orders an edit to a backticked path the slice does not cover. A line
+// counts when it holds one of implementEditVerbs as a whole word, in any case;
+// the whole line is searched. A path that the Not in this slice boundary names,
+// or lies under, gives the boundary line even when Files lists it. Otherwise,
+// when files_section is set and the slice's section of that name is not blank,
+// a path that Files does not cover gives the Files line. Each path is judged
+// once per slice. Lines come in item order, then in order of appearance.
+func ImplementEditWarnings(st *store.State) ([]string, error) {
+	cfg := st.Config
+	skip := skipStatuses(st)
+	var topLevel []string
+	haveTop := false
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		section := sl.Section("Implement")
+		if section == nil {
+			continue
+		}
+		if !haveTop {
+			if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				return nil, err
+			}
+			haveTop = true
+		}
+		filesBody := ""
+		if cfg.FilesSection != "" {
+			if files := sl.Section(cfg.FilesSection); files != nil {
+				filesBody = files.Body
+			}
+		}
+		checkFiles := pytext.Strip(filesBody) != ""
+		var named []string
+		if checkFiles {
+			if named, err = queries.ItemPaths(st, item.ID, topLevel); err != nil {
+				return nil, err
+			}
+		}
+		boundary := paths.Extract(sl.Boundary, topLevel)
+		var seen []string
+		for _, line := range strings.Split(section.Body, "\n") {
+			if !holdsImplementEditVerb(line) {
+				continue
+			}
+			for _, p := range paths.Extract(line, topLevel) {
+				if slices.Contains(seen, p) {
+					continue
+				}
+				seen = append(seen, p)
+				if underAnyPath(p, boundary) {
+					lines = append(lines, item.ID+" / Implement: edits "+p+", which the Not in this slice boundary names; change the step or the boundary")
+				} else if checkFiles && !namedBy(p, named) {
+					lines = append(lines, item.ID+" / Implement: edits "+p+", which "+cfg.FilesSection+" does not list; add it to "+
+						cfg.FilesSection+" or change the step")
+				}
+			}
+		}
+	}
+	return lines, nil
+}
+
+// holdsImplementEditVerb reports whether line holds one of implementEditVerbs as
+// a whole word, in any case.
+func holdsImplementEditVerb(line string) bool {
+	lower := strings.ToLower(line)
+	return slices.ContainsFunc(implementEditVerbs, func(verb string) bool { return wholeWord(lower, verb) >= 0 })
+}
+
+// underAnyPath reports whether path is one of dirs or lies under one, a trailing
+// slash ignored on both.
+func underAnyPath(path string, dirs []string) bool {
+	path = strings.TrimRight(path, "/")
+	for _, dir := range dirs {
+		dir = strings.TrimRight(dir, "/")
+		if path == dir || strings.HasPrefix(path, dir+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 // wholeWord returns the index of the first occurrence of word in text that has

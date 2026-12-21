@@ -24,9 +24,11 @@ const diffLimit = 30
 var commandSpan = regexp.MustCompile("`([^`\n]+)`")
 
 // runCheck is Python's cmd_check: the check report's finding lines, then one
-// closing line, and exit 1 when the check failed. --json prints the report.
-// --item, which Python lacks, keeps only that item's warnings. --summary, also
-// not in Python, replaces each warning line with one count line per item.
+// closing line and one counts line, and exit 1 when the check failed. --json
+// prints the report. --item, which Python lacks, keeps only that item's
+// warnings. --summary, also not in Python, replaces each warning line with one
+// count line per item. --errors-only, also not in Python, drops every warning
+// line and keeps the rest.
 func runCheck(ctx *Context) (int, error) {
 	a := ctx.Args
 	if a.Has("item") && a.Bool("recursive") {
@@ -53,6 +55,8 @@ func runCheck(ctx *Context) (int, error) {
 			return ok && other(warning)
 		})
 	}
+	nWarnings := len(report.Warnings)
+	nErrors := len(report.StaleRender) + len(report.OrphanRender) + len(report.StaleSync) + len(report.Problems)
 	summary := a.Bool("summary")
 	var counts []warningCount
 	if summary {
@@ -64,18 +68,28 @@ func runCheck(ctx *Context) (int, error) {
 			lines = append(lines, "warn: "+c.id+": "+count(c.n, "warning", "warnings"))
 		}
 	}
+	if a.Bool("errors_only") {
+		report.Warnings = nil
+		lines = slices.DeleteFunc(lines, func(line string) bool { return strings.HasPrefix(line, "warn: ") })
+	}
 	payload := report.ToDict()
 	if summary {
 		payload = append(payload, jsonio.Member{Key: "warning_counts", Value: warningCountsObject(counts)})
 	}
+	status := serr.OK
+	if !report.OK() {
+		status = serr.CheckFailed
+	}
 	switch {
-	case report.OK() && len(lines) == 0:
+	case report.OK() && nWarnings == 0:
 		lines = append(lines, fmt.Sprintf("check passed: %d items, render and sync current", len(st.Index.Items)))
 	case report.OK():
 		lines = append(lines, "check passed with warnings")
 	default:
 		lines = append(lines, checkFailedLine(report))
 	}
+	lines = append(lines, fmt.Sprintf("check: %s, %s, exit %d",
+		count(nErrors, "error", "errors"), count(nWarnings, "warning", "warnings"), status))
 	if _, err := emit(ctx, payload, strings.Join(lines, "\n")); err != nil {
 		return 0, err
 	}
@@ -154,6 +168,12 @@ func checkReport(st *store.State, showDiff bool) (*check.Report, []string, error
 		return nil, nil, err
 	}
 	report.Problems = append(report.Problems, flagProblems...)
+	// A subcommand the command table lacks in a slice's own Check is a warning.
+	subcommandWarnings, err := sliceSubcommandWarnings(st)
+	if err != nil {
+		return nil, nil, err
+	}
+	report.Warnings = append(report.Warnings, subcommandWarnings...)
 	var lines []string
 	for n, rel := range report.StaleRender {
 		lines = append(lines, "stale render: "+rel+": "+report.StaleRenderDetails[n].Detail())
@@ -300,6 +320,84 @@ func sliceFlagProblems(st *store.State) ([]string, error) {
 		}
 	}
 	return problems, nil
+}
+
+// envAssignment matches a leading NAME=value word of a shell command.
+var envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+
+// subcommandWord is a word a subcommand warning may name: a letter or digit,
+// then letters, digits, - and _. A placeholder, variable or redirection is not.
+var subcommandWord = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]*$`)
+
+// fdNumber is a word of digits only: the 2 of 2>&1 is a file descriptor that
+// ShellCommands leaves as a word, not a subcommand name.
+var fdNumber = regexp.MustCompile(`^[0-9]+$`)
+
+// sliceSubcommandWarnings is the warnings for `slicer ...` commands in live
+// slices' Check that name a subcommand the command table lacks. The lines run
+// now are read by check.CommandsNow, and each command whose next word after any
+// NAME=value words is exactly slicer is parsed against the command table; nothing
+// is executed. Done and retired slices, items with no slice or no Check, and an
+// unbalanced command are skipped. Each item, parent command and unknown name is
+// reported once.
+func sliceSubcommandWarnings(st *store.State) ([]string, error) {
+	skip := map[string]bool{st.Config.DoneStatus: true}
+	if st.Config.RetiredStatus != "" {
+		skip[st.Config.RetiredStatus] = true
+	}
+	root := Root()
+	var warnings []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		section := sl.Section("Check")
+		if section == nil {
+			continue
+		}
+		seen := map[string]bool{}
+		for _, command := range check.CommandsNow(section.Body) {
+			commands, err := check.ShellCommands(command)
+			if err != nil {
+				continue // unbalanced quotes: not a command to read
+			}
+			for _, words := range commands {
+				at := 0
+				for at < len(words) && envAssignment.MatchString(words[at]) {
+					at++
+				}
+				if at == len(words) || words[at] != "slicer" {
+					continue
+				}
+				ps := &state{args: &Args{values: map[string]any{}}, width: usageWidth()}
+				_, parseErr := ps.parseKnown(root, "slicer", words[at+1:])
+				ue, isUsage := parseErr.(*UsageError)
+				if !isUsage || ue.BadSubcommand == "" || !subcommandWord.MatchString(ue.BadSubcommand) || fdNumber.MatchString(ue.BadSubcommand) {
+					continue
+				}
+				parent := strings.Join(append([]string{"slicer"}, ue.Path...), " ")
+				shown := parent + " " + ue.BadSubcommand
+				if seen[shown] {
+					continue
+				}
+				seen[shown] = true
+				tail := "slicer --help lists the commands"
+				if len(ue.Path) > 0 {
+					tail = parent + " takes " + strings.Join(ue.Choices, ", ")
+				}
+				warnings = append(warnings, item.ID+" / Check: "+shown+" is not a slicer command (in `"+command+"`); "+tail)
+			}
+		}
+	}
+	return warnings, nil
 }
 
 // outsideFences is body with every line of a fenced code block blanked, fence

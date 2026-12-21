@@ -135,7 +135,11 @@ func slicerBinary(t *testing.T) string {
 			t.Skipf("%s is not on PATH", tool)
 		}
 	}
-	bin := filepath.Join(t.TempDir(), "slicer")
+	name := "slicer"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	bin := filepath.Join(t.TempDir(), name)
 	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/slicer").CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, out)
 	}
@@ -149,7 +153,7 @@ func indexDriverCommand(t *testing.T, bin string) string {
 	const prefix = `git config merge.slicer-index.driver "`
 	for _, c := range renderDriverCommands() {
 		if rest, ok := strings.CutPrefix(c, prefix); ok {
-			return strings.Replace(strings.TrimSuffix(rest, `"`), "slicer merge-index", bin+" merge-index", 1)
+			return strings.Replace(strings.TrimSuffix(rest, `"`), "slicer merge-index", filepath.ToSlash(bin)+" merge-index", 1)
 		}
 	}
 	t.Fatal("setup-git prints no index driver")
@@ -180,7 +184,7 @@ func TestMergeIndexDriver_RealMerge(t *testing.T) {
 		{"project at the top", "", printed},
 		{"project in a directory with a space", "my proj", printed},
 		{"a directory name the shell would run", "a$(touch marker)b", printed},
-		{"clone with the driver line from before %P", "", bin + ` merge-index %O %A %B`},
+		{"clone with the driver line from before %P", "", filepath.ToSlash(bin) + ` merge-index %O %A %B`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := t.TempDir()

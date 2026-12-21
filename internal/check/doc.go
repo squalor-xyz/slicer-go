@@ -15,8 +15,8 @@
 // relay-roles.md, a .slicer/.gitignore that lacks lines, prompt files that are
 // typos or hold conflict markers, vague Check and Failing tests sections,
 // Check-line paths and test names the tree does not hold, spec lines that add
-// a changelog entry by hand or quote a `slicer changelog add --text`
-// wrongly, Check-line words no shell runs, Check-line unittest counts the
+// a changelog entry by hand, quote a `slicer changelog add --text` wrongly or
+// lack their own `changelog add` step, Check-line words no shell runs, Check-line unittest counts the
 // tree's tests contradict, empty required sections, Files anchors that drop
 // their path, and last the relay_contract pin when it differs from the one this
 // slicer serves. FenceLines and ShellCommands are the parsers they share;
@@ -24,7 +24,9 @@
 //
 // The problems are the offline findings of error level, then the changelog
 // entry problems of ops.ChangelogProblems. ChangelogSpecWarnings and
-// CheckLineCounts are exported because `slicer promote` prints the same lines.
+// CheckLineCounts are exported because `slicer promote` prints the same lines;
+// ChangelogStepWarnings, the opt-out and missing-step lines of
+// ChangelogSpecWarnings, is what `slicer start` prints.
 // CheckLineCounts reads Python test files through internal/unittestscan, which
 // tokenizes them without a Python parser.
 package check

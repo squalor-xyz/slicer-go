@@ -87,7 +87,9 @@ const renumberLog = `{"when": "w", "item": "S_3f9a2c", "action": "add", "from": 
 // still matches) and S_0a0b0c (stale), and the official item S05, linked to
 // them by DependsOn, Parent and DiscoveredFrom. Their slices, titles and notes
 // mention the old ids, and so do the goals, non-goals, preamble, epilogue and a
-// catalog record, which renumber must leave alone.
+// catalog record, which renumber must leave alone. An item's reason, a retracted
+// note's reason and the readiness note mention the old id too; renumber rewrites
+// those three.
 func renumberProject(t *testing.T) string {
 	t.Helper()
 	p1 := &model.Slice{ID: "S_3f9a2c", Title: "One of S_3f9a2c", Lead: []string{"Lead S_3f9a2c."},
@@ -97,16 +99,18 @@ func renumberProject(t *testing.T) string {
 	p2 := &model.Slice{ID: "S_0a0b0c", Title: "Two", Lead: []string{}, Notes: []string{"after S_0a0b0c"}}
 	official := &model.Slice{ID: "S05", Title: "Official", Lead: []string{},
 		Sections: []model.Section{{Heading: "Links", Body: "Uses S_0a0b0c and S_3f9a2c."}}}
-	ready := &model.Readiness{By: "Jon Robbins", At: "2026-12-20", Digest: model.SpecDigest(p1)}
+	ready := &model.Readiness{By: "Jon Robbins", At: "2026-12-20", Note: "checked against S_3f9a2c, not S_3f9a2cd", Digest: model.SpecDigest(p1)}
 	stale := &model.Readiness{By: "Jon Robbins", At: "2026-12-20", Digest: "sha256:stale"}
 	// Findings and Trees are the item's copies of the slice's FindingsNote and
 	// TreesNote (syncSlice pushes them), so they must follow the rewrite too.
 	one := model.Item{ID: "S_3f9a2c", Title: "One (S_3f9a2c)", ShortTitle: jsonio.String("S_3f9a2c"), Status: "open",
 		HasSlice: true, Readiness: ready, Importance: 2, Urgency: 2,
 		Findings: jsonio.String("F S_3f9a2c"), Trees: []string{"T S_3f9a2c"},
-		NoteRecords: []model.NoteRecord{{ID: "n1", Kind: "note", Text: "noted S_3f9a2c", CreatedAt: "2026-12-20T00:00:00Z"}}}
+		NoteRecords: []model.NoteRecord{{ID: "n1", Kind: "note", Text: "noted S_3f9a2c", CreatedAt: "2026-12-20T00:00:00Z",
+			RetractedBy: "Jon Robbins", RetractedAt: "2026-12-20T00:00:00Z", RetractedReason: "retracted for S_3f9a2c, not S_3f9a2cd"}}}
 	two := model.Item{ID: "S_0a0b0c", Title: "Two", ShortTitle: jsonio.String("Two"), Status: "open", HasSlice: true,
-		Readiness: stale, DependsOn: []string{"S_3f9a2c"}, Parent: "S_3f9a2c", Importance: 2, Urgency: 2}
+		Readiness: stale, DependsOn: []string{"S_3f9a2c"}, Parent: "S_3f9a2c", Reason: "superseded by S_3f9a2c, not S_3f9a2cd",
+		Importance: 2, Urgency: 2}
 	off := model.Item{ID: "S05", Title: "Official", ShortTitle: jsonio.String("Official"), Status: "open", HasSlice: true,
 		DependsOn: []string{"S_0a0b0c"}, DiscoveredFrom: "S_0a0b0c", Importance: 2, Urgency: 2}
 	root := itemsProject(t, []model.Item{one, two, off}, map[string]string{
@@ -164,6 +168,15 @@ func TestRenumber_RewritesIdsAndFiles(t *testing.T) {
 	if !reflect.DeepEqual(off.DependsOn, []string{"S11"}) || off.DiscoveredFrom != "S11" {
 		t.Errorf("S05 links = %v, discovered from %q; want S11 and S11", off.DependsOn, off.DiscoveredFrom)
 	}
+	if two.Reason != "superseded by S10, not S_3f9a2cd" {
+		t.Errorf("S11 reason = %q; want the official id", two.Reason)
+	}
+	if got := one.NoteRecords[0].RetractedReason; got != "retracted for S10, not S_3f9a2cd" {
+		t.Errorf("S10 retraction reason = %q; want the official id", got)
+	}
+	if one.Readiness == nil || one.Readiness.Note != "checked against S10, not S_3f9a2cd" {
+		t.Errorf("S10 readiness = %+v; want its note to name S10", one.Readiness)
+	}
 	if st.Index.Goals != "Goal S_3f9a2c" || st.Index.NonGoals != "Not S_3f9a2c" || st.Index.Preamble != "Pre S_3f9a2c" ||
 		st.Index.Epilogue != "Epi S_3f9a2c" || st.Index.Catalog.Records[0].Title != "Cat S_3f9a2c" {
 		t.Errorf("goals, non-goals, preamble, epilogue or catalog changed: %q", st.Index.Goals)
@@ -195,6 +208,7 @@ func TestRenumber_RewritesIdsAndFiles(t *testing.T) {
 // TestRenumber_ReadinessAndHistory: a ready item stays ready with its digest
 // re-stamped to the rewritten spec, a stale item stays stale, and history keeps
 // its old lines and gains one renumber line per item.
+// ork:passes-on-base
 func TestRenumber_ReadinessAndHistory(t *testing.T) {
 	root := renumberProject(t)
 	logPath := filepath.Join(root, store.DirName, store.LogName)

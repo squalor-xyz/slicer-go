@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/check/advice.go:205-300`\n- `internal/check/advice_test.go:15-166`\n- `internal/check/doc.go:25-27`\n- `internal/cli/track.go:1099-1120`\n- `internal/cli/doc.go:65-136`\n- `internal/cli/lifecycle_test.go:205-237`\n- `internal/cli/check_test.go:222-244`\n- `docs/commands.md:243-278`\n- `docs/configuration.md:133-137`\n- `docs/how-it-works.md:124-142`"
+      "body": "- `internal/check/advice.go:205-300`\n- `internal/check/advice_test.go:15-166`\n- `internal/check/doc.go:25-27`\n- `internal/cli/track.go:1143-1164`\n- `internal/cli/doc.go:65-136`\n- `internal/cli/lifecycle_test.go:205-237`\n- `internal/cli/check_test.go:272-294`\n- `docs/commands.md:243-278`\n- `docs/configuration.md:133-137`\n- `docs/how-it-works.md:124-142`"
     },
     {
       "heading": "Failing tests",

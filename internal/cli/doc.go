@@ -20,8 +20,8 @@
 // among the options (before any "--") the error envelope also goes to stdout
 // first, with command null until the top-level command parsed. An
 // "unrecognized arguments" error naming --render or --strict on a read-only
-// command (show, list, ...) gains a hint that those flags belong on commands
-// that change state. --about anywhere among the options switches to a small
+// command (show, list, ...) gains a hint to drop those flags and the command
+// to run without them. --about anywhere among the options switches to a small
 // parser that accepts only --root, --json and --lean and prints the about
 // text or its JSON object. A parsed --pass prints its deprecation note to
 // stderr. A command path with no registered handler fails with code
@@ -69,7 +69,11 @@
 // item JSON (an array for a batch). After a successful start, each id that
 // another worktree or branch names (vcs.Elsewhere) gets the stderr line
 // "slicer: ID is also named by NAME[, NAME]"; it never refuses the start and
-// is held with the rest of the output under --strict. done --render is
+// is held with the rest of the output under --strict. While changelog_path is
+// set, start then writes each started id's changelog step lines
+// (check.ChangelogStepWarnings) to stderr as "warn: " lines, once per id; a
+// step check that cannot read the slices is one "warn: changelog step not
+// checked" line, and the start still exits as it did. done --render is
 // always render-first (Context.MutateIn), as Python's done uses
 // render_gated. done and land resolve the actor (--owner) before looking up
 // ids or checking git, as Python does. land is not wrapped: it checks the
@@ -137,8 +141,10 @@
 // sections and notes of the named items, or of every item that is neither
 // done nor retired and whose slice file exists, through internal/refs, and prints one line
 // per reference and a summary, or {fix, items, references, counts, fixed,
-// drift}; it exits 1 while any reference needs attention. It reads without
-// the lock unless --fix is given: --fix takes the lock and rewrites moved
+// drift}; it exits 1 while any reference needs attention. A path that leaves
+// the project root is reported as outside_root, is not read and does not
+// need attention. It reads without the lock unless --fix is given: --fix takes
+// the lock and rewrites moved
 // references (ops.FixRefs), and --render and --strict apply only with --fix
 // and render only when something was fixed.
 //
@@ -211,10 +217,12 @@
 // flags the parser rejects (problems), as finding lines ("stale render:",
 // "orphan render:", "stale sync:", "problem:", "warn:") and one closing line
 // ("check passed: N items, render and sync current", "check passed with
-// warnings" or "check failed: COUNTS; STEPS"), or the report as JSON. --diff
-// puts each stale file's unified diff (internal/render Unified, cut at 30
-// lines) under its line; the roadmap-only merge leftover gets its own line. It
-// exits 1 when the check failed.
+// warnings" or "check failed: COUNTS; STEPS") and one counts line ("check: E
+// errors, W warnings, exit C"), or the report as JSON. --diff puts each stale
+// file's unified diff (internal/render Unified, cut at 30 lines) under its
+// line; the roadmap-only merge leftover gets its own line. --errors-only drops
+// the warn lines and keeps the rest, the counts line included. It exits 1 when
+// the check failed.
 //
 // next.go registers `slicer next` (S14), without the project lock unless
 // --start is given: Python's

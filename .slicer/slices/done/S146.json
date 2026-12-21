@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/check/lines.go:450-507`\n- `internal/check/lines_test.go:226-301`\n- `internal/cli/check_test.go:222-244`\n- `docs/commands.md:284`"
+      "body": "- `internal/check/lines.go:504-561`\n- `internal/check/lines_test.go:299-374`\n- `internal/cli/check_test.go:272-294`\n- `docs/commands.md:309`"
     },
     {
       "heading": "Failing tests",

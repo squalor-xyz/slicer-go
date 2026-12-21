@@ -106,11 +106,15 @@ type spec struct {
 	size       string   // "" leaves the size unset
 	effort     int      // 0 leaves the effort unset
 	ready      bool     // marks the item ready against its slice's digest
+	boundary   string   // "" keeps the bare Not in this slice heading
 }
 
 // specSlice is the slice file's content for s.
 func specSlice(s spec) *model.Slice {
 	sl := &model.Slice{ID: s.id, Title: s.id + " title", Boundary: "**Not in this slice:**"}
+	if s.boundary != "" {
+		sl.Boundary = s.boundary
+	}
 	for _, kv := range s.sections {
 		sl.Sections = append(sl.Sections, model.Section{Heading: kv[0], Body: kv[1]})
 	}
@@ -155,10 +159,11 @@ func TestVagueAcceptance(t *testing.T) {
 	}
 }
 
-// TestCheckLineTargets: a project path argument that does not exist and a
-// literal -run or -k name no file holds are advisory; a path the Files section
-// names, a name Failing tests holds, flags, URLs, globs, redirects, absolute
-// paths, [AFTER LAND] lines and patterns are not.
+// TestCheckLineTargets: a project path argument that does not exist, a go test
+// -run name no declared test matches and a literal -k name no file holds are
+// advisory; a path the Files section names, a name Failing tests holds, flags,
+// URLs, globs, redirects, absolute paths, [AFTER LAND] lines and patterns are
+// not.
 func TestCheckLineTargets(t *testing.T) {
 	st, root := specProject(t, filesConfig,
 		spec{id: "S01", sections: [][2]string{
@@ -174,7 +179,7 @@ func TestCheckLineTargets(t *testing.T) {
 				"```sh\ngo test ./fenced/gone/\n```"}}},
 		spec{id: "S02", status: "done", sections: [][2]string{{"Check", "`ls ./gone/`"}}},
 	)
-	writeFile(t, filepath.Join(root, "internal", "there", "there_test.go"), "func TestPresent() {}\n")
+	writeFile(t, filepath.Join(root, "internal", "there", "there_test.go"), "package there\n\nfunc TestPresent() {}\n")
 	st, err := store.Load(root)
 	if err != nil {
 		t.Fatal(err)
@@ -186,7 +191,7 @@ func TestCheckLineTargets(t *testing.T) {
 	want := []string{
 		"S01 / Check: ./internal/missing/ does not exist in the tree (in `go test ./internal/missing/ -run TestGhost`); " +
 			"fix the path, or name it in Files if the slice creates it",
-		"S01 / Check: no file in the tree holds TestGhost for -run (in `go test ./internal/missing/ -run TestGhost`); " +
+		"S01 / Check: no test function in a _test.go file matches TestGhost for -run (in `go test ./internal/missing/ -run TestGhost`); " +
 			"a runner that matches no test exits 0, so fix the name or name the test in Failing tests",
 		"S01 / Check: ./fenced/gone/ does not exist in the tree (in `go test ./fenced/gone/`); " +
 			"fix the path, or name it in Files if the slice creates it",
@@ -195,6 +200,78 @@ func TestCheckLineTargets(t *testing.T) {
 	// tree holds is dropped once the tree has been walked.
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineTargetsGoRun: a go test -run name is judged against the test,
+// fuzz and example functions the _test.go files declare, so a name only a
+// text file mentions is advisory; a substring of a declared name, a name
+// Failing tests holds, a -bench run and a -k filter are not.
+func TestCheckLineTargetsGoRun(t *testing.T) {
+	st, root := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{
+			{"Failing tests", "- `TestNamedOnly`"},
+			{"Check", "- `go -C . test -run PySrc`\n" +
+				"- `go test ./internal/harness/ -run TestPySrc`\n" +
+				"- `go test ./internal/harness/ -run 'TestGone|TestHarness_PySrc'`\n" +
+				"- `go test ./internal/harness/ -run ExampleThing`\n" +
+				"- `go test ./internal/harness/ -run FuzzParse`\n" +
+				"- `go test ./internal/harness/ -run TestNamedOnly`\n" +
+				"- `go test ./internal/harness/ -bench . -run XXX`\n" +
+				"- `go test ./internal/harness/ -k test_held`\n" +
+				"- `python -m unittest -k test_held`"}}},
+	)
+	writeFile(t, filepath.Join(root, "internal", "harness", "harness_test.go"),
+		"package harness\n\nfunc TestHarness_PySrc() {}\n\nfunc ExampleThing() {}\n\nfunc FuzzParse() {}\n")
+	writeFile(t, filepath.Join(root, "notes.md"), "TestPySrc TestGone XXX test_held\n")
+	st, err := store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := CheckLineTargets(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Check: no test function in a _test.go file matches TestPySrc for -run (in `go test ./internal/harness/ -run TestPySrc`); " +
+			"a runner that matches no test exits 0, so fix the name or name the test in Failing tests",
+		"S01 / Check: no test function in a _test.go file matches TestGone for -run (in `go test ./internal/harness/ -run 'TestGone|TestHarness_PySrc'`); " +
+			"a runner that matches no test exits 0, so fix the name or name the test in Failing tests",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestGoTestRun: a go test run is read past NAME=value words and -C DIR pairs;
+// a -bench or -bench=... word makes it not one, and so does any other command.
+func TestGoTestRun(t *testing.T) {
+	for _, c := range []struct {
+		words []string
+		want  bool
+	}{
+		{[]string{"go", "test", "-run", "X"}, true},
+		{[]string{"A=1", "go", "-C", "dir", "test", "-run", "X"}, true},
+		{[]string{"go", "test", "-bench", ".", "-run", "X"}, false},
+		{[]string{"go", "test", "-bench=.", "-run", "X"}, false},
+		{[]string{"git", "-C", "dir", "test", "-run", "X"}, false},
+	} {
+		if got := goTestRun(c.words); got != c.want {
+			t.Errorf("goTestRun(%q) = %v; want %v", c.words, got, c.want)
+		}
+	}
+}
+
+// TestDeclaredTests: only the Test, Fuzz and Example functions of _test.go
+// files count, methods included; a file that does not parse declares none.
+func TestDeclaredTests(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "a_test.go"), "package a\n\nfunc TestA() {}\n\nfunc Helper() {}\n\nfunc FuzzF(f *testing.F) {}\n\nfunc (T) ExampleM() {}\n")
+	writeFile(t, filepath.Join(root, "b.go"), "package a\n\nfunc TestB() {}\n")
+	writeFile(t, filepath.Join(root, "c_test.go"), "package c\n\nfunc TestBroken( {\n")
+	want := []string{"TestA", "FuzzF", "ExampleM"}
+	if got := declaredTests(root); !slices.Equal(got, want) {
+		t.Errorf("declaredTests = %q; want %q", got, want)
 	}
 }
 
@@ -242,12 +319,39 @@ func TestCheckLineCommands(t *testing.T) {
 			"in Check is run as a command, so write keys, flags and file names in plain words"
 	}
 	want := []string{
-		line("RELEASE_KEY", "RELEASE_KEY"),
-		line("--flag", "--flag"),
 		line("notes.md", "notes.md"),
 		line("BAR_BAZ", "FOO=1 BAR_BAZ ok"),
 		line("TARGET_X", "cd x && TARGET_X"),
 		line("SOME_KEY", "SOME_KEY arg"),
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineCommandsSkipsQuotedSpans (adj 16): a backticked span that is the
+// [HUMAN CHECK] tag, a lone all-caps name with an underscore, or starts with a
+// dash raises no line, even on a line that starts with [HUMAN CHECK]; a
+// [HUMAN CHECK] line still judges its other spans. A fenced code line is judged
+// as before, even when it repeats the text of a span that is not judged.
+func TestCheckLineCommandsSkipsQuotedSpans(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- [HUMAN CHECK] `[HUMAN CHECK]` `AINAL_LOCAL_MODEL_URL` `-I -B` `--oops`\n" +
+			"- [HUMAN CHECK] `profile.py`\n" +
+			"```sh\n--oops\nLONE_KEY\n```"}}},
+	)
+	got, err := CheckLineCommands(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := func(word, command string) string {
+		return "S01 / Check: " + word + " is not a command (in `" + command + "`); each backticked span and code line " +
+			"in Check is run as a command, so write keys, flags and file names in plain words"
+	}
+	want := []string{
+		line("profile.py", "profile.py"),
+		line("--oops", "--oops"),
+		line("LONE_KEY", "LONE_KEY"),
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
@@ -262,7 +366,7 @@ func TestCheckLineCommandsSkipsAcceptance(t *testing.T) {
 	st, _ := specProject(t, "",
 		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: the `Commands:` word and `--flag` read as prose\n" +
 			"  and `CONT_KEY` on a continuation line\n\n" +
-			"- `go vet` and `BAD_KEY`"}}},
+			"- `go vet` and `bad_key`"}}},
 		spec{id: "S02", sections: [][2]string{{"Check", "Acceptance: the `Commands:` word\n\n`go vet`"}}},
 		spec{id: "S03", sections: [][2]string{{"Check", "1. ACCEPTANCE criteria: the `Commands:` word\n\n`go vet`"}}},
 		spec{id: "S04", sections: [][2]string{{"Check", "  * Acceptance criteria: the `Commands:` word\n\n`go vet`"}}},
@@ -271,7 +375,7 @@ func TestCheckLineCommandsSkipsAcceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"S01 / Check: BAD_KEY is not a command (in `BAD_KEY`); each backticked span and code line " +
+	want := []string{"S01 / Check: bad_key is not a command (in `bad_key`); each backticked span and code line " +
 		"in Check is run as a command, so write keys, flags and file names in plain words"}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
@@ -283,8 +387,8 @@ func TestCheckLineCommandsSkipsAcceptance(t *testing.T) {
 // mentions acceptance mid-sentence does not start a block.
 func TestCheckLineCommandsAcceptanceEndsAtBlank(t *testing.T) {
 	st, _ := specProject(t, "",
-		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: it is `Fine_Word`\n\n- `AFTER_BLANK`"}}},
-		spec{id: "S02", sections: [][2]string{{"Check", "- the acceptance line says `MID_KEY`"}}},
+		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: it is `Fine_Word`\n\n- `after_blank`"}}},
+		spec{id: "S02", sections: [][2]string{{"Check", "- the acceptance line says `mid_key`"}}},
 	)
 	got, err := CheckLineCommands(st, ids(st))
 	if err != nil {
@@ -294,7 +398,7 @@ func TestCheckLineCommandsAcceptanceEndsAtBlank(t *testing.T) {
 		return id + " / Check: " + word + " is not a command (in `" + word + "`); each backticked span and code line " +
 			"in Check is run as a command, so write keys, flags and file names in plain words"
 	}
-	want := []string{line("S01", "AFTER_BLANK"), line("S02", "MID_KEY")}
+	want := []string{line("S01", "after_blank"), line("S02", "mid_key")}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
 	}
@@ -769,6 +873,123 @@ func TestCheckReportsImplementDependencyWarning(t *testing.T) {
 		if strings.Contains(p, "Implement: names") {
 			t.Errorf("problem %q", p)
 		}
+	}
+}
+
+// TestImplementEditWarningsFiles: with files_section set, an Implement line that
+// holds an edit verb, in any case and as a whole word, and backticks a path
+// Files does not cover gives one line per path, in the order the paths appear.
+// A path Files covers, by a line anchor, a leading ./, a directory above it or a
+// file below a named directory, gives none, and so does a line with no verb.
+func TestImplementEditWarningsFiles(t *testing.T) {
+	verbs := []string{"add", "change", "edit", "update", "delete", "remove", "rename", "move", "merge", "write", "replace"}
+	var verbLines, want []string
+	for n, verb := range verbs {
+		cased := strings.ToUpper(verb)
+		if n%2 == 0 {
+			cased = strings.ToUpper(verb[:1]) + verb[1:]
+		}
+		path := "pkg/f" + strconv.Itoa(n) + ".go"
+		verbLines = append(verbLines, strconv.Itoa(n+1)+". "+cased+" `"+path+"`")
+		want = append(want, "S01 / Implement: edits "+path+", which Files does not list; add it to Files or change the step")
+	}
+	want = append(want,
+		"S04 / Implement: edits pkg/twice.go, which Files does not list; add it to Files or change the step",
+		"S04 / Implement: edits pkg/alpha.go, which Files does not list; add it to Files or change the step")
+	st, _ := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{{"Files", "- `pkg/other.go`"}, {"Implement", strings.Join(verbLines, "\n")}}},
+		spec{id: "S02", sections: [][2]string{{"Files", "- `pkg/other.go`"}, {"Implement", "1. Read `pkg/read.go`\n2. Adds `pkg/adds.go`\n3. Address `pkg/address.go`\n4. Editor `pkg/editor.go`"}}},
+		spec{id: "S03", sections: [][2]string{
+			{"Files", "- `pkg/cov.go:10-20`\n- `./pkg/dot.go`\n- `pkg/tree/leaf.go`\n- `pkg/dir/`"},
+			{"Implement", "1. Edit `pkg/cov.go`\n2. Edit `./pkg/dot.go`\n3. Delete `pkg/tree/`\n4. Write `pkg/dir/new.go`"}}},
+		spec{id: "S04", sections: [][2]string{{"Files", "- `pkg/other.go`"},
+			{"Implement", "1. Edit `pkg/twice.go`, then `pkg/alpha.go`\n2. Add `pkg/twice.go`"}}},
+	)
+	got, err := ImplementEditWarnings(st)
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %q, %v; want %q", got, err, want)
+	}
+}
+
+// TestImplementEditWarningsBoundary: an edited path that the Not in this slice
+// boundary names, or lies under a directory it names (with or without a trailing
+// slash), gives the boundary line even when Files lists it. A path both bounded
+// and missing from Files gives only the boundary line. With files_section unset
+// the boundary line still comes and no Files line does.
+func TestImplementEditWarningsBoundary(t *testing.T) {
+	const boundary = "**Not in this slice:** `pkg/gone.go`, `internal/shared/`, `internal/bare`"
+	bounded := func(id, files, implement string) spec {
+		return spec{id: id, boundary: boundary, sections: [][2]string{{"Files", files}, {"Implement", implement}}}
+	}
+	line := func(id, path string) string {
+		return id + " / Implement: edits " + path + ", which the Not in this slice boundary names; change the step or the boundary"
+	}
+	st, root := specProject(t, filesConfig,
+		bounded("S01", "- `pkg/gone.go`", "1. Edit `pkg/gone.go`"),
+		bounded("S02", "- `internal/shared/x.go`", "1. Add `internal/shared/new/deep.go`\n2. Delete `internal/shared/`"),
+		bounded("S03", "- `internal/bare/y.go`", "1. Write `internal/bare/y.go`"),
+		bounded("S04", "- `pkg/other.go`", "1. Edit `pkg/gone.go`"),
+		bounded("S05", "- `pkg/other.go`", "1. Read `pkg/gone.go`"),
+	)
+	writeFile(t, filepath.Join(root, "internal", "keep.go"), "package internal\n")
+	got, err := ImplementEditWarnings(st)
+	want := []string{
+		line("S01", "pkg/gone.go"),
+		line("S02", "internal/shared/new/deep.go"),
+		line("S02", "internal/shared/"),
+		line("S03", "internal/bare/y.go"),
+		line("S04", "pkg/gone.go"),
+	}
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %q, %v; want %q", got, err, want)
+	}
+	plain, _ := specProject(t, "",
+		spec{id: "S01", boundary: boundary, sections: [][2]string{{"Files", "- `pkg/other.go`"},
+			{"Implement", "1. Edit `pkg/gone.go`\n2. Edit `pkg/new.go`"}}},
+	)
+	got, err = ImplementEditWarnings(plain)
+	if want := []string{line("S01", "pkg/gone.go")}; err != nil || !slices.Equal(got, want) {
+		t.Errorf("without files_section: got %q, %v; want %q", got, err, want)
+	}
+}
+
+// TestImplementEditWarningsNotJudged: a done slice, a retired slice and a slice
+// with no Implement section give no line, nor does an edit in an Implement
+// section whose slice has no Files section or a blank one.
+// ork:passes-on-base
+func TestImplementEditWarningsNotJudged(t *testing.T) {
+	const boundary = "**Not in this slice:** `pkg/gone.go`"
+	const edit = "1. Edit `pkg/gone.go` and `pkg/missing.go`"
+	st, _ := specProject(t, `{"files_section": "Files", "retired_status": "retired"}`+"\n",
+		spec{id: "S01", status: "done", boundary: boundary, sections: [][2]string{{"Files", "- `pkg/other.go`"}, {"Implement", edit}}},
+		spec{id: "S02", status: "retired", boundary: boundary, sections: [][2]string{{"Files", "- `pkg/other.go`"}, {"Implement", edit}}},
+		spec{id: "S03", boundary: boundary, sections: [][2]string{{"Files", "- `pkg/other.go`"}}},
+		spec{id: "S04", boundary: boundary, sections: [][2]string{{"Implement", "1. Edit `pkg/missing.go`"}}},
+		spec{id: "S05", boundary: boundary, sections: [][2]string{{"Files", "  \n"}, {"Implement", "1. Edit `pkg/missing.go`"}}},
+		spec{id: "S06", boundary: boundary},
+	)
+	got, err := ImplementEditWarnings(st)
+	if err != nil || len(got) != 0 {
+		t.Errorf("got %q, %v; want none", got, err)
+	}
+}
+
+// TestCheckReportsImplementEditWarning: Run lists the line among the warnings,
+// not the problems.
+func TestCheckReportsImplementEditWarning(t *testing.T) {
+	st, _ := specProject(t, filesConfig,
+		spec{id: "S01", sections: [][2]string{{"Files", "- `pkg/other.go`"}, {"Implement", "1. Edit `pkg/new.go`"}}},
+	)
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := "S01 / Implement: edits pkg/new.go, which Files does not list; add it to Files or change the step"
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+	if slices.Contains(report.Problems, line) {
+		t.Errorf("problems %q hold the warning", report.Problems)
 	}
 }
 

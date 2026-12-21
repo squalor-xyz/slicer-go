@@ -81,7 +81,7 @@ same command resumes it later. If the review fails, run
 `slicer reject ID --note "VERDICT: FAIL - reason" --render --json`: it sends the item back
 to open (or `--to STATUS`), records the verdict, and clears the claim. This section applies when `implement_finish` is `handoff`. When step 4 is done, that command is the finish.
 
-Read `slicer config handoff_requires_note_kind` before handing off. A nonempty value
+Read `slicer config handoff_requires_note_kind` before handing off. A nonempty value other than `(unset)`
 requires `slicer note ID --kind KIND --text "Describe the verified outcome" --render` for the
 current attempt. Previous-attempt and legacy unknown-attempt notes do not satisfy it;
 `handoff --note` only records history. Changing attempts manually changes report association.

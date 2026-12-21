@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 162,
+  "next_id": 164,
   "preamble": "",
   "passes": [],
   "items": [
@@ -8086,7 +8086,7 @@
       "id": "S143",
       "title": "check: end with a summary line (error and warning counts, exit status) and offer a summary-only or errors-only mode",
       "short_title": "check: end with a summary line (error and warning counts, exit status) and offer a summary-only or errors-only mode",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8096,6 +8096,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T08:29:39Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6fae58e2-c3ba-45a8-8853-212faccdb3f4",
+          "kind": "",
+          "text": "**2026-12-21** — `slicer check` ends every report with a counts line (`check: E errors, W warnings, exit C`), where W counts the warnings left after any `--item` filter even when `--summary` or `--errors-only` hides them; `--errors-only` prints only the errors, the closing line and the counts line; `go vet`, `gofmt` and `go test ./...` are clean (1161 passed).",
+          "created_at": "2026-12-21T07:55:45Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8122,14 +8136,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S144",
       "title": "check: warn when a Check line's go test -run pattern matches no test in the tree or named in the slice",
       "short_title": "check: warn when a Check line's go test -run pattern matches no test in the tree or named in the slice",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8139,6 +8153,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T04:59:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d5d0e33a-e9f7-41a7-9992-075f59b5dace",
+          "kind": "",
+          "text": "**2026-12-21** — check warns when a go test -run name matches no Test, Fuzz or Example function in a _test.go file, even when a text file mentions it; go test ./..., go vet and gofmt pass.",
+          "created_at": "2026-12-21T08:17:50Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8165,17 +8193,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S145",
       "title": "check: warn when a Check line names a slicer subcommand that does not exist, such as slicer changelog check",
       "short_title": "check: warn when a Check line names a slicer subcommand that does not exist, such as slicer changelog check",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1dadd868-86ef-4d33-9fa7-79f1b055cadc",
+          "kind": "",
+          "text": "**2026-12-21** — slicer check warns, without failing, on a live slice's Check line that names a slicer subcommand the command table lacks; the warning names the item, the command and what exists instead, and it now ignores file-descriptor redirections such as 2>&1.",
+          "created_at": "2026-12-21T05:54:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8193,14 +8236,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S146",
       "title": "check: do not judge [HUMAN CHECK] tags, env var names or flag spans such as -I -B in Check text as commands",
       "short_title": "check: do not judge [HUMAN CHECK] tags, env var names or flag spans such as -I -B in Check text as commands",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8210,6 +8253,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T08:31:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "09fadb20-60af-4d0c-95b0-3afad7395a3c",
+          "kind": "",
+          "text": "**2026-12-21** — check no longer judges a [HUMAN CHECK] tag span, a lone all-caps name with an underscore, or a span starting with a dash as a command, whether or not a fenced line repeats its text; fenced code lines are judged except `#` comments; docs/commands.md slicer check row states these exceptions accurately.",
+          "created_at": "2026-12-21T13:03:26Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8236,14 +8293,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S147",
       "title": "refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all",
       "short_title": "refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8253,6 +8310,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:29:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "af5f5054-8e11-4f60-922d-470485df6723",
+          "kind": "",
+          "text": "**2026-12-21** — refs anchors a backticked name to a reference only when the text between them is joined (spaces, parentheses, commas, colons, and at most one word at or in); the anchor tests are red before the change and green after, and the full suite passes (1164 tests).",
+          "created_at": "2026-12-21T08:39:11Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8279,14 +8350,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S148",
       "title": "refs: resolve ../REPO/PATH and sibling-repo anchors, or report them as outside the root instead of missing_file or out_of_range",
       "short_title": "refs: resolve ../REPO/PATH and sibling-repo anchors, or report them as outside the root instead of missing_file or out_of_range",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8296,6 +8367,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:30:35Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2011ba6e-315d-4394-a0d5-3ebcfc661791",
+          "kind": "",
+          "text": "**2026-12-21** — refs reports a path that leaves the project root as outside_root, reads nothing beyond the root and does not make refs exit 1; docs/commands.md and the refs description say a sibling repository is written as ../REPO/PATH.",
+          "created_at": "2026-12-21T08:53:22Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8322,14 +8407,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S149",
       "title": "flag a slice whose changelog step is missing or says no entry while changelog_path is set",
       "short_title": "flag a slice whose changelog step is missing or says no entry while changelog_path is set",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8339,6 +8424,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:32:18Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "93e9d4cd-5152-4a81-a2a5-bb71ebf7a007",
+          "kind": "",
+          "text": "**2026-12-21** — start with changelog_path set no longer exits non-zero when a slice cannot be read after the claim; it writes one warn line and exits as it did, and how-it-works.md and the start docs now scope the changelog_path condition to the two warnings it covers.",
+          "created_at": "2026-12-21T09:09:53Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8365,14 +8464,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S150",
       "title": "check: warn when Implement names a file to edit that the slice's boundary or Files section excludes",
       "short_title": "check: warn when Implement names a file to edit that the slice's boundary or Files section excludes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8382,6 +8481,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:33:53Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "739be265-ecbb-4036-a002-1ffcd7f2324c",
+          "kind": "",
+          "text": "**2026-12-21** — slicer check warns, without failing, when an Implement line orders an edit (one of the eleven adj 20 verbs, same line, whole word) to a backticked path that the slice's Not in this slice boundary names or lies under, or that Files does not cover when files_section is set.",
+          "created_at": "2026-12-21T08:48:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8408,14 +8521,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S151",
       "title": "show: accept --render, or make the error name the form to use",
       "short_title": "show: accept --render, or make the error name the form to use",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8425,6 +8538,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:35:09Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "29c91fd2-8687-4583-b9a1-78abe6f579a0",
+          "kind": "",
+          "text": "**2026-12-21** — a read-only command given --render or --strict still exits 2 and names the flag to drop and the command to run without it; the docs now name the nine commands that do this and say the other read-only commands get the bare usage error.",
+          "created_at": "2026-12-21T09:16:00Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8451,17 +8578,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S152",
       "title": "config: print an explicit not-set line, or exit non-zero, when a key is unset",
       "short_title": "config: print an explicit not-set line, or exit non-zero, when a key is unset",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a53d312c-f894-443f-8712-a6d42e7ac6cc",
+          "kind": "",
+          "text": "**2026-12-21** — Served prompts say `(unset)` means no note kind is required and that an unset `started_status` means the default `started`; relay contract stays at 13 per the owner; full suite 1173 passed, vet, gofmt and slicer check clean.",
+          "created_at": "2026-12-21T13:39:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8479,7 +8621,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -8514,10 +8656,53 @@
       "id": "S154",
       "title": "check: name the text the apostrophe warning points at",
       "short_title": "check: name the text the apostrophe warning points at",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "40db39c0-c931-4cbc-a3cf-15f5bfcd721b",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T08:35:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2d390e9b-1a6e-4ca0-9d13-598d65a55620",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T08:47:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ad18440c-edf7-4055-8321-835d8c8523c8",
+          "kind": "",
+          "text": "**2026-12-21** — check warnings for a `changelog add` line in a spec section now name the spec text and quote the first offending line, for both the double-quote and apostrophe kinds.",
+          "created_at": "2026-12-21T09:23:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8535,7 +8720,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -8699,7 +8884,7 @@
       "id": "S159",
       "title": "renumber also rewrites ids in an item's retire reason, a note's retraction reason and the readiness note",
       "short_title": "renumber also rewrites ids in an item's retire reason, a note's retraction reason and the readiness note",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8709,6 +8894,34 @@
           "text": "**2026-12-21** — From S141 owner finding 1 (2026-12-20): these per-item texts can name a provisional id (e.g. 'superseded by S_3f9a2c'). Delegate answered yes, in line with adj 25 and adj 27; S141 landed without it.",
           "created_at": "2026-12-21T01:37:44Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6f7cecc0-b90b-4e8f-b070-7e4e96639b5d",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T08:35:53Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "129cadc6-8fb9-4a2d-8205-8b4d29391a09",
+          "kind": "",
+          "text": "**2026-12-21** — renumber now rewrites an item's retire reason, a note's retraction reason and the readiness note to the official id; the ARCHITECTURE.md and package doc comment that said these keep the old id now match the code, and the full suite is green.",
+          "created_at": "2026-12-21T09:28:11Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8735,7 +8948,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -8785,10 +8998,25 @@
       "id": "S161",
       "title": "Fix Windows CI: TestMergeIndexDriver_RealMerge passes the built slicer path with backslashes into the sh driver command",
       "short_title": "Fix Windows CI: TestMergeIndexDriver_RealMerge passes the built slicer path with backslashes into the sh driver command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "50140fb2-9701-4018-97e7-b4e51eba0a8d",
+          "kind": "",
+          "text": "**2026-12-21** — TestMergeIndexDriver_RealMerge passes on Linux with the test helper now passing slash-separated binary paths to sh, and the Windows build named slicer.exe; no product code changed.",
+          "created_at": "2026-12-21T07:23:06Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8805,6 +9033,92 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
+        "effort": null,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "S162",
+      "title": "CI failed: CI on 9f29dcc",
+      "short_title": "CI failed: CI on 9f29dcc",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "e307fec2-d68f-4328-aacc-6c0af2c05513",
+          "kind": "",
+          "text": "**2026-12-21** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/50738823117 failed on 9f29dcc0fe119314e9b96b68cb6f8f3a487740453aee3abcbc2fd292e860f45c.\n\n```\ntest (windows-latest)\tRun go test ./...\t﻿2026-12-21T05:55:37.8460876Z ##[group]Run go test ./...\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:55:37.8461111Z ^[[36;1mgo test ./...^[[0m\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:55:37.8510862Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:55:37.8511084Z ##[endgroup]\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:56:01.0697315Z ok  \tgithub.com/squalor-xyz/slicer-go/cmd/slicer\t18.750s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:56:01.0698084Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/ai\t0.070s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:56:01.0699365Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/changelog\t0.020s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:56:36.3739294Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/check\t48.144s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5750323Z --- FAIL: TestMergeIndexDriver_RealMerge (4.06s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5752808Z     --- FAIL: TestMergeIndexDriver_RealMerge/project_at_the_top (0.97s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5755140Z         setup_git_test.go:222: git merge -q --no-edit theirs: exit status 1: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestMergeIndexDriver_RealMerge454136742\\001\\slicer merge-index .merge_file_pl3VhE .merge_file_AUiFvK .merge_file_vNWxZd '.slicer/index.json': line 1: C:UsersRUNNER~1AppDataLocalTempTestMergeIndexDriver_RealMerge454136742001slicer: command not found\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5756485Z             Auto-merging .slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5756826Z             CONFLICT (content): Merge conflict in .slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5757243Z             Automatic merge failed; fix conflicts and then commit the result.\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5757655Z     --- FAIL: TestMergeIndexDriver_RealMerge/project_in_a_directory_with_a_space (0.76s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5758886Z         setup_git_test.go:222: git merge -q --no-edit theirs: exit status 1: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestMergeIndexDriver_RealMerge454136742\\001\\slicer merge-index .merge_file_wBk5SL .merge_file_johXvp .merge_file_cmP7Ox 'my proj/.slicer/index.json': line 1: C:UsersRUNNER~1AppDataLocalTempTestMergeIndexDriver_RealMerge454136742001slicer: command not found\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5759850Z             Auto-merging my proj/.slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5760205Z             CONFLICT (content): Merge conflict in my proj/.slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5760606Z             Automatic merge failed; fix conflicts and then commit the result.\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5760984Z     --- FAIL: TestMergeIndexDriver_RealMerge/a_directory_name_the_shell_would_run (0.73s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5762223Z         setup_git_test.go:222: git merge -q --no-edit theirs: exit status 1: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestMergeIndexDriver_RealMerge454136742\\001\\slicer merge-index .merge_file_CWyMpn .merge_file_yBQuqf .merge_file_N78eOf 'a$(touch marker)b/.slicer/index.json': line 1: C:UsersRUNNER~1AppDataLocalTempTestMergeIndexDriver_RealMerge454136742001slicer: command not found\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5763346Z             Auto-merging a$(touch marker)b/.slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5763704Z             CONFLICT (content): Merge conflict in a$(touch marker)b/.slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5764108Z             Automatic merge failed; fix conflicts and then commit the result.\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5764507Z     --- FAIL: TestMergeIndexDriver_RealMerge/clone_with_the_driver_line_from_before_%P (0.74s)\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5765809Z         setup_git_test.go:222: git merge -q --no-edit theirs: exit status 1: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestMergeIndexDriver_RealMerge454136742\\001\\slicer merge-index .merge_file_e0TAVD .merge_file_CSyft7 .merge_file_cqpQcH: line 1: C:UsersRUNNER~1AppDataLocalTempTestMergeIndexDriver_RealMerge454136742001slicer: command not found\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5766607Z             Auto-merging .slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5766943Z             CONFLICT (content): Merge conflict in .slicer/index.json\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5767323Z             Automatic merge failed; fix conflicts and then commit the result.\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5767573Z FAIL\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5767784Z FAIL\tgithub.com/squalor-xyz/slicer-go/internal/cli\t147.245s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5768079Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/config\t0.100s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5769953Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/errors\t0.022s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5770238Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/feedback\t2.284s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5770525Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/github\t0.027s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5770849Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/graph\t0.120s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5771129Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/ids\t0.071s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5771395Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/jsonio\t1.868s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5771654Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/legacy\t0.125s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5771922Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/merge\t12.738s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5772191Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/migrator\t0.916s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5772483Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/model\t0.093s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5772742Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/ops\t17.143s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5773015Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/outline\t0.037s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5773278Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/output\t0.040s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5773554Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/paths\t0.026s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5773800Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/prose\t0.042s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5774066Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/pytext\t0.017s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5774344Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/queries\t6.813s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5774617Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/refs\t0.347s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5774905Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/relayrun\t25.982s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5775173Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/render\t0.496s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5775441Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/roles\t0.067s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5775716Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/snapshot\t1.990s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5775990Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/store\t1.472s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T05:58:12.5776254Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/sync\t0.592s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T06:01:11.5436389Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/tui\t186.340s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T06:01:11.5436827Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/unittestscan\t0.102s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T06:01:11.5437150Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/vcs\t28.114s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T06:01:11.5437516Z ok  \tgithub.com/squalor-xyz/slicer-go/internal/verify\t6.627s\ntest (windows-latest)\tRun go test ./...\t2026-12-21T06:01:11.5437751Z FAIL\ntest (windows-latest)\tRun go test ./...\t2026-12-21T06:01:11.7735555Z ##[error]Process completed with exit code 1.\n```",
+          "created_at": "2026-12-21T06:02:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-50738823117",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S163",
+      "title": "CI failed: CI on b8336ea",
+      "short_title": "CI failed: CI on b8336ea",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "ce8a1748-297a-41f4-b478-2c6c94798d6b",
+          "kind": "",
+          "text": "**2026-12-21** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/50770099825 failed on b8336ea367a6ec0ee958701a0923a45f6a0475070dec101048719fe02bbe1d3b.\n\n```\n\n```",
+          "created_at": "2026-12-21T09:43:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-50770099825",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": null,
         "attempts": 0
       }
