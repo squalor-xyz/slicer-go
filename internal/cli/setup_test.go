@@ -65,6 +65,34 @@ func pythonInitTree(t *testing.T) map[string]string {
 	return out
 }
 
+// itemAttributes is the block S126 adds to init's .gitattributes after the
+// slice lines, the rows' merge driver. Python 1.24.0 wrote no such lines.
+const itemAttributes = "\n" +
+	"# A row of items/ is merged by the slicer-items driver, which applies the index's rules to\n" +
+	"# one row: fields by name, notes by id, readiness whole. The index driver reads the same\n" +
+	"# rows to check them against each other. Also defined once per clone:\n" +
+	"#   git config merge.slicer-items.name \"merge item rows by field and note id\"\n" +
+	"#   git config merge.slicer-items.driver \"slicer merge-item %O %A %B\"\n" +
+	"items/*.json merge=slicer-items\n"
+
+// goAttributes is the .gitattributes this build writes: Python's text with
+// itemAttributes after its slice lines, and the index driver's command line
+// naming the index's path as %P.
+func goAttributes(t *testing.T) string {
+	t.Helper()
+	golden := pythonInitTree(t)[".gitattributes"]
+	const end = "slices/*/*.json merge=slicer-slice\n"
+	if !strings.Contains(golden, end) {
+		t.Fatalf("the Python .gitattributes has no %q line:\n%s", end, golden)
+	}
+	const indexDriver = `"slicer merge-index %O %A %B"`
+	if !strings.Contains(golden, indexDriver) {
+		t.Fatalf("the Python .gitattributes has no %s driver line:\n%s", indexDriver, golden)
+	}
+	golden = strings.Replace(golden, indexDriver, `"slicer merge-index %O %A %B %P"`, 1)
+	return strings.Replace(golden, end, end+itemAttributes, 1)
+}
+
 // realTemp is t.TempDir with symlinks resolved, as init prints its root.
 // Git discovery stops above it, so a temp dir inside a work tree does not
 // add the merge-driver setup to init's output.
@@ -115,6 +143,10 @@ func TestInit_MatchesPythonInit(t *testing.T) {
 	want := pythonInitTree(t)
 	// S101: the owner accepted the row template divergence on 2026-12-12.
 	want["templates/row.md"] = render.Default("row.md")
+	// S126: the index is schema 12, which names items by id (adj 9, decided
+	// 2026-12-19); Python's init text is otherwise the same.
+	want["index.json"] = strings.Replace(want["index.json"], `"version": 11`, `"version": 12`, 1)
+	want[".gitattributes"] = goAttributes(t)
 	got := tree(t, dir)
 	if !slices.Equal(keys(got), keys(want)) {
 		t.Fatalf("init wrote %q; Python writes %q", keys(got), keys(want))
@@ -183,6 +215,7 @@ func TestInit_ExistingFiles(t *testing.T) {
 		t.Fatalf("init = %d, %q", code, errOut)
 	}
 	python := pythonInitTree(t)
+	python[".gitattributes"] = goAttributes(t)
 	got := tree(t, dir)
 	if want := "  lock  \nfeedback.md\nmine\nfeedback-reported.json\nrelay-runs.jsonl\nlock\n"; got[".gitignore"] != want {
 		t.Errorf(".gitignore = %q; want %q", got[".gitignore"], want)
@@ -282,6 +315,7 @@ func TestInit_IDFlags(t *testing.T) {
 	}
 	python := pythonInitTree(t)
 	index := strings.Replace(python["index.json"], "\"id_prefix\": \"S\",\n  \"id_width\": 2,\n  \"next_id\": 1,", "\"id_prefix\": \"T\",\n  \"id_width\": 3,\n  \"next_id\": 42,", 1)
+	index = strings.Replace(index, `"version": 11`, `"version": 12`, 1) // S126: schema 12, as TestInit_MatchesPythonInit
 	if got := readFile(t, filepath.Join(dir, "index.json")); got != index {
 		t.Errorf("index.json =\n%s\nwant\n%s", got, index)
 	}
@@ -418,18 +452,20 @@ func TestInit_GitRepo_PrintsDriverSetup(t *testing.T) {
 	}
 	dir := filepath.Join(root, store.DirName)
 	want := "initialised " + dir + "\n" + relayHint + "\n" +
-		"render/, index.json, relay-roles.json and the slice files are pointed at merge drivers so parallel " +
+		"render/, index.json, relay-roles.json, the slice files and the item files are pointed at merge drivers so parallel " +
 		"branches don't leave conflict markers in render/, on the next_id counter, on relay-roles ids that both " +
-		"branches issued, or between edits to different sections of one slice.\n" +
+		"branches issued, or between edits to different sections of one slice or to one item.\n" +
 		"Enable them once in this clone:\n" +
 		"  git config merge.slicer-generated.name \"keep the current branch's generated files\"\n" +
 		"  git config merge.slicer-generated.driver true\n" +
 		"  git config merge.slicer-index.name \"keep the larger next_id when merging the index\"\n" +
-		"  git config merge.slicer-index.driver \"slicer merge-index %O %A %B\"\n" +
+		"  git config merge.slicer-index.driver \"slicer merge-index %O %A %B %P\"\n" +
 		"  git config merge.slicer-relay-roles.name \"keep both sides' relay roles rows and rules with fresh ids\"\n" +
 		"  git config merge.slicer-relay-roles.driver \"slicer merge-relay-roles %O %A %B\"\n" +
 		"  git config merge.slicer-slice.name \"merge slice sections by heading and notes by text\"\n" +
-		"  git config merge.slicer-slice.driver \"slicer merge-slice %O %A %B\"\n"
+		"  git config merge.slicer-slice.driver \"slicer merge-slice %O %A %B\"\n" +
+		"  git config merge.slicer-items.name \"merge item rows by field and note id\"\n" +
+		"  git config merge.slicer-items.driver \"slicer merge-item %O %A %B\"\n"
 	if code, out, errOut := run(t, "init", "--root", root); code != 0 || out != want {
 		t.Errorf("init in a repository = %d, %q, %q; want %q", code, out, errOut, want)
 	}

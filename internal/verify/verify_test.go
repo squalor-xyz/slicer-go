@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -79,8 +80,97 @@ func writeProject(t *testing.T, root, config string, items ...model.Item) {
 	}
 	ix := &model.Index{Version: model.SchemaVersion, IDPrefix: "S", IDWidth: 2, NextID: 10,
 		Items: items, Catalog: model.Catalog{NextID: 1, IDPrefix: "C", IDWidth: 2}}
-	if err := jsonio.WriteJSON(filepath.Join(dir, store.IndexName), ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(root, ix); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// writeSplitProject writes a schema-12 project under root: the index names its
+// items by id, and each item sits in items/ID.json.
+func writeSplitProject(t *testing.T, root string, items ...model.Item) {
+	t.Helper()
+	dir := filepath.Join(root, store.DirName)
+	if err := os.MkdirAll(filepath.Join(dir, "items"), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, store.ConfigName), []byte("{}\n"), 0o666); err != nil {
+		t.Fatal(err)
+	}
+	ids := make([]string, 0, len(items))
+	for _, it := range items {
+		ids = append(ids, `"`+it.ID+`"`)
+		if err := jsonio.WriteJSON(filepath.Join(dir, "items", it.ID+".json"), it.PersistedDict()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	index := `{"version": 12, "id_prefix": "S", "id_width": 2, "next_id": 10, "items": [` + strings.Join(ids, ", ") + `]}`
+	if err := os.WriteFile(filepath.Join(dir, store.IndexName), []byte(index), 0o666); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestVerifySplitLayout: verify reads the committed split layout, the index
+// naming its items and each item in its own file, and reports no false
+// difference: a done item committed on HEAD is landed.
+func TestVerifySplitLayout(t *testing.T) {
+	repo := gitRepo(t)
+	writeSplitProject(t, repo, item("S01", "One", "done"), item("S02", "Two", "open"))
+	gitT(t, repo, "add", "-A")
+	gitT(t, repo, "commit", "-q", "-m", "split layout")
+	commit := gitT(t, repo, "rev-parse", "HEAD")
+	st := load(t, repo)
+	ix, err := verify.IndexAt(st, commit)
+	if err != nil {
+		t.Fatalf("IndexAt: %v", err)
+	}
+	if got := []string{ix.Items[0].ID, ix.Items[1].ID}; !reflect.DeepEqual(got, []string{"S01", "S02"}) {
+		t.Fatalf("committed ids = %v, want S01 and S02", got)
+	}
+	row, err := verify.ItemAt(st, commit, ix, "S01")
+	if err != nil || row == nil || row.Title != "One" || row.Status != "done" {
+		t.Fatalf("ItemAt(S01) = %+v, %v; want title One, done", row, err)
+	}
+	got, err := verify.Landed(st, "S01", "HEAD")
+	if err != nil || !got.Landed {
+		t.Fatalf("Landed(S01) = %+v, %v; want landed", got, err)
+	}
+}
+
+// TestLandedReadsOnlyTheRowItAsks: a row of another item that cannot be read at
+// the commit does not stop verify from reading the item it asks about.
+func TestLandedReadsOnlyTheRowItAsks(t *testing.T) {
+	repo := gitRepo(t)
+	writeSplitProject(t, repo, item("S01", "One", "done"), item("S02", "Two", "open"))
+	gitT(t, repo, "add", "-A")
+	gitT(t, repo, "commit", "-q", "-m", "split layout")
+	st := load(t, repo)
+	if err := os.WriteFile(filepath.Join(repo, ".slicer", "items", "S02.json"), []byte("{not json"), 0o666); err != nil {
+		t.Fatal(err)
+	}
+	gitT(t, repo, "add", "-A")
+	gitT(t, repo, "commit", "-q", "-m", "S02 unreadable")
+	got, err := verify.Landed(st, "S01", "HEAD")
+	if err != nil || !got.Landed {
+		t.Fatalf("Landed(S01) = %+v, %v; want landed", got, err)
+	}
+}
+
+// TestVerifyReportsItemFileTheIndexDoesNotName: an item file no index names, as
+// a merge can leave it, is never deleted by a save, so verify reports it.
+func TestVerifyReportsItemFileTheIndexDoesNotName(t *testing.T) {
+	repo := gitRepo(t)
+	writeSplitProject(t, repo, item("S01", "One", "done"))
+	stray := item("S03", "Three", "open")
+	if err := jsonio.WriteJSON(filepath.Join(repo, ".slicer", "items", "S03.json"), stray.PersistedDict()); err != nil {
+		t.Fatal(err)
+	}
+	report, err := verify.Offline(load(t, repo))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := verify.Finding{Level: "error", Item: "S03", Message: "item file has no index row"}
+	if !slices.Contains(report.Findings, want) {
+		t.Fatalf("findings = %+v; want %+v", report.Findings, want)
 	}
 }
 
@@ -281,7 +371,7 @@ func TestOffline_Findings(t *testing.T) {
 	misfiled.HasSlice = true
 	unbounded := item("S17", "Seventeen", "open")
 	unbounded.HasSlice = true
-	writeProject(t, root, "{}\n",
+	writeSplitProject(t, root,
 		item("S01", "One", "open"), marked, dangling, item("S04", "Four", "bogus"), self, disc, k1, k2,
 		cyc1, cyc2, unmarked, onRetired, item("S13", "Thirteen", "retired"), waved, undeclared,
 		misfiled, unbounded, item("S01", "Again", "open"), item("bad id", "Bad", "open"))

@@ -72,7 +72,7 @@ func siblingCounter(t *testing.T) string {
 	writeProject(t, sibling, one)
 	ix := readIndex(t, sibling)
 	ix.NextID = 20
-	if err := jsonio.WriteJSON(filepath.Join(sibling, store.DirName, store.IndexName), ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(sibling, ix); err != nil {
 		t.Fatal(err)
 	}
 	return main
@@ -123,7 +123,7 @@ func TestNextID_Refusals_Code(t *testing.T) {
 		root := trackProject(t, model.Item{ID: c.held, Title: "One", Status: "open", Importance: 2, Urgency: 2})
 		ix := readIndex(t, root)
 		ix.IDPrefix = c.prefix
-		if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, store.IndexName), ix.ToDict()); err != nil {
+		if _, err := store.WriteIndex(root, ix); err != nil {
 			t.Fatal(err)
 		}
 		code, out, errOut := run(t, "next-id", "--json", "--root", root)
@@ -232,7 +232,7 @@ func TestIDPrefix_DryRun_WritesNothing(t *testing.T) {
 	// The index already says s but the config still says S.
 	ix := readIndex(t, root)
 	ix.IDPrefix = "s"
-	if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, store.IndexName), ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(root, ix); err != nil {
 		t.Fatal(err)
 	}
 	if code, out, errOut := run(t, "id-prefix", "s", "--dry-run", "--root", root); code != 0 || out != "id prefix would change s -> s; next id s10\n" {
@@ -352,7 +352,7 @@ func TestRenumber_SiblingCounter_ClearsIt(t *testing.T) {
 	root := siblingCounter(t)
 	ix := readIndex(t, root)
 	ix.Items = append(ix.Items, model.Item{ID: "S_3f9a2c", Title: "One", Status: "open", Importance: 2, Urgency: 2})
-	if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, store.IndexName), ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(root, ix); err != nil {
 		t.Fatal(err)
 	}
 	if code, out, errOut := run(t, "renumber", "--dry-run", "--root", root); code != 0 || out != "S_3f9a2c -> S20\n" || errOut != "" {

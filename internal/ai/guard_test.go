@@ -54,7 +54,7 @@ func TestGuardDecision_TrackingStateAndRenderAreDenied(t *testing.T) {
 		{"Edit", ".slicer/slices/s439.json"}, {"Edit", ".slicer/slices/done/old.json"},
 		{"Edit", ".slicer/templates/state.json"}, {"Edit", ".slicer/prompts/state.json"},
 		{"Write", ".slicer/log.jsonl"}, {"Read", ".slicer/render/slices/s439.md"},
-		{"Grep", ".slicer"}, {"Grep", ".slicer/slices"}, {"Grep", ".slicer/slices/done"}, {"Grep", ".slicer/render"},
+		{"Grep", ".slicer"}, {"Grep", ".slicer/slices"}, {"Grep", ".slicer/slices/done"}, {"Grep", ".slicer/render"}, {"Grep", ".slicer/items"},
 		{"Grep", ".slicer/render/ROADMAP.md"}, {"Grep", ".slicer/index.json"}, {"Grep", ".slicer/log.jsonl"},
 		// Case variants are the same files on a case-insensitive disk.
 		{"Read", ".slicer/index.JSON"}, {"Read", ".SLICER/index.json"}, {"Write", ".SLICER/LOG.JSONL"},

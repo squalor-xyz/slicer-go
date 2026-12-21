@@ -275,6 +275,20 @@ func Offline(st *store.State) (*Report, error) {
 		}
 	}
 
+	if index.Split() {
+		// A save deletes only the item files the index named, so one it never
+		// named stays on disk until someone removes it.
+		files, err := st.ItemFileIDs()
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range files {
+			if !seen[id] {
+				r.add("error", id, "item file has no index row")
+			}
+		}
+	}
+
 	r.Findings = append(r.Findings, catalogFindings(index)...)
 	r.Findings = append(r.Findings, undeclaredPassFindings(st)...)
 	r.Findings = append(r.Findings, waveFindings(st)...)
@@ -489,6 +503,10 @@ func AgainstGit(st *store.State) *Report {
 				"merges keep both sides' rows and rules with fresh ids instead of writing conflict "+
 				"markers into relay-roles.json")
 		}
+		if !vcs.ItemDriverConfigured(st.Root) {
+			r.add("warn", "", "item merge driver not configured in this clone; run `slicer setup-git` so "+
+				"edits to different fields of one item merge instead of conflicting in .slicer/items/")
+		}
 		if !vcs.SliceDriverConfigured(st.Root) {
 			r.add("warn", "", "slice merge driver not configured in this clone; run `slicer setup-git` so "+
 				"edits to different sections of one slice merge instead of conflicting in "+
@@ -553,7 +571,8 @@ func isWord(r rune) bool {
 }
 
 // IndexAt returns the index as commit recorded it, or nil when that commit
-// has no index. An index that cannot be read is code corrupt (a newer
+// has no index. A split index comes back with its items as bare ids; ItemAt
+// reads one row. An index that cannot be read is code corrupt (a newer
 // schema stays schema_too_new), so the caller decides whether it is fatal.
 func IndexAt(st *store.State, commit string) (*model.Index, error) {
 	text, ok, err := vcs.ShowFile(st.Root, commit, relative(st, filepath.Join(st.Dir(), store.IndexName)))
@@ -574,6 +593,44 @@ func IndexAt(st *store.State, commit string) (*model.Index, error) {
 			"the index at %s cannot be read (%s); check that commit with `git show`", short(commit), err)}
 	}
 	return ix, nil
+}
+
+// ItemAt returns the item id as the index at commit holds it, or nil when that
+// index names no such item. A split index names its items by id, so the row is
+// read from its own file at commit, and no other row is read.
+func ItemAt(st *store.State, commit string, ix *model.Index, id string) (*model.Item, error) {
+	if ix == nil {
+		return nil, nil
+	}
+	item := ix.Get(id)
+	if item == nil || !ix.Split() {
+		return item, nil
+	}
+	return rowAt(st, commit, id)
+}
+
+// rowAt reads the item file of id at commit, one git show of that commit.
+func rowAt(st *store.State, commit, id string) (*model.Item, error) {
+	path, err := store.ItemPath(st.Root, id)
+	if err != nil {
+		return nil, err
+	}
+	text, ok, err := vcs.ShowFile(st.Root, commit, relative(st, path))
+	if err != nil {
+		return nil, err
+	}
+	var item *model.Item
+	if ok {
+		var v jsonio.Value
+		if v, err = jsonio.Decode([]byte(text)); err == nil {
+			item, err = model.ItemFromDict(v)
+		}
+	}
+	if !ok || err != nil || item.ID != id {
+		return nil, &serr.SlicerError{Code: "corrupt", Message: fmt.Sprintf(
+			"the item %s at %s cannot be read; check that commit with `git show`", id, short(commit))}
+	}
+	return item, nil
 }
 
 // InheritedIDs returns the ids in the index at the merge base of this
@@ -631,9 +688,9 @@ func Landed(st *store.State, id, ref string) (*LandedReport, error) {
 		return nil, err
 	}
 	here := st.Index.Get(id)
-	var there *model.Item
-	if thereIndex != nil {
-		there = thereIndex.Get(id)
+	there, err := ItemAt(st, commit, thereIndex, id)
+	if err != nil {
+		return nil, err
 	}
 	done := st.Config.DoneStatus
 	slicePath := relative(st, filepath.Join(st.DoneDir(), id+".json"))
@@ -689,8 +746,8 @@ func Landed(st *store.State, id, ref string) (*LandedReport, error) {
 
 // doneOnAnotherTip reports whether a branch, remote branch or tag outside
 // commit's history has id done: that tip's own index decides, and for an
-// item with a slice its done slice file too. A tip whose index cannot be
-// read is no evidence either way and is skipped.
+// item with a slice its done slice file too. A tip whose index, or the row of
+// id in it, cannot be read is no evidence either way and is skipped.
 func doneOnAnotherTip(st *store.State, id, slicePath, commit string) (bool, error) {
 	tips, err := vcs.TipsOutside(st.Root, commit, tipLimit)
 	if err != nil {
@@ -701,8 +758,8 @@ func doneOnAnotherTip(st *store.State, id, slicePath, commit string) (bool, erro
 		if err != nil || seen == nil {
 			continue
 		}
-		recorded := seen.Get(id)
-		if recorded == nil || recorded.Status != st.Config.DoneStatus {
+		recorded, err := ItemAt(st, tip, seen, id)
+		if err != nil || recorded == nil || recorded.Status != st.Config.DoneStatus {
 			continue
 		}
 		if !recorded.HasSlice {

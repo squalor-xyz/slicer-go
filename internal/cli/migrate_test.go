@@ -51,7 +51,7 @@ func fixtureReport(source string) string {
 func TestMigrate_Command_WritesTheRoadmap(t *testing.T) {
 	root := legacyProject(t, "docs/slices")
 	base := filepath.Join(root, store.DirName)
-	want := fixtureReport(filepath.Join(root, "docs", "slices")) + "wrote      20 files under " + base + "\n"
+	want := fixtureReport(filepath.Join(root, "docs", "slices")) + "wrote      34 files under " + base + "\n"
 	if code, out, errOut := run(t, "migrate", "--root", root); code != 0 || out != want || errOut != "" {
 		t.Fatalf("migrate = %d, %q, %q\nwant %q", code, out, errOut, want)
 	}
@@ -176,7 +176,7 @@ func TestMigrate_Command_Strict(t *testing.T) {
 	root := legacyProject(t, "docs/slices")
 	code, out, errOut := run(t, "migrate", "--render", "--strict", "--root", root)
 	head := fixtureReport(filepath.Join(root, "docs", "slices")) +
-		"wrote      20 files under " + filepath.Join(root, store.DirName) + "\nrendered "
+		"wrote      34 files under " + filepath.Join(root, store.DirName) + "\nrendered "
 	if code != 0 || !strings.HasPrefix(out, head) || !strings.HasSuffix(out, " file(s)\n") || errOut != "" {
 		t.Fatalf("migrate --render --strict = %d, %q, %q", code, out, errOut)
 	}
@@ -233,7 +233,7 @@ func TestMigrate_Command_RenderFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, out, errOut := run(t, "migrate", "--render", "--root", root)
-	if code != 1 || !strings.Contains(out, "wrote      20 files") ||
+	if code != 1 || !strings.Contains(out, "wrote      34 files") ||
 		!strings.Contains(errOut, "slicer: saved, but render failed: ") {
 		t.Errorf("migrate --render = %d, %q, %q", code, out, errOut)
 	}

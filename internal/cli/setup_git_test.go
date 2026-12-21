@@ -108,6 +108,133 @@ func TestMergeSliceCommand_ExitCodes(t *testing.T) {
 	}
 }
 
+// merge-item exits 0 with the merged row in ours, and 1 with a line for each
+// field both sides changed differently, as merge-index does.
+func TestMergeItemCommand_ExitCodes(t *testing.T) {
+	refuseMerges(t)
+	row := func(title, status string) string {
+		return `{"id":"S01","title":"` + title + `","status":"` + status + `"}`
+	}
+	code, out, errOut, got := drive(t, "merge-item", row("a", "open"), row("a", "done"), row("b", "open"))
+	if code != 0 || out != "" || errOut != "" || !strings.Contains(got, `"title": "b"`) || !strings.Contains(got, `"status": "done"`) {
+		t.Errorf("clean merge = %d, %q, %q:\n%s", code, out, errOut, got)
+	}
+	code, out, errOut, got = drive(t, "merge-item", row("a", "open"), row("o", "open"), row("t", "open"))
+	want := "slicer merge-item: conflict at items/S01/title\n"
+	if code != 1 || out != "" || errOut != want || !strings.Contains(got, "<<<<<<< ours\n") {
+		t.Errorf("conflict = %d, %q, %q; want 1, %q:\n%s", code, out, errOut, want, got)
+	}
+}
+
+// slicerBinary builds cmd/slicer into a temporary directory, so git can run it
+// as the index driver that setup-git prints.
+func slicerBinary(t *testing.T) string {
+	t.Helper()
+	for _, tool := range []string{"git", "go"} {
+		if _, err := exec.LookPath(tool); err != nil {
+			t.Skipf("%s is not on PATH", tool)
+		}
+	}
+	bin := filepath.Join(t.TempDir(), "slicer")
+	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/slicer").CombinedOutput(); err != nil {
+		t.Fatalf("go build: %v\n%s", err, out)
+	}
+	return bin
+}
+
+// indexDriverCommand is the index driver's command as setup-git prints it, with
+// the slicer binary named by bin.
+func indexDriverCommand(t *testing.T, bin string) string {
+	t.Helper()
+	const prefix = `git config merge.slicer-index.driver "`
+	for _, c := range renderDriverCommands() {
+		if rest, ok := strings.CutPrefix(c, prefix); ok {
+			return strings.Replace(strings.TrimSuffix(rest, `"`), "slicer merge-index", bin+" merge-index", 1)
+		}
+	}
+	t.Fatal("setup-git prints no index driver")
+	return ""
+}
+
+// TestMergeIndexDriver_RealMerge runs git merge with the built slicer as the
+// index driver, configured with the command setup-git prints. Each branch files
+// one item, so git calls the driver, and the merge must finish clean with both
+// items. The driver runs before git writes MERGE_HEAD, and a project below the
+// repository top is found from the path git passes as %P. A directory name with
+// a space is one argument, and a name that holds shell syntax runs nothing.
+func TestMergeIndexDriver_RealMerge(t *testing.T) {
+	bin := slicerBinary(t)
+	printed := indexDriverCommand(t, bin)
+	index := func(next string, ids ...string) string {
+		quoted := make([]string, len(ids))
+		for i, id := range ids {
+			quoted[i] = `"` + id + `"`
+		}
+		return `{"version": 12, "id_prefix": "S", "id_width": 2, "next_id": ` + next + `, "items": [` +
+			strings.Join(quoted, ", ") + `]}` + "\n"
+	}
+	row := func(id string) string {
+		return `{"id": "` + id + `", "title": "t", "status": "open"}` + "\n"
+	}
+	for _, tc := range []struct{ name, dir, driver string }{
+		{"project at the top", "", printed},
+		{"project in a directory with a space", "my proj", printed},
+		{"a directory name the shell would run", "a$(touch marker)b", printed},
+		{"clone with the driver line from before %P", "", bin + ` merge-index %O %A %B`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := t.TempDir()
+			t.Cleanup(func() {
+				if _, err := os.Stat(filepath.Join(repo, "marker")); err == nil {
+					t.Error("the driver ran a command named by the project's directory")
+				}
+			})
+			write := func(rel, text string) {
+				t.Helper()
+				path := filepath.Join(repo, rel)
+				if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(text), 0o666); err != nil {
+					t.Fatal(err)
+				}
+			}
+			project := func(rel string) string { return filepath.Join(tc.dir, ".slicer", rel) }
+			gitT(t, repo, "init", "-q", "-b", "main")
+			write(".gitattributes", "index.json merge=slicer-index\n")
+			write(project("config.json"), "{}\n")
+			write(project("index.json"), index("3", "S01", "S02"))
+			write(project("items/S01.json"), row("S01"))
+			write(project("items/S02.json"), row("S02"))
+			gitT(t, repo, "add", "-A")
+			gitT(t, repo, "commit", "-q", "-m", "base")
+			gitT(t, repo, "checkout", "-q", "-b", "theirs")
+			write(project("index.json"), index("5", "S01", "S02", "S04"))
+			write(project("items/S04.json"), row("S04"))
+			gitT(t, repo, "add", "-A")
+			gitT(t, repo, "commit", "-q", "-m", "theirs files S04")
+			gitT(t, repo, "checkout", "-q", "main")
+			write(project("index.json"), index("4", "S01", "S02", "S03"))
+			write(project("items/S03.json"), row("S03"))
+			gitT(t, repo, "add", "-A")
+			gitT(t, repo, "commit", "-q", "-m", "ours files S03")
+			gitT(t, repo, "config", "merge.slicer-index.driver", tc.driver)
+			gitT(t, repo, "merge", "-q", "--no-edit", "theirs")
+			st, err := store.ReadIndex(filepath.Join(repo, tc.dir))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var ids []string
+			for _, it := range st.Items {
+				ids = append(ids, it.ID)
+			}
+			if want := []string{"S01", "S02", "S03", "S04"}; !slices.Equal(ids, want) {
+				t.Errorf("merged items = %q; want %q", ids, want)
+			}
+		})
+	}
+}
+
 func TestMergeRelayRolesCommand_ReportsReissue(t *testing.T) {
 	refuseMerges(t)
 	matrix := func(text, next string) string {
@@ -136,9 +263,9 @@ func TestSetupGit_PrintsDriverCommands(t *testing.T) {
 	if code != 0 || out != text || errOut != "" {
 		t.Fatalf("setup-git = %d, %q, %q; want %q", code, out, errOut, text)
 	}
-	drivers := regexp.MustCompile(`\.driver "slicer (\S+) %O %A %B"`).FindAllStringSubmatch(out, -1)
-	if len(drivers) != 3 {
-		t.Fatalf("setup-git names %d slicer drivers; want 3:\n%s", len(drivers), out)
+	drivers := regexp.MustCompile(`\.driver "slicer (\S+) %O %A %B(?: %P)?"`).FindAllStringSubmatch(out, -1)
+	if len(drivers) != 4 {
+		t.Fatalf("setup-git names %d slicer drivers; want 4:\n%s", len(drivers), out)
 	}
 	for _, d := range drivers {
 		if _, ok := handlers[d[1]]; !ok {
@@ -231,7 +358,7 @@ func TestSetupGit_Attributes_Refreshes(t *testing.T) {
 	writeFile(t, filepath.Join(dir, "config.json"), "{")
 	writeFile(t, filepath.Join(root, "sub", "x"), "")
 	commands := strings.Join(renderDriverCommands(), "\n") + "\n"
-	want := pythonInitTree(t)[".gitattributes"]
+	want := goAttributes(t)
 
 	code, out, errOut := run(t, "setup-git", "--attributes", "--root", filepath.Join(root, "sub"))
 	added := "feedback.md, feedback-reported.json, relay-runs.jsonl"

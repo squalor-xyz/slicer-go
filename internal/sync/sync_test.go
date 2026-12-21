@@ -29,7 +29,7 @@ func project(t *testing.T, config string, items ...model.Item) string {
 	writeFile(t, filepath.Join(dir, store.ConfigName), config)
 	ix := &model.Index{Version: model.SchemaVersion, IDPrefix: "S", IDWidth: 2, NextID: 10,
 		Items: items, Catalog: model.Catalog{NextID: 1, IDPrefix: "C", IDWidth: 2}}
-	if err := jsonio.WriteJSON(filepath.Join(dir, store.IndexName), ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(root, ix); err != nil {
 		t.Fatal(err)
 	}
 	return root

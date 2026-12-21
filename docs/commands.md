@@ -63,6 +63,7 @@ should match the `code`: messages may change.
 | `slicer setup-git` | Print the `git config` commands that enable the merge drivers. |
 | `slicer merge-index` | Git merge driver for `.slicer/index.json`. |
 | `slicer merge-slice` | Git merge driver for slice files. |
+| `slicer merge-item` | Git merge driver for an item's file, `.slicer/items/ID.json`, in the split layout. |
 | `slicer merge-relay-roles` | Git merge driver for `.slicer/relay-roles.json`. |
 | `slicer import` | Add items from an outline file; see [import](import.md). |
 | `slicer migrate` | Convert a legacy markdown slice tree; see [migrate](import.md#migrate). |

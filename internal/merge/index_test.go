@@ -8,6 +8,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/slicer-go/internal/jsonio"
+	"github.com/squalor-xyz/slicer-go/internal/model"
 )
 
 // three writes base, ours and theirs into a fresh directory.
@@ -667,6 +670,26 @@ func TestMergeIndex_UnreadableInput_MergesAsTextNeverClean(t *testing.T) {
 	}
 }
 
+// ork:passes-on-base
+// TestMergeIndex_SplitLayout_NeverMergesClean: a split index whose item rows
+// cannot be read is never reported clean. Here no merge is in progress, so the
+// rows are unreadable and two edits to the index are one conflict.
+func TestMergeIndex_SplitLayout_NeverMergesClean(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not on PATH")
+	}
+	base := `{"version":12,"next_id":2,"items":["S01"]}`
+	ours := `{"version":12,"next_id":3,"items":["S01","S02"]}`
+	theirs := `{"version":12,"next_id":4,"items":["S01"]}`
+	res, got := mergeIndex(t, base, ours, theirs)
+	if (!res.Unreadable && len(res.Problems) == 0) || len(res.Conflicts) != 0 {
+		t.Errorf("result = %+v; want unreadable or a problem", res)
+	}
+	if !strings.HasPrefix(got, "<<<<<<< ours\n") || !strings.Contains(got, "\n=======\n") {
+		t.Errorf("ours = %q; want one conflict holding both sides", got)
+	}
+}
+
 // Step 1. In a file of 200 lines or more difflib's default drops the lines
 // every item repeats; the driver compares without that, so two reorderings
 // mark only the ids that differ.
@@ -705,4 +728,296 @@ func TestMergeIndex_LargeFile_MarksOnlyDifferingLines(t *testing.T) {
 	if !slices.Equal(marked, want) {
 		t.Errorf("marked lines = %q; want %q", marked, want)
 	}
+}
+
+// TestTheirsCommit_RefusesMoreThanOneBranch: git gives the driver one GITHEAD_
+// variable per branch of the merge, and a run that names two could not say whose
+// rows to read.
+func TestTheirsCommit_RefusesMoreThanOneBranch(t *testing.T) {
+	t.Setenv("GITHEAD_1111111111111111111111111111111111111111", "a")
+	t.Setenv("GITHEAD_2222222222222222222222222222222222222222", "b")
+	if _, err := theirsCommit(""); err == nil || !strings.Contains(err.Error(), "more than one branch") {
+		t.Fatalf("theirsCommit with two branches = %v; want a refusal naming more than one branch", err)
+	}
+}
+
+// gitRun runs git in repo with a fixed identity and returns its output. A
+// failed command stops the test.
+func gitRun(t *testing.T, repo string, args ...string) string {
+	t.Helper()
+	out, err := gitOut(repo, args...)
+	if err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+	return out
+}
+
+// gitOut runs git in repo with a fixed identity.
+func gitOut(repo string, args ...string) (string, error) {
+	cmd := exec.Command("git", append([]string{"-c", "user.name=test", "-c", "user.email=test@example.com"}, args...)...)
+	cmd.Dir = repo
+	out, err := cmd.CombinedOutput()
+	return string(out), err
+}
+
+// splitBranches makes a repository whose project holds base in the split
+// layout, then two branches off that commit: ours and theirs each apply their
+// edits (an empty text deletes the file). ours is merged with theirs and left
+// unfinished, with MERGE_HEAD written, which a driver run by git does not see
+// (TestMergeIndexDriver_RealMerge in internal/cli runs the real driver). It changes the working directory to
+// the repository and returns the base, ours and theirs texts of index.json.
+func splitBranches(t *testing.T, base, ours, theirs map[string]string) (string, string, string) {
+	t.Helper()
+	repo := t.TempDir()
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(repo, "no-global-config"))
+	t.Chdir(repo)
+	apply := func(edits map[string]string) {
+		t.Helper()
+		for rel, text := range edits {
+			path := filepath.Join(repo, rel)
+			if text == "" {
+				if err := os.Remove(path); err != nil {
+					t.Fatal(err)
+				}
+				continue
+			}
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		gitRun(t, repo, "add", "-A")
+		gitRun(t, repo, "commit", "-q", "--allow-empty", "-m", "edit")
+	}
+	gitRun(t, repo, "init", "-q", "-b", "main")
+	apply(base)
+	baseRev := strings.TrimSpace(gitRun(t, repo, "rev-parse", "HEAD"))
+	gitRun(t, repo, "checkout", "-q", "-b", "theirs")
+	apply(theirs)
+	gitRun(t, repo, "checkout", "-q", "main")
+	apply(ours)
+	// Git stops with the merge unfinished when index.json conflicts; the error
+	// is not a failure here. The rows then come from MERGE_HEAD, which is the
+	// fallback theirsCommit uses when git names no branch.
+	_, _ = gitOut(repo, "merge", "--no-commit", "--no-ff", "-q", "theirs")
+	show := func(rev string) string {
+		return gitRun(t, repo, "show", rev+":.slicer/index.json")
+	}
+	return show(baseRev), show("HEAD"), show("theirs")
+}
+
+// TestMergeIndexSplitLayout: in the split layout the driver merges the index
+// from the item rows of the three versions, so branches that edit different
+// items merge clean, a row both sides edit merges by the rules for a row, and
+// a dependency on an item the other side deleted is a problem.
+func TestMergeIndexSplitLayout(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not on PATH")
+	}
+	index := func(next int, ids ...string) string {
+		quoted := make([]string, len(ids))
+		for i, id := range ids {
+			quoted[i] = `"` + id + `"`
+		}
+		return fmt.Sprintf(`{"version":12,"next_id":%d,"items":[%s]}`+"\n", next, strings.Join(quoted, ","))
+	}
+	row := func(id, title string) string {
+		return `{"id":"` + id + `","title":"` + title + `","status":"open"}` + "\n"
+	}
+	project := map[string]string{
+		".slicer/config.json":    "{}\n",
+		".slicer/index.json":     index(3, "S01", "S02"),
+		".slicer/items/S01.json": row("S01", "a"),
+		".slicer/items/S02.json": row("S02", "b"),
+	}
+
+	t.Run("different items merge without a conflict", func(t *testing.T) {
+		ours := map[string]string{
+			".slicer/index.json":     index(5, "S01", "S02", "S04"),
+			".slicer/items/S04.json": row("S04", "d"),
+			".slicer/items/S01.json": row("S01", "a2"),
+		}
+		theirs := map[string]string{
+			".slicer/index.json":     index(4, "S01", "S02", "S03"),
+			".slicer/items/S03.json": row("S03", "c"),
+		}
+		b, o, th := splitBranches(t, project, ours, theirs)
+		b, o, th = three(t, b, o, th)
+		res, err := Index(b, o, th)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(res.Conflicts) != 0 || len(res.Problems) != 0 || res.Unreadable {
+			t.Fatalf("result = %+v; want clean", res)
+		}
+		parsed := parseIndex(t, read(t, o))
+		if !parsed.Split() || !slices.Equal(itemIDs(parsed), []string{"S01", "S02", "S04", "S03"}) || parsed.NextID != 5 {
+			t.Errorf("merged index: split %v, items %v, next_id %d", parsed.Split(), itemIDs(parsed), parsed.NextID)
+		}
+	})
+
+	t.Run("a dependency on an item the other side deleted is a problem", func(t *testing.T) {
+		ours := map[string]string{
+			".slicer/index.json":     index(5, "S01", "S02", "S04"),
+			".slicer/items/S04.json": row("S04", "d"),
+			".slicer/items/S01.json": `{"id":"S01","title":"a","status":"open","depends_on":["S02"]}` + "\n",
+		}
+		theirs := map[string]string{
+			".slicer/index.json":     index(3, "S01"),
+			".slicer/items/S02.json": "",
+		}
+		b, o, th := splitBranches(t, project, ours, theirs)
+		b, o, th = three(t, b, o, th)
+		res, err := Index(b, o, th)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := []string{"S01 depends on unknown id S02"}; !slices.Equal(res.Problems, want) {
+			t.Errorf("problems = %q; want %q", res.Problems, want)
+		}
+		if text := read(t, o); !strings.Contains(text, "<<<<<<< ours") {
+			t.Errorf("ours has no conflict markers:\n%s", text)
+		}
+	})
+
+	t.Run("both sides retitle an item and add one: the header is clean and the row keeps its markers", func(t *testing.T) {
+		ours := map[string]string{
+			".slicer/index.json":     index(5, "S01", "S02", "S04"),
+			".slicer/items/S04.json": row("S04", "d"),
+			".slicer/items/S01.json": row("S01", "a2"),
+		}
+		theirs := map[string]string{
+			".slicer/index.json":     index(4, "S01", "S02", "S03"),
+			".slicer/items/S03.json": row("S03", "c"),
+			".slicer/items/S01.json": row("S01", "a3"),
+		}
+		b, o, th := splitBranches(t, project, ours, theirs)
+		b, o, th = three(t, b, o, th)
+		res, err := Index(b, o, th)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := []string{"items/S01/title"}; !slices.Equal(res.Conflicts, want) {
+			t.Errorf("conflicts = %q; want %q", res.Conflicts, want)
+		}
+		text := read(t, o)
+		if strings.Contains(text, "<<<<<<<") {
+			t.Fatalf("the header has conflict markers; only the row should:\n%s", text)
+		}
+		parsed := parseIndex(t, text)
+		if !parsed.Split() || !slices.Equal(itemIDs(parsed), []string{"S01", "S02", "S04", "S03"}) || parsed.NextID != 5 {
+			t.Errorf("merged index: split %v, items %v, next_id %d", parsed.Split(), itemIDs(parsed), parsed.NextID)
+		}
+	})
+
+	t.Run("a row conflict that also leaves a dependency on a deleted item keeps the header whole", func(t *testing.T) {
+		ours := map[string]string{
+			".slicer/index.json":     index(5, "S01", "S02", "S04"),
+			".slicer/items/S04.json": row("S04", "d"),
+			".slicer/items/S01.json": `{"id":"S01","title":"a2","status":"open","depends_on":["S02"]}` + "\n",
+		}
+		theirs := map[string]string{
+			".slicer/index.json":     index(3, "S01"),
+			".slicer/items/S02.json": "",
+			".slicer/items/S01.json": row("S01", "a3"),
+		}
+		b, o, th := splitBranches(t, project, ours, theirs)
+		b, o, th = three(t, b, o, th)
+		if _, err := Index(b, o, th); err != nil {
+			t.Fatal(err)
+		}
+		if text := read(t, o); !strings.Contains(text, "<<<<<<< ours") {
+			t.Errorf("the header is clean, but the merge leaves S01 on a deleted item:\n%s", text)
+		}
+	})
+
+	t.Run("a cycle that only the two sides' edits make together keeps the header whole", func(t *testing.T) {
+		ours := map[string]string{
+			".slicer/index.json":     index(4, "S01", "S02", "S03"),
+			".slicer/items/S03.json": row("S03", "c"),
+			".slicer/items/S01.json": `{"id":"S01","title":"a","status":"open","depends_on":["S02"]}` + "\n",
+		}
+		theirs := map[string]string{
+			".slicer/index.json":     index(5, "S01", "S02", "S04"),
+			".slicer/items/S04.json": row("S04", "d"),
+			".slicer/items/S02.json": `{"id":"S02","title":"b","status":"open","depends_on":["S01"]}` + "\n",
+		}
+		b, o, th := splitBranches(t, project, ours, theirs)
+		b, o, th = three(t, b, o, th)
+		res, err := Index(b, o, th)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(res.Problems) == 0 {
+			t.Errorf("problems = none; want the dependency cycle")
+		}
+		if text := read(t, o); !strings.Contains(text, "<<<<<<< ours") {
+			t.Errorf("the header is clean, but the merge leaves a dependency cycle:\n%s", text)
+		}
+	})
+
+	t.Run("an item both sides added differently is one conflict", func(t *testing.T) {
+		b, o, th := three(t, "", row("S01", "b"), row("S01", "c"))
+		conflicts, err := Item(b, o, th)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := []string{"items/S01"}; !slices.Equal(conflicts, want) {
+			t.Errorf("conflicts = %q; want %q", conflicts, want)
+		}
+	})
+
+	t.Run("two edits to one item merge by the rules for a row", func(t *testing.T) {
+		note := func(id, text, at string) string {
+			return `{"id":"` + id + `","kind":"note","text":"` + text + `","created_at":"` + at + `"}`
+		}
+		base := `{"id":"S01","title":"a","status":"open","note_records":[` + note("n1", "one", "2026-01-01T00:00:00Z") + `]}`
+		ours := `{"id":"S01","title":"b","status":"open","note_records":[` + note("n1", "one", "2026-01-01T00:00:00Z") + `,` + note("n2", "two", "2026-01-02T00:00:00Z") + `]}`
+		theirs := `{"id":"S01","title":"a","status":"done","note_records":[` + note("n1", "one", "2026-01-01T00:00:00Z") + `,` + note("n3", "three", "2026-01-03T00:00:00Z") + `]}`
+		b, o, th := three(t, base, ours, theirs)
+		conflicts, err := Item(b, o, th)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(conflicts) != 0 {
+			t.Fatalf("conflicts = %q; want none", conflicts)
+		}
+		v, err := jsonio.Decode([]byte(read(t, o)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		item, err := model.ItemFromDict(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if item.Title != "b" || item.Status != "done" || len(item.NoteRecords) != 3 {
+			t.Errorf("merged row = %s; want title b, status done, three notes", read(t, o))
+		}
+	})
+}
+
+// parseIndex decodes an index.json text.
+func parseIndex(t *testing.T, text string) *model.Index {
+	t.Helper()
+	v, err := jsonio.Decode([]byte(text))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := model.IndexFromDict(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return parsed
+}
+
+// itemIDs lists the ids of a split index in order.
+func itemIDs(ix *model.Index) []string {
+	var out []string
+	for _, it := range ix.Items {
+		out = append(out, it.ID)
+	}
+	return out
 }

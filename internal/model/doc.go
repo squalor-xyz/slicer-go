@@ -4,7 +4,8 @@
 //
 // Each type's ToDict emits members in the order of the Python to_dict, so
 // jsonio.Encode of a decoded file reproduces its bytes. Item has two forms:
-// PersistedDict is what index.json stores; ToDict is the public form, which
+// PersistedDict is what an item stores: its own file in a split index, its
+// array entry in an inline one. ToDict is the public form, which
 // adds derived notes strings, note trust, release_target and an explicit
 // null wave.
 //

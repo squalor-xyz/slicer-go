@@ -31,7 +31,9 @@ func Migrate(root string, cfg *config.Config, index *model.Index, specs []model.
 	if err := write(filepath.Join(base, store.ConfigName), cfg.ToDict()); err != nil {
 		return 0, err
 	}
-	if err := write(filepath.Join(base, store.IndexName), index.ToDict()); err != nil {
+	n, err := store.WriteIndex(root, index)
+	written += n
+	if err != nil {
 		return 0, err
 	}
 	for _, name := range render.TemplateNames {

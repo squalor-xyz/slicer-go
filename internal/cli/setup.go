@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
@@ -24,6 +25,7 @@ func init() {
 	handlers["setup-git"] = Handler{Run: runSetupGit}
 	handlers["merge-index"] = Handler{Run: runMergeIndex}
 	handlers["merge-slice"] = Handler{Run: runMergeSlice}
+	handlers["merge-item"] = Handler{Run: runMergeItem}
 	handlers["merge-relay-roles"] = Handler{Run: runMergeRelayRoles}
 }
 
@@ -116,6 +118,21 @@ func driverFiles(a *Args) (base, ours, theirs string) {
 	return a.String("base"), a.String("ours"), a.String("theirs")
 }
 
+// indexDir is the directory merge-index finds its project from. Git runs the
+// driver at the top of the checkout and passes the index's path as %P, so the
+// project is two directories up from that path: "sub/.slicer/index.json" names
+// "sub". --root wins; with neither, the working directory is used.
+func indexDir(a *Args) string {
+	if root := a.String("root"); root != "" {
+		return root
+	}
+	path := a.String("path")
+	if path == "" {
+		return ""
+	}
+	return filepath.Dir(filepath.Dir(filepath.FromSlash(path)))
+}
+
 // driverStatus ends a merge driver that failed. An input that is not UTF-8
 // exits 1, which git reads as a conflict, as Python's uncaught decode error
 // does; every other failure keeps its own status.
@@ -131,7 +148,8 @@ func driverStatus(ctx *Context, err error) (int, error) {
 // runMergeIndex exits 1 when it left anything for a person to settle, after
 // one line on stderr for each reason.
 func runMergeIndex(ctx *Context) (int, error) {
-	res, err := merge.Index(driverFiles(ctx.Args))
+	base, ours, theirs := driverFiles(ctx.Args)
+	res, err := merge.IndexIn(indexDir(ctx.Args), base, ours, theirs)
 	if err != nil {
 		return driverStatus(ctx, err)
 	}
@@ -154,6 +172,22 @@ func runMergeIndex(ctx *Context) (int, error) {
 
 func runMergeSlice(ctx *Context) (int, error) {
 	return driverStatus(ctx, merge.Slice(driverFiles(ctx.Args)))
+}
+
+// runMergeItem exits 1 when a field of the row both sides changed differently
+// is left as conflict markers, after one line on stderr for each field.
+func runMergeItem(ctx *Context) (int, error) {
+	conflicts, err := merge.Item(driverFiles(ctx.Args))
+	if err != nil {
+		return driverStatus(ctx, err)
+	}
+	for _, path := range conflicts {
+		fmt.Fprintf(ctx.Stderr, "slicer merge-item: conflict at %s\n", path)
+	}
+	if len(conflicts) > 0 {
+		return serr.CheckFailed, nil
+	}
+	return serr.OK, nil
 }
 
 // runMergeRelayRoles says on stderr which of theirs' rows and rules it gave a
@@ -236,11 +270,13 @@ func renderDriverCommands() []string {
 		`git config merge.slicer-generated.name "keep the current branch's generated files"`,
 		`git config merge.slicer-generated.driver true`,
 		`git config merge.slicer-index.name "keep the larger next_id when merging the index"`,
-		`git config merge.slicer-index.driver "slicer merge-index %O %A %B"`,
+		`git config merge.slicer-index.driver "slicer merge-index %O %A %B %P"`,
 		`git config merge.slicer-relay-roles.name "keep both sides' relay roles rows and rules with fresh ids"`,
 		`git config merge.slicer-relay-roles.driver "slicer merge-relay-roles %O %A %B"`,
 		`git config merge.slicer-slice.name "merge slice sections by heading and notes by text"`,
 		`git config merge.slicer-slice.driver "slicer merge-slice %O %A %B"`,
+		`git config merge.slicer-items.name "merge item rows by field and note id"`,
+		`git config merge.slicer-items.driver "slicer merge-item %O %A %B"`,
 	}
 }
 
@@ -251,9 +287,9 @@ func renderDriverSetup() string {
 	for i, c := range commands {
 		commands[i] = "  " + c
 	}
-	return "render/, index.json, relay-roles.json and the slice files are pointed at merge " +
+	return "render/, index.json, relay-roles.json, the slice files and the item files are pointed at merge " +
 		"drivers so parallel branches don't leave conflict markers in render/, on the next_id " +
 		"counter, on relay-roles ids that both branches issued, or between edits to " +
-		"different sections of one slice.\n" +
+		"different sections of one slice or to one item.\n" +
 		"Enable them once in this clone:\n" + strings.Join(commands, "\n")
 }

@@ -9,7 +9,8 @@
 // first: the writes are staged, the render is planned from the mutated state
 // and written atomically, and only then is the stage committed, so a failing
 // mutation, render plan or render write leaves index.json, the slice files,
-// log.jsonl and render/ byte for byte as they were.
+// log.jsonl and render/ byte for byte as they were. The item files are part of
+// index.json's state and are staged with it.
 //
 // Record appends a history line (model.LogEntry: when, item, action, from,
 // to, note, then by only when set) stamped by Timestamp, UTC to the second
@@ -160,7 +161,10 @@
 // It appends one "renumber" line per renumbered item and leaves old history
 // alone.
 //
-// Init writes the files Python `slicer init` writes, byte for byte:
+// Init writes the files Python `slicer init` writes, byte for byte except for
+// index.json's schema version (12 since S126), the items/*.json block of
+// .gitattributes (S126), and the index driver's command line in its comment,
+// which passes %P (S126):
 // config.json, index.json, the default templates, .gitattributes and the
 // .gitignore lines (added with store.AddGitignoreLines), plus the empty
 // slices/done/ folder. It runs every check

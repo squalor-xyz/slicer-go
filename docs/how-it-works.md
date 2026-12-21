@@ -9,7 +9,8 @@ enough to finish in one go.
 | Path | Content |
 | --- | --- |
 | `config.json` | The [configuration](configuration.md). |
-| `index.json` | The items, catalog, prose and queue order. |
+| `index.json` | The catalog, prose, queue order and the id of each item, in order. |
+| `items/ID.json` | One item's row, with its notes. |
 | `slices/` | One JSON file per slice; done and retired ones in subfolders. |
 | `log.jsonl` | The history, one line per change. |
 | `relay-roles.json` | The [role matrix](agents.md#role-matrix), if any. |
@@ -136,7 +137,7 @@ findings are:
   title is in the boundary and a note that is not retracted names its id, alone
   or in a range such as `S2-S4`), a slice file git does not track while its item
   is marked as having a slice (`git add` it in the same commit as
-  `.slicer/index.json`), a quoted list in a live slice whose last element
+  `.slicer/items/ID.json`), a quoted list in a live slice whose last element
   differs from the line an anchored path on the same line cites, a Go list named
   in Implement whose literal copy sits in a same-package test file that Files
   does not name, or an id that collides with another worktree's.
@@ -155,12 +156,40 @@ that register slicer's merge drivers in a clone; run them once per clone.
 
 | File | Merge |
 | --- | --- |
-| `index.json` | By item, record and note id; the larger id counter wins. |
+| `index.json` | By item, record and note id; the larger id counter wins. In the split layout (schema 12) the rows are read from the item files of the merge base, `HEAD`, and the commit that git names for the merge: the `GITHEAD_` commit git gives the driver, or `MERGE_HEAD` when git gives none. `git merge` is tested end to end. Other operations (rebase, cherry-pick, stash) are not tested, and where git names no commit the split index is a conflict. The cross-item rules (dependencies, parents, citations, unique ids and filing keys) are checked here, but only when git calls this driver, which is when both sides changed `index.json`. A dependency that one side added and the other side's deletion removed can merge clean when only the other side changed `index.json`; `slicer verify` reports it afterwards. |
+| `items/ID.json` | By field and note id, with the same rules as a row of the inline index (the `slicer-items` driver that `setup-git` prints). Edits to different fields merge; two edits to one field conflict. |
 | slice files | By section heading and note text. |
 | `relay-roles.json` | By row and rule id; an id both sides issued is reissued. |
 | `render/` | Keeps one side. Render again afterwards. |
 
-When both sides changed the same value, the merge stops with a conflict.
+When both sides changed the same value, the merge stops with a conflict. In the split layout a conflict inside one item leaves the `index.json` header written clean and marks only that item's file. The driver still exits non-zero and names the conflict, so git keeps `index.json` in conflict until it is staged again after the item is resolved. A cross-item problem that the merge creates, such as a dependency cycle made by one edit on each side, is not a row conflict: the driver keeps the whole `index.json` with conflict markers and names the problem.
+
+## Layout and migration
+
+Schema 12 keeps each item in its own file: `index.json` lists the item ids in
+order, and `items/ID.json` holds the row. A save rewrites only the files whose
+content changed, so an edit to one item leaves the others' bytes and times as
+they were.
+
+An existing schema 11 index is read as it is. Its first save writes the split
+layout and replaces the inline items in the same save; no separate command runs
+the conversion. Users of Python slicer 1.24.0 cannot share the repository after
+that save (decision adj 8).
+
+The split layout keeps one file per id. An index that lists an id twice cannot
+be saved, and an id that is not a usable file name stops a save: the save is
+refused, no index is written and no slice file moves. `verify` still reports
+both. A save deletes only the item files that the index it replaces listed. A
+file that no index names, which a merge can leave, stays until someone removes
+it, and `verify` reports it as `item file has no index row`.
+
+A merge across the migration conflicts. When one side's `index.json` is still inline and the other's is split, the driver keeps both index texts whole behind one conflict. So does a merge whose common ancestor is still inline, as when two branches each migrated from it. Merge the open branches before the first save in the split layout.
+
+A project made before the item driver existed needs `slicer setup-git
+--attributes` once, which adds the `items/*.json` line to
+`.slicer/.gitattributes`, and the `setup-git` commands in each clone, which
+define `slicer-items`. Without the driver an item's two edits merge by git's
+text merge.
 
 ## Platform notes
 

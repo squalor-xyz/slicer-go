@@ -134,7 +134,7 @@ func TestHandoff_MissingReportNote_Refused(t *testing.T) {
 	ix := readIndex(t, root)
 	ix.Items[0].NoteRecords = append(ix.Items[0].NoteRecords, model.NoteRecord{ID: "n3", Kind: "report",
 		Text: "**2026-01-03** — all green", CreatedAt: "2026-01-03T00:00:00Z", Attempt: intp(2)})
-	if err := jsonio.WriteJSON(filepath.Join(dir, store.IndexName), ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(root, ix); err != nil {
 		t.Fatal(err)
 	}
 	if code, out, errOut := run(t, "handoff", "S01", "--owner", "kim", "--root", root); code != 0 ||

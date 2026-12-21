@@ -5,7 +5,8 @@
 // Discover walks up from a start directory (the working directory when
 // empty; the --root value when given) to the nearest directory holding
 // .slicer/config.json. Load discovers the project, reads its config and
-// index (index.json through jsonio.Read; a corrupt index holding merge
+// index (index.json through jsonio.Read, then each item file of a split index;
+// a corrupt index holding merge
 // conflict markers gets IndexConflictHint), refuses an empty id_prefix or an
 // id_width below one with code config, and lets the config's id scheme win
 // while the index has no items. A JSON file of the wrong shape is corrupt

@@ -504,9 +504,9 @@ func CheckLineCounts(st *store.State, itemIDs []string) ([]string, error) {
 }
 
 // untrackedSliceWarnings returns one line per item marked as having a slice
-// whose slice file git does not track, in item order. A commit that takes
-// index.json without that file gives a branch that merges it the mark without
-// the slice.
+// whose slice file git does not track, in item order. A commit that takes the
+// item's file without that slice file gives a branch that merges it the mark
+// without the slice.
 func untrackedSliceWarnings(st *store.State) []string {
 	untracked := vcs.UntrackedUnder(st.Root, store.DirName+"/"+store.SlicesDirName)
 	if len(untracked) == 0 {
@@ -524,7 +524,7 @@ func untrackedSliceWarnings(st *store.State) []string {
 		path := filepath.ToSlash(rel)
 		if slices.Contains(untracked, path) {
 			warnings = append(warnings, it.ID+": slice file "+path+" is untracked by git while the item is marked as "+
-				"having a slice; git add it in the same commit as "+store.DirName+"/"+store.IndexName+
+				"having a slice; git add it in the same commit as "+store.DirName+"/"+store.ItemsDirName+"/"+it.ID+".json"+
 				", or a branch that merges this commit gets the item without its slice")
 		}
 	}

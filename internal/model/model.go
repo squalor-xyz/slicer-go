@@ -8,7 +8,18 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 )
 
-const SchemaVersion = 11
+// SchemaVersion is the index schema this build writes. From splitLayout on, the
+// index names its items by id, in order, and each item is stored in its own
+// file under items/; before it the items are inline.
+const SchemaVersion = 12
+
+// splitLayout is the first schema whose index holds item ids, not item rows.
+const splitLayout = 12
+
+// inlineLayout is the schema of an index whose items are inline. An index with
+// no version predates the split layout, which is always written with one, so
+// it is read as this schema.
+const inlineLayout = 11
 
 type Section struct{ Heading, Body string }
 type Slice struct {
@@ -260,6 +271,14 @@ func (c *Catalog) ToDict() jsonio.Object {
 func (p *PassInfo) ToDict() jsonio.Object {
 	return jsonio.Object{member("key", str(p.Key)), member("heading", str(p.Heading)), member("intro", str(p.Intro)), member("outro", str(p.Outro))}
 }
+
+// Split reports whether the index is in the split layout: its items are named
+// by id here, and their rows are in items/ID.json.
+func (i *Index) Split() bool { return i.Version >= splitLayout }
+
+// ToDict is the index.json object: the header, and the items as ids when the
+// index is split, or as rows when it is not. It never holds an item's row
+// unless the index is inline.
 func (i *Index) ToDict() jsonio.Object {
 	passes := jsonio.Array{}
 	for _, p := range i.Passes {
@@ -267,7 +286,11 @@ func (i *Index) ToDict() jsonio.Object {
 	}
 	items := jsonio.Array{}
 	for _, it := range i.Items {
-		items = append(items, it.PersistedDict())
+		if i.Split() {
+			items = append(items, str(it.ID))
+		} else {
+			items = append(items, it.PersistedDict())
+		}
 	}
 	return jsonio.Object{member("version", jsonio.Int(i.Version)), member("id_prefix", str(i.IDPrefix)), member("id_width", jsonio.Int(i.IDWidth)), member("next_id", jsonio.Int(i.NextID)), member("preamble", str(i.Preamble)), member("passes", passes), member("items", items), member("epilogue", str(i.Epilogue)), member("goals", str(i.Goals)), member("non_goals", str(i.NonGoals)), member("catalog", i.Catalog.ToDict())}
 }

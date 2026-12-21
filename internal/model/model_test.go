@@ -118,7 +118,7 @@ func TestIndex_OlderSchema_LiftsWithoutWrite(t *testing.T) {
 }
 
 func TestIndex_NewerSchema_SchemaTooNew(t *testing.T) {
-	_, e := IndexFromDict(value(t, `{"version":12,"items":false}`))
+	_, e := IndexFromDict(value(t, `{"version":13,"items":false}`))
 	errorCode(t, e, "schema_too_new")
 }
 

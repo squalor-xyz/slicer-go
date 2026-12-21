@@ -289,7 +289,7 @@ func PassInfoFromDict(v jsonio.Value) (*PassInfo, error) {
 }
 func IndexFromDict(v jsonio.Value) (*Index, error) {
 	r := read(v)
-	version := r.integer("version", SchemaVersion, false)
+	version := r.integer("version", inlineLayout, false)
 	if *r.err != nil {
 		return nil, *r.err
 	}
@@ -305,6 +305,17 @@ func IndexFromDict(v jsonio.Value) (*Index, error) {
 		i.Passes = append(i.Passes, *p)
 	}
 	for _, v := range r.array("items") {
+		if i.Split() {
+			// A split index names its item; the row is in the item's own file,
+			// which the store reads (store.LoadItems).
+			id, ok := v.(jsonio.String)
+			if !ok {
+				r.fail("items must contain ids")
+				break
+			}
+			i.Items = append(i.Items, Item{ID: string(id)})
+			continue
+		}
 		item, e := ItemFromDict(v)
 		if e != nil {
 			r.fail(e.Error())

@@ -7032,7 +7032,7 @@
       "id": "S126",
       "title": "Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat)",
       "short_title": "Split .slicer/index.json (3.3M in ork, rewritten by 759 of the last 1003 commits) so one edit does not rewrite the whole index; hold until the Python passthrough wrapper ships (byte-compat)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -7042,6 +7042,34 @@
           "text": "**2026-12-20** — Jon decided adj 8 a, adj 9 a on 2026-12-19 (interactive question); hold cleared.",
           "created_at": "2026-12-20T04:30:31Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "cf2ff2e6-b78c-4c5d-96bd-dd4333eabc9f",
+          "kind": "",
+          "text": "**2026-12-21** — Review FAIL: Diff under review: the worktree against merge base `98b0f68f73d2937228aea62fec98fc6a2f249ba66a825b2ce8b3305a55640c9e`, plus the untracked `internal/merge/item.go`. ## Criteria - **Earlier blockers resolved: NO.** One round 1 finding, a refused merge with no conflict markers, is back for cross-item problems (first `[fix]`). The others are resolved: - **Driver finds theirs during a real merge:** `theirsCommit` (`internal/merge/index.go:541`) reads `GITHEAD_`. `TestMergeIndexDriver_RealMerge` passes in my run. - **Shell injection and spaces through `%P`:** `renderDriverCommands` prints a bare `%P...",
+          "created_at": "2026-12-21T04:11:39Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "230daa7c-27dd-4744-bf10-ac4fbacd0bd6",
+          "kind": "",
+          "text": "**2026-12-21** — Fixed the cross-item clean-header case (merge writes the whole index with markers when the driver reports a problem), with a red-then-green cycle subtest; corrected the conflict contract in ARCHITECTURE.md, docs/how-it-works.md and the IndexResult comment; full suite 1157 passed, 0 failed; vet and gofmt clean; slicer check passes with warnings.",
+          "created_at": "2026-12-21T04:41:58Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -7068,7 +7096,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -50,7 +50,7 @@ func writeProject(t *testing.T, root string, items ...model.Item) {
 	}
 	ix := &model.Index{Version: model.SchemaVersion, IDPrefix: "S", IDWidth: 2, NextID: 10,
 		Items: items, Catalog: model.Catalog{NextID: 1, IDPrefix: "C", IDWidth: 2}}
-	if err := jsonio.WriteJSON(filepath.Join(dir, store.IndexName), ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(root, ix); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -167,19 +167,6 @@ func TestList_SiblingWork(t *testing.T) {
 		`"status":"open"},{"id":"S09","title":"Nine only in b","worktree":"wt-b","status":"open"}]}`+"\n", "",
 		"list", "--root", root, "--json", "--envelope", "--lean")
 	expectRun(t, 0, rows+"\n", "", "list", "--root", root, "--json", "--lean")
-
-	// With a duplicate local id the last copy decides, as in Python's
-	// sibling_work: S02's later copy is done, so wt-b's review row of S02 no
-	// longer counts.
-	writeProject(t, root,
-		model.Item{ID: "S01", Title: "One", Status: "open", Importance: 2, Urgency: 2},
-		model.Item{ID: "S02", Title: "Two", Status: "open", Importance: 2, Urgency: 2},
-		model.Item{ID: "S02", Title: "Two again", Status: "done", Importance: 2, Urgency: 2},
-		model.Item{ID: "S03", Title: "Three", Status: "done", Importance: 2, Urgency: 2})
-	expectRun(t, 0, "  #  ID    STATUS  CLAIM     SIZE EFFORT SCORE QUADRANT  TITLE\n"+
-		"  1  S01   —       wt:wt-a+1      -      22    -         One\n"+
-		"  2  S02   —       -              -      22    -         Two\n"+
-		"2 items hidden (done or retired); use --all to show them\n"+only, "", "list", "--root", root)
 }
 
 // A row that waits on an unmet dependency (or an open sliver) carries `!`

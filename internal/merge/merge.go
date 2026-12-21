@@ -1,12 +1,16 @@
 // Package merge is the Go port of Python mergeindex.py, mergeslice.py and
 // mergeroles.py: the Git merge drivers for the branch-local state files
-// index.json, slices/*.json and relay-roles.json. A driver takes the base,
-// ours and theirs versions Git hands it and writes its result into ours. The
-// drivers give the same merges as Python's, so a repository may be merged by
-// either.
+// index.json, items/*.json, slices/*.json and relay-roles.json. A driver takes
+// the base, ours and theirs versions Git hands it and writes its result into
+// ours. For the inline layout (schema 11 and older) the drivers give the same
+// merges as Python's, so a repository may be merged by either. The split
+// layout (schema 12) is merged only by these drivers: the index driver reads
+// the item files of the commits the merge names, and the item driver merges
+// one file per item.
 //
-// A driver reads no configuration and takes no project lock: Git runs it on
-// temporary files while a merge is in progress.
+// A driver takes no project lock: Git runs it on temporary files while a merge
+// is in progress. Only the split-layout index merge reads the project, to find
+// its item files.
 package merge
 
 import (

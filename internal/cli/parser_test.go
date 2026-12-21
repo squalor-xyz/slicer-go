@@ -359,8 +359,8 @@ func TestSurface_CommandsAndFlags(t *testing.T) {
 			t.Errorf("Surface() lacks %q", path)
 		}
 	}
-	// __top__, 63 top-level names (tui's alias ui included) and 51 nested.
-	if got := len(s); got != 115 {
-		t.Errorf("len(Surface()) = %d; want 115 command paths", got)
+	// __top__, 64 top-level names (tui's alias ui included) and 51 nested.
+	if got := len(s); got != 116 {
+		t.Errorf("len(Surface()) = %d; want 116 command paths", got)
 	}
 }

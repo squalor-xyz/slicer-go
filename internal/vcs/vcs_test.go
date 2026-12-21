@@ -205,6 +205,7 @@ func TestVcs_Commit_Refused(t *testing.T) {
 		{"config", "--get", "merge.slicer-index.driver"},
 		{"config", "--get", "merge.slicer-relay-roles.driver"},
 		{"config", "--get", "merge.slicer-slice.driver"},
+		{"config", "--get", "merge.slicer-items.driver"},
 		{"merge-file", "-p", "a", "b", "c"},
 		{"show", head + ":./a.txt"},
 		{"merge-base", head, head},
@@ -886,6 +887,7 @@ func TestVcs_DriverConfigured(t *testing.T) {
 		{"slicer-index", IndexDriverConfigured},
 		{"slicer-relay-roles", RelayRolesDriverConfigured},
 		{"slicer-slice", SliceDriverConfigured},
+		{"slicer-items", ItemDriverConfigured},
 	}
 	for _, c := range checks {
 		if c.fn(repo) {

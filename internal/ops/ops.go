@@ -207,6 +207,9 @@ func Init(root string, opts InitOptions) (*InitResult, error) {
 		if existing, err = model.IndexFromDict(v); err != nil {
 			return nil, err
 		}
+		if err := store.LoadItems(root, existing); err != nil {
+			return nil, err
+		}
 		cfg.IDPrefix, cfg.IDWidth = existing.IDPrefix, existing.IDWidth
 	}
 	if opts.IDPrefix != nil {
@@ -252,6 +255,7 @@ func Init(root string, opts InitOptions) (*InitResult, error) {
 		if index, err = model.IndexFromDict(jsonio.Object{}); err != nil {
 			return nil, err
 		}
+		index.Version = model.SchemaVersion
 	}
 	if existing == nil || opts.StartID != nil || cfg.IDPrefix != existing.IDPrefix || cfg.IDWidth != existing.IDWidth {
 		// The version stays the one read, as Python's Index.to_dict writes it.
@@ -259,7 +263,7 @@ func Init(root string, opts InitOptions) (*InitResult, error) {
 		if existing == nil || opts.StartID != nil {
 			index.NextID = nextID
 		}
-		if err := jsonio.WriteJSON(filepath.Join(dir, store.IndexName), index.ToDict()); err != nil {
+		if _, err := store.WriteIndex(root, index); err != nil {
 			return nil, err
 		}
 	}

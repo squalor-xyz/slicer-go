@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -19,6 +20,7 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/migrator"
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/ops"
+	"github.com/squalor-xyz/slicer-go/internal/store"
 )
 
 const metaLine = "**Findings:** x · **Size: S** · **Tree:** a"
@@ -64,6 +66,71 @@ func mustBuild(t *testing.T, root string) (*model.Index, []model.Slice, *migrato
 		t.Fatal(err)
 	}
 	return index, slices, report
+}
+
+// TestMigrateToSplitLayout: a schema-11 index, its items inline, moves to the
+// split layout on its first save with no item lost, one file per item; a
+// second save changes no byte.
+func TestMigrateToSplitLayout(t *testing.T) {
+	cfg, err := jsonio.Encode(config.New().ToDict())
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := project(t, map[string]string{
+		".slicer/config.json": string(cfg),
+		".slicer/index.json": `{"version": 11, "id_prefix": "S", "id_width": 2, "next_id": 3, "items": [` +
+			`{"id": "S01", "title": "one", "status": "open", "has_slice": false}, ` +
+			`{"id": "S02", "title": "two", "status": "done", "has_slice": false}]}`,
+	})
+	st, err := store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inline := st.Index.Items
+	if err := st.SaveIndex(); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"S01", "S02"} {
+		if _, err := os.Stat(filepath.Join(root, ".slicer", "items", id+".json")); err != nil {
+			t.Fatalf("no file for %s after the first save: %v", id, err)
+		}
+	}
+	migrated, err := store.ReadIndex(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(migrated.Items, inline) {
+		t.Fatalf("items after the migration = %+v, want %+v", migrated.Items, inline)
+	}
+	first := readTree(t, filepath.Join(root, ".slicer"))
+	st, err = store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SaveIndex(); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(readTree(t, filepath.Join(root, ".slicer")), first) {
+		t.Fatal("a second save changed bytes under .slicer/")
+	}
+}
+
+// readTree maps every file under dir to its text.
+func readTree(t *testing.T, dir string) map[string]string {
+	t.Helper()
+	out := map[string]string{}
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		out[path] = string(data)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
 }
 
 func wantRefusal(t *testing.T, err error, message string) {

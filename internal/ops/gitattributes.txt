@@ -19,7 +19,7 @@ render/RELAY-ROLES.md merge=slicer-generated
 # fields by name: independent edits merge, next_id takes the larger value so ids are
 # never reused, and only a true disagreement stays a conflict. Also defined once per clone:
 #   git config merge.slicer-index.name "keep the larger next_id when merging the index"
-#   git config merge.slicer-index.driver "slicer merge-index %O %A %B"
+#   git config merge.slicer-index.driver "slicer merge-index %O %A %B %P"
 index.json merge=slicer-index
 
 # relay-roles.json is merged by the slicer-relay-roles driver, which matches rows and
@@ -40,3 +40,10 @@ relay-roles.json merge=slicer-relay-roles
 #   git config merge.slicer-slice.driver "slicer merge-slice %O %A %B"
 slices/*.json merge=slicer-slice
 slices/*/*.json merge=slicer-slice
+
+# A row of items/ is merged by the slicer-items driver, which applies the index's rules to
+# one row: fields by name, notes by id, readiness whole. The index driver reads the same
+# rows to check them against each other. Also defined once per clone:
+#   git config merge.slicer-items.name "merge item rows by field and note id"
+#   git config merge.slicer-items.driver "slicer merge-item %O %A %B"
+items/*.json merge=slicer-items

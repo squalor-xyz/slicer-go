@@ -229,7 +229,7 @@ func GuardDecision(payload jsonio.Object, root string) string {
 		return GuardReason()
 	}
 	if tool == "Grep" {
-		if len(parts) == 1 || parts[1] == "slices" {
+		if len(parts) == 1 || parts[1] == "slices" || parts[1] == "items" {
 			return GuardReason()
 		}
 		if glob, ok := lookup(inputs, "glob").(jsonio.String); ok && globCouldMatchJSON(pytext.Casefold(string(glob))) {

@@ -1,11 +1,13 @@
 package store
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/squalor-xyz/slicer-go/internal/config"
@@ -21,6 +23,7 @@ const (
 	DirName          = ".slicer"
 	ConfigName       = "config.json"
 	IndexName        = "index.json"
+	ItemsDirName     = "items"
 	LogName          = "log.jsonl"
 	LockName         = "lock"
 	SlicesDirName    = "slices"
@@ -217,13 +220,227 @@ func readStateJSON(path, hint string) (jsonio.Value, error) {
 }
 
 // ReadIndex reads only root's index, without discovering or loading slices.
+// A split index's items are read from their files too.
 func ReadIndex(root string) (*model.Index, error) {
 	path := filepath.Join(root, DirName, IndexName)
 	v, err := readStateJSON(path, IndexConflictHint)
 	if err != nil {
 		return nil, err
 	}
-	return usable(path, func() (*model.Index, error) { return model.IndexFromDict(v) })
+	index, err := usable(path, func() (*model.Index, error) { return model.IndexFromDict(v) })
+	if err != nil {
+		return nil, err
+	}
+	if err := LoadItems(root, index); err != nil {
+		return nil, err
+	}
+	return index, nil
+}
+
+// LoadItems replaces each item of a split index, which names only its id, with
+// the row in that item's file. An id that cannot be a file name has no file, so
+// its item stays a bare id for verify to name; a save refuses it.
+func LoadItems(root string, index *model.Index) error {
+	if !index.Split() {
+		return nil
+	}
+	for n := range index.Items {
+		id := index.Items[n].ID
+		if !ids.IsValid(id) {
+			continue
+		}
+		item, err := readItem(root, id)
+		if err != nil {
+			return err
+		}
+		index.Items[n] = *item
+	}
+	return nil
+}
+
+// readItem reads the row of id from its file, which must hold that item.
+func readItem(root, id string) (*model.Item, error) {
+	path, err := ItemPath(root, id)
+	if err != nil {
+		return nil, err
+	}
+	if !isFile(path) {
+		return nil, stateError("corrupt", "%s: item file is missing; the index lists %s", path, id)
+	}
+	v, err := readStateJSON(path, IndexConflictHint)
+	if err != nil {
+		return nil, err
+	}
+	item, err := usable(path, func() (*model.Item, error) { return model.ItemFromDict(v) })
+	if err != nil {
+		return nil, err
+	}
+	if item.ID != id {
+		return nil, stateError("corrupt", "%s: holds item %s, not %s", path, item.ID, id)
+	}
+	return item, nil
+}
+
+// ItemPath is the file of id's row under root. An id that cannot be a single
+// path component is bad_id.
+func ItemPath(root, id string) (string, error) {
+	if err := ids.RequireValid(id); err != nil {
+		return "", err
+	}
+	return filepath.Join(root, DirName, ItemsDirName, id+".json"), nil
+}
+
+// CheckIndexIDs refuses an index whose ids are not one file each: a second copy
+// of an id would overwrite the first one's file, and an id that is no file name
+// has none. A save stamps the split schema, so every index save, and every move
+// a mutation makes before its index save, asks first. A refusal writes no index
+// and moves no slice file; an unstaged slice body written before the save is not
+// covered by this check.
+func CheckIndexIDs(root string, index *model.Index) error {
+	listed := map[string]bool{}
+	for _, it := range index.Items {
+		if _, err := ItemPath(root, it.ID); err != nil {
+			return err
+		}
+		if listed[it.ID] {
+			return stateError("state", "%s: item %s is listed twice; each id needs one item file", filepath.Join(root, DirName, IndexName), it.ID)
+		}
+		listed[it.ID] = true
+	}
+	return nil
+}
+
+// WriteIndex saves index under root in its layout and returns how many files
+// it wrote. A split index writes each item's row to its own file, and the
+// header with the ids in order; a file whose bytes would not change is left
+// alone, so one edit rewrites only what it touched. Item files of ids the index
+// no longer names are removed. An inline index is written whole.
+func WriteIndex(root string, index *model.Index) (int, error) {
+	path := filepath.Join(root, DirName, IndexName)
+	if !index.Split() {
+		if err := jsonio.WriteJSON(path, index.ToDict()); err != nil {
+			return 0, err
+		}
+		return 1, nil
+	}
+	if err := CheckIndexIDs(root, index); err != nil {
+		return 0, err
+	}
+	listed := map[string]bool{}
+	for _, it := range index.Items {
+		listed[it.ID] = true
+	}
+	previous := listedBefore(root)
+	written := 0
+	for n := range index.Items {
+		it := &index.Items[n]
+		file, err := ItemPath(root, it.ID)
+		if err != nil {
+			return written, err
+		}
+		data, err := jsonio.Encode(it.PersistedDict())
+		if err != nil {
+			return written, err
+		}
+		changed, err := writeIfChanged(file, data)
+		if err != nil {
+			return written, err
+		}
+		if changed {
+			written++
+		}
+	}
+	data, err := jsonio.Encode(index.ToDict())
+	if err != nil {
+		return written, err
+	}
+	changed, err := writeIfChanged(path, data)
+	if err != nil {
+		return written, err
+	}
+	if changed {
+		written++
+	}
+	return written, removeUnlistedItems(root, listed, previous)
+}
+
+// writeIfChanged writes data to path unless the file already holds exactly
+// those bytes. It reports whether it wrote.
+func writeIfChanged(path string, data []byte) (bool, error) {
+	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, data) {
+		return false, nil
+	}
+	return true, jsonio.WriteAtomic(path, data)
+}
+
+// ItemFileIDs returns the ids of the item files in the items folder, sorted. A
+// folder, or a file whose name is no id with .json, is not an item and is left out.
+func (s *State) ItemFileIDs() ([]string, error) {
+	entries, err := os.ReadDir(filepath.Join(s.Dir(), ItemsDirName))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var found []string
+	for _, e := range entries {
+		id, ok := strings.CutSuffix(e.Name(), ".json")
+		if !e.IsDir() && ok && ids.IsValid(id) {
+			found = append(found, id)
+		}
+	}
+	slices.Sort(found)
+	return found, nil
+}
+
+// listedBefore returns the ids the index header under root names now, before a
+// save replaces it. A header that is missing or unreadable names none, so a save
+// deletes nothing.
+func listedBefore(root string) map[string]bool {
+	ids := map[string]bool{}
+	v, err := readStateJSON(filepath.Join(root, DirName, IndexName), IndexConflictHint)
+	if err != nil {
+		return ids
+	}
+	index, err := model.IndexFromDict(v)
+	if err != nil {
+		return ids
+	}
+	for _, it := range index.Items {
+		ids[it.ID] = true
+	}
+	return ids
+}
+
+// removeUnlistedItems deletes the item files in root's items folder whose id the
+// previous header listed and the new one does not. A file of any other id, such
+// as one a merge added and no index has named yet, is kept for verify to report.
+// A name that differs from a listed id only in letter case is kept: on a
+// case-insensitive file system it is the same file as the listed item's.
+func removeUnlistedItems(root string, listed, previous map[string]bool) error {
+	folded := map[string]bool{}
+	for id := range listed {
+		folded[strings.ToLower(id)] = true
+	}
+	dir := filepath.Join(root, DirName, ItemsDirName)
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		id, ok := strings.CutSuffix(e.Name(), ".json")
+		if e.IsDir() || !ok || !previous[id] || !ids.IsValid(id) || folded[strings.ToLower(id)] {
+			continue
+		}
+		if err := os.Remove(filepath.Join(dir, e.Name())); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // stage holds the writes of a staged mutation until it commits: files maps
@@ -369,14 +586,16 @@ func (s *State) FindSliceFile(id string) string {
 }
 
 // SaveIndex stamps the index with the schema this build writes and saves
-// it, or marks it for the staged commit.
+// it, or marks it for the staged commit. Saving an inline index writes it in
+// the split layout: that is the migration.
 func (s *State) SaveIndex() error {
 	s.Index.Version = model.SchemaVersion
 	if s.stage != nil {
 		s.stage.index = true
 		return nil
 	}
-	return jsonio.WriteJSON(filepath.Join(s.Dir(), IndexName), s.Index.ToDict())
+	_, err := WriteIndex(s.Root, s.Index)
+	return err
 }
 
 // SaveSlice records sl and writes it at its SlicePath, or holds the write
@@ -425,6 +644,9 @@ func (s *State) MoveSlice(src, dst string) error {
 	if s.stage != nil {
 		s.stage.moves = append(s.stage.moves, [2]string{src, dst})
 		return nil
+	}
+	if err := CheckIndexIDs(s.Root, s.Index); err != nil {
+		return err
 	}
 	if err := relocate(src, dst); err != nil {
 		return err
@@ -476,6 +698,12 @@ func (s *State) CommitStage() error {
 	if st == nil {
 		return nil
 	}
+	if st.index {
+		// Checked again: the index may have changed after SaveIndex marked it.
+		if err := CheckIndexIDs(s.Root, s.Index); err != nil {
+			return err
+		}
+	}
 	for _, m := range st.moves {
 		if err := relocate(m[0], m[1]); err != nil {
 			return err
@@ -493,7 +721,7 @@ func (s *State) CommitStage() error {
 		}
 	}
 	if st.index {
-		if err := jsonio.WriteJSON(filepath.Join(s.Dir(), IndexName), s.Index.ToDict()); err != nil {
+		if _, err := WriteIndex(s.Root, s.Index); err != nil {
 			return err
 		}
 	}

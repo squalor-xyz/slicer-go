@@ -49,8 +49,11 @@ func fingerprint(root, version, name string, siblings func() []string) (string, 
 		filepath.Join(root, store.DirName, store.IndexName),
 	}
 	switch name {
-	case "goals", "deps":
+	case "goals":
+	case "deps":
+		paths = append(paths, itemFiles(root)...)
 	case "items", "status":
+		paths = append(paths, itemFiles(root)...)
 		paths = append(paths, sliceFiles(root)...)
 		paths = append(paths, siblings()...)
 	default:
@@ -98,8 +101,21 @@ func sliceFiles(root string) []string {
 	return files
 }
 
-// siblingFiles is each other checkout's config and index. A directory inside
-// some other checkout has no siblings.
+// itemFiles is every item file of the project: the rows of a split index. A
+// folder that cannot be listed adds nothing.
+func itemFiles(root string) []string {
+	entries, _ := os.ReadDir(filepath.Join(root, store.DirName, store.ItemsDirName))
+	var files []string
+	for _, e := range entries {
+		if !e.IsDir() {
+			files = append(files, filepath.Join(root, store.DirName, store.ItemsDirName, e.Name()))
+		}
+	}
+	return files
+}
+
+// siblingFiles is each other checkout's config, index and item files. A
+// directory inside some other checkout has no siblings.
 func siblingFiles(root string) []string {
 	if !vcs.AtWorktreeRoot(root) {
 		return nil
@@ -108,6 +124,7 @@ func siblingFiles(root string) []string {
 	for _, sibling := range vcs.SiblingWorktrees(root) {
 		files = append(files, filepath.Join(sibling, store.DirName, store.ConfigName),
 			filepath.Join(sibling, store.DirName, store.IndexName))
+		files = append(files, itemFiles(sibling)...)
 	}
 	return files
 }

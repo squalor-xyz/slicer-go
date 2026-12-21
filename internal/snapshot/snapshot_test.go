@@ -96,6 +96,7 @@ func TestFingerprint_Inputs(t *testing.T) {
 	}{
 		{"index time", "index.json", "{}\n", later, fingerprinted},
 		{"config size", "config.json", "{ }\n", same, fingerprinted},
+		{"item file", "items/S01.json", "{ }\n", same, []string{"items", "status", "deps"}},
 		{"slice", "slices/S01.json", "{ }\n", same, []string{"items", "status"}},
 		{"nested slice", "slices/done/S02.json", "{ }\n", same, []string{"items", "status"}},
 		{"new slice", "slices/S03.json", "{}\n", same, []string{"items", "status"}},

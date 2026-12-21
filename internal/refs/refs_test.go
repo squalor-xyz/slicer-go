@@ -40,7 +40,7 @@ func project(t *testing.T, sl *model.Slice) string {
 	it := model.Item{ID: "S01", Title: sl.Title, Status: "open", HasSlice: true, Importance: 2, Urgency: 2}
 	ix := &model.Index{Version: model.SchemaVersion, IDPrefix: "S", IDWidth: 2, NextID: 2,
 		Items: []model.Item{it}, Catalog: model.Catalog{NextID: 1, IDPrefix: "C", IDWidth: 2}}
-	if err := jsonio.WriteJSON(filepath.Join(dir, store.IndexName), ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(root, ix); err != nil {
 		t.Fatal(err)
 	}
 	if err := jsonio.WriteJSON(filepath.Join(dir, store.SlicesDirName, "S01.json"), sl.ToDict()); err != nil {

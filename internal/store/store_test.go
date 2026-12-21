@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/slicer-go/internal/config"
 	serr "github.com/squalor-xyz/slicer-go/internal/errors"
@@ -503,6 +504,191 @@ func TestStore_ReadIndex_ConflictHint(t *testing.T) {
 	}
 }
 
+// indexItemIDs returns the items array of the index file at path as written:
+// every element must be a bare id, in order.
+func indexItemIDs(t *testing.T, path string) []string {
+	t.Helper()
+	doc, err := jsonio.Read(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, m := range doc.(jsonio.Object) {
+		if m.Key != "items" {
+			continue
+		}
+		for _, v := range m.Value.(jsonio.Array) {
+			id, ok := v.(jsonio.String)
+			if !ok {
+				t.Fatalf("index items holds %v, want bare ids", v)
+			}
+			out = append(out, string(id))
+		}
+	}
+	return out
+}
+
+// TestSaveIndexLeavesUntouchedItemsUnwritten: after a note edit on one item,
+// only that item's stored file changes; the others keep their bytes and their
+// modification times, so they were not written at all.
+func TestSaveIndexLeavesUntouchedItemsUnwritten(t *testing.T) {
+	root := newProject(t, row("S01", "open", false), row("S02", "open", false), row("S03", "open", false))
+	if err := load(t, root).SaveIndex(); err != nil {
+		t.Fatal(err)
+	}
+	items := filepath.Join(root, ".slicer", "items")
+	before := snapshot(t, items)
+	if len(before) != 3 {
+		t.Fatalf("items after the first save = %d files, want one per item", len(before))
+	}
+	old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+	for path := range before {
+		if err := os.Chtimes(path, old, old); err != nil {
+			t.Fatal(err)
+		}
+	}
+	st := load(t, root)
+	st.Index.Items[1].NoteRecords = []model.NoteRecord{{ID: "S02:1", Kind: "note", Text: "edited", CreatedAt: "2026-12-20T00:00:00Z"}}
+	if err := st.SaveIndex(); err != nil {
+		t.Fatal(err)
+	}
+	after := snapshot(t, items)
+	if got, want := changed(before, after), []string{filepath.Join(items, "S02.json")}; !slices.Equal(got, want) {
+		t.Fatalf("changed item files = %v, want %v", got, want)
+	}
+	for _, id := range []string{"S01", "S03"} {
+		info, err := os.Stat(filepath.Join(items, id+".json"))
+		if err != nil || !info.ModTime().Equal(old) {
+			t.Fatalf("%s.json was written: its modification time is no longer %v (%v)", id, old, err)
+		}
+	}
+}
+
+// TestSaveIndexDeletesOnlyItemsItListed: an item file the index never named, as
+// a merge can leave it, is not deleted by a save; an item the index named and
+// the save drops is.
+func TestSaveIndexDeletesOnlyItemsItListed(t *testing.T) {
+	root := newProject(t, row("S01", "open", false), row("S02", "open", false))
+	if err := load(t, root).SaveIndex(); err != nil {
+		t.Fatal(err)
+	}
+	unlisted, err := ItemPath(root, "S03")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(unlisted, []byte("{}"), 0o666); err != nil {
+		t.Fatal(err)
+	}
+	st := load(t, root)
+	st.Index.Items = st.Index.Items[:1]
+	if err := st.SaveIndex(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(unlisted); err != nil {
+		t.Fatalf("a save deleted an item file the index never named: %v", err)
+	}
+	dropped, err := ItemPath(root, "S02")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(dropped); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("the item the save dropped still has its file: %v", err)
+	}
+}
+
+// TestWriteIndexRefusesDuplicateIDs: one file per id means a second copy would
+// overwrite the first, so the write is refused before any file changes.
+func TestWriteIndexRefusesDuplicateIDs(t *testing.T) {
+	root := newProject(t, row("S01", "open", false))
+	before := snapshot(t, filepath.Join(root, ".slicer"))
+	index := &model.Index{Version: model.SchemaVersion, IDPrefix: "S", IDWidth: 2, NextID: 3,
+		Items: []model.Item{{ID: "S01", Title: "one", Status: "open"}, {ID: "S01", Title: "two", Status: "open"}}}
+	if _, err := WriteIndex(root, index); code(err) != "state" {
+		t.Fatalf("WriteIndex with a duplicate id = %v (code %q), want state", err, code(err))
+	}
+	if !reflect.DeepEqual(snapshot(t, filepath.Join(root, ".slicer")), before) {
+		t.Fatal("a refused write changed files under .slicer/")
+	}
+}
+
+// TestRefusedSaveWritesNothing: a duplicate id is refused before anything is
+// written, whether the mutation is staged or not, so a slice queued or moved
+// before the index save stays where it was.
+func TestRefusedSaveWritesNothing(t *testing.T) {
+	for _, name := range []string{"staged", "unstaged", "duplicate added after the save"} {
+		t.Run(name, func(t *testing.T) {
+			root := newProject(t, row("S01", "open", false), row("S02", "open", false))
+			src := filepath.Join(root, "from", "S01.json")
+			if err := os.MkdirAll(filepath.Dir(src), 0o777); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(src, []byte("{}"), 0o666); err != nil {
+				t.Fatal(err)
+			}
+			st := load(t, root)
+			duplicate := func() { st.Index.Items = append(st.Index.Items, st.Index.Items[1]) }
+			if name != "duplicate added after the save" {
+				duplicate()
+			}
+			before := snapshot(t, filepath.Join(root, ".slicer"))
+			mutate := func() error {
+				if err := st.MoveSlice(src, filepath.Join(root, "to", "S01.json")); err != nil {
+					return err
+				}
+				if err := st.SaveIndex(); err != nil {
+					return err
+				}
+				if name == "duplicate added after the save" {
+					duplicate()
+				}
+				return nil
+			}
+			var err error
+			if name == "unstaged" {
+				err = mutate()
+			} else {
+				err = st.Staged(mutate)
+			}
+			if code(err) != "state" {
+				t.Fatalf("save with a duplicate id = %v (code %q), want state", err, code(err))
+			}
+			if _, statErr := os.Stat(src); statErr != nil {
+				t.Fatalf("refused save moved the slice file: %v", statErr)
+			}
+			if !reflect.DeepEqual(snapshot(t, filepath.Join(root, ".slicer")), before) {
+				t.Fatal("a refused save changed files under .slicer/")
+			}
+		})
+	}
+}
+
+// TestReadIndexRoundTripsSplitLayout: an index saved in the split layout names
+// its items by id in their order, keeps each item in its own file, and reads
+// back equal with the counters.
+func TestReadIndexRoundTripsSplitLayout(t *testing.T) {
+	root := newProject(t, row("S02", "open", false), row("S01", "done", true))
+	st := load(t, root)
+	st.Index.NextID = 40
+	st.Index.Catalog.NextID = 7
+	if err := st.SaveIndex(); err != nil {
+		t.Fatal(err)
+	}
+	index := filepath.Join(root, ".slicer", "index.json")
+	if got := indexItemIDs(t, index); !slices.Equal(got, []string{"S02", "S01"}) {
+		t.Fatalf("index items = %v, want the ids in order", got)
+	}
+	got, err := ReadIndex(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Version != model.SchemaVersion || got.NextID != 40 || got.Catalog.NextID != 7 {
+		t.Fatalf("counters = version %d, next_id %d, catalog next_id %d", got.Version, got.NextID, got.Catalog.NextID)
+	}
+	if !reflect.DeepEqual(got.Items, st.Index.Items) {
+		t.Fatalf("items read back = %+v, want %+v", got.Items, st.Index.Items)
+	}
+}
+
 // snapshot returns every file under dir with its bytes.
 func snapshot(t *testing.T, dir string) map[string]string {
 	t.Helper()
@@ -629,8 +815,11 @@ func TestStore_Staged_CommitsOnSuccess(t *testing.T) {
 		t.Fatalf("S01 = %s", got)
 	}
 	index := readText(t, filepath.Join(st.Dir(), "index.json"))
-	if !strings.Contains(index, `"title": "renamed"`) || !strings.HasPrefix(index, "{\n  \"version\": 11,") {
+	if !strings.HasPrefix(index, "{\n  \"version\": 12,") {
 		t.Fatalf("index = %s", index)
+	}
+	if got := readText(t, filepath.Join(st.Dir(), "items", "S01.json")); !strings.Contains(got, `"title": "renamed"`) {
+		t.Fatalf("S01 row = %s", got)
 	}
 	if got := readText(t, filepath.Join(st.Dir(), "log.jsonl")); got != `{"when": "2026-12-04", "item": "S01", "action": "edit", "from": "", "to": "", "note": ""}`+"\n" {
 		t.Fatalf("log = %q", got)

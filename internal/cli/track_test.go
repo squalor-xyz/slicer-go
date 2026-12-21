@@ -113,7 +113,7 @@ func TestMutating_RenderFailure_SavedExitsOne(t *testing.T) {
 	if code != 1 || out != "updated S01\n" || errOut != want {
 		t.Errorf("set --render = %d, %q, %q; want 1, %q, %q", code, out, errOut, "updated S01\n", want)
 	}
-	if !strings.Contains(readFile(t, filepath.Join(root, store.DirName, store.IndexName)), `"title": "Renamed"`) {
+	if !strings.Contains(readFile(t, filepath.Join(root, store.DirName, store.ItemsDirName, "S01.json")), `"title": "Renamed"`) {
 		t.Error("the change was not saved")
 	}
 	// Under --strict the same failure saves nothing and is the error.
@@ -196,12 +196,11 @@ func TestSet_BatchFromStdin(t *testing.T) {
 // `slicer catalog show`; the code stays no_such_item.
 func TestSet_CatalogRecordHint(t *testing.T) {
 	root := trackProject(t)
-	path := filepath.Join(root, store.DirName, store.IndexName)
 	ix := &model.Index{Version: model.SchemaVersion, IDPrefix: "S", IDWidth: 2, NextID: 10,
 		Items: []model.Item{{ID: "S01", Title: "One", Status: "open", Importance: 2, Urgency: 2}},
 		Catalog: model.Catalog{NextID: 2, IDPrefix: "C", IDWidth: 2,
 			Records: []model.CatalogRecord{{ID: "C01", Kind: "decision", Title: "D", Status: "active"}}}}
-	if err := jsonio.WriteJSON(path, ix.ToDict()); err != nil {
+	if _, err := store.WriteIndex(root, ix); err != nil {
 		t.Fatal(err)
 	}
 	code, out, errOut := run(t, "set", "C01", "--size", "S", "--json", "--root", root)
@@ -232,9 +231,9 @@ func TestSet_StatusMovesSliceAndClearsClaim(t *testing.T) {
 	if moved := readFile(t, filepath.Join(slices, "done", "S01.json")); !strings.Contains(moved, `"size": "M"`) {
 		t.Errorf("done/S01.json = %s; want the synced size", moved)
 	}
-	index := readFile(t, filepath.Join(root, store.DirName, store.IndexName))
-	if !strings.Contains(index, `"claim": null`) {
-		t.Errorf("the claim was kept: %s", index)
+	stored := readFile(t, filepath.Join(root, store.DirName, store.ItemsDirName, "S01.json"))
+	if !strings.Contains(stored, `"claim": null`) {
+		t.Errorf("the claim was kept: %s", stored)
 	}
 	if h := history(t, root); !strings.Contains(h, `"from": "started", "to": "done"`) {
 		t.Errorf("history = %s", h)

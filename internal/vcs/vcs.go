@@ -83,6 +83,7 @@ var exactForms = map[string][][]string{
 		{"--get", "merge.slicer-index.driver"},
 		{"--get", "merge.slicer-relay-roles.driver"},
 		{"--get", "merge.slicer-slice.driver"},
+		{"--get", "merge.slicer-items.driver"},
 	},
 }
 
@@ -669,6 +670,10 @@ func RelayRolesDriverConfigured(root string) bool {
 // SliceDriverConfigured reports whether the slicer-slice merge driver for
 // slice JSON is configured for root's clone.
 func SliceDriverConfigured(root string) bool { return driverConfigured(root, "slicer-slice") }
+
+// ItemDriverConfigured reports whether the slicer-items merge driver for item
+// files is configured for root's clone.
+func ItemDriverConfigured(root string) bool { return driverConfigured(root, "slicer-items") }
 
 // MergeFile three-way merges three files and returns the conflict count and
 // the merged text, with conflicts left in it as markers labelled ours, base

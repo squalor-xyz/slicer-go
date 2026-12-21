@@ -174,14 +174,15 @@
 // and adds relay_roles (the path) under --json.
 //
 // setup.go also registers `slicer setup-git` and the merge drivers
-// merge-index, merge-slice and merge-relay-roles (S30), none of them a state
+// merge-index, merge-item, merge-slice and merge-relay-roles (S30, S126), none of them a state
 // change. setup-git prints the `git config` commands that enable the drivers
 // (a JSON array under --json), or under --hook the post-merge hook ({"hook",
 // "install"}). --attributes first runs ops.RefreshAttributes, which locks the
 // project and refuses a merge: the text form reports what it wrote on stderr,
 // and --json is {"commands", "attributes": {"path", "changed"}}. A driver
-// takes the base, ours and theirs paths and runs internal/merge: merge-index
-// exits 1 after one stderr line per conflict or problem, merge-relay-roles
+// takes the base, ours and theirs paths and runs internal/merge; merge-index
+// also takes the index's path (%P, optional), which names its project. merge-index
+// and merge-item exit 1 after one stderr line per conflict or problem, merge-relay-roles
 // names on stderr each id it reissued, and an input that is not UTF-8 exits 1.
 //
 // verify.go registers `slicer verify` (S27), without the project lock: it

@@ -154,7 +154,9 @@ among the options, before any `--`, the envelope goes to stdout.
 
 `store` finds the project upward from the working directory or `--root`, owns
 the `.slicer/` layout, puts a slice file in the folder its status names, loads
-slices lazily with Python's lookup rules, and stages writes.
+slices lazily with Python's lookup rules, and stages writes. In the split
+layout (schema 12) `index.json` names the items and each row is in
+`items/ID.json`; `store.WriteIndex` rewrites only the files whose bytes change.
 
 `jsonio` encodes ordered JSON identically to Python, decodes keeping member
 order, writes files atomically and durably, and appends to JSONL logs. Its state
@@ -431,12 +433,15 @@ passed in, never stored. A step waiting on someone keeps its run active.
 ### Merge drivers
 
 A driver takes git's base, ours and theirs files and writes the result into
-ours. It reads no project state or configuration, takes no lock and runs during
-a merge.
+ours. It takes no lock and runs during a merge. Drivers read no project state
+or configuration, with one exception: `merge-index` on a split index (schema 12)
+reads the item files of the base, ours and theirs commits from the project that
+`%P` names, and resolves the theirs commit from `GITHEAD_`, else `MERGE_HEAD`.
 
 | Driver | Merges | On conflict |
 | --- | --- | --- |
-| `merge-index` | Items, catalog records and note records by id; a readiness attestation stays whole; the largest `next_id` wins | Exit 1 with conflict markers in ours |
+| `merge-index` | Items, catalog records and note records by id; a readiness attestation stays whole; the largest `next_id` wins. A split index (schema 12) is merged from the item files of the merge base, `HEAD` and the commit git names for the merge (`GITHEAD_`, else `MERGE_HEAD`), and conflicts when git names none | Exit 1. A conflict inside one item row leaves the split header clean and marks that item's file; any other conflict, or a broken cross-item rule, keeps conflict markers in ours |
+| `merge-item` | One item's row (`items/ID.json`): fields by name, notes by id, readiness whole, as a row of the inline index | Exit 1 with conflict markers in ours |
 | `merge-slice` | Sections by heading, notes by text | `merge_conflict`, ours unchanged |
 | `merge-relay-roles` | Rows and rules by id, reading every input at the current schema; an id both sides issued gets a fresh one | `merge_conflict`, ours unchanged |
 

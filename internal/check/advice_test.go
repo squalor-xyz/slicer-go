@@ -300,7 +300,7 @@ func TestUntrackedSliceWarnings(t *testing.T) {
 
 	line := func(id, path string) string {
 		return id + ": slice file " + path + " is untracked by git while the item is marked as having a slice; " +
-			"git add it in the same commit as .slicer/index.json, or a branch that merges this commit gets the item " +
+			"git add it in the same commit as .slicer/items/" + id + ".json, or a branch that merges this commit gets the item " +
 			"without its slice"
 	}
 	want := []string{line("S04", ".slicer/slices/done/S04.json"), line("S01", ".slicer/slices/S01.json")}

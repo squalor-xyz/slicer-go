@@ -417,6 +417,7 @@ func Build(source string, cfg *config.Config, renderDir, indexRenderDir string) 
 	if err != nil {
 		return nil, nil, nil, err
 	}
+	index.Version = model.SchemaVersion
 	index.IDPrefix, index.IDWidth = cfg.IDPrefix, cfg.IDWidth
 	report := &Report{RoundtripOK: len(t.slices) + 1}
 	problem := func(format string, args ...any) {

@@ -1,6 +1,8 @@
 package merge
 
 import (
+	"errors"
+	"fmt"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -11,11 +13,14 @@ import (
 	"github.com/squalor-xyz/slicer-go/internal/jsonio"
 	"github.com/squalor-xyz/slicer-go/internal/model"
 	"github.com/squalor-xyz/slicer-go/internal/render"
+	"github.com/squalor-xyz/slicer-go/internal/store"
 	"github.com/squalor-xyz/slicer-go/internal/vcs"
 )
 
-// IndexResult is what Index found. Unless it is the zero value, ours holds
-// conflict markers and Git must treat the file as conflicted.
+// IndexResult is what Index found. Git must treat the file as conflicted when
+// Problems or Conflicts is non-empty. Ours then holds conflict markers, unless
+// the only conflicts are inside item rows and no problem was found: then the
+// split header is written clean and the markers are in those item files.
 type IndexResult struct {
 	// Problems are what a merge without conflicts would have broken that no
 	// version already had, for example a dependency on a deleted item.
@@ -29,8 +34,17 @@ type IndexResult struct {
 }
 
 // Index merges index.json: items, catalog records and note records by id,
-// other objects key by key, and next_id by the largest value.
+// other objects key by key, and next_id by the largest value. In the split
+// layout each item's row is read from its item file in the merge's commits, and
+// the result is the header with the ids.
 func Index(base, ours, theirs string) (IndexResult, error) {
+	return IndexIn("", base, ours, theirs)
+}
+
+// IndexIn is Index for the project that store.Discover finds from dir, "" being
+// the working directory. A driver run by git starts at the top of the checkout,
+// so a project below the top is named by dir.
+func IndexIn(dir, base, ours, theirs string) (IndexResult, error) {
 	var texts [3]string
 	for i, path := range []string{base, ours, theirs} {
 		text, err := readText(path)
@@ -41,12 +55,37 @@ func Index(base, ours, theirs string) (IndexResult, error) {
 	}
 	var docs [3]jsonio.Object
 	var sides [3]*model.Index
+	split := 0
 	for i, text := range texts {
 		doc, parsed, ok := readIndex(text)
 		if !ok {
 			return IndexResult{Unreadable: true}, mergeText(ours, texts)
 		}
 		docs[i], sides[i] = doc, parsed
+		if parsed.Split() {
+			split++
+		}
+	}
+	var result IndexResult
+	if split > 0 {
+		// A split side's rows are in its item files, and an inline side's are in
+		// its text, so the merge needs all three in one layout.
+		if split < len(texts) {
+			result.Problems = []string{"the index layouts differ: one side is split and another is not; the merge needs all three in one layout"}
+			return result, jsonio.WriteAtomic(ours, []byte(wholeFile(texts[1], texts[2])))
+		}
+		rows, err := itemRows(dir, sides)
+		if err != nil {
+			result.Problems = []string{"the item files cannot be read: " + err.Error()}
+			return result, jsonio.WriteAtomic(ours, []byte(wholeFile(texts[1], texts[2])))
+		}
+		for i := range docs {
+			docs[i] = inlineDoc(docs[i], rows[i])
+			if sides[i], err = model.IndexFromDict(docs[i]); err != nil {
+				result.Problems = []string{"the item files cannot be read: " + err.Error()}
+				return result, jsonio.WriteAtomic(ours, []byte(wholeFile(texts[1], texts[2])))
+			}
+		}
 	}
 	// walk merges the documents with the items named in forced marked.
 	walk := func(forced map[string]bool) (jsonio.Object, jsonio.Object, []string) {
@@ -56,7 +95,7 @@ func Index(base, ours, theirs string) (IndexResult, error) {
 		return left, right, m.conflicts
 	}
 	left, right, conflicts := walk(nil)
-	result := IndexResult{Conflicts: conflicts}
+	result.Conflicts = conflicts
 	reasons := map[string]string{}
 	if len(conflicts) == 0 {
 		merged, err := model.IndexFromDict(left)
@@ -83,17 +122,31 @@ func Index(base, ours, theirs string) (IndexResult, error) {
 			}
 		}
 		if len(forced) == 0 {
-			return result, writeJSON(ours, left)
+			return result, writeMerged(ours, left, merged, split > 0)
 		}
 		left, right, _ = walk(forced)
 	}
-	a, err := jsonio.Encode(left)
+	a, err := encodeShown(left, split > 0)
 	if err != nil {
 		return IndexResult{}, err
 	}
-	b, err := jsonio.Encode(right)
+	b, err := encodeShown(right, split > 0)
 	if err != nil {
 		return IndexResult{}, err
+	}
+	// The split form shows items by id, so a conflict inside one row can leave both
+	// renderings equal. The header then has nothing to mark: the row's markers are
+	// in its item file, so the header is written clean when neither side breaks a
+	// rule. Otherwise both index texts are kept whole.
+	if string(a) == string(b) {
+		if split > 0 && len(result.Problems) == 0 {
+			merged, ok := cleanMerge(sides, left)
+			_, rightOK := cleanMerge(sides, right)
+			if ok && rightOK {
+				return result, writeMerged(ours, left, merged, true)
+			}
+		}
+		return result, jsonio.WriteAtomic(ours, []byte(wholeFile(texts[1], texts[2])))
 	}
 	return result, jsonio.WriteAtomic(ours, []byte(markers(string(a), string(b), reasons)))
 }
@@ -103,7 +156,9 @@ func itemsOf(doc jsonio.Object) jsonio.Array {
 	return items
 }
 
-// readIndex decodes text if it is an index this build can read.
+// readIndex decodes text if it is an index this build can merge, inline or
+// split. A split index names its items by id; their rows are read from the
+// item files by Index.
 func readIndex(text string) (jsonio.Object, *model.Index, bool) {
 	v, err := jsonio.Decode([]byte(text))
 	if err != nil {
@@ -357,6 +412,176 @@ func mergeText(path string, texts [3]string) error {
 		merged = wholeFile(texts[1], texts[2])
 	}
 	return jsonio.WriteAtomic(path, []byte(merged))
+}
+
+// inlineDoc is a split side with its rows in place of the ids, which is how the
+// merge reads every side. It has no version, which reads as the inline layout;
+// the merged index is written in the split layout again.
+func inlineDoc(doc jsonio.Object, rows jsonio.Array) jsonio.Object {
+	out := jsonio.Object{}
+	for _, m := range doc {
+		switch m.Key {
+		case "version":
+		case "items":
+			out = append(out, jsonio.Member{Key: "items", Value: rows})
+		default:
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// splitForm is a merged inline index as the split layout writes its header: the
+// version first, and the items as ids. It is the text a conflict shows.
+func splitForm(doc jsonio.Object) jsonio.Object {
+	out := jsonio.Object{{Key: "version", Value: jsonio.Int(model.SchemaVersion)}}
+	for _, m := range doc {
+		switch m.Key {
+		case "version":
+		case "items":
+			ids := jsonio.Array{}
+			for _, row := range itemsOf(doc) {
+				o, _ := row.(jsonio.Object)
+				id, _ := get(o, "id").(jsonio.String)
+				ids = append(ids, id)
+			}
+			out = append(out, jsonio.Member{Key: "items", Value: ids})
+		default:
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// encodeShown encodes a merged document as a conflict shows it.
+func encodeShown(doc jsonio.Object, split bool) ([]byte, error) {
+	if split {
+		doc = splitForm(doc)
+	}
+	return jsonio.Encode(doc)
+}
+
+// cleanMerge loads a merged document and returns it when newProblems finds no
+// broken rule in it.
+func cleanMerge(sides [3]*model.Index, doc jsonio.Object) (*model.Index, bool) {
+	merged, err := model.IndexFromDict(doc)
+	if err != nil || len(newProblems(sides, merged)) > 0 {
+		return nil, false
+	}
+	return merged, true
+}
+
+// writeMerged writes a clean merge: in the split layout, as the store writes
+// it, when the sides are split.
+func writeMerged(path string, doc jsonio.Object, merged *model.Index, split bool) error {
+	if !split {
+		return writeJSON(path, doc)
+	}
+	merged.Version = model.SchemaVersion
+	return writeJSON(path, merged.ToDict())
+}
+
+// itemRows reads the row of each item the three split sides name, from the
+// commit that holds the side: the base of the merge, ours (HEAD) and theirs
+// (theirsCommit). Git hands a driver the index alone, so the rows come from the
+// commits that the merge names.
+func itemRows(dir string, sides [3]*model.Index) ([3]jsonio.Array, error) {
+	var rows [3]jsonio.Array
+	root, err := store.Discover(dir)
+	if err != nil {
+		return rows, err
+	}
+	ours, ok := vcs.Resolve(root, "HEAD")
+	if !ok {
+		return rows, errors.New("HEAD names no commit")
+	}
+	theirs, err := theirsCommit(root)
+	if err != nil {
+		return rows, err
+	}
+	base, found, err := vcs.MergeBase(root, ours, theirs)
+	if err != nil {
+		return rows, err
+	}
+	if !found {
+		return rows, errors.New("the two sides share no commit")
+	}
+	commits := [3]string{base, ours, theirs}
+	for i, side := range sides {
+		for _, it := range side.Items {
+			path, err := store.ItemPath(root, it.ID)
+			if err != nil {
+				return rows, err
+			}
+			rel, err := filepath.Rel(root, path)
+			if err != nil {
+				return rows, err
+			}
+			rel = filepath.ToSlash(rel)
+			text, found, err := vcs.ShowFile(root, commits[i], rel)
+			if err != nil {
+				return rows, err
+			}
+			if !found {
+				return rows, fmt.Errorf("%s is not in the commit it is read from", rel)
+			}
+			row, err := rowOf(it.ID, text)
+			if err != nil {
+				return rows, err
+			}
+			rows[i] = append(rows[i], row)
+		}
+	}
+	return rows, nil
+}
+
+// theirsCommit names the commit the merge brings in. When git runs the driver,
+// its environment holds GITHEAD_<commit>=<name> for each branch, and git has not
+// yet written MERGE_HEAD. MERGE_HEAD is the fallback when no GITHEAD_ variable is
+// set, as when the driver runs by hand in a merge. More than one branch is
+// refused: only one side's rows could be read.
+func theirsCommit(root string) (string, error) {
+	var heads []string
+	for _, kv := range os.Environ() {
+		name, _, _ := strings.Cut(kv, "=")
+		if commit, ok := strings.CutPrefix(name, "GITHEAD_"); ok {
+			heads = append(heads, commit)
+		}
+	}
+	switch {
+	case len(heads) > 1:
+		return "", errors.New("more than one branch is merged, and the rows of only one can be read")
+	case len(heads) == 1:
+		commit, ok := vcs.Resolve(root, heads[0])
+		if !ok {
+			return "", errors.New("the branch git merges names no commit")
+		}
+		return commit, nil
+	}
+	if !vcs.MergeInProgress(root) {
+		return "", errors.New("git names no commit to merge, and no merge is in progress")
+	}
+	commit, ok := vcs.Resolve(root, "MERGE_HEAD")
+	if !ok {
+		return "", errors.New("MERGE_HEAD names no commit")
+	}
+	return commit, nil
+}
+
+// rowOf decodes the item file text of id, which must hold that item.
+func rowOf(id, text string) (jsonio.Value, error) {
+	v, err := jsonio.Decode([]byte(text))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %v", id, err)
+	}
+	item, err := model.ItemFromDict(v)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %v", id, err)
+	}
+	if item.ID != id {
+		return nil, fmt.Errorf("the file of %s holds %s", id, item.ID)
+	}
+	return v, nil
 }
 
 // wholeFile keeps both versions complete, as one conflict.
