@@ -1941,3 +1941,4 @@
 {"when": "2026-12-21T16:03:41Z", "item": "S157", "action": "status", "from": "started", "to": "done", "note": "Removed the duplicate TestErrorsAreExternalNotInternal and its unused errors import from internal/cli/feedback_test.go; TestError_OtherCodes still carries the external exit-2 check (mutation turns it red); full suite 1183 passed, vet and gofmt clean, slicer check passed.", "by": "Jon Robbins"}
 {"when": "2026-12-21T16:18:59Z", "item": "S165", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on e6341e5"}
 {"when": "2026-12-21T16:18:59Z", "item": "S165", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}
+{"when": "2026-12-21T17:47:23Z", "item": "S156", "action": "retire", "from": "open", "to": "retired", "note": "Already in the tree: TestMain_Version_PrintsVersion and the io import are gone (adj 45)"}

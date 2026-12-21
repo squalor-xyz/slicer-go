@@ -8785,7 +8785,7 @@
       "id": "S156",
       "title": "Cut duplicate tests in cmd/slicer",
       "short_title": "Cut duplicate tests in cmd/slicer",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8817,7 +8817,7 @@
         "key": "",
         "pass": "",
         "group": "",
-        "reason": "",
+        "reason": "Already in the tree: TestMain_Version_PrintsVersion and the io import are gone (adj 45)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
