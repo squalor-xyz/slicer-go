@@ -817,6 +817,81 @@ func TestCheckReportsFailingTestFileWarning(t *testing.T) {
 	}
 }
 
+const existsTail = " already exists as a test in the tree; name a new test or drop it from Failing tests"
+
+// existsTestFile is vcsTestFile with the package clause a parser needs.
+const existsTestFile = "package vcs\n\n" + vcsTestFile
+
+// TestFailingTestExistsWarnings: an open slice whose Failing tests names a Go
+// test that a _test.go file under the root declares gets one line per name, in
+// item order and then order of appearance. A name no file declares, one that
+// only a comment or a non-_test.go file holds, and a repeated name draw none.
+// The project sets no files_section.
+func TestFailingTestExistsWarnings(t *testing.T) {
+	st, root := specProject(t, "",
+		spec{id: "S01", status: "open", sections: [][2]string{{"Failing tests",
+			"- `TestVcs_Other`: exists\n- `TestVcs_Longer`: exists too\n- `TestVcs_New`: new\n" +
+				"- `TestVcs_Other`: repeated\n- `TestVcs_Mentioned`: only in a comment\n- `TestVcs_Source`: only in a source file"}}},
+		spec{id: "S02", status: "open", sections: [][2]string{{"Failing tests", "- `TestVcs_NotARepo_NotCached`"}}},
+	)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "vcs_test.go"), existsTestFile)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "vcs.go"), "package vcs\n\nfunc TestVcs_Source(t *testing.T) {}\n")
+	got, err := FailingTestExistsWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Failing tests: TestVcs_Other" + existsTail,
+		"S01 / Failing tests: TestVcs_Longer" + existsTail,
+		"S02 / Failing tests: TestVcs_NotARepo_NotCached" + existsTail,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestFailingTestExistsWarningsNotJudged: an existing name in a slice whose
+// status is not open draws no line.
+// ork:passes-on-base
+func TestFailingTestExistsWarningsNotJudged(t *testing.T) {
+	failing := [][2]string{{"Failing tests", "- `TestVcs_Other`"}}
+	st, root := specProject(t, "",
+		spec{id: "S01", status: "started", sections: failing},
+		spec{id: "S02", status: "review", sections: failing},
+		spec{id: "S03", status: "reviewing", sections: failing},
+		spec{id: "S04", status: "done", sections: failing},
+		spec{id: "S05", status: "retired", sections: failing},
+	)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "vcs_test.go"), existsTestFile)
+	got, err := FailingTestExistsWarnings(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 0 {
+		t.Errorf("warnings %q; want none", got)
+	}
+}
+
+// TestCheckReportsFailingTestExistsWarning: Run lists the line among the
+// warnings, not the problems.
+func TestCheckReportsFailingTestExistsWarning(t *testing.T) {
+	st, root := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Failing tests", "- `TestVcs_Other`"}}},
+	)
+	writeFile(t, filepath.Join(root, "internal", "vcs", "vcs_test.go"), existsTestFile)
+	report, _, _, err := Run(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := "S01 / Failing tests: TestVcs_Other" + existsTail
+	if !slices.Contains(report.Warnings, line) {
+		t.Errorf("warnings %q lack %q", report.Warnings, line)
+	}
+	if slices.Contains(report.Problems, line) {
+		t.Errorf("problems %q hold the warning", report.Problems)
+	}
+}
+
 func impl(body string) [][2]string { return [][2]string{{"Implement", body}} }
 
 // TestImplementDependencyWarnings: an Implement that names another live slice
