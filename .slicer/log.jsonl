@@ -1914,3 +1914,7 @@
 {"when": "2026-12-21T12:58:51Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-21T12:58:51Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-21T12:59:04Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T13:24:16Z", "item": "S153", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T13:25:56Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T14:35:01Z", "item": "S153", "action": "note", "from": "", "to": "", "note": "a missing Check path under a directory is silenced only when", "by": "Jon Robbins"}
+{"when": "2026-12-21T14:35:02Z", "item": "S153", "action": "status", "from": "started", "to": "done", "note": "a missing Check path under a directory is silenced only when a trailing-slash pattern in the root .gitignore ignores that directory and it exists (owner answer adj 44); a /* style match such as web/typo.go now gets the setup-gap line; the full suite is 1176 passed, 0 failed.", "by": "Jon Robbins"}

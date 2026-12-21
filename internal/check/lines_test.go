@@ -203,6 +203,123 @@ func TestCheckLineTargets(t *testing.T) {
 	}
 }
 
+// TestCheckLineTargetsGitignored: a missing Check path the root .gitignore
+// ignores, its -flag=PATH value included, is a setup gap and names the gap; a
+// missing path it does not ignore keeps the fix-the-path line; once the ignored
+// directory exists, its paths get no line.
+func TestCheckLineTargetsGitignored(t *testing.T) {
+	st, root := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{
+			{"Check", "- `go test -coverprofile=.cache/before.out ./...`\n" +
+				"- `cat .cache/after.out`\n" +
+				"- `ls .cache/`\n" +
+				"- `cat ./nope/x`\n" +
+				"- `ls web/dist/`\n" +
+				"- `cat web/typo.out`\n" +
+				"- `ls .cache/sub/`"}}},
+	)
+	writeFile(t, filepath.Join(root, ".gitignore"), ".cache/\ndist/\n*.out\n")
+	if err := os.MkdirAll(filepath.Join(root, "web"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	st, err := store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := CheckLineTargets(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Check: .cache/before.out is ignored by the root .gitignore and does not exist yet " +
+			"(in `go test -coverprofile=.cache/before.out ./...`); this is a setup gap, so create the directory before the command runs",
+		"S01 / Check: .cache/after.out is ignored by the root .gitignore and does not exist yet " +
+			"(in `cat .cache/after.out`); this is a setup gap, so create the directory before the command runs",
+		"S01 / Check: .cache/ is ignored by the root .gitignore and does not exist yet " +
+			"(in `ls .cache/`); this is a setup gap, so create the directory before the command runs",
+		"S01 / Check: ./nope/x does not exist in the tree (in `cat ./nope/x`); fix the path",
+		"S01 / Check: web/dist/ is ignored by the root .gitignore and does not exist yet " +
+			"(in `ls web/dist/`); this is a setup gap, so create the directory before the command runs",
+		"S01 / Check: web/typo.out is ignored by the root .gitignore and does not exist yet " +
+			"(in `cat web/typo.out`); this is a setup gap, so create the directory before the command runs",
+		"S01 / Check: .cache/sub/ is ignored by the root .gitignore and does not exist yet " +
+			"(in `ls .cache/sub/`); this is a setup gap, so create the directory before the command runs",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+	if err := os.MkdirAll(filepath.Join(root, ".cache"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	got, err = CheckLineTargets(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want = want[3:] // once .cache/ exists, only the web/ lines and ./nope/x are left
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings with .cache/ present:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineTargetsGitignoredAllowlist: a root .gitignore that ignores
+// everything but a !/web line (negations are not read) matches the existing web
+// directory only through /*, which is not a directory pattern, so a missing
+// path under it still gets the setup-gap line.
+func TestCheckLineTargetsGitignoredAllowlist(t *testing.T) {
+	st, root := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{
+			{"Check", "- `cat web/typo.go`"}}},
+	)
+	writeFile(t, filepath.Join(root, ".gitignore"), "/*\n!/web\n")
+	if err := os.MkdirAll(filepath.Join(root, "web"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	st, err := store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := CheckLineTargets(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Check: web/typo.go is ignored by the root .gitignore and does not exist yet " +
+			"(in `cat web/typo.go`); this is a setup gap, so create the directory before the command runs",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineTargetsGitignoredTopLevel: a missing top-level directory that
+// the root .gitignore ignores gets the setup-gap line, even though the root
+// above it exists.
+func TestCheckLineTargetsGitignoredTopLevel(t *testing.T) {
+	st, root := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{
+			{"Check", "- `ls nothere/`\n" +
+				"- `cat ./nothere.txt`"}}},
+	)
+	writeFile(t, filepath.Join(root, ".gitignore"), "*\n*/\n")
+	st, err := store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := CheckLineTargets(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Check: nothere/ is ignored by the root .gitignore and does not exist yet " +
+			"(in `ls nothere/`); this is a setup gap, so create the directory before the command runs",
+		"S01 / Check: ./nothere.txt is ignored by the root .gitignore and does not exist yet " +
+			"(in `cat ./nothere.txt`); this is a setup gap, so create the directory before the command runs",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
 // TestCheckLineTargetsGoRun: a go test -run name is judged against the test,
 // fuzz and example functions the _test.go files declare, so a name only a
 // text file mentions is advisory; a substring of a declared name, a name
