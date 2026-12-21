@@ -36,7 +36,7 @@ func TestChangelogSpecWarnings(t *testing.T) {
 			{"Tick", "`CHANGELOG.md` is it"},
 			{"Dot", "./CHANGELOG.md is it"},
 			{"Files", "- `docs/changelog/new.md`\n- `docs/changelog/old.md`\n- `landed-changed/S01.md`\n- `src/changelog/`\n- `CHANGELOG.md`"},
-			{"Implement", "run `slicer changelog add S01 --text \"x\"`\nthen slicer changelog add S01 --text 'it's'"},
+			{"Implement", "run `slicer changelog add S01 --text \"x\"`\nthen slicer changelog add S01 --text 'it's'\nand slicer changelog add S01 --text 'won't'"},
 			{"Notes", "slicer changelog add S01 --text 'fine'. And slicer changelog add S02 --text \"other\"\n" +
 				"slicer changelog add S01 --category Added\nslicer changelog add S01. --text \"x\"\n" +
 				"xchangelog add S01 --text \"x\"\n```\n- CHANGELOG.md in a fence\n```\n" +
@@ -46,7 +46,7 @@ func TestChangelogSpecWarnings(t *testing.T) {
 				"slicer changelog add S01 --text 'c';\nslicer changelog add S01 --text 'd':\n" +
 				"`slicer changelog add S01 --text 'e'`\nslicer changelog add S01 --text 'f'\n" +
 				"slicer changelog add S01 --text 'g' and more"},
-			{"Fenced", "```sh\nslicer changelog add s01 --text=\"x\"\n```"},
+			{"Fenced", "```sh\nslicer changelog add s01 --text=\"x\"\nslicer changelog add s01 --text=\"y\"\n```"},
 		}},
 		spec{id: "S02", status: "done", sections: [][2]string{{"Why", "- CHANGELOG.md"}}},
 		spec{id: "S03"},
@@ -70,9 +70,9 @@ func TestChangelogSpecWarnings(t *testing.T) {
 		"S01 / Files:" + lead, // the `CHANGELOG.md` line of Files leads with it too
 		"S01 / Files: docs/changelog/new.md is not the changelog entries directory; entries live in landed-changed/, so name " + entry,
 		"S01 / Files: src/changelog/ is not the changelog entries directory; entries live in landed-changed/, so name " + entry,
-		"S01 / Implement: the slicer changelog add S01 text is double-quoted, which the shell expands; single-quote it with no apostrophe inside",
-		"S01 / Implement: the slicer changelog add S01 text holds an apostrophe, which ends the single-quoted string early; reword it without one",
-		"S01 / Fenced: the slicer changelog add S01 text is double-quoted, which the shell expands; single-quote it with no apostrophe inside",
+		"S01 / Implement: the spec text \"run `slicer changelog add S01 --text \\\"x\\\"`\" holds a slicer changelog add S01 --text that is double-quoted, which the shell expands; single-quote it with no apostrophe inside",
+		"S01 / Implement: the spec text \"then slicer changelog add S01 --text 'it's'\" holds a slicer changelog add S01 --text that is single-quoted with an apostrophe, which ends the single-quoted string early; reword it without one",
+		"S01 / Fenced: the spec text \"slicer changelog add s01 --text=\\\"x\\\"\" holds a slicer changelog add S01 --text that is double-quoted, which the shell expands; single-quote it with no apostrophe inside",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)

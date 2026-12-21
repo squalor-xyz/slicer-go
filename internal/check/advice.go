@@ -151,8 +151,10 @@ func singleQuoted(line string, at int) bool {
 // `changelog add`, in any case. Then the first --text after it, with = or
 // white space, is read: a double quote is the first kind; a single quote not
 // starting one apostrophe-free string that closes where a value ends is the
-// second. Any other value is not judged.
-func changelogAddQuoting(id string, lines []string) (double, apostrophe bool) {
+// second. Any other value is not judged. It returns the first line of each
+// kind as written (doubleLine, apostropheLine), empty when no line is of that
+// kind.
+func changelogAddQuoting(id string, lines []string) (doubleLine, apostropheLine string) {
 	want := pytext.Casefold(id)
 	for _, line := range lines {
 		changelogAddIDs(line, func(got string, end int) {
@@ -166,13 +168,17 @@ func changelogAddQuoting(id string, lines []string) (double, apostrophe bool) {
 			at := end + flag[1]
 			switch {
 			case strings.HasPrefix(line[at:], `"`):
-				double = true
+				if doubleLine == "" {
+					doubleLine = line
+				}
 			case strings.HasPrefix(line[at:], "'") && !singleQuoted(line, at):
-				apostrophe = true
+				if apostropheLine == "" {
+					apostropheLine = line
+				}
 			}
 		})
 	}
-	return double, apostrophe
+	return doubleLine, apostropheLine
 }
 
 // changelogAddIDs calls visit with the id as written and the index just after
@@ -319,14 +325,14 @@ func changelogWarnings(st *store.State, itemIDs []string, stepOnly bool) ([]stri
 						}
 					}
 				}
-				double, apostrophe := changelogAddQuoting(id, unfenced(read))
-				if double {
-					lines = append(lines, where+": the slicer changelog add "+id+" text is double-quoted, which the "+
-						"shell expands; single-quote it with no apostrophe inside")
+				doubleLine, apostropheLine := changelogAddQuoting(id, unfenced(read))
+				if doubleLine != "" {
+					lines = append(lines, where+": the spec text "+strconv.Quote(doubleLine)+" holds a slicer changelog add "+id+
+						" --text that is double-quoted, which the shell expands; single-quote it with no apostrophe inside")
 				}
-				if apostrophe {
-					lines = append(lines, where+": the slicer changelog add "+id+" text holds an apostrophe, which "+
-						"ends the single-quoted string early; reword it without one")
+				if apostropheLine != "" {
+					lines = append(lines, where+": the spec text "+strconv.Quote(apostropheLine)+" holds a slicer changelog add "+id+
+						" --text that is single-quoted with an apostrophe, which ends the single-quoted string early; reword it without one")
 				}
 			}
 			if slices.ContainsFunc(read, func(l Line) bool {

@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/check/advice.go:149-187`\n- `internal/check/advice.go:282-290`\n- `internal/check/advice_test.go:24-79`"
+      "body": "- `internal/check/advice.go:149-182` (changelogAddQuoting)\n- `internal/check/advice.go:268-359` (changelogWarnings, which holds the quoting warnings that ChangelogSpecWarnings returns)\n- `internal/check/advice_test.go:17-105` (TestChangelogSpecWarnings)"
     },
     {
       "heading": "Failing tests",
