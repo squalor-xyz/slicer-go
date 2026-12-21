@@ -12,19 +12,19 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s685, s686 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s685:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261217-051308-f051a5e3, project ork, item S1899:\n\nslicer check warns about an apostrophe in the changelog Implement text without naming the text it means, so the warning reads as if my own changelog text was wrong\n\nEvidence: slicer check --root output \"warn: S1899 / Implement: the slicer changelog add S1899 text holds an apostrophe\"; the changelog text I wrote (landed-changed/S1899.md) has no apostrophe\n\nFrom s686:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261217-051308-f051a5e3, project ork, item S1899:\n\nname the changelog or spec text the apostrophe warning points at, so a warning on the Implement step does not read as a fault in the changelog text\n\nEvidence: slicer check --root reports \"warn: S1899 / Implement: the slicer changelog add S1899 text holds an apostrophe\", while the changelog text written to landed-changed/S1899.md has none"
+      "body": "Ported from Python slicer s685 and s686 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\n`slicer check` warns \"the slicer changelog add S1899 text holds an apostrophe\" on a spec section such as Implement. The warning is about the `slicer changelog add` command that the slice's spec text shows, but it does not say so, and it does not quote the line. An implementer who wrote a clean changelog entry (`landed-changed/S1899.md` had no apostrophe) reads it as a fault in the entry and cannot find the cause. The same applies to the double-quote warning, which has the same wording. The warning should say it points at the spec text in that section and quote the offending line."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/check/advice.go:155`\n- `internal/check/advice.go:282-290`\n- `internal/check/advice_test.go:24-79`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestChangelogSpecWarnings (existing, in `internal/check/advice_test.go`, expectations changed): the Implement section holds `run slicer changelog add S01 --text \"x\"` and `then slicer changelog add S01 --text 'it's'`. The two warnings for S01 / Implement and the one for S01 / Fenced must each name the spec text and quote the first offending line. The expected strings read `S01 / Implement: the spec text \"...\" is a slicer changelog add S01 line with a double-quoted --text, which the shell expands; single-quote it with no apostrophe inside` (and the apostrophe form: `... a single-quoted --text with an apostrophe, which ends the string early; reword it without one`). The test fails on the current output, which names no line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/check/advice.go`, change `changelogAddQuoting` to return the first offending line for each kind (`doubleLine`, `apostropheLine string`, empty when none) in place of the two booleans. Update its doc comment to match.\n2. In `ChangelogSpecWarnings` (`internal/check/advice.go:282-290`), use the returned lines. Reword both warnings to say they point at the slice's own spec text and quote the line. The wording is `where+\": the spec text \"+strconv.Quote(line)+\" holds a slicer changelog add \"+id+\" --text that is double-quoted, which the shell expands; single-quote it with no apostrophe inside\"`. The apostrophe warning gets the matching wording, ending \"which ends the single-quoted string early; reword it without one\". Keep the order (double first, then apostrophe) and the once-per-section-and-kind rule.\n3. Update the expected strings in `TestChangelogSpecWarnings` (`internal/check/advice_test.go`) to the new wording. No error codes change, because they are the contract and the messages may change.\n\nRemoved phrases: \"the slicer changelog add S01 text holds an apostrophe\", \"the slicer changelog add S01 text is double-quoted\""
     },
     {
       "heading": "Check",
