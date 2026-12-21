@@ -512,13 +512,22 @@ func TestRefs_ReportAndExitCodes(t *testing.T) {
 	}
 	code, out, _ = run(t, "refs", "S02", "S02", "--json", "--lean", "--root", root)
 	wantJSON := `{"fix":false,"items":["S02"],"references":[],"counts":{"ok":0,"unanchored":0,"missing_file":0,` +
-		`"ambiguous_path":0,"out_of_range":0,"moved":0,"ambiguous_symbol":0,"symbol_gone":0},"fixed":0,"drift":0}` + "\n"
+		`"ambiguous_path":0,"out_of_range":0,"moved":0,"ambiguous_symbol":0,"symbol_gone":0,"outside_root":0},"fixed":0,"drift":0}` + "\n"
 	if code != 0 || out != wantJSON {
 		t.Errorf("refs S02 --json --lean = %d, %q; want %q", code, out, wantJSON)
 	}
 	mustRun(t, "edit", "S01", "--section", "Why", "--text", "`open_thing` (`src/app.py:3`)", "--root", root)
 	if out := mustRun(t, "refs", "--root", root); out != "S01   section Why:1  `open_thing` src/app.py:3  ok\n1 reference(s) in 1 item(s)\n" {
 		t.Errorf("clean refs = %q", out)
+	}
+	// A sibling repository reference leaves the root: it is reported, not
+	// read, and exits 0.
+	mustRun(t, "edit", "S01", "--section", "Why", "--text", "`open_thing` (`src/app.py:3`) and `s` (`../other/x.py:1`)", "--root", root)
+	code, out, errOut = run(t, "refs", "--root", root)
+	if want := "S01   section Why:1  `open_thing` src/app.py:3  ok\n" +
+		"S01   section Why:1  `s` ../other/x.py:1  outside_root\n" +
+		"2 reference(s) in 1 item(s)\n"; code != 0 || out != want || errOut != "" {
+		t.Errorf("sibling refs = %d, %q, %q; want 0, %q", code, out, errOut, want)
 	}
 	for _, args := range [][]string{{"--render"}, {"--strict"}, {"--fix", "--strict"}, {"S99"}} {
 		code, out, _ := run(t, append(append([]string{"refs"}, args...), "--json", "--root", root)...)

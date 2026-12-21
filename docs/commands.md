@@ -279,6 +279,10 @@ stderr to stage the moved slice file.
   A reference with no anchor is unanchored and needs no attention. A joined
   name is always checked, so when a backticked name is not meant as an anchor,
   drop its backticks or mark the line with `<!-- example -->`.
+  A path that leaves the project root is reported as `outside_root`: it is not
+  read, and it does not make `refs` exit 1. A sibling repository is written as
+  `../REPO/PATH`, as in `../slicer/docs/commands.md`; a bare path always means a
+  file of this project.
 
 ## Lifecycle
 

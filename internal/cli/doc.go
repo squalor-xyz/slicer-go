@@ -137,8 +137,10 @@
 // sections and notes of the named items, or of every item that is neither
 // done nor retired and whose slice file exists, through internal/refs, and prints one line
 // per reference and a summary, or {fix, items, references, counts, fixed,
-// drift}; it exits 1 while any reference needs attention. It reads without
-// the lock unless --fix is given: --fix takes the lock and rewrites moved
+// drift}; it exits 1 while any reference needs attention. A path that leaves
+// the project root is reported as outside_root, is not read and does not
+// need attention. It reads without the lock unless --fix is given: --fix takes
+// the lock and rewrites moved
 // references (ops.FixRefs), and --render and --strict apply only with --fix
 // and render only when something was fixed.
 //
