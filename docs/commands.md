@@ -272,6 +272,13 @@ stderr to stage the moved slice file.
   `note-attest` needs `--owner`, and `note-retract` needs `--reason`.
 - `refs [ID...]` checks every unfinished item when no id is given. It exits 1
   while a reference needs attention. `--fix` rewrites references that moved.
+  A reference is anchored by the nearest backticked name before it on the same
+  line, but only when the text between them is joined: spaces, parentheses,
+  commas, colons, and at most one word `at` or `in`. For example
+  "`OpenAsync` (`Open.cs:60`)" is anchored, while "`Pen` then `a.py:1`" is not.
+  A reference with no anchor is unanchored and needs no attention. A joined
+  name is always checked, so when a backticked name is not meant as an anchor,
+  drop its backticks or mark the line with `<!-- example -->`.
 
 ## Lifecycle
 

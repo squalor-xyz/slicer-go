@@ -86,8 +86,9 @@ func summary(refs []refs.Ref) []found {
 
 // TestFind_FormsAnchorsAndNonReferences: Find reads path:N, path:~N and
 // path:A-B; prose, URLs, host:port and line:column are not references; an
-// anchor is the nearest identifier since the previous reference on the line
-// (Python test_refs.py RefsParserTests).
+// anchor is the nearest identifier on the line that only spaces, parentheses,
+// commas, colons or one word at or in separates from the reference (Python
+// test_refs.py RefsParserTests).
 func TestFind_FormsAnchorsAndNonReferences(t *testing.T) {
 	got := summary(refs.Find("a src/x.py:12, b.cs:~7, c/d.go:3-9 and e.py:~4-6; src/slicer/ai.py:142 " +
 		"docs/agents.md:271 DataBall.Open.cs:60"))
@@ -105,13 +106,15 @@ func TestFind_FormsAnchorsAndNonReferences(t *testing.T) {
 	}
 	for text, anchors := range map[string][]string{
 		"`Outer` and `Inner` (`a.py:1`)\n`Other` then `--flag` `b.py:2` and `c.py:3`\nplain d.py:4\n`util.py` (`e.py:5`)\n`Before`\n`f.py:6`": {
-			"Inner", "Other", "", "", "", ""},
+			"Inner", "", "", "", "", ""},
 		"`Box` (`a.py:1`), `Pen` (`b.py:2`), `c.py:3`":      {"Box", "Pen", ""},
-		"a.py:1`Pen` and `b.py:2`":                          {"", "Pen"},
+		"a.py:1`Pen` and `b.py:2`":                          {"", ""},
 		"`Pen`b.py:2":                                       {"Pen"},
-		"`Box` at host:443 (`a.py:1`)":                      {"Box"},
+		"`Box` at host:443 (`a.py:1`)":                      {""},
 		"`store.discover_all` (`store.py:78`) and `Open()`": {"store.discover_all"},
 		"`Hé_1` (`a.py:1`)":                                 {"Hé_1"},
+		"`Box` a.py:1\n`Box` `a.py:1`\n`Box`() a.py:1\n`Box` (a.py:1)\n`Box`, a.py:1\n`Box`, `a.py:1`\n`Box`: a.py:1\n`Box`: `a.py:1`\n`Box` at a.py:1\n`Box` at `a.py:1`\n`Box` in a.py:1\n`Box` in `a.py:1`\n`Box` (at a.py:1)\n`Box` (at `a.py:1`)": {"Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box"},
+		"`Box` on a.py:1\n`Box` is a.py:1\n`Box` at the top of a.py:1\n`Box` both in and at a.py:1\n`Box` in at a.py:1\n`Box`. a.py:1\n`Box`. `a.py:1`\n`Box` - a.py:1\n`Box` - `a.py:1`":                                                              {"", "", "", "", "", "", "", "", ""},
 	} {
 		var got []string
 		for _, f := range summary(refs.Find(text)) {

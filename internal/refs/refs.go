@@ -65,6 +65,9 @@ var (
 	// identifier is Python's _IDENTIFIER with \w as a Unicode word character.
 	identifier = regexp.MustCompile(`^[A-Za-z_][\p{L}\p{N}_]*(?:(?:\.|::|#)[A-Za-z_][\p{L}\p{N}_]*)*(?:\(\))?$`)
 	component  = regexp.MustCompile(`\.|::|#`)
+	// joinedGap is the text that joins a backticked name to a reference: spaces,
+	// parentheses, commas and colons, with at most one whole word at or in.
+	joinedGap = regexp.MustCompile(`^[ (),:]*(?:(?:at|in)[ (),:]*)?$`)
 	// fileExtensions end a dotted span that is a file name, not a qualified
 	// symbol; a bare multi-dot name must end in one of them to be a path.
 	fileExtensions = strings.Fields("c cc cpp cs css csv go h hpp html java js json jsx kt md php py rb rs sh sql swift toml " +
@@ -338,11 +341,15 @@ func fenceClose(line string) string {
 // has.
 //
 // The anchor is the nearest backticked identifier before the reference on
-// the same line that the reference is the first to follow: an identifier
-// sits between the previous reference on the line (or the line start) and
-// this one. So "`Box` (`a.py:1`) and `b.py:9`" anchors only `a.py:1`, and
-// `b.py:9` has no anchor. A reference written inside backticks never anchors
-// itself: its span holds a `:` and so is not an identifier.
+// the same line, when the text between them is joined: once the one backtick
+// that opens the reference's own code span is dropped, that text holds only
+// spaces, parentheses, commas and colons, plus at most one whole word that is
+// at or in. An empty gap is joined. So "`Box` (`a.py:1`)" anchors a.py:1 to
+// Box, while "`Box` then `--flag` `a.py:1`" and "`Box` is a.py:1" leave the
+// reference without an anchor. A joined name is always checked, so an author
+// who does not mean a backticked name as an anchor drops its backticks or
+// marks the line as an example. A reference written inside backticks never
+// anchors itself: its span holds a `:` and so is not an identifier.
 //
 // An example is not a reference, so it is not returned. A fenced code block
 // is skipped whole: it opens on a run of three or more backticks or tildes
@@ -377,20 +384,22 @@ func Find(text string) []Ref {
 				spans = append(spans, loc)
 			}
 		}
-		previous := 0
 		for _, m := range refMatches(line) {
 			path := line[m.start:m.pathEnd]
 			if !isPath(path) {
 				continue
 			}
-			var anchor *string
+			var nearest []int
 			for _, s := range spans {
-				if previous <= s[0] && s[1] <= m.start {
-					a := line[s[2]:s[3]]
-					anchor = &a
+				if s[1] <= m.start {
+					nearest = s
 				}
 			}
-			previous = m.stop
+			var anchor *string
+			if nearest != nil && joinedGap.MatchString(strings.TrimSuffix(line[nearest[1]:m.start], "`")) {
+				a := line[nearest[2]:nearest[3]]
+				anchor = &a
+			}
 			ref := Ref{Path: path, Start: number(line[m.digits:m.digitsEnd]), Approx: m.tilde >= 0, Anchor: anchor,
 				Line: number0 + 1, Begin: lineStart + m.digits, Stop: lineStart + m.stop}
 			if m.tilde >= 0 {

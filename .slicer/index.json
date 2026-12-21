@@ -8272,7 +8272,7 @@
       "id": "S147",
       "title": "refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all",
       "short_title": "refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8282,6 +8282,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:29:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "af5f5054-8e11-4f60-922d-470485df6723",
+          "kind": "",
+          "text": "**2026-12-21** — refs anchors a backticked name to a reference only when the text between them is joined (spaces, parentheses, commas, colons, and at most one word at or in); the anchor tests are red before the change and green after, and the full suite passes (1164 tests).",
+          "created_at": "2026-12-21T08:39:11Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8308,7 +8322,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

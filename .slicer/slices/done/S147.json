@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/refs/refs.go:337-407` `Find`, its doc comment and the anchor binding.\n- `internal/refs/refs_test.go:87-128` anchor cases of `TestFind_FormsAnchorsAndNonReferences`.\n- `docs/commands.md:256-257` the `refs` bullet, which gains the binding rule."
+      "body": "- `internal/refs/refs.go:340-416` `Find`, its doc comment and the anchor binding.\n- `internal/refs/refs_test.go:87-131` anchor cases of `TestFind_FormsAnchorsAndNonReferences`.\n- `docs/commands.md:273-281` the `refs` bullet, which gains the binding rule."
     },
     {
       "heading": "Failing tests",
