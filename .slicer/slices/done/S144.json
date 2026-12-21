@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/check/lines.go:218-448`\n- `internal/check/lines_test.go:158-199`\n- `docs/commands.md:284`"
+      "body": "- `internal/check/lines.go:224-454`\n- `internal/check/lines_test.go:158-199`\n- `docs/commands.md:302-346`"
     },
     {
       "heading": "Failing tests",

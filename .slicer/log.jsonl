@@ -1841,3 +1841,7 @@
 {"when": "2026-12-21T07:52:10Z", "item": "S143", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-21T07:55:45Z", "item": "S143", "action": "note", "from": "", "to": "", "note": "`slicer check` ends every report with a counts line (`check:", "by": "Jon Robbins"}
 {"when": "2026-12-21T07:55:46Z", "item": "S143", "action": "status", "from": "started", "to": "done", "note": "`slicer check` ends every report with a counts line (`check: E errors, W warnings, exit C`), where W counts the warnings left after any `--item` filter even when `--summary` or `--errors-only` hides them; `--errors-only` prints only the errors, the closing line and the counts line; `go vet`, `gofmt` and `go test ./...` are clean (1161 passed).", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:11:27Z", "item": "S144", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:12:36Z", "item": "S144", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T08:17:50Z", "item": "S144", "action": "note", "from": "", "to": "", "note": "check warns when a go test -run name matches no Test, Fuzz o", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:17:51Z", "item": "S144", "action": "status", "from": "started", "to": "done", "note": "check warns when a go test -run name matches no Test, Fuzz or Example function in a _test.go file, even when a text file mentions it; go test ./..., go vet and gofmt pass.", "by": "Jon Robbins"}

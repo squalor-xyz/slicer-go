@@ -226,7 +226,8 @@ type target struct{ kind, word, detail string }
 // targets returns each path argument and literal test name of one command's
 // words, in word order. A path has the word as written and, as detail, the
 // path PathToken reads from it; a test has one piece of a filter's value and,
-// as detail, the flag.
+// as detail, the flag. A -run piece of a go test run with no -bench word is a
+// gotest rather than a test: go test -run matches only declared test functions.
 func targets(words, topLevel []string) []target {
 	var out []target
 	at := 0
@@ -247,8 +248,12 @@ func targets(words, topLevel []string) []target {
 			flag = ""
 		}
 		if flag != "" {
+			kind := "test"
+			if flag == "-run" && goTestRun(words) {
+				kind = "gotest"
+			}
 			for _, piece := range testNamePieces(value) {
-				out = append(out, target{"test", piece, flag})
+				out = append(out, target{kind, piece, flag})
 			}
 			continue
 		}
@@ -290,6 +295,32 @@ func testNamePieces(value string) []string {
 		pieces = append(pieces, piece)
 	}
 	return pieces
+}
+
+// declaredTests returns the names of the Test, Fuzz and Example functions, methods
+// included, that the _test.go files under root declare. A file that does not
+// parse declares none, as stringLists reads it.
+func declaredTests(root string) []string {
+	var names []string
+	for _, rel := range refs.WalkFiles(root) {
+		if !strings.HasSuffix(rel, "_test.go") {
+			continue
+		}
+		parsed, err := parser.ParseFile(token.NewFileSet(), filepath.Join(root, filepath.FromSlash(rel)), nil, parser.SkipObjectResolution)
+		if err != nil {
+			continue
+		}
+		for _, decl := range parsed.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok {
+				continue
+			}
+			if name := fn.Name.Name; strings.HasPrefix(name, "Test") || strings.HasPrefix(name, "Fuzz") || strings.HasPrefix(name, "Example") {
+				names = append(names, name)
+			}
+		}
+	}
+	return names
 }
 
 // resolve makes path absolute and resolves the symlinks of the part of it that
@@ -363,15 +394,20 @@ func heldInTree(root string, names map[string]bool) map[string]bool {
 }
 
 // CheckLineTargets returns the advisory lines for live slices whose Check
-// commands name what the tree does not hold. Two kinds, both of which exit 0
-// or fail for the wrong reason before round 1: a project path argument that
-// does not exist under the root, and a literal -run or -k test name that no
-// file in the tree holds. A path the slice's files_section names (or a
-// directory above or below one it names) and a name its Failing tests section
-// holds are what the slice will create, so they are exempt. Commands are
-// parsed, never run; a line marked [AFTER LAND] is skipped, and a regex or
+// commands name what the tree does not hold. Three kinds, each of which exits 0
+// or fails for the wrong reason before round 1: a project path argument that
+// does not exist under the root; a -run name of a go test run with no -bench
+// word that no test, fuzz or example function in a _test.go file under the root
+// contains (go test -run matches only those functions, so a file that merely
+// mentions the name does not count); and a literal -run or -k test name of any
+// other command that no file in the tree holds. A path the slice's
+// files_section names (or a directory above or below one it names) and a name
+// its Failing tests section holds are what the slice will create, so they are
+// exempt, as is a go test name that some declared function name contains. Commands
+// are parsed, never run; a line marked [AFTER LAND] is skipped, and a regex or
 // spaced test pattern is not judged. Lines come in item order, then word
-// order, once per item and word or test name. The tree is walked at most once.
+// order, once per item, kind and word. The tree is walked at most once for the
+// names a file holds and at most once for the declared test functions.
 func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 	cfg := st.Config
 	skip := skipStatuses(st)
@@ -381,6 +417,8 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 	type finding struct{ id, kind, word, detail, command string }
 	var found []finding
 	unresolved := map[string]bool{}
+	var declared []string
+	haveDeclared := false
 	for _, id := range itemIDs {
 		item, sl, check, err := checkSection(st, id, skip)
 		if err != nil {
@@ -424,6 +462,13 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 						}
 					} else if strings.Contains(failingBody, t.word) {
 						continue
+					} else if t.kind == "gotest" {
+						if !haveDeclared {
+							declared, haveDeclared = declaredTests(root), true
+						}
+						if slices.ContainsFunc(declared, func(name string) bool { return strings.Contains(name, t.word) }) {
+							continue
+						}
 					} else {
 						unresolved[t.word] = true
 					}
@@ -445,6 +490,9 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 				tail = ", or name it in " + cfg.FilesSection + " if the slice creates it"
 			}
 			lines = append(lines, f.id+" / Check: "+f.word+" does not exist in the tree (in `"+f.command+"`); fix the path"+tail)
+		case f.kind == "gotest":
+			lines = append(lines, f.id+" / Check: no test function in a _test.go file matches "+f.word+" for -run (in `"+f.command+"`); "+
+				"a runner that matches no test exits 0, so fix the name or name the test in Failing tests")
 		case !held[f.word]:
 			lines = append(lines, f.id+" / Check: no file in the tree holds "+f.word+" for "+f.detail+" (in `"+f.command+"`); "+
 				"a runner that matches no test exits 0, so fix the name or name the test in Failing tests")
@@ -625,6 +673,33 @@ func mainBaseName(words []string) string {
 		}
 	}
 	return ""
+}
+
+// goTestRun reports whether words are a go test run with no -bench word (-bench
+// or -bench=...). A -bench run commonly names a -run pattern meant to match
+// nothing, so it is not judged as one. The words are read as mainBaseName reads
+// a git command.
+func goTestRun(words []string) bool {
+	at := 0
+	for at < len(words) && assignment.MatchString(words[at]) {
+		at++
+	}
+	if at == len(words) || words[at] != "go" {
+		return false
+	}
+	at++
+	for at < len(words) && words[at] == "-C" {
+		at += 2
+	}
+	if at >= len(words) || words[at] != "test" {
+		return false
+	}
+	for _, word := range words[at+1:] {
+		if word == "-bench" || strings.HasPrefix(word, "-bench=") {
+			return false
+		}
+	}
+	return true
 }
 
 // notACommand reports whether word, the first word of a command, is shaped

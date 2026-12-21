@@ -155,10 +155,11 @@ func TestVagueAcceptance(t *testing.T) {
 	}
 }
 
-// TestCheckLineTargets: a project path argument that does not exist and a
-// literal -run or -k name no file holds are advisory; a path the Files section
-// names, a name Failing tests holds, flags, URLs, globs, redirects, absolute
-// paths, [AFTER LAND] lines and patterns are not.
+// TestCheckLineTargets: a project path argument that does not exist, a go test
+// -run name no declared test matches and a literal -k name no file holds are
+// advisory; a path the Files section names, a name Failing tests holds, flags,
+// URLs, globs, redirects, absolute paths, [AFTER LAND] lines and patterns are
+// not.
 func TestCheckLineTargets(t *testing.T) {
 	st, root := specProject(t, filesConfig,
 		spec{id: "S01", sections: [][2]string{
@@ -174,7 +175,7 @@ func TestCheckLineTargets(t *testing.T) {
 				"```sh\ngo test ./fenced/gone/\n```"}}},
 		spec{id: "S02", status: "done", sections: [][2]string{{"Check", "`ls ./gone/`"}}},
 	)
-	writeFile(t, filepath.Join(root, "internal", "there", "there_test.go"), "func TestPresent() {}\n")
+	writeFile(t, filepath.Join(root, "internal", "there", "there_test.go"), "package there\n\nfunc TestPresent() {}\n")
 	st, err := store.Load(root)
 	if err != nil {
 		t.Fatal(err)
@@ -186,7 +187,7 @@ func TestCheckLineTargets(t *testing.T) {
 	want := []string{
 		"S01 / Check: ./internal/missing/ does not exist in the tree (in `go test ./internal/missing/ -run TestGhost`); " +
 			"fix the path, or name it in Files if the slice creates it",
-		"S01 / Check: no file in the tree holds TestGhost for -run (in `go test ./internal/missing/ -run TestGhost`); " +
+		"S01 / Check: no test function in a _test.go file matches TestGhost for -run (in `go test ./internal/missing/ -run TestGhost`); " +
 			"a runner that matches no test exits 0, so fix the name or name the test in Failing tests",
 		"S01 / Check: ./fenced/gone/ does not exist in the tree (in `go test ./fenced/gone/`); " +
 			"fix the path, or name it in Files if the slice creates it",
@@ -195,6 +196,78 @@ func TestCheckLineTargets(t *testing.T) {
 	// tree holds is dropped once the tree has been walked.
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineTargetsGoRun: a go test -run name is judged against the test,
+// fuzz and example functions the _test.go files declare, so a name only a
+// text file mentions is advisory; a substring of a declared name, a name
+// Failing tests holds, a -bench run and a -k filter are not.
+func TestCheckLineTargetsGoRun(t *testing.T) {
+	st, root := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{
+			{"Failing tests", "- `TestNamedOnly`"},
+			{"Check", "- `go -C . test -run PySrc`\n" +
+				"- `go test ./internal/harness/ -run TestPySrc`\n" +
+				"- `go test ./internal/harness/ -run 'TestGone|TestHarness_PySrc'`\n" +
+				"- `go test ./internal/harness/ -run ExampleThing`\n" +
+				"- `go test ./internal/harness/ -run FuzzParse`\n" +
+				"- `go test ./internal/harness/ -run TestNamedOnly`\n" +
+				"- `go test ./internal/harness/ -bench . -run XXX`\n" +
+				"- `go test ./internal/harness/ -k test_held`\n" +
+				"- `python -m unittest -k test_held`"}}},
+	)
+	writeFile(t, filepath.Join(root, "internal", "harness", "harness_test.go"),
+		"package harness\n\nfunc TestHarness_PySrc() {}\n\nfunc ExampleThing() {}\n\nfunc FuzzParse() {}\n")
+	writeFile(t, filepath.Join(root, "notes.md"), "TestPySrc TestGone XXX test_held\n")
+	st, err := store.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := CheckLineTargets(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"S01 / Check: no test function in a _test.go file matches TestPySrc for -run (in `go test ./internal/harness/ -run TestPySrc`); " +
+			"a runner that matches no test exits 0, so fix the name or name the test in Failing tests",
+		"S01 / Check: no test function in a _test.go file matches TestGone for -run (in `go test ./internal/harness/ -run 'TestGone|TestHarness_PySrc'`); " +
+			"a runner that matches no test exits 0, so fix the name or name the test in Failing tests",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestGoTestRun: a go test run is read past NAME=value words and -C DIR pairs;
+// a -bench or -bench=... word makes it not one, and so does any other command.
+func TestGoTestRun(t *testing.T) {
+	for _, c := range []struct {
+		words []string
+		want  bool
+	}{
+		{[]string{"go", "test", "-run", "X"}, true},
+		{[]string{"A=1", "go", "-C", "dir", "test", "-run", "X"}, true},
+		{[]string{"go", "test", "-bench", ".", "-run", "X"}, false},
+		{[]string{"go", "test", "-bench=.", "-run", "X"}, false},
+		{[]string{"git", "-C", "dir", "test", "-run", "X"}, false},
+	} {
+		if got := goTestRun(c.words); got != c.want {
+			t.Errorf("goTestRun(%q) = %v; want %v", c.words, got, c.want)
+		}
+	}
+}
+
+// TestDeclaredTests: only the Test, Fuzz and Example functions of _test.go
+// files count, methods included; a file that does not parse declares none.
+func TestDeclaredTests(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "a_test.go"), "package a\n\nfunc TestA() {}\n\nfunc Helper() {}\n\nfunc FuzzF(f *testing.F) {}\n\nfunc (T) ExampleM() {}\n")
+	writeFile(t, filepath.Join(root, "b.go"), "package a\n\nfunc TestB() {}\n")
+	writeFile(t, filepath.Join(root, "c_test.go"), "package c\n\nfunc TestBroken( {\n")
+	want := []string{"TestA", "FuzzF", "ExampleM"}
+	if got := declaredTests(root); !slices.Equal(got, want) {
+		t.Errorf("declaredTests = %q; want %q", got, want)
 	}
 }
 
