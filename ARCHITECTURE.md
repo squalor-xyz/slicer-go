@@ -199,7 +199,15 @@ prefix change only in letter case. `next-id` includes sibling worktrees'
 counters. In a linked worktree, `add` and `import` draw a provisional id
 instead (`ids.Provisional`: the prefix, an underscore and 6 hex digits), which
 `next_id` does not count. `ops.SetIDPrefix` writes the index, `id.prefix` in
-`config.json` and one history line.
+`config.json` and one history line. `ops.Renumber` (`slicer renumber`) gives
+each provisional id (`ids.IsProvisional`) the next official id and rewrites
+the references to it that `docs/commands.md` lists, inside `.slicer/`
+as whole ids (`ids.RewriteMentions`): index links and texts (findings and trees
+included), slice ids, files and text, and readiness digests of the rewritten
+specs. It appends one `renumber` history line per item. Goals, non-goals, the
+preamble, epilogue, catalog, release target headings, intros and outros, item
+reasons, readiness notes, retraction reasons and old history lines keep the old
+id.
 
 ### Render
 

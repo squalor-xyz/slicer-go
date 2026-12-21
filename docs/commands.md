@@ -189,6 +189,7 @@ for a project that failed. The exit status is the worst one. `next -r` refuses
 | `slicer move` | Move an item: `--before ID`, `--after ID` or `--to N`. |
 | `slicer sort` | Sort the stored queue: `--by score` or `--by effort`. |
 | `slicer id-prefix` | Print the id prefix, or change its letter case. |
+| `slicer renumber` | Give each provisional id its official id and rewrite the references to it. `--dry-run` previews. |
 | `slicer remove` | Retire (`--reason`) or delete (`--purge`) an item. |
 | `slicer retire` | Retire an item with `--reason`. |
 
@@ -216,6 +217,21 @@ until a later renumber gives it its official number.
 `-` reads ids from stdin.
 
 `id-prefix` changes only the letter case of the prefix. `--dry-run` previews.
+
+`renumber` gives each provisional id from the paragraph above the next free
+official id, in index order. Inside `.slicer/` it rewrites the references to the
+old id listed here, as whole ids only (`S_3f9a2c` is not inside `S_3f9a2cd`):
+the item's id, dependencies, parent and discovered-from links; the item's
+titles, short titles, findings, trees and note texts; and each slice's id, file
+name, title, lead, section headings and bodies, notes, boundary, and depends,
+findings and trees notes. Everything else keeps the old id: goals, non-goals,
+the preamble, the epilogue, the catalog, the release target headings, intros
+and outros, an item's reason, a readiness note and a note's retraction reason.
+`log.jsonl` is append-only: old lines stay, and each renumbered item gains one
+`renumber` line from the old id to the new. An item whose spec was ready stays
+ready: its readiness digest is re-stamped to the rewritten spec. Ids outside
+`.slicer/`, such as commit messages and adj references, keep the provisional
+id. `--dry-run` prints the pairs and changes nothing.
 
 A retired item keeps its id. A purge frees the id only when it was the newest
 one, no item was discovered from it, it has no slivers and no commit subject

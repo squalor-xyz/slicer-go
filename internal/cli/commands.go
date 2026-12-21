@@ -131,6 +131,7 @@ func Root() *Command {
 		)).readsOnly(),
 		cmd("next-id", reads()),
 		cmd("id-prefix", writes(on("--dry-run")), pos("prefix", "?")),
+		cmd("renumber", writes(on("--dry-run"))),
 		cmd("list", reads(cat([]Flag{
 			fRecur,
 			on("--envelope"),

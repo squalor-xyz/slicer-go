@@ -304,6 +304,73 @@ func TestIDPrefix_DuringMerge_OnlyChangeRefused(t *testing.T) {
 	sameFiles(t, "id-prefix during a merge", before, stateFiles(t, root, false))
 }
 
+// renumber --dry-run lists each old and new id and changes no file; the real run
+// makes the same change, renders the new ids, and exits 0 both times.
+func TestRenumber_DryRunThenRun(t *testing.T) {
+	root := trackProject(t, model.Item{ID: "S_3f9a2c", Title: "One", ShortTitle: jsonio.String("One"), Status: "open",
+		HasSlice: true, Importance: 2, Urgency: 2})
+	sl := &model.Slice{ID: "S_3f9a2c", Title: "One", Lead: []string{}, Notes: []string{}}
+	b, err := jsonio.Encode(sl.ToDict())
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(root, store.DirName, store.SlicesDirName, "S_3f9a2c.json"), string(b))
+	before := stateFiles(t, root, false)
+
+	code, out, errOut := run(t, "renumber", "--dry-run", "--root", root)
+	if want := "S_3f9a2c -> S10\n"; code != 0 || out != want || errOut != "" {
+		t.Errorf("renumber --dry-run = %d, %q, %q; want 0, %q, no stderr", code, out, errOut, want)
+	}
+	code, out, errOut = run(t, "renumber", "--dry-run", "--json", "--root", root)
+	if code != 0 || errOut != "" || !strings.Contains(out, `"from": "S_3f9a2c"`) || !strings.Contains(out, `"to": "S10"`) ||
+		!strings.Contains(out, `"dry_run": true`) {
+		t.Errorf("renumber --dry-run --json = %d, %q, %q; want 0 with the pair and dry_run", code, out, errOut)
+	}
+	sameFiles(t, "renumber --dry-run", before, stateFiles(t, root, false))
+
+	code, out, errOut = run(t, "renumber", "--json", "--render", "--root", root)
+	if code != 0 || errOut != "" || !strings.Contains(out, `"to": "S10"`) || strings.Contains(out, `"dry_run"`) {
+		t.Errorf("renumber --json --render = %d, %q, %q; want 0 with the pair and no dry_run", code, out, errOut)
+	}
+	ix := readIndex(t, root)
+	if len(ix.Items) != 1 || ix.Items[0].ID != "S10" || ix.NextID != 11 {
+		t.Errorf("index after renumber = %+v, next_id %d; want S10 and next_id 11", ix.Items, ix.NextID)
+	}
+	if exists(filepath.Join(root, store.DirName, store.SlicesDirName, "S_3f9a2c.json")) || !exists(filepath.Join(root, store.DirName, store.SlicesDirName, "S10.json")) {
+		t.Error("the slice file did not move to its new id")
+	}
+	if !exists(filepath.Join(root, store.DirName, store.RenderDirName, "slices", "S10.md")) {
+		t.Error("renumber --render did not render the new id")
+	}
+	if code, out, errOut := run(t, "renumber", "--dry-run", "--root", root); code != 0 || out != "no provisional ids\n" || errOut != "" {
+		t.Errorf("renumber --dry-run after the run = %d, %q, %q; want 0 and no provisional ids", code, out, errOut)
+	}
+}
+
+// renumber takes its ids above a sibling worktree's counter, as add does.
+func TestRenumber_SiblingCounter_ClearsIt(t *testing.T) {
+	root := siblingCounter(t)
+	ix := readIndex(t, root)
+	ix.Items = append(ix.Items, model.Item{ID: "S_3f9a2c", Title: "One", Status: "open", Importance: 2, Urgency: 2})
+	if err := jsonio.WriteJSON(filepath.Join(root, store.DirName, store.IndexName), ix.ToDict()); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, errOut := run(t, "renumber", "--dry-run", "--root", root); code != 0 || out != "S_3f9a2c -> S20\n" || errOut != "" {
+		t.Errorf("renumber --dry-run = %d, %q, %q; want 0 and S_3f9a2c -> S20", code, out, errOut)
+	}
+}
+
+// A merge in progress refuses a real renumber, not the dry run.
+func TestRenumber_DuringMerge_OnlyChangeRefused(t *testing.T) {
+	root := mergeProject(t)
+	if code, out, errOut := run(t, "renumber", "--json", "--root", root); code != 2 || !strings.Contains(out, `"code": "merge_in_progress"`) {
+		t.Errorf("renumber during a merge = %d, %q, %q; want 2 and code merge_in_progress", code, out, errOut)
+	}
+	if code, out, errOut := run(t, "renumber", "--dry-run", "--root", root); code != 0 {
+		t.Errorf("renumber --dry-run during a merge = %d, %q, %q; want 0", code, out, errOut)
+	}
+}
+
 // Every form of id-prefix takes the project lock.
 func TestIDPrefix_LockHeld_Refused(t *testing.T) {
 	if runtime.GOOS == "windows" {

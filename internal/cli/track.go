@@ -60,6 +60,10 @@ func init() {
 	// id-prefix locks even to read, but only a real change is a state change.
 	handlers["id-prefix"] = Handler{Run: runIDPrefix, Locks: alwaysLocks, Mutating: true,
 		ChangesState: func(a *Args) bool { return a.Has("prefix") && !a.Bool("dry_run") }}
+	// renumber locks even for a --dry-run, which changes nothing and so is no
+	// merge refusal or heal.
+	handlers["renumber"] = Handler{Run: runRenumber, Locks: alwaysLocks, Mutating: true,
+		ChangesState: func(a *Args) bool { return !a.Bool("dry_run") }}
 }
 
 func alwaysLocks(*Args) bool { return true }
@@ -484,6 +488,46 @@ func runIDPrefix(ctx *Context) (int, error) {
 	text := fmt.Sprintf("id prefix %s %s -> %s; next id %s", verb, old, prefix, nextID)
 	if !changed {
 		text = fmt.Sprintf("id prefix is already %s; next id %s", prefix, nextID)
+	}
+	return emit(ctx, payload, text)
+}
+
+// runRenumber gives each provisional id the next free official id and rewrites
+// the references to it inside .slicer/, as ops.Renumber does. --dry-run lists
+// the pairs and runs outside the render gate, so it changes and renders nothing.
+func runRenumber(ctx *Context) (int, error) {
+	a := ctx.Args
+	st, err := store.Load(a.String("root"))
+	if err != nil {
+		return 0, err
+	}
+	dryRun := a.Bool("dry_run")
+	var result *ops.RenumberResult
+	if dryRun {
+		result, err = ops.Renumber(st, true)
+	} else {
+		err = ctx.Mutate(st, func() error {
+			var err error
+			result, err = ops.Renumber(st, false)
+			return err
+		})
+	}
+	if err != nil {
+		return 0, err
+	}
+	pairs := jsonio.Array{}
+	lines := make([]string, 0, len(result.Renumbered))
+	for _, p := range result.Renumbered {
+		pairs = append(pairs, jsonio.Object{{Key: "from", Value: jsonio.String(p.From)}, {Key: "to", Value: jsonio.String(p.To)}})
+		lines = append(lines, p.From+" -> "+p.To)
+	}
+	payload := jsonio.Object{{Key: "renumbered", Value: pairs}}
+	if dryRun {
+		payload = append(payload, jsonio.Member{Key: "dry_run", Value: jsonio.Bool(true)})
+	}
+	text := "no provisional ids"
+	if len(lines) > 0 {
+		text = strings.Join(lines, "\n")
 	}
 	return emit(ctx, payload, text)
 }

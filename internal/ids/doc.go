@@ -22,6 +22,12 @@
 // too large for an int, which ParseID does not count. high_water and slug
 // are not ported yet.
 //
+// IsProvisional reports whether an id has the form Provisional draws, in the
+// index's scheme, so renumber can find the ids to replace. RewriteMentions
+// replaces whole-id mentions of a map of old ids to new ones, in sorted key
+// order; it is the text step of renumber, and a longer token that merely
+// starts with an old id is left alone.
+//
 // StartingNumber ports starting_number: it checks the starting id of `slicer
 // init --id`, with Python's messages: it must be usable, then be exactly what
 // FormatID writes for its

@@ -147,6 +147,19 @@
 // config write that would not load bad_config_value; one that changes the id
 // prefix is usage, the id width once the index has items state.
 //
+// renumber.go gives each provisional id (ids.IsProvisional) the next official
+// id, from ids.Allocate above IDFloor, and rewrites the references to it that
+// are listed in Renumber's comment, as whole ids (ids.RewriteMentions): the
+// index's links and texts (findings and trees included), each slice's id, file
+// and texts, and the readiness digest of an item whose digest matched its spec,
+// re-stamped to the rewritten spec. Everything else keeps the old id, including
+// goals, non-goals, the preamble, epilogue, catalog, release target headings,
+// intros and outros, item reasons, readiness notes and retraction reasons.
+// Renumber reads every
+// slice before it writes, returns the pairs, and with dryRun changes nothing.
+// It appends one "renumber" line per renumbered item and leaves old history
+// alone.
+//
 // Init writes the files Python `slicer init` writes, byte for byte:
 // config.json, index.json, the default templates, .gitattributes and the
 // .gitignore lines (added with store.AddGitignoreLines), plus the empty

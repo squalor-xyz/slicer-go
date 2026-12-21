@@ -4,7 +4,9 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"maps"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -251,6 +253,79 @@ func provisionalTaken(index *model.Index, drawn []string, id string) bool {
 		}
 	}
 	return false
+}
+
+// IsProvisional reports whether id is a provisional id of index's scheme, the
+// form Provisional draws: the index's prefix without case, an underscore and 6
+// hex digits, and nothing else. The prefix is cut at the last underscore, so a
+// prefix that holds one still matches.
+func IsProvisional(index *model.Index, id string) bool {
+	at := strings.LastIndex(id, "_")
+	if at < 0 || len(id)-at-1 != 6 || pytext.Casefold(id[:at]) != pytext.Casefold(index.IDPrefix) {
+		return false
+	}
+	for _, c := range id[at+1:] {
+		if !strings.ContainsRune("0123456789abcdefABCDEF", c) {
+			return false
+		}
+	}
+	return true
+}
+
+// RewriteMentions returns text with each whole-id mention of a key of fromTo
+// replaced by its value. A key is a mention where a word boundary lies on both
+// sides, as queries' mentions tests it, so S_3f9a2c is not a mention inside
+// S_3f9a2cd or xS_3f9a2c. The keys are tried in sorted order, so the output is
+// the same on every run; text with no key in it comes back unchanged.
+func RewriteMentions(text string, fromTo map[string]string) string {
+	if len(fromTo) == 0 {
+		return text
+	}
+	keys := slices.Sorted(maps.Keys(fromTo))
+	var b strings.Builder
+	last := 0
+	for at := 0; at < len(text); {
+		matched := ""
+		for _, key := range keys {
+			if key != "" && strings.HasPrefix(text[at:], key) && wholeWord(text, at, key) {
+				matched = key
+				break
+			}
+		}
+		if matched == "" {
+			_, size := utf8.DecodeRuneInString(text[at:])
+			at += size
+			continue
+		}
+		b.WriteString(text[last:at])
+		b.WriteString(fromTo[matched])
+		at += len(matched)
+		last = at
+	}
+	b.WriteString(text[last:])
+	return b.String()
+}
+
+// wholeWord reports whether key, which occurs at s[at:], has a word boundary
+// on both sides: the rune before it and the rune after it differ in word-ness
+// from its first and last runes.
+func wholeWord(s string, at int, key string) bool {
+	first, _ := utf8.DecodeRuneInString(key)
+	last, _ := utf8.DecodeLastRuneInString(key)
+	before, after := rune(-1), rune(-1)
+	if at > 0 {
+		before, _ = utf8.DecodeLastRuneInString(s[:at])
+	}
+	if end := at + len(key); end < len(s) {
+		after, _ = utf8.DecodeRuneInString(s[end:])
+	}
+	return isWordRune(before) != isWordRune(first) && isWordRune(last) != isWordRune(after)
+}
+
+// isWordRune is Python's word character for str patterns: a letter, a number
+// or '_'.
+func isWordRune(r rune) bool {
+	return r >= 0 && (r == '_' || unicode.IsLetter(r) || unicode.IsNumber(r))
 }
 
 // CheckPrefixChange refuses a new id prefix unless it only changes the case

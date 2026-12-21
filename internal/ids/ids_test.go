@@ -315,3 +315,36 @@ func TestRefuseCaseClash_SharpS(t *testing.T) {
 		t.Errorf("refuseCaseClash: error = %v, want case_collision", err)
 	}
 }
+
+// TestIds_IsProvisional_FormOnly: a provisional id is the index's prefix (without
+// case), an underscore and 6 hex digits, and nothing else.
+func TestIds_IsProvisional_FormOnly(t *testing.T) {
+	ix := index("S", 7)
+	for _, id := range []string{"S_3f9a2c", "s_3F9A2C"} {
+		if !IsProvisional(ix, id) {
+			t.Errorf("IsProvisional(%q) = false, want true", id)
+		}
+	}
+	for _, id := range []string{"S_3f9a2", "S_3f9a2cd", "S_zzzzzz", "S0010", "T_3f9a2c", ""} {
+		if IsProvisional(ix, id) {
+			t.Errorf("IsProvisional(%q) = true, want false", id)
+		}
+	}
+}
+
+// TestIds_RewriteMentions_WholeIdOnly: only whole-id mentions of a map key are
+// replaced; a longer token or a longer word that starts with the key is not.
+func TestIds_RewriteMentions_WholeIdOnly(t *testing.T) {
+	from := map[string]string{"S_3f9a2c": "S0042"}
+	if got, want := RewriteMentions("see S_3f9a2c, and (S_3f9a2c).", from), "see S0042, and (S0042)."; got != want {
+		t.Errorf("RewriteMentions = %q; want %q", got, want)
+	}
+	for _, text := range []string{"S_3f9a2cd", "xS_3f9a2c", "S_000001"} {
+		if got := RewriteMentions(text, from); got != text {
+			t.Errorf("RewriteMentions(%q) = %q; want it unchanged", text, got)
+		}
+	}
+	if got := RewriteMentions("see S_3f9a2c", nil); got != "see S_3f9a2c" {
+		t.Errorf("RewriteMentions with no map = %q; want it unchanged", got)
+	}
+}

@@ -157,6 +157,13 @@
 // change" and adds dry_run. That next id is this checkout's counter alone.
 // --render renders even with no argument or nothing to change.
 //
+// runRenumber (renumber, S141) runs ops.Renumber under the project lock. It
+// is a state change except under --dry-run, so only a real run is refused
+// during a merge and heals a stale render. It prints one "OLD -> NEW" line per
+// pair, or "no provisional ids", or {renumbered: [{from, to}]} with dry_run
+// when it is a dry run, which writes nothing and renders nothing. A real run
+// renders with --render.
+//
 // setup.go registers `slicer init` (S18), without the project lock: it runs
 // ops.Init on --root or the working directory and prints "initialised DIR",
 // "next id ID" when --id was given, a relay-roles hint while no
