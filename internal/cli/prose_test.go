@@ -198,7 +198,7 @@ func TestCatalogShow_CitedBy(t *testing.T) {
 }
 
 func TestConfig_Reads(t *testing.T) {
-	root := proseProject(t, `{"git_check": true, "sections": ["Why", "Check"], "required_sections": ["Check"]}`+"\n", "")
+	root := proseProject(t, `{"git_check": true, "id": {"prefix": "S", "width": 2}, "note_kinds": [], "sections": ["Why", "Check"], "required_sections": ["Check"]}`+"\n", "")
 	code, out, _ := run(t, "config", "--root", root)
 	for _, line := range []string{
 		"version                       5\n",
@@ -272,6 +272,32 @@ func TestConfig_NullKeptApartFromAbsent(t *testing.T) {
 		if code, out, errOut := run(t, args...); code != 0 || out != c.want || errOut != "" {
 			t.Errorf("%v = %d, %q, %q; want %q", c.args, code, out, errOut, c.want)
 		}
+	}
+}
+
+// A top-level key config.json does not store reads (unset) and exits 0, even
+// when the effective config holds a default for it; a stored empty string
+// prints no value. A dotted key and commit_render read their effective value.
+func TestConfig_ReadsUnsetDefaultedKey(t *testing.T) {
+	root := proseProject(t, "{}\n", "")
+	for _, c := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"changelog_path"}, "(unset)\n"},
+		{[]string{"changelog_path", "--json"}, "{\n  \"key\": \"changelog_path\",\n  \"value\": null\n}\n"},
+		{[]string{"changelog_path", "--json", "--lean"}, "{\"key\":\"changelog_path\",\"value\":null}\n"},
+		{[]string{"id.width"}, "2\n"},
+		{[]string{"commit_render"}, "true\n"},
+	} {
+		args := append([]string{"config", "--root", root}, c.args...)
+		if code, out, errOut := run(t, args...); code != 0 || out != c.want || errOut != "" {
+			t.Errorf("%v = %d, %q, %q; want %q", c.args, code, out, errOut, c.want)
+		}
+	}
+	stored := proseProject(t, `{"changelog_path": ""}`+"\n", "")
+	if code, out, errOut := run(t, "config", "changelog_path", "--root", stored); code != 0 || out != "" || errOut != "" {
+		t.Errorf("stored changelog_path = %d, %q, %q; want no output", code, out, errOut)
 	}
 }
 

@@ -363,6 +363,9 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
 - With `files_section` set, `check` warns when the Failing tests and Files
   sections of a live slice disagree on test files (see the row above). The
   warning is advisory and does not change the exit code.
+- `check` warns when an open slice's Failing tests names a Go test that a
+  `_test.go` file in the tree already declares. The warning is advisory and
+  does not change the exit code.
 
 See [check, sync and verify](how-it-works.md#check-sync-and-verify).
 

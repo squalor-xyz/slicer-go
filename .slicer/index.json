@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 164,
+  "next_id": 165,
   "preamble": "",
   "passes": [],
   "items": [
@@ -8571,10 +8571,25 @@
       "id": "S152",
       "title": "config: print an explicit not-set line, or exit non-zero, when a key is unset",
       "short_title": "config: print an explicit not-set line, or exit non-zero, when a key is unset",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a53d312c-f894-443f-8712-a6d42e7ac6cc",
+          "kind": "",
+          "text": "**2026-12-21** — Served prompts say `(unset)` means no note kind is required and that an unset `started_status` means the default `started`; relay contract stays at 13 per the owner; full suite 1173 passed, vet, gofmt and slicer check clean.",
+          "created_at": "2026-12-21T13:39:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8592,7 +8607,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -8713,10 +8728,25 @@
       "id": "S155",
       "title": "check: warn when a Failing tests name already exists as a test in the tree",
       "short_title": "check: warn when a Failing tests name already exists as a test in the tree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4d7bebf5-f23e-4142-9d2e-6a45e52d9728",
+          "kind": "",
+          "text": "**2026-12-21** — S155 warns on open slices whose Failing tests names an existing Go test; the spec's fixture names are unbackticked as the owner chose, and the suite, vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-12-21T14:20:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8734,7 +8764,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -9100,6 +9130,49 @@
         "parent": "",
         "cites": [],
         "key": "ci-50770099825",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S164",
+      "title": "CI failed: CI on 5431c82",
+      "short_title": "CI failed: CI on 5431c82",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "92f286e6-7f4a-439b-8a3b-8798bcc94669",
+          "kind": "",
+          "text": "**2026-12-21** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/50819182124 failed on 5431c82736cb7a533b9b97cc1eac60148d381b1075abf8c57612e8e9f9db6133.\n\n```\n\n```",
+          "created_at": "2026-12-21T14:27:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-50819182124",
         "pass": "",
         "group": "",
         "reason": "",

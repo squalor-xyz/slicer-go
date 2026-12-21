@@ -1918,3 +1918,12 @@
 {"when": "2026-12-21T13:25:56Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-21T14:35:01Z", "item": "S153", "action": "note", "from": "", "to": "", "note": "a missing Check path under a directory is silenced only when", "by": "Jon Robbins"}
 {"when": "2026-12-21T14:35:02Z", "item": "S153", "action": "status", "from": "started", "to": "done", "note": "a missing Check path under a directory is silenced only when a trailing-slash pattern in the root .gitignore ignores that directory and it exists (owner answer adj 44); a /* style match such as web/typo.go now gets the setup-gap line; the full suite is 1176 passed, 0 failed.", "by": "Jon Robbins"}
+{"when": "2026-12-21T13:31:08Z", "item": "S155", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T14:18:58Z", "item": "S155", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T14:20:23Z", "item": "S155", "action": "note", "from": "", "to": "", "note": "S155 warns on open slices whose Failing tests names an exist", "by": "Jon Robbins"}
+{"when": "2026-12-21T14:20:23Z", "item": "S155", "action": "status", "from": "started", "to": "done", "note": "S155 warns on open slices whose Failing tests names an existing Go test; the spec's fixture names are unbackticked as the owner chose, and the suite, vet, gofmt, slicer check and adj lint pass.", "by": "Jon Robbins"}
+{"when": "2026-12-21T13:16:22Z", "item": "S152", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T13:39:25Z", "item": "S152", "action": "note", "from": "", "to": "", "note": "Served prompts say `(unset)` means no note kind is required ", "by": "Jon Robbins"}
+{"when": "2026-12-21T13:39:26Z", "item": "S152", "action": "status", "from": "started", "to": "done", "note": "Served prompts say `(unset)` means no note kind is required and that an unset `started_status` means the default `started`; relay contract stays at 13 per the owner; full suite 1173 passed, vet, gofmt and slicer check clean.", "by": "Jon Robbins"}
+{"when": "2026-12-21T14:27:10Z", "item": "S164", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 5431c82"}
+{"when": "2026-12-21T14:27:11Z", "item": "S164", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}

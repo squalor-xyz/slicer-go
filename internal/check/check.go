@@ -178,6 +178,7 @@ func Run(st *store.State) (*Report, map[string][]byte, *render.Diff, error) {
 		func() ([]string, error) { return MergedScopeBoundaryWarnings(st) },
 		func() ([]string, error) { return FilesDirWarnings(st) },
 		func() ([]string, error) { return FailingTestFileWarnings(st) },
+		func() ([]string, error) { return FailingTestExistsWarnings(st) },
 		func() ([]string, error) { return ListCopyWarnings(st) },
 		func() ([]string, error) { return ImplementDependencyWarnings(st) },
 		func() ([]string, error) { return ImplementEditWarnings(st) },

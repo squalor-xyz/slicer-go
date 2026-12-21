@@ -252,13 +252,36 @@ func runConfig(ctx *Context) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	payload := jsonio.Object{{Key: "key", Value: jsonio.String(key)}, {Key: "value", Value: value}}
-	if _, stored := lookupMember(effective, key); !strings.Contains(key, ".") && !stored && key != "commit_render" {
-		// A top-level key the effective config lacks, such as an unset
-		// relay_contract: (unset), and lean output keeps its null value.
-		return emit(ctx, payload, "(unset)", "value")
+	if !strings.Contains(key, ".") && key != "commit_render" {
+		stored, err := storedTopLevel(filepath.Join(root, store.DirName, store.ConfigName), key)
+		if err != nil {
+			return 0, err
+		}
+		if !stored {
+			// config.json does not store the key, so it is (unset) even when
+			// the effective config has a default for it. Lean output keeps the
+			// null value.
+			unset := jsonio.Object{{Key: "key", Value: jsonio.String(key)}, {Key: "value", Value: jsonio.Null{}}}
+			return emit(ctx, unset, "(unset)", "value")
+		}
 	}
+	payload := jsonio.Object{{Key: "key", Value: jsonio.String(key)}, {Key: "value", Value: value}}
 	return emit(ctx, payload, configText(value, "\n"))
+}
+
+// storedTopLevel reports whether the config file at path stores key as a
+// top-level member, so an absent key is told apart from a stored null or "".
+func storedTopLevel(path, key string) (bool, error) {
+	raw, err := jsonio.Read(path)
+	if err != nil {
+		return false, err
+	}
+	object, ok := raw.(jsonio.Object)
+	if !ok {
+		return false, nil
+	}
+	_, stored := lookupMember(object, key)
+	return stored, nil
 }
 
 // lookupMember returns obj's member key and whether it is there.

@@ -856,6 +856,46 @@ func goTestNames(body string) []string {
 	return names
 }
 
+// FailingTestExistsWarnings returns one advisory line per Go test name that an
+// open slice's Failing tests names and a _test.go file under the root already
+// declares, in item order, then order of appearance in Failing tests. Only open
+// slices are judged; the other statuses keep their history (adj 34). The
+// declared names are read once, and only when some open slice names a Go test.
+func FailingTestExistsWarnings(st *store.State) ([]string, error) {
+	var declared map[string]bool
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if item.Status != st.Config.OpenStatus {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || sl.Section("Failing tests") == nil {
+			continue
+		}
+		names := goTestNames(sl.Section("Failing tests").Body)
+		if len(names) == 0 {
+			continue
+		}
+		if declared == nil {
+			declared = map[string]bool{}
+			for _, name := range declaredTests(resolve(st.Root)) {
+				declared[name] = true
+			}
+		}
+		for _, name := range names {
+			if declared[name] {
+				lines = append(lines, item.ID+" / Failing tests: "+name+
+					" already exists as a test in the tree; name a new test or drop it from Failing tests")
+			}
+		}
+	}
+	return lines, nil
+}
+
 // FailingTestFileWarnings returns advisory lines for live slices whose Failing
 // tests and Files sections disagree about test files, only when files_section is
 // set and the slice has both sections.
