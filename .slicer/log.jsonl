@@ -1864,3 +1864,9 @@
 {"when": "2026-12-21T08:41:58Z", "item": "S150", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-21T08:48:18Z", "item": "S150", "action": "note", "from": "", "to": "", "note": "slicer check warns, without failing, when an Implement line ", "by": "Jon Robbins"}
 {"when": "2026-12-21T08:48:18Z", "item": "S150", "action": "status", "from": "started", "to": "done", "note": "slicer check warns, without failing, when an Implement line orders an edit (one of the eleven adj 20 verbs, same line, whole word) to a backticked path that the slice's Not in this slice boundary names or lies under, or that Files does not cover when files_section is set.", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T08:47:27Z", "item": "S154", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
