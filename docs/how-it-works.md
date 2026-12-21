@@ -133,11 +133,22 @@ findings are:
   has it, unless its line is marked `[AFTER LAND]`),
   a directory named in
   Files that does not exist (unless its line says `(new)` or another Files path
-  lies below it), a spec that says it
-  needs no changelog entry while `changelog_require_entry` is on, an Implement
-  section that names another live slice's id (whole word) while the slice does
-  not depend on it, directly or through other slices (the warning gives the
-  `slicer set ID --depends-on OTHER` fix), a Not in this slice boundary that
+  lies below it), a spec that says it needs no changelog entry while
+  `changelog_path` is set, a slice whose Implement has no
+  `slicer changelog add ID` line for its own id while `changelog_path` is set
+  (the warning names the entry file to write; `start` prints both of these on
+  stderr), an Implement section that names another live slice's id (whole
+  word) while the slice does not depend on it, directly or through other
+  slices (the warning gives the `slicer set ID --depends-on OTHER` fix), an
+  Implement line that holds one of
+  the eleven edit verbs (add, change, edit, update, delete, remove, rename, move,
+  merge, write, replace; in any case, as a whole word, on the same line as the
+  path) and backticks a path that the Not in this slice boundary backticks, or
+  that lies under a directory the boundary backticks, even when Files lists it,
+  or a path that Files does not cover when `files_section` is set (a line
+  anchor, a leading `./`, a directory above the path or a file below a named
+  directory count as covered; a path edited on two lines is reported once), a
+  Not in this slice boundary that
   names an item a note on the same slice merged in (the item's title or short
   title is in the boundary and a note that is not retracted names its id, alone
   or in a range such as `S2-S4`), a slice file git does not track while its item

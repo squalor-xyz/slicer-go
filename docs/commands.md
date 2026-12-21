@@ -26,6 +26,12 @@ Other pages: [configuration](configuration.md), [how it works](how-it-works.md),
 | `--check` | On a command that changes state, with `--render`: run `slicer check` on the result. |
 | `-r`, `--recursive` | On `list`, `next`, `status`, `stats`, `check` and `snapshot`, run in every project below the start directory. |
 
+`plan-parallel`, `list`, `deps`, `find`, `show`, `sections`, `stats`, `status` and
+`log` only read: they refuse `--render` and `--strict` with a usage error (exit
+status 2) that names the flag to drop and the command to run without it. Other
+commands that only read, such as `check` and `goals`, refuse them with the usage
+error alone.
+
 Not every command takes every option. `--pass` is the deprecated name of
 `--release-target`. An unambiguous prefix of a long option is accepted.
 
@@ -223,11 +229,11 @@ until a later renumber gives it its official number.
 official id, in index order. Inside `.slicer/` it rewrites the references to the
 old id listed here, as whole ids only (`S_3f9a2c` is not inside `S_3f9a2cd`):
 the item's id, dependencies, parent and discovered-from links; the item's
-titles, short titles, findings, trees and note texts; and each slice's id, file
-name, title, lead, section headings and bodies, notes, boundary, and depends,
-findings and trees notes. Everything else keeps the old id: goals, non-goals,
-the preamble, the epilogue, the catalog, the release target headings, intros
-and outros, an item's reason, a readiness note and a note's retraction reason.
+titles, short titles, reason, readiness note, findings, trees, note texts and
+note retraction reasons; and each slice's id, file name, title, lead, section
+headings and bodies, notes, boundary, and depends, findings and trees notes.
+Everything else keeps the old id: goals, non-goals, the preamble, the epilogue,
+the catalog, the release target headings, intros and outros.
 `log.jsonl` is append-only: old lines stay, and each renumbered item gains one
 `renumber` line from the old id to the new. An item whose spec was ready stays
 ready: its readiness digest is re-stamped to the rewritten spec. Ids outside
@@ -260,7 +266,8 @@ stderr to stage the moved slice file.
 - `promote ID` seeds the configured sections, or reads a one-item
   [outline](import.md#outline-format) from `--file` or `--stdin`. `--boundary`
   sets the scope boundary and `--force` promotes again. It prints `warn:` lines
-  for a weak spec.
+  for a weak spec, including, while `changelog_path` is set, a changelog step
+  that is missing from Implement or opted out in the spec.
 - `edit ID` needs exactly one of `--section NAME`, `--lead` or `--boundary`.
   `--append` adds to a section.
 - `edit`, `decide` and `note` read `--text`, `--file` or `--stdin`, and
@@ -272,6 +279,17 @@ stderr to stage the moved slice file.
   `note-attest` needs `--owner`, and `note-retract` needs `--reason`.
 - `refs [ID...]` checks every unfinished item when no id is given. It exits 1
   while a reference needs attention. `--fix` rewrites references that moved.
+  A reference is anchored by the nearest backticked name before it on the same
+  line, but only when the text between them is joined: spaces, parentheses,
+  commas, colons, and at most one word `at` or `in`. For example
+  "`OpenAsync` (`Open.cs:60`)" is anchored, while "`Pen` then `a.py:1`" is not.
+  A reference with no anchor is unanchored and needs no attention. A joined
+  name is always checked, so when a backticked name is not meant as an anchor,
+  drop its backticks or mark the line with `<!-- example -->`.
+  A path that leaves the project root is reported as `outside_root`: it is not
+  read, and it does not make `refs` exit 1. A sibling repository is written as
+  `../REPO/PATH`, as in `../slicer/docs/commands.md`; a bare path always means a
+  file of this project.
 
 ## Lifecycle
 
@@ -290,7 +308,11 @@ All but `land` take one or more ids, or `-` to read ids from stdin. `--owner`
 names who acts; see [claims](how-it-works.md#claims-and-actors).
 
 - `start` warns when another worktree or branch also names the id, and keeps an
-  existing claim.
+  existing claim. While `changelog_path` is set, it also writes a `warn:` line
+  to stderr for each started slice whose Implement has no `slicer changelog add
+  ID` line, or whose spec says it needs no changelog entry. If the slices
+  cannot be read, it writes one `warn: changelog step not checked` line
+  instead. The start is not refused, and stdout is unchanged.
 - A command that needs a status the project does not declare is refused.
 - `done` is refused with `slivers_open` while a sliver is unfinished.
 - `done --render` always renders before it saves.

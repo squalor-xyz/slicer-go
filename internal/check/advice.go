@@ -151,39 +151,77 @@ func singleQuoted(line string, at int) bool {
 // `changelog add`, in any case. Then the first --text after it, with = or
 // white space, is read: a double quote is the first kind; a single quote not
 // starting one apostrophe-free string that closes where a value ends is the
-// second. Any other value is not judged.
-func changelogAddQuoting(id string, lines []string) (double, apostrophe bool) {
+// second. Any other value is not judged. It returns the first line of each
+// kind as written (doubleLine, apostropheLine), empty when no line is of that
+// kind.
+func changelogAddQuoting(id string, lines []string) (doubleLine, apostropheLine string) {
 	want := pytext.Casefold(id)
 	for _, line := range lines {
-		for pos := 0; pos <= len(line); {
-			loc := changelogAdd.FindStringSubmatchIndex(line[pos:])
-			if loc == nil {
-				break
-			}
-			from := pos
-			start, end := from+loc[0], from+loc[1]
-			if r, _ := utf8.DecodeLastRuneInString(line[:start]); start > 0 && isWordRune(r) {
-				pos = start + 1 // not at a word boundary
-				continue
-			}
-			pos = end
-			if pytext.Casefold(line[from+loc[2]:from+loc[3]]) != want {
-				continue
+		changelogAddIDs(line, func(got string, end int) {
+			if pytext.Casefold(got) != want {
+				return
 			}
 			flag := textFlag.FindStringIndex(line[end:])
 			if flag == nil {
-				continue
+				return
 			}
 			at := end + flag[1]
 			switch {
 			case strings.HasPrefix(line[at:], `"`):
-				double = true
+				if doubleLine == "" {
+					doubleLine = line
+				}
 			case strings.HasPrefix(line[at:], "'") && !singleQuoted(line, at):
-				apostrophe = true
+				if apostropheLine == "" {
+					apostropheLine = line
+				}
 			}
+		})
+	}
+	return doubleLine, apostropheLine
+}
+
+// changelogAddIDs calls visit with the id as written and the index just after
+// it, for each `changelog add ID` in line that starts at a word boundary.
+func changelogAddIDs(line string, visit func(id string, end int)) {
+	for pos := 0; pos <= len(line); {
+		loc := changelogAdd.FindStringSubmatchIndex(line[pos:])
+		if loc == nil {
+			return
+		}
+		from := pos
+		start, end := from+loc[0], from+loc[1]
+		if r, _ := utf8.DecodeLastRuneInString(line[:start]); start > 0 && isWordRune(r) {
+			pos = start + 1 // not at a word boundary
+			continue
+		}
+		pos = end
+		visit(line[from+loc[2]:from+loc[3]], end)
+	}
+}
+
+// hasChangelogStep reports whether a line holds `changelog add ID` for id, in
+// any case, with or without a --text flag.
+func hasChangelogStep(id string, lines []string) bool {
+	want := pytext.Casefold(id)
+	found := false
+	for _, line := range lines {
+		changelogAddIDs(line, func(got string, _ int) {
+			found = found || pytext.Casefold(got) == want
+		})
+	}
+	return found
+}
+
+// unfenced returns the text of each line that is not a fence marker.
+func unfenced(read []Line) []string {
+	var out []string
+	for _, l := range read {
+		if l.Kind != "fence" {
+			out = append(out, l.Text)
 		}
 	}
-	return double, apostrophe
+	return out
 }
 
 // otherChangelogDir reports whether a directory of path is named for a
@@ -205,23 +243,35 @@ func otherChangelogDir(path, entriesDir string) bool {
 // ChangelogSpecWarnings returns the advisory lines for live slices whose spec
 // sends the changelog entry the wrong way. Only while changelog_path is set,
 // since then a slice writes its entry with `slicer changelog add` instead of
-// editing that file. Four kinds: a text line that leads with changelog_path
-// (a list marker, bold, backtick and `./` may come first); a files_section path
-// in a missing directory named for a changelog that is not
-// changelog_entries_dir; and a `changelog add` line for the slice's own id
-// whose --text value is double-quoted, or single-quoted with an apostrophe
-// inside; and, only while changelog_require_entry is on, a non-fence line that
-// says the slice has no changelog entry ("no changelog entry", "without a
-// changelog entry", "skip the changelog", "changelog not needed", any case).
-// A path mid-line, another item's id and done or retired slices are not
-// judged. Lines come in item order, then section order, then kind order,
-// once per item, section and kind (the directory kind once per path).
+// editing that file. Kinds: a text line that leads with changelog_path (a list
+// marker, bold, backtick and `./` may come first); a files_section path in a
+// missing directory named for a changelog that is not changelog_entries_dir; a
+// `changelog add` line for the slice's own id whose --text value is
+// double-quoted, or single-quoted with an apostrophe inside; a non-fence line
+// that says the slice has no changelog entry ("no changelog entry", "without a
+// changelog entry", "skip the changelog", "changelog not needed", any case); and
+// the missing-step line of an Implement section with no `changelog add` line
+// for the slice's own id. A path mid-line, another item's id and done or
+// retired slices are not judged. Lines come in item order, then section order,
+// then kind order, once per item, section and kind (the directory kind once per
+// path), and the missing-step line last for its item.
 func ChangelogSpecWarnings(st *store.State, itemIDs []string) ([]string, error) {
+	return changelogWarnings(st, itemIDs, false)
+}
+
+// ChangelogStepWarnings returns only the opt-out and missing-step lines of
+// ChangelogSpecWarnings, for `slicer start`. It applies the same gate and skip.
+func ChangelogStepWarnings(st *store.State, itemIDs []string) ([]string, error) {
+	return changelogWarnings(st, itemIDs, true)
+}
+
+// changelogWarnings is ChangelogSpecWarnings; with stepOnly it keeps only the
+// opt-out and missing-step lines.
+func changelogWarnings(st *store.State, itemIDs []string, stepOnly bool) ([]string, error) {
 	cfg := st.Config
 	if cfg.ChangelogPath == "" {
 		return nil, nil
 	}
-	requireEntry := cfg.ChangelogRequireEntry
 	skip := skipStatuses(st)
 	changelog := strings.ReplaceAll(cfg.ChangelogPath, `\`, "/")
 	entriesDir := strings.Trim(strings.ReplaceAll(cfg.ChangelogEntriesDir, `\`, "/"), "/")
@@ -243,57 +293,66 @@ func ChangelogSpecWarnings(st *store.State, itemIDs []string) ([]string, error) 
 		if cfg.FilesSection != "" {
 			files = sl.Section(cfg.FilesSection)
 		}
+		optOut := false
 		for n := range sl.Sections {
 			section := &sl.Sections[n]
 			where := id + " / " + section.Heading
 			read := FenceLines(section.Body)
-			for _, l := range read {
-				if l.Kind == "text" && startsWithPath(l.Text, changelog) {
-					lines = append(lines, where+": a line starts with "+changelog+" as a file to edit; this project writes "+
-						"changelog entries one file per slice, so name "+entry+" (written by slicer "+
-						"changelog add "+id+") instead")
-					break
+			if !stepOnly {
+				for _, l := range read {
+					if l.Kind == "text" && startsWithPath(l.Text, changelog) {
+						lines = append(lines, where+": a line starts with "+changelog+" as a file to edit; this project writes "+
+							"changelog entries one file per slice, so name "+entry+" (written by slicer "+
+							"changelog add "+id+") instead")
+						break
+					}
 				}
-			}
-			if section == files {
-				if !haveTop {
-					if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				if section == files {
+					if !haveTop {
+						if topLevel, err = queries.TopLevel(st.Root); err != nil {
+							return nil, err
+						}
+						haveTop = true
+					}
+					named, err := queries.ItemPaths(st, id, topLevel)
+					if err != nil {
 						return nil, err
 					}
-					haveTop = true
-				}
-				named, err := queries.ItemPaths(st, id, topLevel)
-				if err != nil {
-					return nil, err
-				}
-				for _, path := range named {
-					if otherChangelogDir(path, entriesDir) && !exists(root, path) {
-						lines = append(lines, where+": "+path+" is not the changelog entries directory; entries live in "+
-							entriesDir+"/, so name "+entry)
+					for _, path := range named {
+						if otherChangelogDir(path, entriesDir) && !exists(root, path) {
+							lines = append(lines, where+": "+path+" is not the changelog entries directory; entries live in "+
+								entriesDir+"/, so name "+entry)
+						}
 					}
 				}
-			}
-			var quoted []string
-			for _, l := range read {
-				if l.Kind != "fence" {
-					quoted = append(quoted, l.Text)
+				doubleLine, apostropheLine := changelogAddQuoting(id, unfenced(read))
+				if doubleLine != "" {
+					lines = append(lines, where+": the spec text "+strconv.Quote(doubleLine)+" holds a slicer changelog add "+id+
+						" --text that is double-quoted, which the shell expands; single-quote it with no apostrophe inside")
+				}
+				if apostropheLine != "" {
+					lines = append(lines, where+": the spec text "+strconv.Quote(apostropheLine)+" holds a slicer changelog add "+id+
+						" --text that is single-quoted with an apostrophe, which ends the single-quoted string early; reword it without one")
 				}
 			}
-			double, apostrophe := changelogAddQuoting(id, quoted)
-			if double {
-				lines = append(lines, where+": the slicer changelog add "+id+" text is double-quoted, which the "+
-					"shell expands; single-quote it with no apostrophe inside")
-			}
-			if apostrophe {
-				lines = append(lines, where+": the slicer changelog add "+id+" text holds an apostrophe, which "+
-					"ends the single-quoted string early; reword it without one")
-			}
-			if requireEntry && slices.ContainsFunc(read, func(l Line) bool {
+			if slices.ContainsFunc(read, func(l Line) bool {
 				return l.Kind == "text" && noChangelogEntry.MatchString(l.Text)
 			}) {
-				lines = append(lines, where+": the spec says it has no changelog entry, but changelog_require_entry is on; "+
+				optOut = true
+				lines = append(lines, where+": the spec says it has no changelog entry, but changelog_path is set; "+
 					"this project needs "+entry+" (written by slicer changelog add "+id+")")
 			}
+		}
+		if optOut {
+			continue
+		}
+		var implement []string
+		if s := sl.Section("Implement"); s != nil {
+			implement = unfenced(FenceLines(s.Body))
+		}
+		if !hasChangelogStep(id, implement) {
+			lines = append(lines, id+" / Implement: no `slicer changelog add "+id+"` line, but changelog_path is set; "+
+				"this project needs "+entry+", so add that line with the entry text")
 		}
 	}
 	return lines, nil

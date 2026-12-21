@@ -1849,3 +1849,68 @@
 {"when": "2026-12-21T08:23:26Z", "item": "S146", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-21T13:03:26Z", "item": "S146", "action": "note", "from": "", "to": "", "note": "check no longer judges a [HUMAN CHECK] tag span, a lone all-", "by": "Jon Robbins"}
 {"when": "2026-12-21T13:03:26Z", "item": "S146", "action": "status", "from": "started", "to": "done", "note": "check no longer judges a [HUMAN CHECK] tag span, a lone all-caps name with an underscore, or a span starting with a dash as a command, whether or not a fenced line repeats its text; fenced code lines are judged except `#` comments; docs/commands.md slicer check row states these exceptions accurately.", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:33:33Z", "item": "S147", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:36:22Z", "item": "S147", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T08:39:11Z", "item": "S147", "action": "note", "from": "", "to": "", "note": "refs anchors a backticked name to a reference only when the ", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:39:11Z", "item": "S147", "action": "status", "from": "started", "to": "done", "note": "refs anchors a backticked name to a reference only when the text between them is joined (spaces, parentheses, commas, colons, and at most one word at or in); the anchor tests are red before the change and green after, and the full suite passes (1164 tests).", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:35:00Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T08:35:00Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T08:35:00Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T08:35:00Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T08:35:00Z", "item": "S154", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:35:52Z", "item": "S159", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T08:35:52Z", "item": "S159", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T08:35:52Z", "item": "S159", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T08:35:52Z", "item": "S159", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T08:35:52Z", "item": "S159", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T08:35:53Z", "item": "S159", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:39:24Z", "item": "S150", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:41:58Z", "item": "S150", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T08:48:18Z", "item": "S150", "action": "note", "from": "", "to": "", "note": "slicer check warns, without failing, when an Implement line ", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:48:18Z", "item": "S150", "action": "status", "from": "started", "to": "done", "note": "slicer check warns, without failing, when an Implement line orders an edit (one of the eleven adj 20 verbs, same line, whole word) to a backticked path that the slice's Not in this slice boundary names or lies under, or that Files does not cover when files_section is set.", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T08:47:26Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T08:47:27Z", "item": "S154", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:48:33Z", "item": "S148", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:53:22Z", "item": "S148", "action": "note", "from": "", "to": "", "note": "refs reports a path that leaves the project root as outside_", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:53:22Z", "item": "S148", "action": "status", "from": "started", "to": "done", "note": "refs reports a path that leaves the project root as outside_root, reads nothing beyond the root and does not make refs exit 1; docs/commands.md and the refs description say a sibling repository is written as ../REPO/PATH.", "by": "Jon Robbins"}
+{"when": "2026-12-21T08:58:45Z", "item": "S149", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:04:38Z", "item": "S149", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T09:09:53Z", "item": "S149", "action": "note", "from": "", "to": "", "note": "start with changelog_path set no longer exits non-zero when ", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:09:53Z", "item": "S149", "action": "status", "from": "started", "to": "done", "note": "start with changelog_path set no longer exits non-zero when a slice cannot be read after the claim; it writes one warn line and exits as it did, and how-it-works.md and the start docs now scope the changelog_path condition to the two warnings it covers.", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:10:04Z", "item": "S151", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:10:10Z", "item": "S151", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T09:16:00Z", "item": "S151", "action": "note", "from": "", "to": "", "note": "a read-only command given --render or --strict still exits 2", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:16:00Z", "item": "S151", "action": "status", "from": "started", "to": "done", "note": "a read-only command given --render or --strict still exits 2 and names the flag to drop and the command to run without it; the docs now name the nine commands that do this and say the other read-only commands get the bare usage error.", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:20:35Z", "item": "S154", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:22:29Z", "item": "S154", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T09:23:38Z", "item": "S154", "action": "note", "from": "", "to": "", "note": "check warnings for a `changelog add` line in a spec section ", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:23:39Z", "item": "S154", "action": "status", "from": "started", "to": "done", "note": "check warnings for a `changelog add` line in a spec section now name the spec text and quote the first offending line, for both the double-quote and apostrophe kinds.", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:23:49Z", "item": "S159", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:28:11Z", "item": "S159", "action": "note", "from": "", "to": "", "note": "renumber now rewrites an item's retire reason, a note's retr", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:28:11Z", "item": "S159", "action": "status", "from": "started", "to": "done", "note": "renumber now rewrites an item's retire reason, a note's retraction reason and the readiness note to the official id; the ARCHITECTURE.md and package doc comment that said these keep the old id now match the code, and the full suite is green.", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:43:28Z", "item": "S163", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on b8336ea"}
+{"when": "2026-12-21T09:43:28Z", "item": "S163", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}
+{"when": "2026-12-21T12:54:44Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T12:54:44Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T12:54:44Z", "item": "S155", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T12:56:46Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T12:56:46Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T12:56:47Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T12:56:47Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T12:57:12Z", "item": "S155", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T12:57:12Z", "item": "S155", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T12:57:12Z", "item": "S155", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T12:57:12Z", "item": "S155", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T12:57:25Z", "item": "S153", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T12:57:26Z", "item": "S155", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T12:57:26Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T12:58:18Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T12:58:50Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T12:58:50Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T12:58:51Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T12:58:51Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T12:59:04Z", "item": "S152", "action": "edit", "from": "", "to": "", "note": "Check"}

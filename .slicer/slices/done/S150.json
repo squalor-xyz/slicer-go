@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/check/lines.go:836-911`\n- `internal/check/check.go:164-183`\n- `internal/check/lines_test.go:100-126`\n- `docs/how-it-works.md:124-142`"
+      "body": "- `internal/check/lines.go:917-992`\n- `internal/check/check.go:164-183`\n- `internal/check/lines_test.go:100-126`\n- `docs/how-it-works.md:124-142`"
     },
     {
       "heading": "Failing tests",

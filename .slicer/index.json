@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 163,
+  "next_id": 164,
   "preamble": "",
   "passes": [],
   "items": [
@@ -8286,7 +8286,7 @@
       "id": "S147",
       "title": "refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all",
       "short_title": "refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8296,6 +8296,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:29:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "af5f5054-8e11-4f60-922d-470485df6723",
+          "kind": "",
+          "text": "**2026-12-21** — refs anchors a backticked name to a reference only when the text between them is joined (spaces, parentheses, commas, colons, and at most one word at or in); the anchor tests are red before the change and green after, and the full suite passes (1164 tests).",
+          "created_at": "2026-12-21T08:39:11Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8322,14 +8336,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S148",
       "title": "refs: resolve ../REPO/PATH and sibling-repo anchors, or report them as outside the root instead of missing_file or out_of_range",
       "short_title": "refs: resolve ../REPO/PATH and sibling-repo anchors, or report them as outside the root instead of missing_file or out_of_range",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8339,6 +8353,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:30:35Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2011ba6e-315d-4394-a0d5-3ebcfc661791",
+          "kind": "",
+          "text": "**2026-12-21** — refs reports a path that leaves the project root as outside_root, reads nothing beyond the root and does not make refs exit 1; docs/commands.md and the refs description say a sibling repository is written as ../REPO/PATH.",
+          "created_at": "2026-12-21T08:53:22Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8365,14 +8393,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S149",
       "title": "flag a slice whose changelog step is missing or says no entry while changelog_path is set",
       "short_title": "flag a slice whose changelog step is missing or says no entry while changelog_path is set",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8382,6 +8410,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:32:18Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "93e9d4cd-5152-4a81-a2a5-bb71ebf7a007",
+          "kind": "",
+          "text": "**2026-12-21** — start with changelog_path set no longer exits non-zero when a slice cannot be read after the claim; it writes one warn line and exits as it did, and how-it-works.md and the start docs now scope the changelog_path condition to the two warnings it covers.",
+          "created_at": "2026-12-21T09:09:53Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8408,14 +8450,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S150",
       "title": "check: warn when Implement names a file to edit that the slice's boundary or Files section excludes",
       "short_title": "check: warn when Implement names a file to edit that the slice's boundary or Files section excludes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8425,6 +8467,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:33:53Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "739be265-ecbb-4036-a002-1ffcd7f2324c",
+          "kind": "",
+          "text": "**2026-12-21** — slicer check warns, without failing, when an Implement line orders an edit (one of the eleven adj 20 verbs, same line, whole word) to a backticked path that the slice's Not in this slice boundary names or lies under, or that Files does not cover when files_section is set.",
+          "created_at": "2026-12-21T08:48:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8451,14 +8507,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S151",
       "title": "show: accept --render, or make the error name the form to use",
       "short_title": "show: accept --render, or make the error name the form to use",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8468,6 +8524,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:35:09Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "29c91fd2-8687-4583-b9a1-78abe6f579a0",
+          "kind": "",
+          "text": "**2026-12-21** — a read-only command given --render or --strict still exits 2 and names the flag to drop and the command to run without it; the docs now name the nine commands that do this and say the other read-only commands get the bare usage error.",
+          "created_at": "2026-12-21T09:16:00Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8494,7 +8564,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -8557,10 +8627,53 @@
       "id": "S154",
       "title": "check: name the text the apostrophe warning points at",
       "short_title": "check: name the text the apostrophe warning points at",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "40db39c0-c931-4cbc-a3cf-15f5bfcd721b",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T08:35:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2d390e9b-1a6e-4ca0-9d13-598d65a55620",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T08:47:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ad18440c-edf7-4055-8321-835d8c8523c8",
+          "kind": "",
+          "text": "**2026-12-21** — check warnings for a `changelog add` line in a spec section now name the spec text and quote the first offending line, for both the double-quote and apostrophe kinds.",
+          "created_at": "2026-12-21T09:23:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -8578,7 +8691,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -8742,7 +8855,7 @@
       "id": "S159",
       "title": "renumber also rewrites ids in an item's retire reason, a note's retraction reason and the readiness note",
       "short_title": "renumber also rewrites ids in an item's retire reason, a note's retraction reason and the readiness note",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8752,6 +8865,34 @@
           "text": "**2026-12-21** — From S141 owner finding 1 (2026-12-20): these per-item texts can name a provisional id (e.g. 'superseded by S_3f9a2c'). Delegate answered yes, in line with adj 25 and adj 27; S141 landed without it.",
           "created_at": "2026-12-21T01:37:44Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6f7cecc0-b90b-4e8f-b070-7e4e96639b5d",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T08:35:53Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "129cadc6-8fb9-4a2d-8205-8b4d29391a09",
+          "kind": "",
+          "text": "**2026-12-21** — renumber now rewrites an item's retire reason, a note's retraction reason and the readiness note to the official id; the ARCHITECTURE.md and package doc comment that said these keep the old id now match the code, and the full suite is green.",
+          "created_at": "2026-12-21T09:28:11Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8778,7 +8919,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -8901,6 +9042,49 @@
         "parent": "",
         "cites": [],
         "key": "ci-50738823117",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S163",
+      "title": "CI failed: CI on b8336ea",
+      "short_title": "CI failed: CI on b8336ea",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "ce8a1748-297a-41f4-b478-2c6c94798d6b",
+          "kind": "",
+          "text": "**2026-12-21** — CI run https://github.com/squalor-xyz/slicer-go/actions/runs/50770099825 failed on b8336ea367a6ec0ee958701a0923a45f6a0475070dec101048719fe02bbe1d3b.\n\n```\n\n```",
+          "created_at": "2026-12-21T09:43:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-50770099825",
         "pass": "",
         "group": "",
         "reason": "",

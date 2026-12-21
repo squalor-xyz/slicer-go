@@ -180,6 +180,7 @@ func Run(st *store.State) (*Report, map[string][]byte, *render.Diff, error) {
 		func() ([]string, error) { return FailingTestFileWarnings(st) },
 		func() ([]string, error) { return ListCopyWarnings(st) },
 		func() ([]string, error) { return ImplementDependencyWarnings(st) },
+		func() ([]string, error) { return ImplementEditWarnings(st) },
 	} {
 		lines, err := more()
 		if err != nil {

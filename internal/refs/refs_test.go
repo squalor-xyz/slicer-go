@@ -86,8 +86,9 @@ func summary(refs []refs.Ref) []found {
 
 // TestFind_FormsAnchorsAndNonReferences: Find reads path:N, path:~N and
 // path:A-B; prose, URLs, host:port and line:column are not references; an
-// anchor is the nearest identifier since the previous reference on the line
-// (Python test_refs.py RefsParserTests).
+// anchor is the nearest identifier on the line that only spaces, parentheses,
+// commas, colons or one word at or in separates from the reference (Python
+// test_refs.py RefsParserTests).
 func TestFind_FormsAnchorsAndNonReferences(t *testing.T) {
 	got := summary(refs.Find("a src/x.py:12, b.cs:~7, c/d.go:3-9 and e.py:~4-6; src/slicer/ai.py:142 " +
 		"docs/agents.md:271 DataBall.Open.cs:60"))
@@ -105,13 +106,15 @@ func TestFind_FormsAnchorsAndNonReferences(t *testing.T) {
 	}
 	for text, anchors := range map[string][]string{
 		"`Outer` and `Inner` (`a.py:1`)\n`Other` then `--flag` `b.py:2` and `c.py:3`\nplain d.py:4\n`util.py` (`e.py:5`)\n`Before`\n`f.py:6`": {
-			"Inner", "Other", "", "", "", ""},
+			"Inner", "", "", "", "", ""},
 		"`Box` (`a.py:1`), `Pen` (`b.py:2`), `c.py:3`":      {"Box", "Pen", ""},
-		"a.py:1`Pen` and `b.py:2`":                          {"", "Pen"},
+		"a.py:1`Pen` and `b.py:2`":                          {"", ""},
 		"`Pen`b.py:2":                                       {"Pen"},
-		"`Box` at host:443 (`a.py:1`)":                      {"Box"},
+		"`Box` at host:443 (`a.py:1`)":                      {""},
 		"`store.discover_all` (`store.py:78`) and `Open()`": {"store.discover_all"},
 		"`Hé_1` (`a.py:1`)":                                 {"Hé_1"},
+		"`Box` a.py:1\n`Box` `a.py:1`\n`Box`() a.py:1\n`Box` (a.py:1)\n`Box`, a.py:1\n`Box`, `a.py:1`\n`Box`: a.py:1\n`Box`: `a.py:1`\n`Box` at a.py:1\n`Box` at `a.py:1`\n`Box` in a.py:1\n`Box` in `a.py:1`\n`Box` (at a.py:1)\n`Box` (at `a.py:1`)": {"Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box", "Box"},
+		"`Box` on a.py:1\n`Box` is a.py:1\n`Box` at the top of a.py:1\n`Box` both in and at a.py:1\n`Box` in at a.py:1\n`Box`. a.py:1\n`Box`. `a.py:1`\n`Box` - a.py:1\n`Box` - `a.py:1`":                                                              {"", "", "", "", "", "", "", "", ""},
 	} {
 		var got []string
 		for _, f := range summary(refs.Find(text)) {
@@ -173,24 +176,37 @@ func TestCheck_Statuses(t *testing.T) {
 		write(t, filepath.Join(root, dir, "util.py"), "x\n")
 	}
 	write(t, filepath.Join(filepath.Dir(root), filepath.Base(root)+"-escape.py"), "x\n")
+	outside := filepath.Join(filepath.Dir(root), filepath.Base(root)+"-linked")
+	write(t, filepath.Join(outside, "app.py"), app)
+	if err := os.Symlink(outside, filepath.Join(root, "src", "linked")); err != nil {
+		t.Fatal(err)
+	}
+	// A link beside the root that leads back into it: ../NAME-alias/app.py
+	// leaves the root by its text, so it is outside even though it resolves
+	// inside.
+	if err := os.Symlink(filepath.Join(root, "src"), filepath.Join(filepath.Dir(root), filepath.Base(root)+"-alias")); err != nil {
+		t.Fatal(err)
+	}
 	c := refs.NewChecker(root)
 	for text, want := range map[string]refs.Finding{
-		"`open_thing` (`src/app.py:3`)":                      {Status: refs.OK, File: "src/app.py"},
-		"`open_thing` (`./src/app.py:3`)":                    {Status: refs.OK, File: "src/app.py"},
-		"`open_thing` (`src/../src/app.py:3`)":               {Status: refs.OK, File: "src/app.py"},
-		"`x` (`../" + filepath.Base(root) + "-escape.py:1`)": {Status: refs.MissingFile},
-		"`close_thing` (`src/app.py:3`)":                     {Status: refs.Moved, File: "src/app.py", Found: &[]int{7}[0]},
-		"`open_thing` (`src/gone.py:3`)":                     {Status: refs.MissingFile},
-		"`open_thing` (`src/app.py:99`)":                     {Status: refs.OutOfRange, File: "src/app.py"},
-		"`close_thing` (`src/app.py:5-99`)":                  {Status: refs.OutOfRange, File: "src/app.py"},
-		"`close_thing` (`src/app.py:2-6`)":                   {Status: refs.OutOfRange, File: "src/app.py"},
-		"See src/app.py:4 for the body.":                     {Status: refs.Unanchored, File: "src/app.py"},
-		"`twice` (`src/twice.py:5`)":                         {Status: refs.AmbiguousSymbol, File: "src/twice.py", Lines: []int{1, 9}},
-		"`vanished` (`src/app.py:3`)":                        {Status: refs.SymbolGone, File: "src/app.py"},
-		"`OpenAsync` (`Open.cs:3`)":                          {Status: refs.OK, File: "src/deep/Open.cs"},
-		"`x` (`util.py:1`)":                                  {Status: refs.AmbiguousPath, Paths: []string{"src/a/util.py", "src/b/util.py"}},
-		"`helper` (`src/app.py:3-7`)":                        {Status: refs.SymbolGone, File: "src/app.py"},
-		"`return` (`src/app.py:1-10`)":                       {Status: refs.OK, File: "src/app.py"},
+		"`open_thing` (`src/app.py:3`)":                                  {Status: refs.OK, File: "src/app.py"},
+		"`open_thing` (`./src/app.py:3`)":                                {Status: refs.OK, File: "src/app.py"},
+		"`open_thing` (`src/../src/app.py:3`)":                           {Status: refs.OK, File: "src/app.py"},
+		"`x` (`../" + filepath.Base(root) + "-escape.py:1`)":             {Status: refs.OutsideRoot},
+		"`open_thing` (`src/linked/app.py:3`)":                           {Status: refs.OutsideRoot},
+		"`open_thing` (`../" + filepath.Base(root) + "-alias/app.py:3`)": {Status: refs.OutsideRoot},
+		"`close_thing` (`src/app.py:3`)":                                 {Status: refs.Moved, File: "src/app.py", Found: &[]int{7}[0]},
+		"`open_thing` (`src/gone.py:3`)":                                 {Status: refs.MissingFile},
+		"`open_thing` (`src/app.py:99`)":                                 {Status: refs.OutOfRange, File: "src/app.py"},
+		"`close_thing` (`src/app.py:5-99`)":                              {Status: refs.OutOfRange, File: "src/app.py"},
+		"`close_thing` (`src/app.py:2-6`)":                               {Status: refs.OutOfRange, File: "src/app.py"},
+		"See src/app.py:4 for the body.":                                 {Status: refs.Unanchored, File: "src/app.py"},
+		"`twice` (`src/twice.py:5`)":                                     {Status: refs.AmbiguousSymbol, File: "src/twice.py", Lines: []int{1, 9}},
+		"`vanished` (`src/app.py:3`)":                                    {Status: refs.SymbolGone, File: "src/app.py"},
+		"`OpenAsync` (`Open.cs:3`)":                                      {Status: refs.OK, File: "src/deep/Open.cs"},
+		"`x` (`util.py:1`)":                                              {Status: refs.AmbiguousPath, Paths: []string{"src/a/util.py", "src/b/util.py"}},
+		"`helper` (`src/app.py:3-7`)":                                    {Status: refs.SymbolGone, File: "src/app.py"},
+		"`return` (`src/app.py:1-10`)":                                   {Status: refs.OK, File: "src/app.py"},
 	} {
 		r := refs.Find(text)[0]
 		got := c.Check(&r)

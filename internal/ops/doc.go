@@ -155,9 +155,8 @@
 // and texts, and the readiness digest of an item whose digest matched its spec,
 // re-stamped to the rewritten spec. Everything else keeps the old id, including
 // goals, non-goals, the preamble, epilogue, catalog, release target headings,
-// intros and outros, item reasons, readiness notes and retraction reasons.
-// Renumber reads every
-// slice before it writes, returns the pairs, and with dryRun changes nothing.
+// intros and outros. Renumber reads every slice before it writes, returns the
+// pairs, and with dryRun changes nothing.
 // It appends one "renumber" line per renumbered item and leaves old history
 // alone.
 //

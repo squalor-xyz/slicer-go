@@ -29,15 +29,15 @@ type renumberPlan struct {
 // id, in index order, and rewrites the references to it inside .slicer/ that
 // are listed here, as whole-id mentions (ids.RewriteMentions). Rewritten: the
 // index's id, dependency, parent and discovered-from fields by exact lookup;
-// the item titles, short titles, findings, trees and note texts; and the
-// slices' id, file name, title, lead, section headings and bodies, notes,
-// boundary, depends, findings and trees notes. Everything else keeps the old
-// id, among it the goals, non-goals, preamble, epilogue, catalog, release
-// target headings, intros and outros, an item's reason, a readiness note and a
-// note's retraction reason. An item that was ready keeps its readiness: its
-// digest is re-stamped to the rewritten spec. Each renumbered item gets one
-// "renumber" history line, and the existing history is left as it is. Ids
-// outside .slicer/ keep the provisional id.
+// the item titles, short titles, reasons, readiness notes, findings, trees, note
+// texts and note retraction reasons; and the slices' id, file name, title, lead,
+// section headings and bodies, notes, boundary, depends, findings and trees
+// notes. Everything else keeps the old id, among it the goals, non-goals,
+// preamble, epilogue, catalog, release target headings, intros and outros. An
+// item that was ready keeps its readiness: its digest is re-stamped to the
+// rewritten spec. Each renumbered item gets one "renumber" history line, and the
+// existing history is left as it is. Ids outside .slicer/ keep the provisional
+// id.
 //
 // The ids come from ids.Allocate above IDFloor, so sibling worktrees' counters
 // are skipped. With dryRun the pairs are returned and nothing changes. Every
@@ -110,6 +110,10 @@ func Renumber(st *store.State, dryRun bool) (*RenumberResult, error) {
 		if short, ok := it.ShortTitle.(jsonio.String); ok {
 			it.ShortTitle = jsonio.String(ids.RewriteMentions(string(short), renames))
 		}
+		it.Reason = ids.RewriteMentions(it.Reason, renames)
+		if it.Readiness != nil {
+			it.Readiness.Note = ids.RewriteMentions(it.Readiness.Note, renames)
+		}
 		// syncSlice copies these onto the slice's FindingsNote and TreesNote,
 		// so they follow the rewrite too.
 		if findings, ok := it.Findings.(jsonio.String); ok {
@@ -120,6 +124,7 @@ func Renumber(st *store.State, dryRun bool) (*RenumberResult, error) {
 		}
 		for r := range it.NoteRecords {
 			it.NoteRecords[r].Text = ids.RewriteMentions(it.NoteRecords[r].Text, renames)
+			it.NoteRecords[r].RetractedReason = ids.RewriteMentions(it.NoteRecords[r].RetractedReason, renames)
 		}
 	}
 	for _, p := range planAt {
