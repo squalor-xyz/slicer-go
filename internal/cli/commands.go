@@ -284,7 +284,7 @@ func Root() *Command {
 		cmd("render", reads()),
 		cmd("sync", reads(fCheck)),
 		cmd("verify", reads(opt("--landed").meta("ID"), opt("--on").meta("REF"))),
-		cmd("check", reads(fRecur, on("--diff"), opt("--item").meta("ID"), on("--summary"))),
+		cmd("check", reads(fRecur, on("--diff"), opt("--item").meta("ID"), on("--summary"), on("--errors-only"))),
 		cmd("goals", reads(on("--retired"))),
 		cmd("catalog", []Flag{fRoot}).subs("catalog_command", true,
 			cmd("add", writes(opt("--kind").req(), opt("--body"), opt("--file"), on("--stdin")),

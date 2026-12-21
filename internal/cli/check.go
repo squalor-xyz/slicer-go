@@ -24,9 +24,11 @@ const diffLimit = 30
 var commandSpan = regexp.MustCompile("`([^`\n]+)`")
 
 // runCheck is Python's cmd_check: the check report's finding lines, then one
-// closing line, and exit 1 when the check failed. --json prints the report.
-// --item, which Python lacks, keeps only that item's warnings. --summary, also
-// not in Python, replaces each warning line with one count line per item.
+// closing line and one counts line, and exit 1 when the check failed. --json
+// prints the report. --item, which Python lacks, keeps only that item's
+// warnings. --summary, also not in Python, replaces each warning line with one
+// count line per item. --errors-only, also not in Python, drops every warning
+// line and keeps the rest.
 func runCheck(ctx *Context) (int, error) {
 	a := ctx.Args
 	if a.Has("item") && a.Bool("recursive") {
@@ -53,6 +55,8 @@ func runCheck(ctx *Context) (int, error) {
 			return ok && other(warning)
 		})
 	}
+	nWarnings := len(report.Warnings)
+	nErrors := len(report.StaleRender) + len(report.OrphanRender) + len(report.StaleSync) + len(report.Problems)
 	summary := a.Bool("summary")
 	var counts []warningCount
 	if summary {
@@ -64,18 +68,28 @@ func runCheck(ctx *Context) (int, error) {
 			lines = append(lines, "warn: "+c.id+": "+count(c.n, "warning", "warnings"))
 		}
 	}
+	if a.Bool("errors_only") {
+		report.Warnings = nil
+		lines = slices.DeleteFunc(lines, func(line string) bool { return strings.HasPrefix(line, "warn: ") })
+	}
 	payload := report.ToDict()
 	if summary {
 		payload = append(payload, jsonio.Member{Key: "warning_counts", Value: warningCountsObject(counts)})
 	}
+	status := serr.OK
+	if !report.OK() {
+		status = serr.CheckFailed
+	}
 	switch {
-	case report.OK() && len(lines) == 0:
+	case report.OK() && nWarnings == 0:
 		lines = append(lines, fmt.Sprintf("check passed: %d items, render and sync current", len(st.Index.Items)))
 	case report.OK():
 		lines = append(lines, "check passed with warnings")
 	default:
 		lines = append(lines, checkFailedLine(report))
 	}
+	lines = append(lines, fmt.Sprintf("check: %s, %s, exit %d",
+		count(nErrors, "error", "errors"), count(nWarnings, "warning", "warnings"), status))
 	if _, err := emit(ctx, payload, strings.Join(lines, "\n")); err != nil {
 		return 0, err
 	}

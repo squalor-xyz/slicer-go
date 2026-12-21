@@ -211,10 +211,12 @@
 // flags the parser rejects (problems), as finding lines ("stale render:",
 // "orphan render:", "stale sync:", "problem:", "warn:") and one closing line
 // ("check passed: N items, render and sync current", "check passed with
-// warnings" or "check failed: COUNTS; STEPS"), or the report as JSON. --diff
-// puts each stale file's unified diff (internal/render Unified, cut at 30
-// lines) under its line; the roadmap-only merge leftover gets its own line. It
-// exits 1 when the check failed.
+// warnings" or "check failed: COUNTS; STEPS") and one counts line ("check: E
+// errors, W warnings, exit C"), or the report as JSON. --diff puts each stale
+// file's unified diff (internal/render Unified, cut at 30 lines) under its
+// line; the roadmap-only merge leftover gets its own line. --errors-only drops
+// the warn lines and keeps the rest, the counts line included. It exits 1 when
+// the check failed.
 //
 // next.go registers `slicer next` (S14), without the project lock unless
 // --start is given: Python's

@@ -306,7 +306,7 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
 | `slicer render` | Write `.slicer/render/`. |
 | `slicer sync` | Update the derived lines in the configured documents. |
 | `slicer verify` | Check the integrity of the state and its history in git. |
-| `slicer check` | Report stale renders, stale sync targets, problems and warnings. `--item ID` keeps only that item's warnings. `--summary` prints one count line per item in place of each warning. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. With `files_section` set, also warns about a live slice whose Failing tests and Files sections disagree on test files: before review, a `_test.go` path that Failing tests names and Files does not, or else a named Go test while Files names no `_test.go` path; at review, a named Go test that no `_test.go` file listed in Files defines. Warns when a live slice's Check text line, outside fences and the Acceptance block, holds two or more backticked commands, since a runner such as ork runs only the first. Warns when a live item is ready but has no size or no effort, naming the missing fields and the `slicer set` command that sets them. |
+| `slicer check` | Report stale renders, stale sync targets, problems and warnings. `--item ID` keeps only that item's warnings. `--summary` prints one count line per item in place of each warning. `--errors-only` drops the warning lines. Warns when a note of a live slice names a test its Failing tests section does not list, or holds a `scope_words` phrase its Implement section does not. With `files_section` set, also warns about a live slice whose Failing tests and Files sections disagree on test files: before review, a `_test.go` path that Failing tests names and Files does not, or else a named Go test while Files names no `_test.go` path; at review, a named Go test that no `_test.go` file listed in Files defines. Warns when a live slice's Check text line, outside fences and the Acceptance block, holds two or more backticked commands, since a runner such as ork runs only the first. Warns when a live item is ready but has no size or no effort, naming the missing fields and the `slicer set` command that sets them. |
 
 - `sync --check` writes nothing and exits 1 when a target is stale.
 - `verify --landed ID` reports whether the item is done and committed on
@@ -322,9 +322,22 @@ names who acts; see [claims](how-it-works.md#claims-and-actors).
   warnings, `warn: ID: 2 warnings` (or `1 warning`), in index order, with
   warnings that name no item counted last as `warn: other: N warnings`. The
   problem, stale render, orphan render and stale sync lines, the closing line and
-  the exit status are unchanged. With `--json`, `warnings` is empty and a
-  `warning_counts` object maps each ID to its count. It works with `--item`,
-  which filters the warnings before they are counted.
+  the exit status are unchanged, and the counts line counts warnings, not these
+  count lines. With `--json`, `warnings` is empty and a `warning_counts` object
+  maps each ID to its count. It works with `--item`, which filters the warnings
+  before they are counted.
+- Every check run that prints a report ends with a counts line after the closing
+  line: `check: E errors, W warnings, exit C`. E counts the stale render, orphan
+  render, stale sync and problem lines of the whole project. W counts the
+  warnings left after any `--item` filter, including those that `--summary` or
+  `--errors-only` does not print, and C is the exit status. Each count reads
+  singular at one, as in
+  `check: 1 error, 0 warnings, exit 1`. `--json` prints no counts line.
+- `check --errors-only` drops every `warn:` line, including `--summary`'s count
+  lines. The other lines stay, with the closing line, the counts line and the
+  exit status. A passing check with warnings still ends with the
+  `check passed with warnings` line. With `--json`, `warnings` is empty and
+  every other member is as it is without the flag.
 - With `files_section` set, `check` warns when the Failing tests and Files
   sections of a live slice disagree on test files (see the row above). The
   warning is advisory and does not change the exit code.
