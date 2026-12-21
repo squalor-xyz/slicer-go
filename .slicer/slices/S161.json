@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- TestMergeIndexDriver_RealMerge (existing): fails on windows-latest CI in all four subtests; passes on Linux and macOS before and after the fix."
+      "body": "- `TestMergeIndexDriver_RealMerge` (existing, `internal/cli/setup_git_test.go`): fails on windows-latest CI in all four subtests; passes on Linux and macOS before and after the fix."
     },
     {
       "heading": "Implement",
