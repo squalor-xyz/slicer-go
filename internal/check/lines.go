@@ -39,6 +39,8 @@ var (
 	assignment   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 	commandChars = regexp.MustCompile(`^[A-Za-z0-9._+-]+$`)
 	testName     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	// lonelyKey is a name made of capitals, digits and underscores, not starting with a digit.
+	lonelyKey = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
 	// idRun is a run of the characters an item id may hold.
 	idRun = regexp.MustCompile(`[A-Za-z0-9._-]+`)
 	// quoted is one "..." quote on a line.
@@ -197,12 +199,29 @@ func CommandsNow(body string) []string {
 	return checkCommands(body, false)
 }
 
+// checkCommand is one command text of a Check body. span is true when it is a
+// backticked span of a text line, false when it is a code line of a fence.
+type checkCommand struct {
+	text string
+	span bool
+}
+
 // checkCommands returns the command texts in a Check body: each backticked
 // span on a text line, each code line. The spans of an Acceptance block are
 // prose and are left out, as ork's Check lint reads them. A line marked
 // [AFTER LAND] is left out unless withAfterLand is true.
 func checkCommands(body string, withAfterLand bool) []string {
 	var out []string
+	for _, c := range checkCommandSpans(body, withAfterLand) {
+		out = append(out, c.text)
+	}
+	return out
+}
+
+// checkCommandSpans is checkCommands with each command marked as a span or as
+// a code line.
+func checkCommandSpans(body string, withAfterLand bool) []checkCommand {
+	var out []checkCommand
 	lines := FenceLines(body)
 	acceptance := acceptanceBlock(lines)
 	for n, l := range lines {
@@ -211,10 +230,10 @@ func checkCommands(body string, withAfterLand bool) []string {
 		}
 		switch {
 		case l.Kind == "code" && pytext.Strip(l.Text) != "":
-			out = append(out, pytext.Strip(l.Text))
+			out = append(out, checkCommand{text: pytext.Strip(l.Text)})
 		case l.Kind == "text" && !acceptance[n]:
 			for _, span := range backtickSpan.FindAllString(l.Text, -1) {
-				out = append(out, span[1:len(span)-1])
+				out = append(out, checkCommand{text: span[1 : len(span)-1], span: true})
 			}
 		}
 	}
@@ -501,17 +520,33 @@ func CheckLineTargets(st *store.State, itemIDs []string) ([]string, error) {
 	return lines, nil
 }
 
+// unjudgedSpan reports whether a backticked span of Check text is not read as
+// a command (adj 16): the [HUMAN CHECK] tag alone, a lone all-caps name with an
+// underscore (an env var name), or a text starting with a dash (a flag span
+// such as -I -B). text is the span's stripped text.
+func unjudgedSpan(text string) bool {
+	if text == humanCheck || strings.HasPrefix(text, "-") {
+		return true
+	}
+	return lonelyKey.MatchString(text) && strings.Contains(text, "_") &&
+		strings.ContainsFunc(text, func(r rune) bool { return r >= 'A' && r <= 'Z' })
+}
+
 // CheckLineCommands returns the advisory lines for live slices whose Check
 // commands start with something no shell runs. A relay runs each backticked
 // span and each code line of Check as a command, so a span that quotes a key,
-// flag, file name or placeholder holds or fails the run. The spans of an
-// Acceptance block (a line starting with an Acceptance label and the lines
-// after it up to a blank line) are prose and are not judged. Every other line
-// is read, [HUMAN CHECK] and [AFTER LAND] included; a code line starting with # is a
-// shell comment and is skipped, and a text with unbalanced quotes is not
-// judged. Leading NAME=value words are skipped; the next word is judged by
-// notACommand. Lines come in item order, then command and word order, once per
-// item and word.
+// flag, file name or placeholder holds or fails the run. A backticked span is
+// not judged when it is the [HUMAN CHECK] tag alone, a lone all-caps name with
+// an underscore, or starts with a dash (unjudgedSpan); a fenced code line is
+// judged all the same, even when its text repeats such a span. The spans of an
+// Acceptance block (a line starting with
+// an Acceptance label and the lines after it up to a blank line) are prose and
+// are not judged. Every other line is read, [HUMAN CHECK] and [AFTER LAND]
+// included, so the other spans on a [HUMAN CHECK] line are judged; a code line
+// starting with # is a shell comment and is skipped, and a text with unbalanced
+// quotes is not judged. Leading NAME=value words are skipped; the next word is
+// judged by notACommand. Lines come in item order, then command and word order,
+// once per item and word.
 func CheckLineCommands(st *store.State, itemIDs []string) ([]string, error) {
 	skip := skipStatuses(st)
 	var lines []string
@@ -530,8 +565,12 @@ func CheckLineCommands(st *store.State, itemIDs []string) ([]string, error) {
 			}
 		}
 		seen := map[string]bool{}
-		for _, command := range checkCommands(check.Body, true) {
+		for _, c := range checkCommandSpans(check.Body, true) {
+			command := c.text
 			if comments[command] {
+				continue
+			}
+			if c.span && unjudgedSpan(pytext.Strip(command)) {
 				continue
 			}
 			commands, err := ShellCommands(command)

@@ -277,14 +277,14 @@ func TestPromote_ChangelogAndCountLines(t *testing.T) {
 	writeFile(t, filepath.Join(root, store.DirName, store.ConfigName), `{"changelog_path": "CHANGELOG.md"}`+"\n")
 	writeFile(t, filepath.Join(root, "tests", "__init__.py"), "")
 	writeFile(t, filepath.Join(root, "tests", "test_a.py"), "import unittest\nclass A(unittest.TestCase):\n    def test_beta(self): pass\n")
-	source := "## T\n\n### Check\n- `python -m unittest discover -s tests -t . -k beta` ran 4 tests\n- `--oops`\n\n" +
+	source := "## T\n\n### Check\n- `python -m unittest discover -s tests -t . -k beta` ran 4 tests\n- `notes.md`\n\n" +
 		"### Implement\n- CHANGELOG.md: add a line\n"
 	code, out, errOut := runStdin(t, source, "promote", "S01", "--stdin", "--root", root)
 	path := filepath.Join(root, store.DirName, store.SlicesDirName, "S01.json")
 	want := "promoted S01 -> " + path + "\n" +
 		"warn: S01 / Implement: a line starts with CHANGELOG.md as a file to edit; this project writes changelog entries " +
 		"one file per slice, so name landed-changed/S01.md (written by slicer changelog add S01) instead\n" +
-		"warn: S01 / Check: --oops is not a command (in `--oops`); each backticked span and code line in Check is run as a " +
+		"warn: S01 / Check: notes.md is not a command (in `notes.md`); each backticked span and code line in Check is run as a " +
 		"command, so write keys, flags and file names in plain words\n" +
 		"warn: S01 / Check: -k beta selects 1 tests (1 in the tree, 0 more named in Failing tests), not the 4 this line states " +
 		"(in `python -m unittest discover -s tests -t . -k beta`); fix the count or the pattern\n"

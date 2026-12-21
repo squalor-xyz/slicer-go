@@ -315,12 +315,39 @@ func TestCheckLineCommands(t *testing.T) {
 			"in Check is run as a command, so write keys, flags and file names in plain words"
 	}
 	want := []string{
-		line("RELEASE_KEY", "RELEASE_KEY"),
-		line("--flag", "--flag"),
 		line("notes.md", "notes.md"),
 		line("BAR_BAZ", "FOO=1 BAR_BAZ ok"),
 		line("TARGET_X", "cd x && TARGET_X"),
 		line("SOME_KEY", "SOME_KEY arg"),
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+// TestCheckLineCommandsSkipsQuotedSpans (adj 16): a backticked span that is the
+// [HUMAN CHECK] tag, a lone all-caps name with an underscore, or starts with a
+// dash raises no line, even on a line that starts with [HUMAN CHECK]; a
+// [HUMAN CHECK] line still judges its other spans. A fenced code line is judged
+// as before, even when it repeats the text of a span that is not judged.
+func TestCheckLineCommandsSkipsQuotedSpans(t *testing.T) {
+	st, _ := specProject(t, "",
+		spec{id: "S01", sections: [][2]string{{"Check", "- [HUMAN CHECK] `[HUMAN CHECK]` `AINAL_LOCAL_MODEL_URL` `-I -B` `--oops`\n" +
+			"- [HUMAN CHECK] `profile.py`\n" +
+			"```sh\n--oops\nLONE_KEY\n```"}}},
+	)
+	got, err := CheckLineCommands(st, ids(st))
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := func(word, command string) string {
+		return "S01 / Check: " + word + " is not a command (in `" + command + "`); each backticked span and code line " +
+			"in Check is run as a command, so write keys, flags and file names in plain words"
+	}
+	want := []string{
+		line("profile.py", "profile.py"),
+		line("--oops", "--oops"),
+		line("LONE_KEY", "LONE_KEY"),
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
@@ -335,7 +362,7 @@ func TestCheckLineCommandsSkipsAcceptance(t *testing.T) {
 	st, _ := specProject(t, "",
 		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: the `Commands:` word and `--flag` read as prose\n" +
 			"  and `CONT_KEY` on a continuation line\n\n" +
-			"- `go vet` and `BAD_KEY`"}}},
+			"- `go vet` and `bad_key`"}}},
 		spec{id: "S02", sections: [][2]string{{"Check", "Acceptance: the `Commands:` word\n\n`go vet`"}}},
 		spec{id: "S03", sections: [][2]string{{"Check", "1. ACCEPTANCE criteria: the `Commands:` word\n\n`go vet`"}}},
 		spec{id: "S04", sections: [][2]string{{"Check", "  * Acceptance criteria: the `Commands:` word\n\n`go vet`"}}},
@@ -344,7 +371,7 @@ func TestCheckLineCommandsSkipsAcceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"S01 / Check: BAD_KEY is not a command (in `BAD_KEY`); each backticked span and code line " +
+	want := []string{"S01 / Check: bad_key is not a command (in `bad_key`); each backticked span and code line " +
 		"in Check is run as a command, so write keys, flags and file names in plain words"}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
@@ -356,8 +383,8 @@ func TestCheckLineCommandsSkipsAcceptance(t *testing.T) {
 // mentions acceptance mid-sentence does not start a block.
 func TestCheckLineCommandsAcceptanceEndsAtBlank(t *testing.T) {
 	st, _ := specProject(t, "",
-		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: it is `Fine_Word`\n\n- `AFTER_BLANK`"}}},
-		spec{id: "S02", sections: [][2]string{{"Check", "- the acceptance line says `MID_KEY`"}}},
+		spec{id: "S01", sections: [][2]string{{"Check", "- Acceptance: it is `Fine_Word`\n\n- `after_blank`"}}},
+		spec{id: "S02", sections: [][2]string{{"Check", "- the acceptance line says `mid_key`"}}},
 	)
 	got, err := CheckLineCommands(st, ids(st))
 	if err != nil {
@@ -367,7 +394,7 @@ func TestCheckLineCommandsAcceptanceEndsAtBlank(t *testing.T) {
 		return id + " / Check: " + word + " is not a command (in `" + word + "`); each backticked span and code line " +
 			"in Check is run as a command, so write keys, flags and file names in plain words"
 	}
-	want := []string{line("S01", "AFTER_BLANK"), line("S02", "MID_KEY")}
+	want := []string{line("S01", "after_blank"), line("S02", "mid_key")}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
 	}

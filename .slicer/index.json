@@ -8229,7 +8229,7 @@
       "id": "S146",
       "title": "check: do not judge [HUMAN CHECK] tags, env var names or flag spans such as -I -B in Check text as commands",
       "short_title": "check: do not judge [HUMAN CHECK] tags, env var names or flag spans such as -I -B in Check text as commands",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8239,6 +8239,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T08:31:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "09fadb20-60af-4d0c-95b0-3afad7395a3c",
+          "kind": "",
+          "text": "**2026-12-21** — check no longer judges a [HUMAN CHECK] tag span, a lone all-caps name with an underscore, or a span starting with a dash as a command, whether or not a fenced line repeats its text; fenced code lines are judged except `#` comments; docs/commands.md slicer check row states these exceptions accurately.",
+          "created_at": "2026-12-21T13:03:26Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8265,7 +8279,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

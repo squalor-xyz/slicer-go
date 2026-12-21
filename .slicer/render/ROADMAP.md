@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-159 items · — 17 · done 119 · retired 23
+159 items · — 16 · done 120 · retired 23
 
 ## v1.25
 
@@ -112,101 +112,101 @@
 | 74 | [S71](slices/S71.md) | allowed-go-run-form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected |  | - |  | Moved to ork as S1635 (owner 2026-12-10) · discovered from S36 | retired |
 | 75 | [S104](slices/S104.md) | Cut duplicate tests in internal/ai | S | 1 |  | Jon 2026-12-11: S81's audit continues as standalone slices; moved to S108 · sliver of S81 | retired |
 | 76 | [S142](slices/S142.md) | start: report or avoid the .slicer/index.json and log.jsonl rewrites in a fresh slice worktree |  | - |  |  | — |
-| 77 | [S146](slices/S146.md) | check: do not judge [HUMAN CHECK] tags, env var names or flag spans such as -I -B in Check text as commands |  | - |  |  | — |
-| 78 | [S147](slices/S147.md) | refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all |  | - |  |  | — |
-| 79 | [S148](slices/S148.md) | refs: resolve ../REPO/PATH and sibling-repo anchors, or report them as outside the root instead of missing_file or out_of_range |  | - |  |  | — |
-| 80 | [S149](slices/S149.md) | flag a slice whose changelog step is missing or says no entry while changelog_path is set |  | - |  |  | — |
-| 81 | [S150](slices/S150.md) | check: warn when Implement names a file to edit that the slice's boundary or Files section excludes |  | - |  |  | — |
-| 82 | [S151](slices/S151.md) | show: accept --render, or make the error name the form to use |  | - |  |  | — |
-| 83 | [S152](slices/S152.md) | config: print an explicit not-set line, or exit non-zero, when a key is unset |  | - |  |  | — |
-| 84 | [S153](slices/S153.md) | check: name a missing .cache/ (or other gitignored) Check path in a fresh worktree as a setup gap, not a stale spec |  | - |  |  | — |
-| 85 | [S154](slices/S154.md) | check: name the text the apostrophe warning points at |  | - |  |  | — |
-| 86 | [S155](slices/S155.md) | check: warn when a Failing tests name already exists as a test in the tree |  | - |  |  | — |
-| 87 | [S156](slices/S156.md) | Cut duplicate tests in cmd/slicer | S | - |  | sliver of S81 | — |
-| 88 | [S157](slices/S157.md) | Cut duplicate tests in internal/cli | S | - |  | sliver of S81 | — |
-| 89 | S158 | CI failed: CI on 59765a3 |  | - |  |  | — |
-| 90 | [S159](slices/S159.md) | renumber also rewrites ids in an item's retire reason, a note's retraction reason and the readiness note |  | - |  |  | — |
-| 91 | S160 | CI failed: CI on 3a414be |  | - |  |  | — |
-| 92 | S162 | CI failed: CI on 9f29dcc |  | - |  |  | — |
+| 77 | [S147](slices/S147.md) | refs: do not report a correct anchor as moved or symbol_gone because a nearby backticked name appears elsewhere or not at all |  | - |  |  | — |
+| 78 | [S148](slices/S148.md) | refs: resolve ../REPO/PATH and sibling-repo anchors, or report them as outside the root instead of missing_file or out_of_range |  | - |  |  | — |
+| 79 | [S149](slices/S149.md) | flag a slice whose changelog step is missing or says no entry while changelog_path is set |  | - |  |  | — |
+| 80 | [S150](slices/S150.md) | check: warn when Implement names a file to edit that the slice's boundary or Files section excludes |  | - |  |  | — |
+| 81 | [S151](slices/S151.md) | show: accept --render, or make the error name the form to use |  | - |  |  | — |
+| 82 | [S152](slices/S152.md) | config: print an explicit not-set line, or exit non-zero, when a key is unset |  | - |  |  | — |
+| 83 | [S153](slices/S153.md) | check: name a missing .cache/ (or other gitignored) Check path in a fresh worktree as a setup gap, not a stale spec |  | - |  |  | — |
+| 84 | [S154](slices/S154.md) | check: name the text the apostrophe warning points at |  | - |  |  | — |
+| 85 | [S155](slices/S155.md) | check: warn when a Failing tests name already exists as a test in the tree |  | - |  |  | — |
+| 86 | [S156](slices/S156.md) | Cut duplicate tests in cmd/slicer | S | - |  | sliver of S81 | — |
+| 87 | [S157](slices/S157.md) | Cut duplicate tests in internal/cli | S | - |  | sliver of S81 | — |
+| 88 | S158 | CI failed: CI on 59765a3 |  | - |  |  | — |
+| 89 | [S159](slices/S159.md) | renumber also rewrites ids in an item's retire reason, a note's retraction reason and the readiness note |  | - |  |  | — |
+| 90 | S160 | CI failed: CI on 3a414be |  | - |  |  | — |
+| 91 | S162 | CI failed: CI on 9f29dcc |  | - |  |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 93 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 94 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 95 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 96 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 97 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 98 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 99 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
-| 100 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
-| 101 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
-| 102 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 103 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
+| 92 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 93 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 94 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 95 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 96 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 97 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 98 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
+| 99 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
+| 100 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
+| 101 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
+| 102 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
 | Phase 1 — Read path | | | | | | | |
-| 104 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
-| 105 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
-| 106 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
-| 107 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
-| 108 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | done |
-| 109 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
+| 103 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
+| 104 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
+| 105 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
+| 106 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
+| 107 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | done |
+| 108 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
 | Phase 2 — Mutations | | | | | | | |
-| 110 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
-| 111 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
-| 112 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | done |
-| 113 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | done |
-| 114 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | done |
-| 115 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | done |
-| 116 | [S24](slices/S24.md) | import | L | 3 | ops |  | done |
-| 117 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | done |
+| 109 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
+| 110 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
+| 111 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | done |
+| 112 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | done |
+| 113 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | done |
+| 114 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | done |
+| 115 | [S24](slices/S24.md) | import | L | 3 | ops |  | done |
+| 116 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | done |
 | Phase 3 — The gate | | | | | | | |
-| 118 | [S26](slices/S26.md) | sync | M | 2 | gate |  | done |
-| 119 | [S27](slices/S27.md) | verify | M | 2 | gate |  | done |
-| 120 | [S28](slices/S28.md) | check | M | 2 | gate |  | done |
+| 117 | [S26](slices/S26.md) | sync | M | 2 | gate |  | done |
+| 118 | [S27](slices/S27.md) | verify | M | 2 | gate |  | done |
+| 119 | [S28](slices/S28.md) | check | M | 2 | gate |  | done |
 | Phase 5 — Agent surface | | | | | | | |
-| 121 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | done |
+| 120 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | done |
 | Phase 4 — Git integration | | | | | | | |
-| 122 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | done |
-| 123 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | done |
+| 121 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | done |
+| 122 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | done |
 | Phase 5 — Agent surface | | | | | | | |
-| 124 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | done |
-| 125 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | done |
-| 126 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | done |
-| 127 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | done |
-| 128 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | done |
+| 123 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | done |
+| 124 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | done |
+| 125 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | done |
+| 126 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | done |
+| 127 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | done |
 | Phase 6 — TUI | | | | | | | |
-| 129 | [S37](slices/S37.md) | TUI core | L | 3 | tui |  | done |
-| 130 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | done |
+| 128 | [S37](slices/S37.md) | TUI core | L | 3 | tui |  | done |
+| 129 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | done |
 | Phase 7 — Release | | | | | | | |
-| 131 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | done |
-| 132 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | done |
-| 133 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
-| 134 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
-| 135 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | done |
-| 136 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | done |
-| 137 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
-| 138 | [S56](slices/S56.md) | Refuse writes during a git merge and heal stale renders before every locked write | S | 2 |  |  | done |
-| 139 | [S59](slices/S59.md) | status command | S | 1 |  |  | done |
-| 140 | [S60](slices/S60.md) | stats command | S | 1 |  |  | done |
-| 141 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  |  | done |
-| 142 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
-| 143 | [S64](slices/S64.md) | sync: report Python is_file ignored stat errors as file not found; others stay io | S | 1 |  |  | done |
-| 144 | [S65](slices/S65.md) | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 | queries |  | done |
-| 145 | [S67](slices/S67.md) | Port the .slicer/.gitignore lock line that Python's project_lock writes | S | 1 |  |  | done |
-| 146 | [S68](slices/S68.md) | Cover healReport failure branches and match Python's silent StateError heal | S | 2 |  |  | done |
+| 130 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | done |
+| 131 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | done |
+| 132 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 133 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
+| 134 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | done |
+| 135 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | done |
+| 136 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
+| 137 | [S56](slices/S56.md) | Refuse writes during a git merge and heal stale renders before every locked write | S | 2 |  |  | done |
+| 138 | [S59](slices/S59.md) | status command | S | 1 |  |  | done |
+| 139 | [S60](slices/S60.md) | stats command | S | 1 |  |  | done |
+| 140 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  |  | done |
+| 141 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
+| 142 | [S64](slices/S64.md) | sync: report Python is_file ignored stat errors as file not found; others stay io | S | 1 |  |  | done |
+| 143 | [S65](slices/S65.md) | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 | queries |  | done |
+| 144 | [S67](slices/S67.md) | Port the .slicer/.gitignore lock line that Python's project_lock writes | S | 1 |  |  | done |
+| 145 | [S68](slices/S68.md) | Cover healReport failure branches and match Python's silent StateError heal | S | 2 |  |  | done |
 | Phase 0 — Foundation | | | | | | | |
-| 147 | [S69](slices/S69.md) | parity claim-at flake | S | 1 | parity |  | done |
-| 148 | [S70](slices/S70.md) | ids casefold parity | S | 1 | core |  | done |
-| 149 | [S72](slices/S72.md) | Resolve the existing prefix of a missing path, as Python's `Path.resolve` does |  | 1 |  | discovered from S36 | done |
-| 150 | [S73](slices/S73.md) | Rewrite ARCHITECTURE.md by topic and add docs/ pages | M | 2 | docs |  | done |
-| 151 | [S76](slices/S76.md) | Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository |  | 1 |  | discovered from S73 | done |
-| 152 | [S77](slices/S77.md) | Wire schema versions and error codes into the drift check | M | 2 | parity |  | done |
-| 153 | [S78](slices/S78.md) | Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does | S | 2 |  | discovered from S72 | done |
-| 154 | [S79](slices/S79.md) | Check that the minimal example in `docs/migrate-format.md` migrates | S | 1 |  | discovered from S76 | done |
-| 155 | [S108](slices/S108.md) | Cut duplicate tests in internal/ai |  | 1 |  |  | done |
-| 156 | [S143](slices/S143.md) | check: end with a summary line (error and warning counts, exit status) and offer a summary-only or errors-only mode |  | - |  |  | done |
-| 157 | [S144](slices/S144.md) | check: warn when a Check line's go test -run pattern matches no test in the tree or named in the slice |  | - |  |  | done |
-| 158 | [S145](slices/S145.md) | check: warn when a Check line names a slicer subcommand that does not exist, such as slicer changelog check |  | - |  |  | done |
+| 146 | [S69](slices/S69.md) | parity claim-at flake | S | 1 | parity |  | done |
+| 147 | [S70](slices/S70.md) | ids casefold parity | S | 1 | core |  | done |
+| 148 | [S72](slices/S72.md) | Resolve the existing prefix of a missing path, as Python's `Path.resolve` does |  | 1 |  | discovered from S36 | done |
+| 149 | [S73](slices/S73.md) | Rewrite ARCHITECTURE.md by topic and add docs/ pages | M | 2 | docs |  | done |
+| 150 | [S76](slices/S76.md) | Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository |  | 1 |  | discovered from S73 | done |
+| 151 | [S77](slices/S77.md) | Wire schema versions and error codes into the drift check | M | 2 | parity |  | done |
+| 152 | [S78](slices/S78.md) | Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does | S | 2 |  | discovered from S72 | done |
+| 153 | [S79](slices/S79.md) | Check that the minimal example in `docs/migrate-format.md` migrates | S | 1 |  | discovered from S76 | done |
+| 154 | [S108](slices/S108.md) | Cut duplicate tests in internal/ai |  | 1 |  |  | done |
+| 155 | [S143](slices/S143.md) | check: end with a summary line (error and warning counts, exit status) and offer a summary-only or errors-only mode |  | - |  |  | done |
+| 156 | [S144](slices/S144.md) | check: warn when a Check line's go test -run pattern matches no test in the tree or named in the slice |  | - |  |  | done |
+| 157 | [S145](slices/S145.md) | check: warn when a Check line names a slicer subcommand that does not exist, such as slicer changelog check |  | - |  |  | done |
+| 158 | [S146](slices/S146.md) | check: do not judge [HUMAN CHECK] tags, env var names or flag spans such as -I -B in Check text as commands |  | - |  |  | done |
 | 159 | [S161](slices/S161.md) | Fix Windows CI: TestMergeIndexDriver_RealMerge passes the built slicer path with backslashes into the sh driver command |  | - |  |  | done |
