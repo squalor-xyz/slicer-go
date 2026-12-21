@@ -60,7 +60,7 @@ The outer session, for each slice:
    to end the wait, and resume the orchestrator with the note for a fix round, which
    is reviewed and gated again before Approve repeats. When the finish step already
    ran, send the item back to the project's started status with
-   `slicer set ID --status STATUS --render` (`slicer config started_status` names it)
+   `slicer set ID --status STATUS --render` (`slicer config started_status` names it; `(unset)` means the default, `started`)
    before the fix round; after its PASS, the closing note and the finish step run
    again.
 6. Land when the end point is `commit` or `landed` and the owner approved: follow
