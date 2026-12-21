@@ -1834,3 +1834,6 @@
 {"when": "2026-12-21T05:54:52Z", "item": "S145", "action": "status", "from": "started", "to": "done", "note": "slicer check warns, without failing, on a live slice's Check line that names a slicer subcommand the command table lacks; the warning names the item, the command and what exists instead, and it now ignores file-descriptor redirections such as 2>&1.", "by": "Jon Robbins"}
 {"when": "2026-12-21T06:02:03Z", "item": "S162", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 9f29dcc"}
 {"when": "2026-12-21T06:02:03Z", "item": "S162", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/slicer-go/actions/runs", "by": "Jon Robbins"}
+{"when": "2026-12-21T07:20:18Z", "item": "S161", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T07:23:06Z", "item": "S161", "action": "note", "from": "", "to": "", "note": "TestMergeIndexDriver_RealMerge passes on Linux with the test", "by": "Jon Robbins"}
+{"when": "2026-12-21T07:23:06Z", "item": "S161", "action": "status", "from": "started", "to": "done", "note": "TestMergeIndexDriver_RealMerge passes on Linux with the test helper now passing slash-separated binary paths to sh, and the Windows build named slicer.exe; no product code changed.", "by": "Jon Robbins"}
