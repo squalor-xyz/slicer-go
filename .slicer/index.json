@@ -8500,7 +8500,7 @@
       "id": "S151",
       "title": "show: accept --render, or make the error name the form to use",
       "short_title": "show: accept --render, or make the error name the form to use",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8510,6 +8510,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:35:09Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "29c91fd2-8687-4583-b9a1-78abe6f579a0",
+          "kind": "",
+          "text": "**2026-12-21** — a read-only command given --render or --strict still exits 2 and names the flag to drop and the command to run without it; the docs now name the nine commands that do this and say the other read-only commands get the bare usage error.",
+          "created_at": "2026-12-21T09:16:00Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8536,7 +8550,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

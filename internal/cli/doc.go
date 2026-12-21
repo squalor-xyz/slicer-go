@@ -20,8 +20,8 @@
 // among the options (before any "--") the error envelope also goes to stdout
 // first, with command null until the top-level command parsed. An
 // "unrecognized arguments" error naming --render or --strict on a read-only
-// command (show, list, ...) gains a hint that those flags belong on commands
-// that change state. --about anywhere among the options switches to a small
+// command (show, list, ...) gains a hint to drop those flags and the command
+// to run without them. --about anywhere among the options switches to a small
 // parser that accepts only --root, --json and --lean and prints the about
 // text or its JSON object. A parsed --pass prints its deprecation note to
 // stderr. A command path with no registered handler fails with code

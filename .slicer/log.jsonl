@@ -1877,3 +1877,7 @@
 {"when": "2026-12-21T09:04:38Z", "item": "S149", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-21T09:09:53Z", "item": "S149", "action": "note", "from": "", "to": "", "note": "start with changelog_path set no longer exits non-zero when ", "by": "Jon Robbins"}
 {"when": "2026-12-21T09:09:53Z", "item": "S149", "action": "status", "from": "started", "to": "done", "note": "start with changelog_path set no longer exits non-zero when a slice cannot be read after the claim; it writes one warn line and exits as it did, and how-it-works.md and the start docs now scope the changelog_path condition to the two warnings it covers.", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:10:04Z", "item": "S151", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:10:10Z", "item": "S151", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T09:16:00Z", "item": "S151", "action": "note", "from": "", "to": "", "note": "a read-only command given --render or --strict still exits 2", "by": "Jon Robbins"}
+{"when": "2026-12-21T09:16:00Z", "item": "S151", "action": "status", "from": "started", "to": "done", "note": "a read-only command given --render or --strict still exits 2 and names the flag to drop and the command to run without it; the docs now name the nine commands that do this and say the other read-only commands get the bare usage error.", "by": "Jon Robbins"}

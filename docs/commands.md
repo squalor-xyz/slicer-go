@@ -26,6 +26,12 @@ Other pages: [configuration](configuration.md), [how it works](how-it-works.md),
 | `--check` | On a command that changes state, with `--render`: run `slicer check` on the result. |
 | `-r`, `--recursive` | On `list`, `next`, `status`, `stats`, `check` and `snapshot`, run in every project below the start directory. |
 
+`plan-parallel`, `list`, `deps`, `find`, `show`, `sections`, `stats`, `status` and
+`log` only read: they refuse `--render` and `--strict` with a usage error (exit
+status 2) that names the flag to drop and the command to run without it. Other
+commands that only read, such as `check` and `goals`, refuse them with the usage
+error alone.
+
 Not every command takes every option. `--pass` is the deprecated name of
 `--release-target`. An unambiguous prefix of a long option is accepted.
 

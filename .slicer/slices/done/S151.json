@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/common.go:285-330`\n- `internal/cli/parser_test.go:97-114`\n- `internal/cli/doc.go:21-24`\n- `docs/commands.md:29`"
+      "body": "- `internal/cli/common.go:285-288` (readOnlyFlagHint)\n- `internal/cli/common.go:305-452` (Dispatcher.Run, the hint is appended at lines 322-330)\n- `internal/cli/parser_test.go:97-114`\n- `internal/cli/doc.go:21-24`\n- `docs/commands.md:29`"
     },
     {
       "heading": "Failing tests",

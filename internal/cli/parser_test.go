@@ -100,9 +100,23 @@ func TestParser_ReadOnlyRenderFlag_Hint(t *testing.T) {
 		t.Fatalf("exit = %d; want 2", code)
 	}
 	want := "slicer: error: unrecognized arguments: --render; this command only reads and does not render: " +
-		"--render and --strict belong on commands that change state, such as `slicer start` and `slicer edit`\n"
+		"drop --render and run `slicer show S01`\n"
 	if !strings.HasSuffix(stderr.String(), want) {
 		t.Errorf("stderr = %q; want suffix %q", stderr.String(), want)
+	}
+	// Both flags are dropped, the quoted argument and --json are kept; the
+	// JSON envelope on stdout carries the same hint.
+	stdout.Reset()
+	stderr.Reset()
+	if code := Run([]string{"find", "a b", "--render", "--strict", "--json"}, &stdout, &stderr); code != 2 {
+		t.Fatalf("find exit = %d; want 2", code)
+	}
+	hint := "drop --render and --strict and run `slicer find 'a b' --json`"
+	if !strings.Contains(stderr.String(), hint) {
+		t.Errorf("stderr = %q; want it to contain %q", stderr.String(), hint)
+	}
+	if !strings.Contains(stdout.String(), hint) {
+		t.Errorf("stdout = %q; want the JSON envelope to contain %q", stdout.String(), hint)
 	}
 	// A command not marked read-only (render writes without the lock) gets
 	// the bare message.
@@ -110,6 +124,25 @@ func TestParser_ReadOnlyRenderFlag_Hint(t *testing.T) {
 	Run([]string{"render", "--render"}, &stdout, &stderr)
 	if !strings.HasSuffix(stderr.String(), "slicer: error: unrecognized arguments: --render\n") {
 		t.Errorf("render --render stderr = %q", stderr.String())
+	}
+}
+
+func TestReadOnlyFlagHint_Tokens(t *testing.T) {
+	// Dropped flags are named once, in order, without their =value; tokens
+	// after "--" are kept and never dropped; nothing dropped means no hint.
+	cases := []struct {
+		argv []string
+		want string
+	}{
+		{[]string{"show", "S01", "--json"}, ""},
+		{[]string{"show", "S01", "--render=yes", "--render"}, "; this command only reads and does not render: drop --render and run `slicer show S01`"},
+		{[]string{"list", "--strict", "--render", "--strict"}, "; this command only reads and does not render: drop --strict and --render and run `slicer list`"},
+		{[]string{"show", "S01", "--render", "--", "--strict", "x y"}, "; this command only reads and does not render: drop --render and run `slicer show S01 -- --strict 'x y'`"},
+	}
+	for _, tc := range cases {
+		if got := readOnlyFlagHint(tc.argv); got != tc.want {
+			t.Errorf("readOnlyFlagHint(%q) = %q; want %q", tc.argv, got, tc.want)
+		}
 	}
 }
 
