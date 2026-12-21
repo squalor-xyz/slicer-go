@@ -83,7 +83,7 @@ repair tracking internals is the only exception.
 When slicer warns that the running code belongs to another worktree, run
 `PYTHONPATH=src python3 -m slicer` for this checkout.
 
-Before handoff, read `slicer config handoff_requires_note_kind`. If nonempty,
+Before handoff, read `slicer config handoff_requires_note_kind`. If nonempty and not `(unset)`,
 file `slicer note ID --kind KIND --text "Describe the verified outcome" --render`
 for this implementation attempt. A report from a previous attempt cannot satisfy it.
 
@@ -135,7 +135,7 @@ same command resumes it later. If the review fails, run
 `slicer reject ID --note "VERDICT: FAIL - reason" --render --json`: it sends the item back
 to open (or `--to STATUS`), records the verdict, and clears the claim. This section applies when `implement_finish` is `handoff`. When step 4 is done, that command is the finish. Run done only after review and merge are complete.
 
-Read `slicer config handoff_requires_note_kind` before handing off. A nonempty value
+Read `slicer config handoff_requires_note_kind` before handing off. A nonempty value other than `(unset)`
 requires `slicer note ID --kind KIND --text "Describe the verified outcome" --render` for the
 current attempt. Previous-attempt and legacy unknown-attempt notes do not satisfy it;
 `handoff --note` only records history. Changing attempts manually changes report association.

@@ -27,8 +27,10 @@ slicer config files_section --unset    # restore its default
 | `config` | The file does not load. |
 | `schema_too_new` | A newer slicer wrote the file. |
 
-A key stored as `null` reads `null`. A top-level key the configuration does not
-have reads `(unset)`. Older schemas load with the defaults they had.
+A key stored as `null` reads `null`. A top-level key that `config.json` does not
+store reads `(unset)`, even when it has a default. A stored empty string prints
+nothing. Dotted keys and `commit_render` read their effective value, so an
+absent `commit_render` reads `true`. Older schemas load with the defaults they had.
 
 ## Ids
 
