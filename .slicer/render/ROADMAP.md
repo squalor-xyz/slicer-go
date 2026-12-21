@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-157 items · — 19 · done 115 · retired 23
+158 items · — 20 · done 115 · retired 23
 
 ## v1.25
 
@@ -130,81 +130,82 @@
 | 92 | S158 | CI failed: CI on 59765a3 |  | - |  |  | — |
 | 93 | [S159](slices/S159.md) | renumber also rewrites ids in an item's retire reason, a note's retraction reason and the readiness note |  | - |  |  | — |
 | 94 | S160 | CI failed: CI on 3a414be |  | - |  |  | — |
+| 95 | [S161](slices/S161.md) | Fix Windows CI: TestMergeIndexDriver_RealMerge passes the built slicer path with backslashes into the sh driver command |  | - |  |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | Phase 0 — Foundation | | | | | | | |
-| 95 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
-| 96 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
-| 97 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
-| 98 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
-| 99 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
-| 100 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
-| 101 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
-| 102 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
-| 103 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
-| 104 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
-| 105 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
+| 96 | [S01](slices/S01.md) | Go module scaffold | S | 1 | build |  | done |
+| 97 | [S02](slices/S02.md) | Parity harness | M | 2 | parity |  | done |
+| 98 | [S03](slices/S03.md) | Errors and output envelope | S | 1 | core |  | done |
+| 99 | [S04](slices/S04.md) | Upstream drift check | S | 1 | parity |  | done |
+| 100 | [S05](slices/S05.md) | jsonio | M | 2 | core |  | done |
+| 101 | [S06](slices/S06.md) | Model types | L | 3 | core |  | done |
+| 102 | [S07](slices/S07.md) | Config | M | 2 | core |  | done |
+| 103 | [S08](slices/S08.md) | Store and lock | M | 2 | core |  | done |
+| 104 | [S09](slices/S09.md) | Ids | S | 1 | core |  | done |
+| 105 | [S10](slices/S10.md) | vcs allowlist | S | 1 | core |  | done |
+| 106 | [S11](slices/S11.md) | CLI framework | M | 2 | cli |  | done |
 | Phase 1 — Read path | | | | | | | |
-| 106 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
-| 107 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
-| 108 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
-| 109 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
-| 110 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | done |
-| 111 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
+| 107 | [S12](slices/S12.md) | Render | L | 3 | render |  | done |
+| 108 | [S13](slices/S13.md) | Graph | M | 2 | core |  | done |
+| 109 | [S14](slices/S14.md) | next | L | 3 | queries |  | done |
+| 110 | [S15](slices/S15.md) | list find show deps log | M | 2 | queries |  | done |
+| 111 | [S16](slices/S16.md) | status stats plan-parallel | M | 2 | queries |  | done |
+| 112 | [S17](slices/S17.md) | goals prose catalog reads | S | 1 | cli |  | done |
 | Phase 2 — Mutations | | | | | | | |
-| 112 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
-| 113 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
-| 114 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | done |
-| 115 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | done |
-| 116 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | done |
-| 117 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | done |
-| 118 | [S24](slices/S24.md) | import | L | 3 | ops |  | done |
-| 119 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | done |
+| 113 | [S18](slices/S18.md) | ops core | M | 2 | ops |  | done |
+| 114 | [S19](slices/S19.md) | add set move sort | L | 3 | ops |  | done |
+| 115 | [S20](slices/S20.md) | edit promote note decide ready refs | L | 3 | ops |  | done |
+| 116 | [S21](slices/S21.md) | Lifecycle commands | L | 3 | ops |  | done |
+| 117 | [S22](slices/S22.md) | remove retire purge | M | 2 | ops |  | done |
+| 118 | [S23](slices/S23.md) | note verify attest retract | S | 1 | ops |  | done |
+| 119 | [S24](slices/S24.md) | import | L | 3 | ops |  | done |
+| 120 | [S25](slices/S25.md) | prose template ai catalog config writes | M | 2 | ops |  | done |
 | Phase 3 — The gate | | | | | | | |
-| 120 | [S26](slices/S26.md) | sync | M | 2 | gate |  | done |
-| 121 | [S27](slices/S27.md) | verify | M | 2 | gate |  | done |
-| 122 | [S28](slices/S28.md) | check | M | 2 | gate |  | done |
+| 121 | [S26](slices/S26.md) | sync | M | 2 | gate |  | done |
+| 122 | [S27](slices/S27.md) | verify | M | 2 | gate |  | done |
+| 123 | [S28](slices/S28.md) | check | M | 2 | gate |  | done |
 | Phase 5 — Agent surface | | | | | | | |
-| 123 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | done |
+| 124 | [S29](slices/S29.md) | relay-roles | L | 3 | relay |  | done |
 | Phase 4 — Git integration | | | | | | | |
-| 124 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | done |
-| 125 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | done |
+| 125 | [S30](slices/S30.md) | merge drivers | L | 3 | git |  | done |
+| 126 | [S31](slices/S31.md) | migrate | L | 3 | migrate |  | done |
 | Phase 5 — Agent surface | | | | | | | |
-| 126 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | done |
-| 127 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | done |
-| 128 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | done |
-| 129 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | done |
-| 130 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | done |
+| 127 | [S32](slices/S32.md) | ai commands | M | 2 | ai |  | done |
+| 128 | [S33](slices/S33.md) | relay-run ledger | L | 3 | relay |  | done |
+| 129 | [S34](slices/S34.md) | feedback and gh | M | 2 | github |  | done |
+| 130 | [S35](slices/S35.md) | changelog | M | 2 | changelog |  | done |
+| 131 | [S36](slices/S36.md) | snapshot and -r | M | 2 | queries |  | done |
 | Phase 6 — TUI | | | | | | | |
-| 131 | [S37](slices/S37.md) | TUI core | L | 3 | tui |  | done |
-| 132 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | done |
+| 132 | [S37](slices/S37.md) | TUI core | L | 3 | tui |  | done |
+| 133 | [S38](slices/S38.md) | TUI wizard and relay views | L | 3 | tui |  | done |
 | Phase 7 — Release | | | | | | | |
-| 133 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | done |
-| 134 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | done |
-| 135 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
-| 136 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
-| 137 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | done |
-| 138 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | done |
-| 139 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
-| 140 | [S56](slices/S56.md) | Refuse writes during a git merge and heal stale renders before every locked write | S | 2 |  |  | done |
-| 141 | [S59](slices/S59.md) | status command | S | 1 |  |  | done |
-| 142 | [S60](slices/S60.md) | stats command | S | 1 |  |  | done |
-| 143 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  |  | done |
-| 144 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
-| 145 | [S64](slices/S64.md) | sync: report Python is_file ignored stat errors as file not found; others stay io | S | 1 |  |  | done |
-| 146 | [S65](slices/S65.md) | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 | queries |  | done |
-| 147 | [S67](slices/S67.md) | Port the .slicer/.gitignore lock line that Python's project_lock writes | S | 1 |  |  | done |
-| 148 | [S68](slices/S68.md) | Cover healReport failure branches and match Python's silent StateError heal | S | 2 |  |  | done |
+| 134 | [S39](slices/S39.md) | Parity sign-off | M | 2 | parity |  | done |
+| 135 | [S40](slices/S40.md) | Release packaging | M | 2 | build |  | done |
+| 136 | [S44](slices/S44.md) | Narrow version normalisation | S | 1 |  | discovered from S02 | done |
+| 137 | [S45](slices/S45.md) | jsonio state reads | S | 1 |  | discovered from S05 | done |
+| 138 | [S46](slices/S46.md) | Drift check aliases | S | 1 |  | discovered from S04 | done |
+| 139 | [S54](slices/S54.md) | next-id and id-prefix commands | S | 1 | core |  | done |
+| 140 | [S55](slices/S55.md) | Move Python-compat string helpers into internal/pytext | S | 1 |  |  | done |
+| 141 | [S56](slices/S56.md) | Refuse writes during a git merge and heal stale renders before every locked write | S | 2 |  |  | done |
+| 142 | [S59](slices/S59.md) | status command | S | 1 |  |  | done |
+| 143 | [S60](slices/S60.md) | stats command | S | 1 |  |  | done |
+| 144 | [S61](slices/S61.md) | plan-parallel command | S | 1 |  |  | done |
+| 145 | [S62](slices/S62.md) | Replace prose's private repr with pytext.Repr | S | 1 |  |  | done |
+| 146 | [S64](slices/S64.md) | sync: report Python is_file ignored stat errors as file not found; others stay io | S | 1 |  |  | done |
+| 147 | [S65](slices/S65.md) | Note packs for next --ready and show (--min-trust, --notes-budget, stale_after expiry) | M | 2 | queries |  | done |
+| 148 | [S67](slices/S67.md) | Port the .slicer/.gitignore lock line that Python's project_lock writes | S | 1 |  |  | done |
+| 149 | [S68](slices/S68.md) | Cover healReport failure branches and match Python's silent StateError heal | S | 2 |  |  | done |
 | Phase 0 — Foundation | | | | | | | |
-| 149 | [S69](slices/S69.md) | parity claim-at flake | S | 1 | parity |  | done |
-| 150 | [S70](slices/S70.md) | ids casefold parity | S | 1 | core |  | done |
-| 151 | [S72](slices/S72.md) | Resolve the existing prefix of a missing path, as Python's `Path.resolve` does |  | 1 |  | discovered from S36 | done |
-| 152 | [S73](slices/S73.md) | Rewrite ARCHITECTURE.md by topic and add docs/ pages | M | 2 | docs |  | done |
-| 153 | [S76](slices/S76.md) | Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository |  | 1 |  | discovered from S73 | done |
-| 154 | [S77](slices/S77.md) | Wire schema versions and error codes into the drift check | M | 2 | parity |  | done |
-| 155 | [S78](slices/S78.md) | Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does | S | 2 |  | discovered from S72 | done |
-| 156 | [S79](slices/S79.md) | Check that the minimal example in `docs/migrate-format.md` migrates | S | 1 |  | discovered from S76 | done |
-| 157 | [S108](slices/S108.md) | Cut duplicate tests in internal/ai |  | 1 |  |  | done |
+| 150 | [S69](slices/S69.md) | parity claim-at flake | S | 1 | parity |  | done |
+| 151 | [S70](slices/S70.md) | ids casefold parity | S | 1 | core |  | done |
+| 152 | [S72](slices/S72.md) | Resolve the existing prefix of a missing path, as Python's `Path.resolve` does |  | 1 |  | discovered from S36 | done |
+| 153 | [S73](slices/S73.md) | Rewrite ARCHITECTURE.md by topic and add docs/ pages | M | 2 | docs |  | done |
+| 154 | [S76](slices/S76.md) | Make the `docs/migrate-format.md` pointer and the `relay-run stats` rules resolve in this repository |  | 1 |  | discovered from S73 | done |
+| 155 | [S77](slices/S77.md) | Wire schema versions and error codes into the drift check | M | 2 | parity |  | done |
+| 156 | [S78](slices/S78.md) | Follow dangling symlinks in `store.resolve` as Python's non-strict `Path.resolve()` does | S | 2 |  | discovered from S72 | done |
+| 157 | [S79](slices/S79.md) | Check that the minimal example in `docs/migrate-format.md` migrates | S | 1 |  | discovered from S76 | done |
+| 158 | [S108](slices/S108.md) | Cut duplicate tests in internal/ai |  | 1 |  |  | done |

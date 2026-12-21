@@ -1,0 +1,39 @@
+{
+  "id": "S161",
+  "title": "Fix Windows CI: TestMergeIndexDriver_RealMerge passes the built slicer path with backslashes into the sh driver command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI on main went red on windows-latest after S126 landed (run 50729927203). All four TestMergeIndexDriver_RealMerge subtests fail at setup_git_test.go:222: git runs the driver through sh, and the command holds the built binary path `C:\\Users\\RUNNER~1\\...\\slicer`, which sh reads as `C:UsersRUNNER~1...slicer` (\"command not found\"), so the merge conflicts. `indexDriverCommand` (internal/cli/setup_git_test.go) splices `bin` into the driver line unchanged. The product code is not at fault; only the test passes a native Windows path to sh."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/setup_git_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestMergeIndexDriver_RealMerge (existing): fails on windows-latest CI in all four subtests; passes on Linux and macOS before and after the fix."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `indexDriverCommand` in `internal/cli/setup_git_test.go`, pass `filepath.ToSlash(bin)` instead of `bin` into the driver command, so sh on Windows gets `C:/Users/...` with no backslashes. If `slicerBinary` builds without an `.exe` suffix on Windows, add `.exe` when `runtime.GOOS == \"windows\"`.\n2. Change no product code."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: TestMergeIndexDriver_RealMerge passes on Linux locally and the slice changes only the test helper; the Windows CI job is confirmed green after landing.\n\n- `go -C DIR test -v -run TestMergeIndexDriver_RealMerge ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
