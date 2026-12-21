@@ -8415,7 +8415,7 @@
       "id": "S150",
       "title": "check: warn when Implement names a file to edit that the slice's boundary or Files section excludes",
       "short_title": "check: warn when Implement names a file to edit that the slice's boundary or Files section excludes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -8425,6 +8425,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T11:33:53Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "739be265-ecbb-4036-a002-1ffcd7f2324c",
+          "kind": "",
+          "text": "**2026-12-21** — slicer check warns, without failing, when an Implement line orders an edit (one of the eleven adj 20 verbs, same line, whole word) to a backticked path that the slice's Not in this slice boundary names or lies under, or that Files does not cover when files_section is set.",
+          "created_at": "2026-12-21T08:48:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -8451,7 +8465,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

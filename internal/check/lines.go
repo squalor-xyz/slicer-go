@@ -968,6 +968,102 @@ func ImplementDependencyWarnings(st *store.State) ([]string, error) {
 	return lines, nil
 }
 
+// implementEditVerbs are the eleven verbs that make a backticked path in an
+// Implement line a file the step edits (adj 20).
+var implementEditVerbs = []string{"add", "change", "edit", "update", "delete", "remove", "rename", "move", "merge", "write", "replace"}
+
+// ImplementEditWarnings returns advisory lines for live slices whose Implement
+// section orders an edit to a backticked path the slice does not cover. A line
+// counts when it holds one of implementEditVerbs as a whole word, in any case;
+// the whole line is searched. A path that the Not in this slice boundary names,
+// or lies under, gives the boundary line even when Files lists it. Otherwise,
+// when files_section is set and the slice's section of that name is not blank,
+// a path that Files does not cover gives the Files line. Each path is judged
+// once per slice. Lines come in item order, then in order of appearance.
+func ImplementEditWarnings(st *store.State) ([]string, error) {
+	cfg := st.Config
+	skip := skipStatuses(st)
+	var topLevel []string
+	haveTop := false
+	var lines []string
+	for n := range st.Index.Items {
+		item := &st.Index.Items[n]
+		if skip[item.Status] {
+			continue
+		}
+		sl, ok, err := st.Slices.Get(item.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		section := sl.Section("Implement")
+		if section == nil {
+			continue
+		}
+		if !haveTop {
+			if topLevel, err = queries.TopLevel(st.Root); err != nil {
+				return nil, err
+			}
+			haveTop = true
+		}
+		filesBody := ""
+		if cfg.FilesSection != "" {
+			if files := sl.Section(cfg.FilesSection); files != nil {
+				filesBody = files.Body
+			}
+		}
+		checkFiles := pytext.Strip(filesBody) != ""
+		var named []string
+		if checkFiles {
+			if named, err = queries.ItemPaths(st, item.ID, topLevel); err != nil {
+				return nil, err
+			}
+		}
+		boundary := paths.Extract(sl.Boundary, topLevel)
+		var seen []string
+		for _, line := range strings.Split(section.Body, "\n") {
+			if !holdsImplementEditVerb(line) {
+				continue
+			}
+			for _, p := range paths.Extract(line, topLevel) {
+				if slices.Contains(seen, p) {
+					continue
+				}
+				seen = append(seen, p)
+				if underAnyPath(p, boundary) {
+					lines = append(lines, item.ID+" / Implement: edits "+p+", which the Not in this slice boundary names; change the step or the boundary")
+				} else if checkFiles && !namedBy(p, named) {
+					lines = append(lines, item.ID+" / Implement: edits "+p+", which "+cfg.FilesSection+" does not list; add it to "+
+						cfg.FilesSection+" or change the step")
+				}
+			}
+		}
+	}
+	return lines, nil
+}
+
+// holdsImplementEditVerb reports whether line holds one of implementEditVerbs as
+// a whole word, in any case.
+func holdsImplementEditVerb(line string) bool {
+	lower := strings.ToLower(line)
+	return slices.ContainsFunc(implementEditVerbs, func(verb string) bool { return wholeWord(lower, verb) >= 0 })
+}
+
+// underAnyPath reports whether path is one of dirs or lies under one, a trailing
+// slash ignored on both.
+func underAnyPath(path string, dirs []string) bool {
+	path = strings.TrimRight(path, "/")
+	for _, dir := range dirs {
+		dir = strings.TrimRight(dir, "/")
+		if path == dir || strings.HasPrefix(path, dir+"/") {
+			return true
+		}
+	}
+	return false
+}
+
 // wholeWord returns the index of the first occurrence of word in text that has
 // no letter, digit or _ on either side, or -1.
 func wholeWord(text, word string) int {
