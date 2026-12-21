@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s640 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s640:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261210-185939-e71be62e, project ork, item S1606:\n\nCheck a slice's Failing tests names against the current renderViews before the slice reaches an implementer\n\nEvidence: the slice names handoff-resume as a new subtest, but internal/cli/render_test.go:152 already had it (S1620)"
+      "body": "\nPorted from Python slicer s640 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s640:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261210-185939-e71be62e, project ork, item S1606:\n\nCheck a slice's Failing tests names against the current renderViews before the slice reaches an implementer\n\nEvidence: the slice names handoff-resume as a new subtest, but internal/cli/render_test.go:152 already had it (S1620)\n\nDecided (adj 34, 2026-12-21): the already-exists warning judges every Go test name of a slice in open status only. Do not ask this again."
     },
     {
       "heading": "Files",

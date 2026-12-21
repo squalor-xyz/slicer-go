@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Ported from Python slicer s679 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s679:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261217-001917-b3cfeff0, project adjudicate, item S65:\n\nslicer check could resolve Check paths against the main checkout, or name a fresh worktree's missing .cache/ directory as a sandbox gap rather than a stale spec\n\nEvidence: slicer check warned that S65 .cache/cover-before.out and .cache/cover-after.out do not exist in the tree; go test -coverprofile does not create the directory"
+      "body": "\nPorted from Python slicer s679 (open tool feedback on slicer). Moved 2026-12-19 because the Python slicer now holds only the wrapper-of-slicer-go work (Jon 2026-12-19 interactive question).\n\nFrom s679:\n\nThe implementer reported this as tool feedback (friction) on slicer in ork run ork-20261217-001917-b3cfeff0, project adjudicate, item S65:\n\nslicer check could resolve Check paths against the main checkout, or name a fresh worktree's missing .cache/ directory as a sandbox gap rather than a stale spec\n\nEvidence: slicer check warned that S65 .cache/cover-before.out and .cache/cover-after.out do not exist in the tree; go test -coverprofile does not create the directory\n\nDecided (adj 33, 2026-12-21): check reads the root .gitignore in stdlib code (plain names, directory suffix /, leading /, *); nested files, negations and .git/info/exclude are not read. Do not ask this again."
     },
     {
       "heading": "Files",
