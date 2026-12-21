@@ -229,11 +229,11 @@ until a later renumber gives it its official number.
 official id, in index order. Inside `.slicer/` it rewrites the references to the
 old id listed here, as whole ids only (`S_3f9a2c` is not inside `S_3f9a2cd`):
 the item's id, dependencies, parent and discovered-from links; the item's
-titles, short titles, findings, trees and note texts; and each slice's id, file
-name, title, lead, section headings and bodies, notes, boundary, and depends,
-findings and trees notes. Everything else keeps the old id: goals, non-goals,
-the preamble, the epilogue, the catalog, the release target headings, intros
-and outros, an item's reason, a readiness note and a note's retraction reason.
+titles, short titles, reason, readiness note, findings, trees, note texts and
+note retraction reasons; and each slice's id, file name, title, lead, section
+headings and bodies, notes, boundary, and depends, findings and trees notes.
+Everything else keeps the old id: goals, non-goals, the preamble, the epilogue,
+the catalog, the release target headings, intros and outros.
 `log.jsonl` is append-only: old lines stay, and each renumbered item gains one
 `renumber` line from the old id to the new. An item whose spec was ready stays
 ready: its readiness digest is re-stamped to the rewritten spec. Ids outside
