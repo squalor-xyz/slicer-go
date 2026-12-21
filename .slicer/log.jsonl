@@ -1809,3 +1809,6 @@
 {"when": "2026-12-20T22:14:36Z", "item": "S141", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-20T22:15:25Z", "item": "S141", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-20T22:15:30Z", "item": "S151", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T01:37:44Z", "item": "S159", "action": "add", "from": "", "to": "open", "note": "renumber also rewrites ids in an item's retire reason, a note's retraction reason and the readiness note"}
+{"when": "2026-12-21T01:37:44Z", "item": "S159", "action": "note", "from": "", "to": "", "note": "From S141 owner finding 1 (2026-12-20): these per-item texts", "by": "Jon Robbins"}
+{"when": "2026-12-21T01:37:44Z", "item": "S159", "action": "promote", "from": "", "to": "", "note": ""}
