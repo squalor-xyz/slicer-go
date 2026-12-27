@@ -1962,3 +1962,4 @@
 {"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r44", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
 {"when": "2026-12-21T18:47:31Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
 {"when": "2026-12-21T18:47:31Z", "item": "relay-roles.u13", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-27T16:00:36Z", "item": "S158", "action": "retire", "from": "open", "to": "retired", "note": "CI on main green since run 50873092926 (2026-12-21)"}

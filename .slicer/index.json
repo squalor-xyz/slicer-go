@@ -8885,7 +8885,7 @@
       "id": "S158",
       "title": "CI failed: CI on 59765a3",
       "short_title": "CI failed: CI on 59765a3",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [
@@ -8917,7 +8917,7 @@
         "key": "ci-50585427902",
         "pass": "",
         "group": "",
-        "reason": "",
+        "reason": "CI on main green since run 50873092926 (2026-12-21)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
