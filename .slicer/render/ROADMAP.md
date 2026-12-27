@@ -25,7 +25,7 @@
   and exit codes still match.
 - No third-party dependency outside the TUI without the owner's approval.
 
-162 items · — 5 · done 132 · retired 25
+162 items · done 132 · retired 30
 
 ## v1.25
 
@@ -113,11 +113,11 @@
 | 75 | [S104](slices/S104.md) | Cut duplicate tests in internal/ai | S | 1 |  | Jon 2026-12-11: S81's audit continues as standalone slices; moved to S108 · sliver of S81 | retired |
 | 76 | [S156](slices/S156.md) | Cut duplicate tests in cmd/slicer | S | - |  | Already in the tree: TestMain_Version_PrintsVersion and the io import are gone (adj 45) · sliver of S81 | retired |
 | 77 | S158 | CI failed: CI on 59765a3 |  | - |  | CI on main green since run 50873092926 (2026-12-21) | retired |
-| 78 | S160 | CI failed: CI on 3a414be |  | - |  |  | — |
-| 79 | S162 | CI failed: CI on 9f29dcc |  | - |  |  | — |
-| 80 | S163 | CI failed: CI on b8336ea |  | - |  |  | — |
-| 81 | S164 | CI failed: CI on 5431c82 |  | - |  |  | — |
-| 82 | S165 | CI failed: CI on e6341e5 |  | - |  |  | — |
+| 78 | S160 | CI failed: CI on 3a414be |  | - |  | Duplicate of done S161 (fixed the Windows TestMergeIndexDriver_RealMerge failure this run shows). Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27. | retired |
+| 79 | S162 | CI failed: CI on 9f29dcc |  | - |  | Duplicate of done S161 (fixed the Windows TestMergeIndexDriver_RealMerge failure this run shows). Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27. | retired |
+| 80 | S163 | CI failed: CI on b8336ea |  | - |  | Infra, not code: only the macos-latest job failed, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu and windows passed. Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27. | retired |
+| 81 | S164 | CI failed: CI on 5431c82 |  | - |  | Infra, not code: only the macos-latest job failed, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu and windows passed. Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27. | retired |
+| 82 | S165 | CI failed: CI on e6341e5 |  | - |  | Infra, not code: only the macos-latest job failed, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu and windows passed. Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27. | retired |
 
 ---
 
