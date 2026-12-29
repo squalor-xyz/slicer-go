@@ -6,15 +6,17 @@
 
 | ID | Role | When | Agent | Vendor | Model | Reasoning | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| r25 | Implementer | sliver | Claude Code | Claude | haiku | high | 1st choice; 2 gate fails: sonnet high (owner 2026-12-14) |
-| r24 | Implementer | sliver | codex-local | Local | qwen3.6-35b-a3b | low | local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14) |
+| r48 | Implementer | sliver | claude-local | Local | glimmer15 | low | 1st choice for a sliver (Jon 2026-12-27: "we really would like to push as much as possible to local implementers"); Glimmer 1.5 on Splash in oMLX; slivers approved (Jon 2026-12-27; adj 1412); 2 gate fails: haiku high; never an escalation step |
+| r49 | Implementer | sliver | codex-local | Local | glimmer15 | low | local, after r41; Glimmer 1.5 on Splash in oMLX via codex-local (T28, T35, whole size S slices); 2 gate fails: haiku high; never an escalation step |
+| r50 | Implementer | sliver | Claude Code | Claude | haiku | high | cloud 1st choice for a sliver, after the local rows; 2 gate fails: sonnet high (owner 2026-12-14, 2026-12-27) |
 | r26 | Implementer | sliver | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
-| r29 | Implementer | split part | Claude Code | Claude | haiku | high | 1st choice; 2 gate fails: sonnet high (owner 2026-12-14) |
-| r28 | Implementer | split part | codex-local | Local | qwen3.6-35b-a3b | low | local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14) |
+| r51 | Implementer | split part | claude-local | Local | glimmer15 | low | 1st choice for a split part (Jon 2026-12-27: "we really would like to push as much as possible to local implementers"); Glimmer 1.5 on Splash in oMLX; split parts approved (Jon 2026-12-27; adj 1412); 2 gate fails: haiku high; never an escalation step |
+| r52 | Implementer | split part | codex-local | Local | glimmer15 | low | local, after r43; Glimmer 1.5 on Splash in oMLX via codex-local (T28, T35, whole size S slices); 2 gate fails: haiku high; never an escalation step |
+| r53 | Implementer | split part | Claude Code | Claude | haiku | high | cloud 1st choice for a split part, after the local rows; 2 gate fails: sonnet high (owner 2026-12-14, 2026-12-27) |
 | r30 | Implementer | split part | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
-| r47 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | 1st choice for a well-specified slice; 2 gate fails: next cloud row (owner 2026-12-14) |
-| r31 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | codex-local | Local | qwen3.6-35b-a3b | low | local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14) |
-| r32 | Implementer | well specified, whole slice, not a sliver, effort 1, size M | codex-local | Local | qwen3.6-35b-a3b | low | local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14) |
+| r54 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | claude-local | Local | glimmer15 | low | 1st choice for a well-specified size S slice that fits a local run (S1933); 2 gate fails: haiku high; Glimmer 1.5 on Splash in oMLX: T28 6/6 (76-140 s), T35 6/6 twice (28-85 s), T29 full relays 2/2 (adj 1404, adj 1405, owner 2026-12-27); size S only, no trial above S (owner 2026-12-27) |
+| r55 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | codex-local | Local | glimmer15 | low | local, 2nd choice when claude-local's slots are full or it is out; Glimmer 1.5 on Splash in oMLX via codex-local: T28 6/6 (90-185 s), T35 6/6 (30-149 s), logs and recovers from the T30 decimal tool-call error; 2 gate fails: haiku high; never an escalation step |
+| r56 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | 1st choice for a well-specified slice r40 does not take, and r40's fallback; 2 gate fails: next cloud row (owner 2026-12-14; adj 1405) |
 | r40 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-14) |
 | r41 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-14) |
 | r23 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
@@ -34,11 +36,11 @@
 
 ## Rules
 
+- u10: The spec check before a wave runs the Spec check row (r18): one read-only pass over every ticked slice, answered in one sitting. It is a reviewer row that no lineup uses.
 - u1: A reviewer never wrote code in the slice it reviews.
 - u3: Roles on the orchestrator's own agent run as subagents; a role on another agent runs headless in the slice worktree with the same brief.
 - u4: "well specified" means the slice names its files, failing tests, implementation steps and checks, and needs no open owner decision.
 - u5: Split a slice only into parts with disjoint files and their own tests; a slice too big for one implementer is two slices or a slivered slice.
-- u10: The spec check before a wave runs the Spec check row (r18): one read-only pass over every ticked slice, answered in one sitting. It is a reviewer row that no lineup uses.
 - u11: Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Sliver when eligible; a whole-slice row (haiku first) may take a well-specified slice whole (owner 2026-12-14). Whole-slice rows apply when slivering is impossible or not chosen.
 - u12: Slivers share the parent's worktree and branch, run one after another, and land once (record 124); `ork run PARENT --slivers` runs the chain.
 - u13: Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed); codex implements only when every Claude row is out (owner 2026-12-21).

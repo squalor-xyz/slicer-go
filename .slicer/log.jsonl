@@ -1968,3 +1968,29 @@
 {"when": "2026-12-27T16:12:56Z", "item": "S163", "action": "retire", "from": "open", "to": "retired", "note": "Infra, not code: only the macos-latest job failed, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu and windows passed. Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27."}
 {"when": "2026-12-27T16:12:56Z", "item": "S164", "action": "retire", "from": "open", "to": "retired", "note": "Infra, not code: only the macos-latest job failed, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu and windows passed. Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27."}
 {"when": "2026-12-27T16:12:56Z", "item": "S165", "action": "retire", "from": "open", "to": "retired", "note": "Infra, not code: only the macos-latest job failed, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu and windows passed. Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27."}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r25", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r24", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r29", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r28", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r47", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r31", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r32", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r48", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r49", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r50", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r52", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r53", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r54", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r55", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r56", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r48", "action": "relay-roles", "from": "19", "to": "1", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r49", "action": "relay-roles", "from": "20", "to": "2", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r50", "action": "relay-roles", "from": "21", "to": "3", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "22", "to": "5", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r52", "action": "relay-roles", "from": "23", "to": "6", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r53", "action": "relay-roles", "from": "24", "to": "7", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r54", "action": "relay-roles", "from": "25", "to": "9", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r55", "action": "relay-roles", "from": "26", "to": "10", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.r56", "action": "relay-roles", "from": "27", "to": "11", "note": "move"}
+{"when": "2026-12-29T14:37:51Z", "item": "relay-roles.u10", "action": "relay-roles", "from": "5", "to": "1", "note": "rule-move"}
