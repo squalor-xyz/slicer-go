@@ -2049,3 +2049,4 @@
 {"when": "2026-12-30T14:47:03Z", "item": "relay-roles.u20", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
 {"when": "2026-12-30T14:47:03Z", "item": "relay-roles.u19", "action": "relay-roles", "from": "11", "to": "6", "note": "rule-move"}
 {"when": "2026-12-30T14:47:03Z", "item": "relay-roles.u20", "action": "relay-roles", "from": "12", "to": "8", "note": "rule-move"}
+{"when": "2026-12-30T14:56:23Z", "item": "S167", "action": "add", "from": "", "to": "open", "note": "check: recognize a plain `- bash -c '...'` line in a Check section as a command"}

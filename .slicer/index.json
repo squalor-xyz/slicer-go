@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 167,
+  "next_id": 168,
   "preamble": "",
   "passes": [],
   "items": [
@@ -9278,6 +9278,34 @@
         "importance": 2,
         "urgency": 1,
         "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S167",
+      "title": "check: recognize a plain `- bash -c '...'` line in a Check section as a command",
+      "short_title": "check: recognize a plain `- bash -c '...'` line in a Check section as a command",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-slicer-dc9264cc",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
