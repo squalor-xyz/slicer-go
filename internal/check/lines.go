@@ -129,8 +129,9 @@ func itemIDs(st *store.State) []string {
 
 // VagueAcceptance returns the advisory lines for one live slice whose Check
 // or Failing tests give nothing to run. Text only: a Check needs a line
-// holding a backticked command or [HUMAN CHECK], or a non-blank line inside a
-// fenced code block, and Failing tests needs a backticked name or to start with None. A missing or
+// holding a backticked command, a plain `bash -c` list line, or [HUMAN CHECK],
+// or a non-blank line inside a fenced code block, and Failing tests needs a
+// backticked name or to start with None. A missing or
 // empty section is the empty-section rule's business, and done and retired
 // slices keep their history.
 func VagueAcceptance(st *store.State, id string) ([]string, error) {
@@ -142,8 +143,11 @@ func VagueAcceptance(st *store.State, id string) ([]string, error) {
 	var lines []string
 	if check := sl.Section("Check"); check != nil && pytext.Strip(check.Body) != "" {
 		found := false
-		for _, l := range FenceLines(check.Body) {
-			if (l.Kind == "code" && pytext.Strip(l.Text) != "") || backtickSpan.MatchString(l.Text) || strings.Contains(l.Text, humanCheck) {
+		fl := FenceLines(check.Body)
+		acceptance := acceptanceBlock(fl)
+		for n, l := range fl {
+			if (l.Kind == "code" && pytext.Strip(l.Text) != "") || backtickSpan.MatchString(l.Text) || strings.Contains(l.Text, humanCheck) ||
+				(l.Kind == "text" && !acceptance[n] && func() bool { _, ok := plainBashCommand(l.Text); return ok }()) {
 				found = true
 				break
 			}
@@ -175,6 +179,29 @@ func VagueAcceptanceWarnings(st *store.State) ([]string, error) {
 // word Acceptance, in any case, after optional indentation and a list marker.
 var acceptanceLabel = regexp.MustCompile(`(?i)^\s*(?:(?:[-*+]|\d+\.)\s+)?acceptance`)
 
+// plainBashLine matches a list marker and whitespace followed by `bash -c `
+// and a quoted argument.
+var plainBashLine = regexp.MustCompile(`^\s*(?:[-*+]|\d+\.)\s+bash -c\s+`)
+
+// plainBashCommand returns the command text of a plain `bash -c` list line:
+// a list marker, then `bash -c` and a quoted script ending the line, with an
+// optional [AFTER LAND] marker after whitespace. The returned text starts at
+// `bash` and leaves out the marker and the [AFTER LAND] marker.
+func plainBashCommand(text string) (string, bool) {
+	loc := plainBashLine.FindStringIndex(text)
+	if loc == nil {
+		return "", false
+	}
+	rest := strings.TrimSpace(text[loc[1]:])
+	if strings.HasSuffix(rest, afterLand) {
+		rest = strings.TrimSpace(strings.TrimSuffix(rest, afterLand))
+	}
+	if len(rest) < 2 || (rest[0] != '\'' && rest[0] != '"') || rest[len(rest)-1] != rest[0] {
+		return "", false
+	}
+	return "bash -c " + rest, true
+}
+
 // acceptanceBlock marks which of lines are in an Acceptance block: a text line
 // that starts with an Acceptance label and the text lines after it up to the
 // first blank line. A fence or code line ends the block and is never in one.
@@ -200,16 +227,18 @@ func CommandsNow(body string) []string {
 }
 
 // checkCommand is one command text of a Check body. span is true when it is a
-// backticked span of a text line, false when it is a code line of a fence.
+// backticked span of a text line, false when it is a code line of a fence or
+// a plain `bash -c` list line.
 type checkCommand struct {
 	text string
 	span bool
 }
 
 // checkCommands returns the command texts in a Check body: each backticked
-// span on a text line, each code line. The spans of an Acceptance block are
-// prose and are left out, as ork's Check lint reads them. A line marked
-// [AFTER LAND] is left out unless withAfterLand is true.
+// span on a text line, each plain `bash -c` list line, each code line. The
+// spans of an Acceptance block are prose and are left out, as ork's Check
+// lint reads them. A line marked [AFTER LAND] is left out unless
+// withAfterLand is true.
 func checkCommands(body string, withAfterLand bool) []string {
 	var out []string
 	for _, c := range checkCommandSpans(body, withAfterLand) {
@@ -218,8 +247,8 @@ func checkCommands(body string, withAfterLand bool) []string {
 	return out
 }
 
-// checkCommandSpans is checkCommands with each command marked as a span or as
-// a code line.
+// checkCommandSpans is checkCommands with each command marked as a span, a
+// plain `bash -c` line or a code line.
 func checkCommandSpans(body string, withAfterLand bool) []checkCommand {
 	var out []checkCommand
 	lines := FenceLines(body)
@@ -232,8 +261,12 @@ func checkCommandSpans(body string, withAfterLand bool) []checkCommand {
 		case l.Kind == "code" && pytext.Strip(l.Text) != "":
 			out = append(out, checkCommand{text: pytext.Strip(l.Text)})
 		case l.Kind == "text" && !acceptance[n]:
-			for _, span := range backtickSpan.FindAllString(l.Text, -1) {
-				out = append(out, checkCommand{text: span[1 : len(span)-1], span: true})
+			if cmd, ok := plainBashCommand(l.Text); ok {
+				out = append(out, checkCommand{text: cmd})
+			} else {
+				for _, span := range backtickSpan.FindAllString(l.Text, -1) {
+					out = append(out, checkCommand{text: span[1 : len(span)-1], span: true})
+				}
 			}
 		}
 	}
@@ -634,6 +667,9 @@ func CheckLineMultiCommand(st *store.State, itemIDs []string) ([]string, error) 
 		seen := map[string]bool{}
 		for n, l := range lines {
 			if l.Kind != "text" || acceptance[n] || seen[l.Text] {
+				continue
+			}
+			if _, ok := plainBashCommand(l.Text); ok {
 				continue
 			}
 			spans := backtickSpan.FindAllString(l.Text, -1)

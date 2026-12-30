@@ -131,6 +131,26 @@ func ids(st *store.State) []string {
 
 const filesConfig = `{"files_section": "Files"}` + "\n"
 
+// TestPlainBashLineIsCommand: plain bash -c list lines are commands.
+func TestPlainBashLineIsCommand(t *testing.T) {
+	for _, c := range []struct {
+		body string
+		want []string
+	}{
+		{"- Acceptance: prose\n\n- bash -c 'go test ./...'\n- bash -c 'go vet ./...'", []string{"bash -c 'go test ./...'", "bash -c 'go vet ./...'"}},
+		{`1. bash -c "go test ./x"`, []string{`bash -c "go test ./x"`}},
+		{"- bash -c 'echo `one` and `two`'", []string{"bash -c 'echo `one` and `two`'"}},
+		{"- bash -c 'go test' [AFTER LAND]", nil},
+		{"- Acceptance: - bash -c 'go test'\n- bash -c 'go vet'", nil},
+		{"- bash -c 'go test' extra prose", nil},
+		{"- run bash -c 'go test' now", nil},
+	} {
+		if got := CommandsNow(c.body); !slices.Equal(got, c.want) {
+			t.Errorf("CommandsNow(%q) = %q, want %q", c.body, got, c.want)
+		}
+	}
+}
+
 // TestVagueAcceptance: a Check with no backticked command, HUMAN CHECK or
 // fenced code line, and a Failing tests with no backticked name, are
 // advisory; an empty or missing section, and done slices, are not judged.
@@ -144,6 +164,9 @@ func TestVagueAcceptance(t *testing.T) {
 		spec{id: "S06", sections: [][2]string{{"Check", "   "}}},
 		spec{id: "S07", status: "done", sections: [][2]string{{"Check", "nothing"}}},
 		spec{id: "S08"},
+		spec{id: "S09", sections: [][2]string{{"Check", "- Acceptance: prose\n\n- bash -c 'go test ./...'"}}},
+		spec{id: "S10", sections: [][2]string{{"Check", "- Acceptance: prose\n- bash -c 'go test ./...'"}}},
+		spec{id: "S11", sections: [][2]string{{"Check", "- bash -c 'go test ./...' [AFTER LAND]"}}},
 	)
 	got, err := VagueAcceptanceWarnings(st)
 	if err != nil {
@@ -153,6 +176,7 @@ func TestVagueAcceptance(t *testing.T) {
 		"S01 / Check: no command or [HUMAN CHECK] line; say how to tell the slice is done",
 		"S01 / Failing tests: no backticked test name",
 		"S04 / Check: no command or [HUMAN CHECK] line; say how to tell the slice is done",
+		"S10 / Check: no command or [HUMAN CHECK] line; say how to tell the slice is done",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("warnings:\n%q\nwant:\n%q", got, want)
@@ -533,6 +557,7 @@ func TestCheckLineMultiCommand(t *testing.T) {
 		spec{id: "S04", sections: [][2]string{{"Check", "- Acceptance: `go test ./d` and `go vet ./d`"}}},
 		spec{id: "S05", status: "done", sections: [][2]string{{"Check", "- `go test ./e` and `go vet ./e`"}}},
 		spec{id: "S06", sections: [][2]string{{"Check", "- `go test ./f` and `go vet ./f`\n- `go test ./f` and `go vet ./f`"}}},
+		spec{id: "S07", sections: [][2]string{{"Check", "- bash -c 'echo `one` and `two`'"}}},
 	)
 	got, err := CheckLineMultiCommand(st, ids(st))
 	if err != nil {
