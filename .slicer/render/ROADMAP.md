@@ -119,7 +119,7 @@
 | 81 | S164 | CI failed: CI on 5431c82 |  | - |  | Infra, not code: only the macos-latest job failed, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu and windows passed. Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27. | retired |
 | 82 | S165 | CI failed: CI on e6341e5 |  | - |  | Infra, not code: only the macos-latest job failed, with 'The job was not acquired by Runner of type hosted even after multiple attempts'; ubuntu and windows passed. Main CI green on all three OS since run 50873092926 (2026-12-21 18:47 UTC, ubuntu/windows/macos ok). Retired by spec-ahead worker 2026-12-27. | retired |
 | 83 | [S166](slices/S166.md) | Redesign the role matrix: one ordered model list per role and size, with spec check, UI pass and spec draft as real roles | L | 3 |  |  | — |
-| 84 | [S167](slices/S167.md) | check: recognize a plain `- bash -c '...'` line in a Check section as a command |  | - |  |  | — |
+| 84 | [S167](slices/S167.md) | check: recognize a plain `- bash -c '...'` line in a Check section as a command | S | 2 |  |  | — |
 
 ---
 

@@ -2050,3 +2050,10 @@
 {"when": "2026-12-30T14:47:03Z", "item": "relay-roles.u19", "action": "relay-roles", "from": "11", "to": "6", "note": "rule-move"}
 {"when": "2026-12-30T14:47:03Z", "item": "relay-roles.u20", "action": "relay-roles", "from": "12", "to": "8", "note": "rule-move"}
 {"when": "2026-12-30T14:56:23Z", "item": "S167", "action": "add", "from": "", "to": "open", "note": "check: recognize a plain `- bash -c '...'` line in a Check section as a command"}
+{"when": "2026-12-30T15:15:10Z", "item": "S167", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T15:15:11Z", "item": "S167", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T15:15:11Z", "item": "S167", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T15:15:11Z", "item": "S167", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T15:15:11Z", "item": "S167", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T15:15:11Z", "item": "S167", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-30T15:15:11Z", "item": "S167", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
