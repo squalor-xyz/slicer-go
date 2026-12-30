@@ -1,0 +1,19 @@
+# Tracking-only commits run on Linux alone (owner 2026-12-30).
+name: Windows
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['.slicer/**', 'decisions/**']
+  pull_request:
+    paths-ignore: ['.slicer/**', 'decisions/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    with:
+      os: windows-latest

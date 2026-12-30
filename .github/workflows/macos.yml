@@ -1,0 +1,19 @@
+# Weekly, on a release tag and on demand: GitHub often has no Mac free, which
+# turned pushes red without a test failure (owner 2026-12-30).
+name: macOS
+
+on:
+  schedule:
+    - cron: '0 7 * * 1'
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    with:
+      os: macos-latest
