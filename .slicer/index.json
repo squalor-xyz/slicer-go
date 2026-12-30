@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 166,
+  "next_id": 167,
   "preamble": "",
   "passes": [],
   "items": [
@@ -9250,6 +9250,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S166",
+      "title": "Redesign the role matrix: one ordered model list per role and size, with spec check, UI pass and spec draft as real roles",
+      "short_title": "Redesign the role matrix: one ordered model list per role and size, with spec check, UI pass and spec draft as real roles",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 3,
         "attempts": 0
       }
     }

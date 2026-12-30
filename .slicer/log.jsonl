@@ -2006,3 +2006,6 @@
 {"when": "2026-12-30T13:59:59Z", "item": "relay-roles.u11", "action": "relay-roles", "from": "", "to": "", "note": "rule-remove"}
 {"when": "2026-12-30T13:59:59Z", "item": "relay-roles.u18", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
 {"when": "2026-12-30T13:59:59Z", "item": "relay-roles.u18", "action": "relay-roles", "from": "12", "to": "6", "note": "rule-move"}
+{"when": "2026-12-30T14:21:24Z", "item": "S166", "action": "add", "from": "", "to": "open", "note": "Redesign the role matrix: one ordered model list per role and size, with spec check, UI pass and spec draft as real roles"}
+{"when": "2026-12-30T14:21:24Z", "item": "S166", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-30T14:21:24Z", "item": "S166", "action": "edit", "from": "", "to": "", "note": "Why"}

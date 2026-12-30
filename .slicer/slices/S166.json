@@ -1,0 +1,39 @@
+{
+  "id": "S166",
+  "title": "Redesign the role matrix: one ordered model list per role and size, with spec check, UI pass and spec draft as real roles",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon approved drafting this redesign on 2026-12-30 (ork adj 1484) and wants to see the design before it is built.\n\nThe role matrix is a flat table. On 2026-12-30 ork's had 28 rows: the same model chain was repeated for slivers, split parts and whole slices, and order in the file decided the fallback. Three jobs have no role of their own. Spec check and UI pass are reviewer rows that ork finds by searching rule text for \"Spec check row (rNN)\" and \"UI pass row (rNN)\", and spec drafting shares the spec check's row. A gate after a fix round is found the same way.\n\nGoal: one entry per role and size, each holding an ordered list of models with vendor, model and effort. Spec check, UI pass and spec draft become real roles. A condition can name the round (first or after a fix) and whether the slice is a sliver, whole, or effort 3. History and reasons live in adj links, not in the notes.\n\nDesign questions for the owner: the file format and its version, how old matrices are read or migrated, how ork and the relay contract move to it, and whether the flat commands stay.\n\nNo build work until the owner has approved the design."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
