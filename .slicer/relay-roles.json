@@ -74,78 +74,6 @@
       "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
     },
     {
-      "id": "r51",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "claude-local",
-      "vendor": "Local",
-      "model": "glimmer15",
-      "reasoning": "low",
-      "note": "1st choice for a split part (Jon 2026-12-27: \"we really would like to push as much as possible to local implementers\"); Glimmer 1.5 on Splash in oMLX; split parts approved (Jon 2026-12-27; adj 1412); 2 gate fails: haiku high; never an escalation step"
-    },
-    {
-      "id": "r52",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "codex-local",
-      "vendor": "Local",
-      "model": "glimmer15",
-      "reasoning": "low",
-      "note": "local, after r43; Glimmer 1.5 on Splash in oMLX via codex-local (T28, T35, whole size S slices); 2 gate fails: haiku high; never an escalation step"
-    },
-    {
-      "id": "r53",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "haiku",
-      "reasoning": "high",
-      "note": "cloud 1st choice for a split part, after the local rows; 2 gate fails: sonnet high (owner 2026-12-14, 2026-12-27)"
-    },
-    {
-      "id": "r30",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "sonnet",
-      "reasoning": "high",
-      "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
-    },
-    {
       "id": "r54",
       "role": "implementer",
       "when": {
@@ -192,14 +120,17 @@
       "note": "local, 2nd choice when claude-local's slots are full or it is out; Glimmer 1.5 on Splash in oMLX via codex-local: T28 6/6 (90-185 s), T35 6/6 (30-149 s), logs and recovers from the T30 decimal tool-call error; 2 gate fails: haiku high; never an escalation step"
     },
     {
-      "id": "r57",
+      "id": "r61",
       "role": "implementer",
       "when": {
         "size": [
           "S",
           "M"
         ],
-        "effort": [],
+        "effort": [
+          1,
+          2
+        ],
         "importance": [],
         "urgency": [],
         "well_specified": true,
@@ -210,10 +141,10 @@
       "vendor": "Claude",
       "model": "haiku",
       "reasoning": "high",
-      "note": "1st cloud choice for a well-specified S or M slice that no local row takes and that cannot be slivered; 2 gate fails: next cloud row (owner 2026-12-14, 2026-12-30; adj 1405, adj 1475)"
+      "note": "cloud backup for a well-specified S or M slice that runs whole; 2 gate fails: sonnet high (owner 2026-12-30; adj 1475, adj 1484)"
     },
     {
-      "id": "r40",
+      "id": "r62",
       "role": "implementer",
       "when": {
         "size": [],
@@ -228,10 +159,10 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "fallback for every whole slice (owner 2026-12-14)"
+      "note": "backup for S and M; 1st choice for L and effort 3 (owner 2026-12-30; adj 1484)"
     },
     {
-      "id": "r41",
+      "id": "r63",
       "role": "implementer",
       "when": {
         "size": [],
@@ -248,7 +179,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "effort 3 last resort, after sonnet high (owner 2026-12-14)"
+      "note": "effort 3 backup, after sonnet high (owner 2026-12-30; adj 1484)"
     },
     {
       "id": "r58",
@@ -274,7 +205,7 @@
       "note": "size L backup, after sonnet high (owner 2026-12-30; adj 1475)"
     },
     {
-      "id": "r23",
+      "id": "r64",
       "role": "implementer",
       "when": {
         "size": [],
@@ -282,169 +213,34 @@
         "importance": [],
         "urgency": [],
         "well_specified": null,
-        "split": null,
-        "sliver": true
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-terra",
-      "reasoning": "high",
-      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
-    },
-    {
-      "id": "r27",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
+        "split": false,
         "sliver": null
       },
       "agent": "Codex",
       "vendor": "OpenAI",
       "model": "gpt-6.1-terra",
       "reasoning": "high",
-      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+      "note": "last resort for every slice and sliver, only when every Claude row is out (owner 2026-12-21, 2026-12-30; adj 1484)"
     },
     {
-      "id": "r34",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "S",
-          "M"
-        ],
-        "effort": [
-          1,
-          2
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-terra",
-      "reasoning": "high",
-      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
-    },
-    {
-      "id": "r35",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "S",
-          "M"
-        ],
-        "effort": [
-          1,
-          2
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "medium",
-      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21); Codex sandbox cannot bind Unix sockets, rerun socket tests outside it"
-    },
-    {
-      "id": "r36",
-      "role": "implementer",
+      "id": "r65",
+      "role": "reviewer",
       "when": {
         "size": [
           "S"
         ],
-        "effort": [
-          3
-        ],
+        "effort": [],
         "importance": [],
         "urgency": [],
         "well_specified": null,
-        "split": false,
-        "sliver": false
+        "split": null,
+        "sliver": null
       },
       "agent": "Codex",
       "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
+      "model": "gpt-6.2-sol",
       "reasoning": "medium",
-      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
-    },
-    {
-      "id": "r37",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "M"
-        ],
-        "effort": [
-          3
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
-    },
-    {
-      "id": "r38",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "L"
-        ],
-        "effort": [
-          1,
-          2
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "medium",
-      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
-    },
-    {
-      "id": "r39",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "L"
-        ],
-        "effort": [
-          3
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
+      "note": "size S 1st choice, trial over about 10 slices from 2026-12-30; r5 is the backup (adj 1476, adj 1484)"
     },
     {
       "id": "r42",
@@ -465,26 +261,6 @@
       "note": "every slice (owner 2026-12-14)"
     },
     {
-      "id": "r59",
-      "role": "reviewer",
-      "when": {
-        "size": [
-          "S"
-        ],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": null
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "medium",
-      "note": "size S trial over about 10 slices (adj 1476); on hold behind r5 until a clean Codex review still gets a Claude gate"
-    },
-    {
       "id": "r18",
       "role": "reviewer",
       "when": {
@@ -503,10 +279,12 @@
       "note": "spec check (u10); not a reviewer fallback (owner 2026-12-14)"
     },
     {
-      "id": "r44",
+      "id": "r66",
       "role": "gate",
       "when": {
-        "size": [],
+        "size": [
+          "S"
+        ],
         "effort": [],
         "importance": [],
         "urgency": [],
@@ -514,14 +292,14 @@
         "split": null,
         "sliver": null
       },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol",
-      "reasoning": "medium",
-      "note": "1st choice, trial over about 10 slices; read-only, so it judges from the diff and the check log (owner 2026-12-21)"
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "sonnet",
+      "reasoning": "low",
+      "note": "size S gate during the Codex review trial, so the review and the gate are not both Codex; r59 is the backup (adj 1476, adj 1484)"
     },
     {
-      "id": "r60",
+      "id": "r67",
       "role": "gate",
       "when": {
         "size": [
@@ -538,7 +316,25 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "low",
-      "note": "size S gate for the Codex review trial (adj 1476); moves ahead of r50 when the trial starts"
+      "note": "size S backup during the Codex review trial, ahead of the Codex gate (adj 1484)"
+    },
+    {
+      "id": "r68",
+      "role": "gate",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.2-sol",
+      "reasoning": "medium",
+      "note": "1st choice; judges from the diff and the check log (owner 2026-12-21, 2026-12-30; adj 1484)"
     },
     {
       "id": "r43",
@@ -619,16 +415,16 @@
       "text": "Split a slice only into parts with disjoint files and their own tests; a slice too big for one implementer is two slices or a slivered slice."
     },
     {
-      "id": "u18",
-      "text": "Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Size M: always sliver when eligible, slivers to the local rows, haiku as backup. Size S: slivering is optional, to reduce complexity. Size L: sliver only in the counted experiment (S2224). Whole-slice rows apply when slivering is impossible or not chosen (owner 2026-12-30; adj 1475)."
+      "id": "u19",
+      "text": "Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract), except in the counted trial of adj 1487. Size M: always sliver when eligible, slivers to the local rows, haiku as backup. Size S: slivering is optional, to reduce complexity. Size L: sliver only in that counted trial (S2224). Whole-slice rows apply when slivering is impossible or not chosen (owner 2026-12-30; adj 1475)."
     },
     {
       "id": "u12",
       "text": "Slivers share the parent's worktree and branch, run one after another, and land once (record 124); `ork run PARENT --slivers` runs the chain."
     },
     {
-      "id": "u13",
-      "text": "Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed); codex implements only when every Claude row is out (owner 2026-12-21)."
+      "id": "u20",
+      "text": "Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed); codex implements only when every Claude row is out (owner 2026-12-21)."
     },
     {
       "id": "u14",
@@ -647,6 +443,6 @@
       "text": "Proposed: a spec writer (opus medium) fleshes out a slice the spec check finds not well specified (u4), writes specs ahead and carves slivers; it edits specs only, never code, and is not a spec-check fallback (owner 2026-12-07; needs an ork slice before it gets a row)."
     }
   ],
-  "next_row": 61,
-  "next_rule": 19
+  "next_row": 69,
+  "next_rule": 21
 }
