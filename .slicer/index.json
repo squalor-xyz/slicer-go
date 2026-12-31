@@ -9257,7 +9257,7 @@
       "id": "S166",
       "title": "Redesign the role matrix: one ordered model list per role and size, with spec check, UI pass and spec draft as real roles",
       "short_title": "Redesign the role matrix: one ordered model list per role and size, with spec check, UI pass and spec draft as real roles",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -9267,6 +9267,48 @@
           "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-30T20:44:21Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e9fe20f7-9e2e-47f3-b6fe-cb92b8966857",
+          "kind": "",
+          "text": "**2026-12-30** — Review FAIL: Diff reviewed — S166 round 3 against base `531992680a4433c4e5c13dde69fd85197a7092c786f7056b8f571ba7e57a3742`. The sole deliverable is `docs/role-matrix-design.md`. Git status also showed four tracking changes. Earlier blockers — The rollout keeps the legacy gate lookup while both rounds pick the same row and requires owners to configure every migrated copy before the next run (`docs/role-matrix-design.md:454`, `:698`, `:703`). The revised prompt preserves resumed agents and prior role switches (`:680`). A read-only trace of the JSON example confirmed that the first round picks `r8` and the...",
+          "created_at": "2026-12-30T22:11:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3ec83625-ff7f-4d37-9e06-6c046c388726",
+          "kind": "",
+          "text": "**2026-12-31** — Human checks at approval (S166):\n- later: The owner reads the design document. They should see a complete schema 4 example, a conversion rule for every kind of old row and a build slice list, and they approve it or ask for changes before any build slice is filed.",
+          "created_at": "2026-12-31T15:07:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2f68f672-d9dd-4fb9-8187-218156a89cb1",
+          "kind": "",
+          "text": "**2026-12-31** — docs/role-matrix-design.md holds the role matrix redesign for owner approval, with the review, architect and gate findings applied; no code changed.",
+          "created_at": "2026-12-31T15:07:48Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -9293,7 +9335,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
