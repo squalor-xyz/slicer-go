@@ -27,3 +27,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S40 (run ork-20261209-123102-19bdc2e6, 2026-12-09)
 
 - [ ] the install script installs a working slicer binary into a user-local bin dir
+
+## S166 (run ork-20261230-205639-d10b41e6, 2026-12-31)
+
+- [ ] The owner reads the design document. They should see a complete schema 4 example, a conversion rule for every kind of old row and a build slice list, and they approve it or ask for changes before any build slice is filed.
